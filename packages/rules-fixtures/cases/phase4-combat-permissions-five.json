@@ -1,0 +1,1313 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-combat-permissions-five.test.ts",
+ "tests": [
+  {
+   "name": "Combat permissions / R1 attacks and leadership; R2 Anna p9, Defensive Tactics p29 > owner:78 native effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "combat-permissions-five-fixtures#combatPermissionSetup",
+     "args": [
+      "owner:78"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:735",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks",
+     "value": {
+      "destiny": 4,
+      "doom": 1
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "destiny"
+     ],
+     "as": "destinyBefore"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "doom"
+     ],
+     "as": "doomBefore"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "destiny"
+     ],
+     "as": "destinyNow"
+    },
+    {
+     "op": "expect",
+     "path": "$destinyNow",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "doom"
+     ],
+     "as": "doomNow"
+    },
+    {
+     "op": "expect",
+     "path": "$doomNow",
+     "equals": {
+      "$add": [
+       "${doomBefore}",
+       {
+        "$add": [
+         "${destinyBefore}",
+         -1
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.characterMarkCount",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "doom",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "doomCount"
+    },
+    {
+     "op": "expect",
+     "path": "$doomCount",
+     "equals": {
+      "$add": [
+       "${doomBefore}",
+       {
+        "$add": [
+         "${destinyBefore}",
+         -1
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.marks",
+     "equals": {
+      "destiny": 4,
+      "doom": 1
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "canSustainAbility",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "sustain"
+    },
+    {
+     "op": "expect",
+     "path": "$sustain",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Combat permissions / R1 attacks and leadership; R2 Anna p9, Defensive Tactics p29 > owner:78 restart",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "combat-permissions-five-fixtures#combatPermissionSetup",
+     "args": [
+      "owner:78"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:735",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks",
+     "value": {
+      "destiny": 4,
+      "doom": 1
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "destiny"
+     ],
+     "as": "destinyBefore"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "doom"
+     ],
+     "as": "doomBefore"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "destiny"
+     ],
+     "as": "destinyNow"
+    },
+    {
+     "op": "expect",
+     "path": "$destinyNow",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "doom"
+     ],
+     "as": "doomNow"
+    },
+    {
+     "op": "expect",
+     "path": "$doomNow",
+     "equals": {
+      "$add": [
+       "${doomBefore}",
+       {
+        "$add": [
+         "${destinyBefore}",
+         -1
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.characterMarkCount",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "doom",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "doomCount"
+    },
+    {
+     "op": "expect",
+     "path": "$doomCount",
+     "equals": {
+      "$add": [
+       "${doomBefore}",
+       {
+        "$add": [
+         "${destinyBefore}",
+         -1
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.marks",
+     "equals": {
+      "destiny": 4,
+      "doom": 1
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "canSustainAbility",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "sustain"
+    },
+    {
+     "op": "expect",
+     "path": "$sustain",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Combat permissions / R1 attacks and leadership; R2 Anna p9, Defensive Tactics p29 > owner:849 native effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "combat-permissions-five-fixtures#combatPermissionSetup",
+     "args": [
+      "owner:849"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:847",
+     "zone": "support",
+     "as": "old"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${old}.marks",
+     "value": {}
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:468",
+     "zone": "support",
+     "as": "attached"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${attached}.attachedTo",
+     "value": "${old}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${attached}.entryGeneration",
+     "as": "attachedGeneration"
+    },
+    {
+     "op": "push",
+     "path": "state.instances.${old}.continuous",
+     "value": {
+      "ability": "psi",
+      "amount": 2,
+      "until": "permanent",
+      "sourceId": "${attached}",
+      "sourceGeneration": "${attachedGeneration}",
+      "createsPsi": false
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${old}:${subject}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${old}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attached}.attachedTo",
+     "equals": "${subject}"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:849"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "psiNow"
+    },
+    {
+     "op": "expect",
+     "path": "$psiNow",
+     "equals": 24
+    },
+    {
+     "op": "invoke",
+     "method": "addConflict",
+     "args": [
+      {
+       "origin": "event",
+       "initiatorSeat": "seat-human",
+       "type": "psi",
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "rewardMargin": null,
+       "resolveFirst": false,
+       "faceDown": false,
+       "cardInstanceId": null,
+       "behaviorId": "fixture.conflict.diplomacy"
+      }
+     ],
+     "as": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${subject}:${conflict.id}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${psiFriendId}:${conflict.id}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "invoke",
+     "method": "cannotBeAttacked",
+     "args": [
+      {
+       "$ref": "state.instances.${psiFriendId}"
+      },
+      {
+       "$ref": "state.instances.${enemyId}"
+      }
+     ],
+     "as": "friendBlocked"
+    },
+    {
+     "op": "expect",
+     "path": "$friendBlocked",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "cannotBeAttacked",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.instances.${enemyId}"
+      }
+     ],
+     "as": "subjectBlocked"
+    },
+    {
+     "op": "expect",
+     "path": "$subjectBlocked",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Combat permissions / R1 attacks and leadership; R2 Anna p9, Defensive Tactics p29 > owner:849 restart",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "combat-permissions-five-fixtures#combatPermissionSetup",
+     "args": [
+      "owner:849"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:847",
+     "zone": "support",
+     "as": "old"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${old}.marks",
+     "value": {}
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:468",
+     "zone": "support",
+     "as": "attached"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${attached}.attachedTo",
+     "value": "${old}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${attached}.entryGeneration",
+     "as": "attachedGeneration"
+    },
+    {
+     "op": "push",
+     "path": "state.instances.${old}.continuous",
+     "value": {
+      "ability": "psi",
+      "amount": 2,
+      "until": "permanent",
+      "sourceId": "${attached}",
+      "sourceGeneration": "${attachedGeneration}",
+      "createsPsi": false
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${old}:${subject}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${old}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attached}.attachedTo",
+     "equals": "${subject}"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:849"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "psiNow"
+    },
+    {
+     "op": "expect",
+     "path": "$psiNow",
+     "equals": 24
+    },
+    {
+     "op": "invoke",
+     "method": "addConflict",
+     "args": [
+      {
+       "origin": "event",
+       "initiatorSeat": "seat-human",
+       "type": "psi",
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "rewardMargin": null,
+       "resolveFirst": false,
+       "faceDown": false,
+       "cardInstanceId": null,
+       "behaviorId": "fixture.conflict.diplomacy"
+      }
+     ],
+     "as": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${subject}:${conflict.id}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${psiFriendId}:${conflict.id}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "invoke",
+     "method": "cannotBeAttacked",
+     "args": [
+      {
+       "$ref": "state.instances.${psiFriendId}"
+      },
+      {
+       "$ref": "state.instances.${enemyId}"
+      }
+     ],
+     "as": "friendBlocked"
+    },
+    {
+     "op": "expect",
+     "path": "$friendBlocked",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "cannotBeAttacked",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.instances.${enemyId}"
+      }
+     ],
+     "as": "subjectBlocked"
+    },
+    {
+     "op": "expect",
+     "path": "$subjectBlocked",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Combat permissions / R1 attacks and leadership; R2 Anna p9, Defensive Tactics p29 > owner:1352 native effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "combat-permissions-five-fixtures#combatPermissionSetup",
+     "args": [
+      "owner:1352"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "starkiller-enemy-fleet",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "name": "starkiller-enemy-fleet",
+      "identityKey": "starkiller-enemy-fleet",
+      "personalityKey": null,
+      "identityClass": "multiple",
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "military": 100
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "starkiller-enemy-fleet",
+     "zone": "support",
+     "as": "enemy"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${subject}:${combatFleet}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "invoke",
+     "method": "addConflict",
+     "args": [
+      {
+       "origin": "event",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "rewardMargin": null,
+       "resolveFirst": false,
+       "faceDown": false,
+       "cardInstanceId": null,
+       "behaviorId": "fixture.conflict.diplomacy"
+      }
+     ],
+     "as": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${combatFleet}:${conflict.id}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${enemy}:${combatFleet}:${conflict.id}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${combatFleet}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${enemy}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.neutralized",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Combat permissions / R1 attacks and leadership; R2 Anna p9, Defensive Tactics p29 > owner:1352 restart",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "combat-permissions-five-fixtures#combatPermissionSetup",
+     "args": [
+      "owner:1352"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "starkiller-enemy-fleet",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "name": "starkiller-enemy-fleet",
+      "identityKey": "starkiller-enemy-fleet",
+      "personalityKey": null,
+      "identityClass": "multiple",
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "military": 100
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "starkiller-enemy-fleet",
+     "zone": "support",
+     "as": "enemy"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${subject}:${combatFleet}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "invoke",
+     "method": "addConflict",
+     "args": [
+      {
+       "origin": "event",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "rewardMargin": null,
+       "resolveFirst": false,
+       "faceDown": false,
+       "cardInstanceId": null,
+       "behaviorId": "fixture.conflict.diplomacy"
+      }
+     ],
+     "as": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${combatFleet}:${conflict.id}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${enemy}:${combatFleet}:${conflict.id}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${combatFleet}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${enemy}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.neutralized",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Combat permissions / R1 attacks and leadership; R2 Anna p9, Defensive Tactics p29 > owner:339 native effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "combat-permissions-five-fixtures#combatPermissionSetup",
+     "args": [
+      "owner:339"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${attachHost}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${attachHost}:${combatFleet}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "resistance"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${combatFleet}"
+      },
+      {
+       "$card": "fixture.human.cruiser"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "militaryNow"
+    },
+    {
+     "op": "expect",
+     "path": "$militaryNow",
+     "equals": 3
+    },
+    {
+     "op": "invoke",
+     "method": "resist",
+     "args": [
+      {
+       "$ref": "state.instances.${combatFleet}"
+      },
+      20,
+      "military"
+     ],
+     "as": "resisted"
+    },
+    {
+     "op": "expect",
+     "path": "$resisted",
+     "equals": 17
+    }
+   ]
+  },
+  {
+   "name": "Combat permissions / R1 attacks and leadership; R2 Anna p9, Defensive Tactics p29 > owner:339 restart",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "combat-permissions-five-fixtures#combatPermissionSetup",
+     "args": [
+      "owner:339"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${attachHost}"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${attachHost}:${combatFleet}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "resistance"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${combatFleet}"
+      },
+      {
+       "$card": "fixture.human.cruiser"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "militaryNow"
+    },
+    {
+     "op": "expect",
+     "path": "$militaryNow",
+     "equals": 3
+    },
+    {
+     "op": "invoke",
+     "method": "resist",
+     "args": [
+      {
+       "$ref": "state.instances.${combatFleet}"
+      },
+      20,
+      "military"
+     ],
+     "as": "resisted"
+    },
+    {
+     "op": "expect",
+     "path": "$resisted",
+     "equals": 17
+    }
+   ]
+  },
+  {
+   "name": "Combat permissions / R1 attacks and leadership; R2 Anna p9, Defensive Tactics p29 > owner:1183 native effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "combat-permissions-five-fixtures#combatPermissionSetup",
+     "args": [
+      "owner:1183"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "invoke",
+     "method": "addConflict",
+     "args": [
+      {
+       "origin": "event",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "rewardMargin": null,
+       "resolveFirst": false,
+       "faceDown": false,
+       "cardInstanceId": null,
+       "behaviorId": "fixture.conflict.diplomacy"
+      }
+     ],
+     "as": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${testMageId}:${conflict.id}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${enemyId}:${testMageId}:${conflict.id}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "doom"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       5
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${enemyId}"
+      },
+      "doom"
+     ],
+     "as": "enemyDoom"
+    },
+    {
+     "op": "expect",
+     "path": "$enemyDoom",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${enemyId}.normalDamage",
+     "equals": 10
+    }
+   ]
+  },
+  {
+   "name": "Combat permissions / R1 attacks and leadership; R2 Anna p9, Defensive Tactics p29 > owner:1183 restart",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "combat-permissions-five-fixtures#combatPermissionSetup",
+     "args": [
+      "owner:1183"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "invoke",
+     "method": "addConflict",
+     "args": [
+      {
+       "origin": "event",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "rewardMargin": null,
+       "resolveFirst": false,
+       "faceDown": false,
+       "cardInstanceId": null,
+       "behaviorId": "fixture.conflict.diplomacy"
+      }
+     ],
+     "as": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${testMageId}:${conflict.id}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${enemyId}:${testMageId}:${conflict.id}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "doom"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       5
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${enemyId}"
+      },
+      "doom"
+     ],
+     "as": "enemyDoom"
+    },
+    {
+     "op": "expect",
+     "path": "$enemyDoom",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${enemyId}.normalDamage",
+     "equals": 10
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

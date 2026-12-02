@@ -1,0 +1,4123 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-character-counts.test.ts",
+ "tests": [
+  {
+   "name": "Character count wave (R1 Marks / Neutralization / Mundane; C20 C48) > owner:46 sponsors and executes its complete behavior",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:46",
+     "zone": "hand",
+     "as": "subject"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "sponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.ambassador",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.marks.conspiracy",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks.conspiracy",
+     "value": 1
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:46"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r1"
+    },
+    {
+     "op": "expect",
+     "path": "$r1",
+     "equals": 5
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.normalDamage",
+     "value": 2
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:46"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r2"
+    },
+    {
+     "op": "expect",
+     "path": "$r2",
+     "equals": 5
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:46"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r3"
+    },
+    {
+     "op": "expect",
+     "path": "$r3",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Character count wave (R1 Marks / Neutralization / Mundane; C20 C48) > owner:603 sponsors and executes its complete behavior",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:603",
+     "zone": "hand",
+     "as": "subject"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "sponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:603"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:67",
+     "zone": "innerCircle",
+     "as": "peer"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:603"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r4"
+    },
+    {
+     "op": "expect",
+     "path": "$r4",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.neutralized",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:603"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r5"
+    },
+    {
+     "op": "expect",
+     "path": "$r5",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:603"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r6"
+    },
+    {
+     "op": "expect",
+     "path": "$r6",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Character count wave (R1 Marks / Neutralization / Mundane; C20 C48) > owner:741 sponsors and executes its complete behavior",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:741",
+     "zone": "hand",
+     "as": "subject"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "sponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.normalDamage",
+     "value": 2
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:741"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r7"
+    },
+    {
+     "op": "expect",
+     "path": "$r7",
+     "equals": 3
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.ambassador",
+     "zone": "support",
+     "as": "attacker"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${attacker}.printedDelta.diplomacy",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${attacker}.rotated",
+     "value": false
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${subject}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${attacker}:${subject}:wave-conflict-${cs}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.neutralized",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Character count wave (R1 Marks / Neutralization / Mundane; C20 C48) > owner:748 sponsors and executes its complete behavior",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].psiCorps",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:748",
+     "zone": "hand",
+     "as": "subject"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "sponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.ambassador",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.human.ambassador"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "mundane"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${subject}:${target}:wave-conflict-${cs}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Character count wave (R1 Marks / Neutralization / Mundane; C20 C48) > owner:1720 sponsors and executes its complete behavior",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1720",
+     "zone": "hand",
+     "as": "subject"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "sponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:1720"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "innerCircle",
+     "as": "peer"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:1720"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r8"
+    },
+    {
+     "op": "expect",
+     "path": "$r8",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.neutralized",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:1720"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r9"
+    },
+    {
+     "op": "expect",
+     "path": "$r9",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:1720"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r10"
+    },
+    {
+     "op": "expect",
+     "path": "$r10",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Character count wave (R1 Marks / Neutralization / Mundane; C20 C48) > Agents Durkani & Lyssa count completed pairs of 0 Conspiracy marks",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:46",
+     "zone": "hand",
+     "as": "subject"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "sponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.marks.conspiracy",
+     "value": 0
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:46"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r11"
+    },
+    {
+     "op": "expect",
+     "path": "$r11",
+     "equals": 3
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:46"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r12"
+    },
+    {
+     "op": "expect",
+     "path": "$r12",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Character count wave (R1 Marks / Neutralization / Mundane; C20 C48) > Agents Durkani & Lyssa count completed pairs of 1 Conspiracy marks",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:46",
+     "zone": "hand",
+     "as": "subject"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "sponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.marks.conspiracy",
+     "value": 1
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:46"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r13"
+    },
+    {
+     "op": "expect",
+     "path": "$r13",
+     "equals": 3
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:46"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r14"
+    },
+    {
+     "op": "expect",
+     "path": "$r14",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Character count wave (R1 Marks / Neutralization / Mundane; C20 C48) > Agents Durkani & Lyssa count completed pairs of 2 Conspiracy marks",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:46",
+     "zone": "hand",
+     "as": "subject"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "sponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.marks.conspiracy",
+     "value": 2
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:46"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r15"
+    },
+    {
+     "op": "expect",
+     "path": "$r15",
+     "equals": 4
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:46"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r16"
+    },
+    {
+     "op": "expect",
+     "path": "$r16",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Character count wave (R1 Marks / Neutralization / Mundane; C20 C48) > Agents Durkani & Lyssa count completed pairs of 3 Conspiracy marks",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:46",
+     "zone": "hand",
+     "as": "subject"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "sponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.marks.conspiracy",
+     "value": 3
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:46"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r17"
+    },
+    {
+     "op": "expect",
+     "path": "$r17",
+     "equals": 4
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:46"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r18"
+    },
+    {
+     "op": "expect",
+     "path": "$r18",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Character count wave (R1 Marks / Neutralization / Mundane; C20 C48) > Agents Durkani & Lyssa count completed pairs of 4 Conspiracy marks",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:46",
+     "zone": "hand",
+     "as": "subject"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "sponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.marks.conspiracy",
+     "value": 4
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:46"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r19"
+    },
+    {
+     "op": "expect",
+     "path": "$r19",
+     "equals": 5
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:46"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r20"
+    },
+    {
+     "op": "expect",
+     "path": "$r20",
+     "equals": 5
+    }
+   ]
+  },
+  {
+   "name": "Character count wave (R1 Marks / Neutralization / Mundane; C20 C48) > Agents Durkani & Lyssa count completed pairs of 5 Conspiracy marks",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:46",
+     "zone": "hand",
+     "as": "subject"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "sponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.marks.conspiracy",
+     "value": 5
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:46"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r21"
+    },
+    {
+     "op": "expect",
+     "path": "$r21",
+     "equals": 5
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:46"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r22"
+    },
+    {
+     "op": "expect",
+     "path": "$r22",
+     "equals": 5
+    }
+   ]
+  },
+  {
+   "name": "Character count wave (R1 Marks / Neutralization / Mundane; C20 C48) > Agents Durkani & Lyssa count completed pairs of 6 Conspiracy marks",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:46",
+     "zone": "hand",
+     "as": "subject"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "sponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.marks.conspiracy",
+     "value": 6
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:46"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r23"
+    },
+    {
+     "op": "expect",
+     "path": "$r23",
+     "equals": 6
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:46"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r24"
+    },
+    {
+     "op": "expect",
+     "path": "$r24",
+     "equals": 6
+    }
+   ]
+  },
+  {
+   "name": "Character count wave (R1 Marks / Neutralization / Mundane; C20 C48) > Agents ignore Conspiracy marks on cards in hand",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:46",
+     "zone": "hand",
+     "as": "subject"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "sponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.marks.conspiracy",
+     "value": 8
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:46"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r25"
+    },
+    {
+     "op": "expect",
+     "path": "$r25",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Character count wave (R1 Marks / Neutralization / Mundane; C20 C48) > Agents ignore Conspiracy marks on cards in deck",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:46",
+     "zone": "hand",
+     "as": "subject"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "sponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "deck",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.marks.conspiracy",
+     "value": 8
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:46"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r26"
+    },
+    {
+     "op": "expect",
+     "path": "$r26",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Character count wave (R1 Marks / Neutralization / Mundane; C20 C48) > Agents ignore Conspiracy marks on cards in discard",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:46",
+     "zone": "hand",
+     "as": "subject"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "sponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "discard",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.marks.conspiracy",
+     "value": 8
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:46"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r27"
+    },
+    {
+     "op": "expect",
+     "path": "$r27",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Character count wave (R1 Marks / Neutralization / Mundane; C20 C48) > Agents ignore Conspiracy marks on cards in removed",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:46",
+     "zone": "hand",
+     "as": "subject"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "sponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "removed",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.marks.conspiracy",
+     "value": 8
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:46"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r28"
+    },
+    {
+     "op": "expect",
+     "path": "$r28",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Character count wave (R1 Marks / Neutralization / Mundane; C20 C48) > Agents ignore Conspiracy marks on cards in outside",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:46",
+     "zone": "hand",
+     "as": "subject"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "sponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "outside",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.marks.conspiracy",
+     "value": 8
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:46"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r29"
+    },
+    {
+     "op": "expect",
+     "path": "$r29",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Character count wave (R1 Marks / Neutralization / Mundane; C20 C48) > Agents ignore Conspiracy marks on cards in crusade",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:46",
+     "zone": "hand",
+     "as": "subject"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "sponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "crusade",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.marks.conspiracy",
+     "value": 8
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:46"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r30"
+    },
+    {
+     "op": "expect",
+     "path": "$r30",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Character count wave (R1 Marks / Neutralization / Mundane; C20 C48) > Agents count a printed mark once and do not create Psi",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:46",
+     "zone": "hand",
+     "as": "subject"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "sponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:34",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks.conspiracy",
+     "value": 1
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:46"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r31"
+    },
+    {
+     "op": "expect",
+     "path": "$r31",
+     "equals": 4
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:46"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r32"
+    },
+    {
+     "op": "expect",
+     "path": "$r32",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Character count wave (R1 Marks / Neutralization / Mundane; C20 C48) > Agents' dynamic bonus and damage immunity both stop when blanked",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:46",
+     "zone": "hand",
+     "as": "subject"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "sponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks.conspiracy",
+     "value": 4
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.normalDamage",
+     "value": 1
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:46"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r33"
+    },
+    {
+     "op": "expect",
+     "path": "$r33",
+     "equals": 5
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:46"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r34"
+    },
+    {
+     "op": "expect",
+     "path": "$r34",
+     "equals": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:46"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r35"
+    },
+    {
+     "op": "expect",
+     "path": "$r35",
+     "equals": 5
+    }
+   ]
+  },
+  {
+   "name": "Character count wave (R1 Marks / Neutralization / Mundane; C20 C48) > a disappearing global-mark bonus rechecks the damaged Agents' neutralization threshold",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:46",
+     "zone": "hand",
+     "as": "subject"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "sponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.marks.conspiracy",
+     "value": 4
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.normalDamage",
+     "value": 4
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:46"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r36"
+    },
+    {
+     "op": "expect",
+     "path": "$r36",
+     "equals": 5
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:46"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r37"
+    },
+    {
+     "op": "expect",
+     "path": "$r37",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Character count wave (R1 Marks / Neutralization / Mundane; C20 C48) > Servitor counts only your Inner Circle's effective Grey Council Members",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:603",
+     "zone": "hand",
+     "as": "subject"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "sponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:67",
+     "zone": "innerCircle",
+     "as": "own"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:67",
+     "zone": "support"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:67",
+     "zone": "innerCircle"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "innerCircle"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:603"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r38"
+    },
+    {
+     "op": "expect",
+     "path": "$r38",
+     "equals": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${own}.neutralized",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:603"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r39"
+    },
+    {
+     "op": "expect",
+     "path": "$r39",
+     "equals": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${own}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:603"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r40"
+    },
+    {
+     "op": "expect",
+     "path": "$r40",
+     "equals": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${own}.suppressed",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${own}.suppressedBoldTraits",
+     "value": [
+      "Grey Council Member. Warrior Caste."
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:603"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r41"
+    },
+    {
+     "op": "expect",
+     "path": "$r41",
+     "equals": 1
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${own}.suppressedBoldTraits",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${own}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:603"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r42"
+    },
+    {
+     "op": "expect",
+     "path": "$r42",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Character count wave (R1 Marks / Neutralization / Mundane; C20 C48) > Servitor's ability is reduced by normal damage unlike Agents and Julie",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:603",
+     "zone": "hand",
+     "as": "subject"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "sponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:67",
+     "zone": "innerCircle"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.normalDamage",
+     "value": 1
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:603"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r43"
+    },
+    {
+     "op": "expect",
+     "path": "$r43",
+     "equals": 1
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:603"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r44"
+    },
+    {
+     "op": "expect",
+     "path": "$r44",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Character count wave (R1 Marks / Neutralization / Mundane; C20 C48) > Zack counts himself only after promotion and tracks control and demotion",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1720",
+     "zone": "hand",
+     "as": "subject"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "sponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:1720"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r45"
+    },
+    {
+     "op": "expect",
+     "path": "$r45",
+     "equals": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "promote:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:1720"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r46"
+    },
+    {
+     "op": "expect",
+     "path": "$r46",
+     "equals": 3
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "innerCircle",
+     "as": "peer"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:1720"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r47"
+    },
+    {
+     "op": "expect",
+     "path": "$r47",
+     "equals": 4
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.neutralized",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:1720"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r48"
+    },
+    {
+     "op": "expect",
+     "path": "$r48",
+     "equals": 4
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.zone",
+     "value": "support"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:1720"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r49"
+    },
+    {
+     "op": "expect",
+     "path": "$r49",
+     "equals": 3
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:1720"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r50"
+    },
+    {
+     "op": "expect",
+     "path": "$r50",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Character count wave (R1 Marks / Neutralization / Mundane; C20 C48) > Zack does not count non-Humans or supporting Humans",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1720",
+     "zone": "hand",
+     "as": "subject"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "sponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.narn.diplomat",
+     "zone": "innerCircle"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "support"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:1720"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r51"
+    },
+    {
+     "op": "expect",
+     "path": "$r51",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Character count wave (R1 Marks / Neutralization / Mundane; C20 C48) > Julie retains all nonzero abilities until ordinary neutralization",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:741",
+     "zone": "hand",
+     "as": "subject"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "sponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.normalDamage",
+     "value": 2
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:741"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r52"
+    },
+    {
+     "op": "expect",
+     "path": "$r52",
+     "equals": 3
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:741"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r53"
+    },
+    {
+     "op": "expect",
+     "path": "$r53",
+     "equals": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.event.direct-damage",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:741"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r54"
+    },
+    {
+     "op": "expect",
+     "path": "$r54",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Character count wave (R1 Marks / Neutralization / Mundane; C20 C48) > a blanked Julie takes ordinary ability reduction",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:741",
+     "zone": "hand",
+     "as": "subject"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "sponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.normalDamage",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:741"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r55"
+    },
+    {
+     "op": "expect",
+     "path": "$r55",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Character count wave (R1 Marks / Neutralization / Mundane; C20 C48) > Kelsey attacks according to target case mundane",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].psiCorps",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:748",
+     "zone": "hand",
+     "as": "subject"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "sponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.ambassador",
+     "zone": "innerCircle",
+     "as": "target"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${subject}:${target}:wave-conflict-${cs}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Character count wave (R1 Marks / Neutralization / Mundane; C20 C48) > Kelsey attacks according to target case teep",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].psiCorps",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:748",
+     "zone": "hand",
+     "as": "subject"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "sponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:946",
+     "zone": "innerCircle",
+     "as": "target"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${subject}:${target}:wave-conflict-${cs}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Character count wave (R1 Marks / Neutralization / Mundane; C20 C48) > Kelsey attacks according to target case damaged-teep",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].psiCorps",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:748",
+     "zone": "hand",
+     "as": "subject"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "sponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:946",
+     "zone": "innerCircle",
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.leadership",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 7
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "owner:946"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "psiRead"
+    },
+    {
+     "op": "expect",
+     "path": "$psiRead",
+     "equals": 0
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${subject}:${target}:wave-conflict-${cs}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Character count wave (R1 Marks / Neutralization / Mundane; C20 C48) > Kelsey attacks according to target case non-human",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].psiCorps",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:748",
+     "zone": "hand",
+     "as": "subject"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "sponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.ambassador",
+     "zone": "innerCircle",
+     "as": "target"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${subject}:${target}:wave-conflict-${cs}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Character count wave (R1 Marks / Neutralization / Mundane; C20 C48) > Kelsey attacks according to target case blanked-kelsey",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].psiCorps",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:748",
+     "zone": "hand",
+     "as": "subject"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "sponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.ambassador",
+     "zone": "innerCircle",
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${subject}:${target}:wave-conflict-${cs}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Character count wave (R1 Marks / Neutralization / Mundane; C20 C48) > count modifiers survive snapshot restore and recompute after a source leaves",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:603",
+     "zone": "hand",
+     "as": "subject"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "sponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:67",
+     "zone": "innerCircle",
+     "as": "peer"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "snap"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:603"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r56"
+    },
+    {
+     "op": "expect",
+     "path": "$r56",
+     "equals": 2
+    },
+    {
+     "op": "invoke",
+     "method": "restore",
+     "args": [
+      "${snap}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:603"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r57"
+    },
+    {
+     "op": "expect",
+     "path": "$r57",
+     "equals": 1
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

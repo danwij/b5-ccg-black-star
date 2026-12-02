@@ -1,0 +1,331 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/conflict-strength-preview.test.ts",
+  "tests": [
+    {
+      "name": "public current conflict strength > updates committed strength without changing stored results or awarding rewards",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.diplomacy",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[initiatorSeat=seat-human].id",
+          "as": "conflictId"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "supporter"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[0].currentStrength.support",
+          "equals": 0
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "support:${supporter}:${conflictId}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.conflicts[0].currentStrength",
+          "as": "current"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[0].currentStrength.support",
+          "greaterThan": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[0].currentStrength.opposition",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflictId}].support",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflictId}].won",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[0].currentStrength",
+          "equals": "${current}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "now"
+        },
+        {
+          "op": "expect",
+          "path": "$now",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${supporter}.neutralized",
+          "value": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[0].currentStrength.support",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "public current conflict strength > does not let opponent hand identities or deck order change the estimate",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.diplomacy",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.conflicts[0].currentStrength",
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id",
+          "as": "narnHand"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnHand[0]}.definitionId",
+          "value": "fixture.event.power"
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder.seat-narn.$reversed",
+          "as": "rev"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${rev}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[0].currentStrength",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "public current conflict strength > withholds unsupported or concealed estimates rather than exposing hidden effects",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.diplomacy",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[initiatorSeat=seat-human].id",
+          "as": "conflictId"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflictId}].faceDown",
+          "value": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[0].currentStrength",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflictId}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflictId}].multiSide",
+          "value": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[0].currentStrength",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflictId}].multiSide",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id",
+          "as": "narnHand"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnHand[0]}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnHand[0]}.faceDown",
+          "value": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[0].currentStrength",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnHand[0]}.definitionId",
+          "value": "fixture.event.power"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[0].currentStrength",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "public current conflict strength > keeps resolution-only doubling distinct from current-phase strength",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.diplomacy",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[initiatorSeat=seat-human].id",
+          "as": "conflictId"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "supporter"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "support:${supporter}:${conflictId}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${supporter}.resolutionDouble",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.conflicts[0].currentStrength.support",
+          "as": "current"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[0].currentStrength.support",
+          "equals": {
+            "$mul": [2, "${current}"]
+          }
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[0].currentStrength.support",
+          "equals": "${current}"
+        }
+      ]
+    },
+    {
+      "name": "public current conflict strength > the policy stops at the current margin even when stored totals remain zero",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.diplomacy",
+              "declareHuman": true
+            }
+          ]
+        },
+        { "op": "bind", "path": "view.seat-human", "as": "obs" },
+        {
+          "op": "set",
+          "path": "$obs.conflicts[0].currentStrength",
+          "value": { "basis": "current-phase", "support": 5, "opposition": 0, "requiredMargin": 1 }
+        },
+        {
+          "op": "bind",
+          "path": "$obs.pending.decision.options[id^=support:]",
+          "as": "support"
+        },
+        {
+          "op": "set",
+          "path": "$obs.pending.decision.options",
+          "value": [ "${support}", { "id": "pass", "label": "Pass" } ]
+        },
+        { "op": "agent", "create": "policy", "kind": "heuristic" },
+        { "op": "agent", "decide": "policy", "observation": "$obs", "as": "first" },
+        { "op": "expect", "path": "$first.command.args.optionIds", "equals": [ "pass" ] },
+        { "op": "set", "path": "$obs.conflicts[0].currentStrength.bonusMargin", "value": 6 },
+        { "op": "agent", "decide": "policy", "observation": "$obs", "as": "second" },
+        { "op": "expect", "path": "$second.command.args.optionIds", "equals": [ "${support.id}" ] },
+        { "op": "set", "path": "$obs.conflicts[0].currentStrength", "value": { "$undefined": true } },
+        { "op": "agent", "decide": "policy", "observation": "$obs", "as": "third" },
+        { "op": "expect", "path": "$third.command.args.optionIds", "equals": [ "pass" ] }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

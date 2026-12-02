@@ -1,0 +1,938 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-zathras-family-matrix-regressions.test.ts",
+ "tests": [
+  {
+   "name": "Cloud of Doom and Deeron preserve the printed low-ability threshold",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "turn-event-fixtures#turnEventSetup",
+     "args": [
+      "owner:238"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:238.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.cloud-of-doom"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${attacker}.marks.doom",
+     "value": 2
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${attacker}:${target}:wave-conflict-${cs}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.normalDamage",
+     "equals": 8
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 4
+    },
+    {
+     "op": "base",
+     "fixture": "turn-event-fixtures#turnEventSetup",
+     "args": [
+      "owner:238"
+     ],
+     "as": "peer"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:332",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "peerCard"
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${peerCard}"
+      },
+      "support",
+      "seat-narn",
+      "putIntoPlay"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peerCard}.marks.doom",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${peerCard}"
+      },
+      "doom"
+     ],
+     "as": "doom"
+    },
+    {
+     "op": "invoke",
+     "method": "neutralizationThreshold",
+     "args": [
+      {
+       "$ref": "state.instances.${peerCard}"
+      }
+     ],
+     "as": "threshold"
+    },
+    {
+     "op": "invoke",
+     "method": "markRotated",
+     "args": [
+      {
+       "$ref": "state.instances.${peerCard}"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peerCard}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peerCard}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peerCard}.severeDamage",
+     "equals": {
+      "$max": [
+       0,
+       {
+        "$add": [
+         "${doom}",
+         {
+          "$mul": [
+           "${threshold}",
+           -1
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Misdirected Force and Deeron preserve actual marks",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:924",
+      {
+       "$card": "owner:332"
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "destiny"
+     ],
+     "as": "m_destiny"
+    },
+    {
+     "op": "expect",
+     "path": "$m_destiny",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "doom"
+     ],
+     "as": "m_doom"
+    },
+    {
+     "op": "expect",
+     "path": "$m_doom",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "conspiracy"
+     ],
+     "as": "m_conspiracy"
+    },
+    {
+     "op": "expect",
+     "path": "$m_conspiracy",
+     "equals": 2
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "strife"
+     ],
+     "as": "m_strife"
+    },
+    {
+     "op": "expect",
+     "path": "$m_strife",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "shadow"
+     ],
+     "as": "m_shadow"
+    },
+    {
+     "op": "expect",
+     "path": "$m_shadow",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "vorlon"
+     ],
+     "as": "m_vorlon"
+    },
+    {
+     "op": "expect",
+     "path": "$m_vorlon",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Join the Corps retains Deeron's actual race and Psi eligibility",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "corps-combat-fixtures#corpsSetup",
+     "args": [
+      "owner:736"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "invoke",
+     "method": "race",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "race1"
+    },
+    {
+     "op": "expect",
+     "path": "$race1",
+     "equals": "Human"
+    },
+    {
+     "op": "invoke",
+     "method": "instancePsiCorps",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "psi1"
+    },
+    {
+     "op": "expect",
+     "path": "$psi1",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "race",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "race2"
+    },
+    {
+     "op": "expect",
+     "path": "$race2",
+     "equals": "Neutral"
+    },
+    {
+     "op": "invoke",
+     "method": "instancePsiCorps",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "psi2"
+    },
+    {
+     "op": "expect",
+     "path": "$psi2",
+     "equals": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:332",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementAttachmentLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.instances.${peer}"
+      }
+     ],
+     "as": "legal1"
+    },
+    {
+     "op": "expect",
+     "path": "$legal1",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Walkabout and Deeron retain exactly two turns",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1650",
+      {
+       "$card": "owner:332"
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "catalog.owner:1650.name",
+     "as": "subjName"
+    },
+    {
+     "op": "serial",
+     "as": "cp"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${cp}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${subjName}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "doom"
+     ],
+     "as": "doom"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "walkaboutRestriction",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "w1"
+    },
+    {
+     "op": "expect",
+     "path": "$w1",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "walkaboutRestriction",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      true
+     ],
+     "as": "w2"
+    },
+    {
+     "op": "expect",
+     "path": "$w2",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "walkaboutRestriction",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "w3"
+    },
+    {
+     "op": "expect",
+     "path": "$w3",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "walkaboutRestriction",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      true
+     ],
+     "as": "w4"
+    },
+    {
+     "op": "expect",
+     "path": "$w4",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       {
+        "$add": [
+         "${turn}",
+         2
+        ]
+       },
+       "${doom}"
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "walkaboutRestriction",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "w5"
+    },
+    {
+     "op": "expect",
+     "path": "$w5",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       {
+        "$add": [
+         "${turn}",
+         3
+        ]
+       },
+       "${doom}"
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "walkaboutRestriction",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "w6"
+    },
+    {
+     "op": "expect",
+     "path": "$w6",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Join the Corps checks the match's current definition rather than a caller's modified probe copy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "corps-combat-fixtures#corpsSetup",
+     "args": [
+      "owner:736"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "invoke",
+     "method": "race",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "race1"
+    },
+    {
+     "op": "expect",
+     "path": "$race1",
+     "equals": "Human"
+    },
+    {
+     "op": "invoke",
+     "method": "instancePsiCorps",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "psi1"
+    },
+    {
+     "op": "expect",
+     "path": "$psi1",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "race",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "race2"
+    },
+    {
+     "op": "expect",
+     "path": "$race2",
+     "equals": "Neutral"
+    },
+    {
+     "op": "invoke",
+     "method": "instancePsiCorps",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "psi2"
+    },
+    {
+     "op": "expect",
+     "path": "$psi2",
+     "equals": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.diplomat",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementAttachmentLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.instances.${peer}"
+      }
+     ],
+     "as": "legal1"
+    },
+    {
+     "op": "expect",
+     "path": "$legal1",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Join the Corps honors Underground Leader's explicit printed prohibition",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "corps-combat-fixtures#corpsSetup",
+     "args": [
+      "owner:736"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1582.printedText",
+     "matches": "^This character cannot become a Psi Corps character"
+    },
+    {
+     "op": "invoke",
+     "method": "race",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "race1"
+    },
+    {
+     "op": "expect",
+     "path": "$race1",
+     "equals": "Human"
+    },
+    {
+     "op": "invoke",
+     "method": "instancePsiCorps",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "psi1"
+    },
+    {
+     "op": "expect",
+     "path": "$psi1",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "race",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "race2"
+    },
+    {
+     "op": "expect",
+     "path": "$race2",
+     "equals": "Neutral"
+    },
+    {
+     "op": "invoke",
+     "method": "instancePsiCorps",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "psi2"
+    },
+    {
+     "op": "expect",
+     "path": "$psi2",
+     "equals": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1582",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementAttachmentLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.instances.${peer}"
+      }
+     ],
+     "as": "legal1"
+    },
+    {
+     "op": "expect",
+     "path": "$legal1",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Blanking Underground Leader suspends that text prohibition without removing printed Psi",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "corps-combat-fixtures#corpsSetup",
+     "args": [
+      "owner:736"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1582",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementAttachmentLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.instances.${peer}"
+      }
+     ],
+     "as": "legal1"
+    },
+    {
+     "op": "expect",
+     "path": "$legal1",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementAttachmentLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.instances.${peer}"
+      }
+     ],
+     "as": "legal2"
+    },
+    {
+     "op": "expect",
+     "path": "$legal2",
+     "equals": true
+    }
+   ]
+  }
+ ]
+}

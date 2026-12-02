@@ -1,0 +1,4845 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-racial-attacks.test.ts",
+  "tests": [
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:217: full legal entry and direct attack",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:217"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "equals": []
+        },
+        {
+          "op": "bind",
+          "as": "printed",
+          "path": "catalog.owner:217.printedAbilities.intrigue"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": "${printed}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:217: real action menu offers the correct direct target",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:217"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts.$map:id",
+          "contains": "attack:${attacker}:${target}:outside"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:217: rotated attacker is rejected atomically",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:217"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:217: neutralized target is not attackable",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:217"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:217: an own-faction target remains prohibited",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:217"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:217: source leaving play removes its action opportunity",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:217"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${attacker}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:217: target departure invalidates the action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:217"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:217: generic attack and target protections remain authoritative",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:217"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "attGen",
+          "path": "state.instances.${attacker}.entryGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.combatRestrictions",
+          "value": [
+            {
+              "id": "ban",
+              "kind": "no-attack",
+              "generation": "${attGen}",
+              "untilTurn": "${turn}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.combatRestrictions",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.cannotBeAttackedUntilEot",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before2"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after2"
+        },
+        {
+          "op": "expect",
+          "path": "$after2",
+          "equals": "${before2}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:217: snapshot before attack reproduces state and every recipient view",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:217"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "state.initiative.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:outside",
+          "commandId": "saved-racial-attack"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snap1"
+        },
+        {
+          "op": "bind",
+          "as": "h1",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "n1",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "sp1",
+          "path": "view.spectator"
+        },
+        {
+          "op": "bind",
+          "as": "run1",
+          "value": {
+            "state": "${snap1}",
+            "human": "${h1}",
+            "narn": "${n1}",
+            "spectator": "${sp1}"
+          }
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:outside",
+          "commandId": "saved-racial-attack"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snap2"
+        },
+        {
+          "op": "bind",
+          "as": "h2",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "n2",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "sp2",
+          "path": "view.spectator"
+        },
+        {
+          "op": "bind",
+          "as": "run2",
+          "value": {
+            "state": "${snap2}",
+            "human": "${h2}",
+            "narn": "${n2}",
+            "spectator": "${sp2}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$run2",
+          "equals": "${run1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:217: no conflict, participant or aftermath history is fabricated",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:217"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "n",
+          "path": "state.participationHistory.length",
+          "default": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.participationHistory",
+          "default": [],
+          "length": "${n}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:662: full legal entry and direct attack",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:662"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "equals": []
+        },
+        {
+          "op": "bind",
+          "as": "printed",
+          "path": "catalog.owner:662.printedAbilities.diplomacy"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": "${printed}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:662: real action menu offers the correct direct target",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:662"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts.$map:id",
+          "contains": "attack:${attacker}:${target}:outside"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:662: rotated attacker is rejected atomically",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:662"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:662: neutralized target is not attackable",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:662"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:662: an own-faction target remains prohibited",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:662"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:662: source leaving play removes its action opportunity",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:662"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${attacker}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:662: target departure invalidates the action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:662"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:662: generic attack and target protections remain authoritative",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:662"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "attGen",
+          "path": "state.instances.${attacker}.entryGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.combatRestrictions",
+          "value": [
+            {
+              "id": "ban",
+              "kind": "no-attack",
+              "generation": "${attGen}",
+              "untilTurn": "${turn}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.combatRestrictions",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.cannotBeAttackedUntilEot",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before2"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after2"
+        },
+        {
+          "op": "expect",
+          "path": "$after2",
+          "equals": "${before2}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:662: snapshot before attack reproduces state and every recipient view",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:662"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "state.initiative.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:outside",
+          "commandId": "saved-racial-attack"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snap1"
+        },
+        {
+          "op": "bind",
+          "as": "h1",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "n1",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "sp1",
+          "path": "view.spectator"
+        },
+        {
+          "op": "bind",
+          "as": "run1",
+          "value": {
+            "state": "${snap1}",
+            "human": "${h1}",
+            "narn": "${n1}",
+            "spectator": "${sp1}"
+          }
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:outside",
+          "commandId": "saved-racial-attack"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snap2"
+        },
+        {
+          "op": "bind",
+          "as": "h2",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "n2",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "sp2",
+          "path": "view.spectator"
+        },
+        {
+          "op": "bind",
+          "as": "run2",
+          "value": {
+            "state": "${snap2}",
+            "human": "${h2}",
+            "narn": "${n2}",
+            "spectator": "${sp2}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$run2",
+          "equals": "${run1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:662: no conflict, participant or aftermath history is fabricated",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:662"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "n",
+          "path": "state.participationHistory.length",
+          "default": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.participationHistory",
+          "default": [],
+          "length": "${n}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:910: full legal entry and direct attack",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:910"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "equals": []
+        },
+        {
+          "op": "bind",
+          "as": "printed",
+          "path": "catalog.owner:910.printedAbilities.diplomacy"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": "${printed}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:910: real action menu offers the correct direct target",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:910"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts.$map:id",
+          "contains": "attack:${attacker}:${target}:outside"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:910: rotated attacker is rejected atomically",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:910"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:910: neutralized target is not attackable",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:910"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:910: an own-faction target remains prohibited",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:910"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:910: source leaving play removes its action opportunity",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:910"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${attacker}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:910: target departure invalidates the action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:910"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:910: generic attack and target protections remain authoritative",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:910"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "attGen",
+          "path": "state.instances.${attacker}.entryGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.combatRestrictions",
+          "value": [
+            {
+              "id": "ban",
+              "kind": "no-attack",
+              "generation": "${attGen}",
+              "untilTurn": "${turn}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.combatRestrictions",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.cannotBeAttackedUntilEot",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before2"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after2"
+        },
+        {
+          "op": "expect",
+          "path": "$after2",
+          "equals": "${before2}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:910: snapshot before attack reproduces state and every recipient view",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:910"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "state.initiative.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:outside",
+          "commandId": "saved-racial-attack"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snap1"
+        },
+        {
+          "op": "bind",
+          "as": "h1",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "n1",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "sp1",
+          "path": "view.spectator"
+        },
+        {
+          "op": "bind",
+          "as": "run1",
+          "value": {
+            "state": "${snap1}",
+            "human": "${h1}",
+            "narn": "${n1}",
+            "spectator": "${sp1}"
+          }
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:outside",
+          "commandId": "saved-racial-attack"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snap2"
+        },
+        {
+          "op": "bind",
+          "as": "h2",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "n2",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "sp2",
+          "path": "view.spectator"
+        },
+        {
+          "op": "bind",
+          "as": "run2",
+          "value": {
+            "state": "${snap2}",
+            "human": "${h2}",
+            "narn": "${n2}",
+            "spectator": "${sp2}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$run2",
+          "equals": "${run1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:910: no conflict, participant or aftermath history is fabricated",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:910"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "n",
+          "path": "state.participationHistory.length",
+          "default": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.participationHistory",
+          "default": [],
+          "length": "${n}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:972: full legal entry and direct attack",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:972"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "equals": []
+        },
+        {
+          "op": "bind",
+          "as": "printed",
+          "path": "catalog.owner:972.printedAbilities.leadership"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": "${printed}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:972: real action menu offers the correct direct target",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:972"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts.$map:id",
+          "contains": "attack:${attacker}:${target}:outside"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:972: rotated attacker is rejected atomically",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:972"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:972: neutralized target is not attackable",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:972"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:972: an own-faction target remains prohibited",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:972"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:972: source leaving play removes its action opportunity",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:972"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${attacker}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:972: target departure invalidates the action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:972"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:972: generic attack and target protections remain authoritative",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:972"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "attGen",
+          "path": "state.instances.${attacker}.entryGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.combatRestrictions",
+          "value": [
+            {
+              "id": "ban",
+              "kind": "no-attack",
+              "generation": "${attGen}",
+              "untilTurn": "${turn}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.combatRestrictions",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.cannotBeAttackedUntilEot",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before2"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after2"
+        },
+        {
+          "op": "expect",
+          "path": "$after2",
+          "equals": "${before2}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:972: snapshot before attack reproduces state and every recipient view",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:972"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "state.initiative.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:outside",
+          "commandId": "saved-racial-attack"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snap1"
+        },
+        {
+          "op": "bind",
+          "as": "h1",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "n1",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "sp1",
+          "path": "view.spectator"
+        },
+        {
+          "op": "bind",
+          "as": "run1",
+          "value": {
+            "state": "${snap1}",
+            "human": "${h1}",
+            "narn": "${n1}",
+            "spectator": "${sp1}"
+          }
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:outside",
+          "commandId": "saved-racial-attack"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snap2"
+        },
+        {
+          "op": "bind",
+          "as": "h2",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "n2",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "sp2",
+          "path": "view.spectator"
+        },
+        {
+          "op": "bind",
+          "as": "run2",
+          "value": {
+            "state": "${snap2}",
+            "human": "${h2}",
+            "narn": "${n2}",
+            "spectator": "${sp2}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$run2",
+          "equals": "${run1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:972: no conflict, participant or aftermath history is fabricated",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:972"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "n",
+          "path": "state.participationHistory.length",
+          "default": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.participationHistory",
+          "default": [],
+          "length": "${n}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:1039: full legal entry and direct attack",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:1039"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 6
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:1039: real action menu offers the correct direct target",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:1039"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts.$map:id",
+          "contains": "attack:${attacker}:${target}:outside"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:1039: rotated attacker is rejected atomically",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:1039"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:1039: neutralized target is not attackable",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:1039"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:1039: an own-faction target remains prohibited",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:1039"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:1039: source leaving play removes its action opportunity",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:1039"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${attacker}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:1039: target departure invalidates the action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:1039"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:1039: generic attack and target protections remain authoritative",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:1039"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "attGen",
+          "path": "state.instances.${attacker}.entryGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.combatRestrictions",
+          "value": [
+            {
+              "id": "ban",
+              "kind": "no-attack",
+              "generation": "${attGen}",
+              "untilTurn": "${turn}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.combatRestrictions",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.cannotBeAttackedUntilEot",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before2"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after2"
+        },
+        {
+          "op": "expect",
+          "path": "$after2",
+          "equals": "${before2}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:1039: snapshot before attack reproduces state and every recipient view",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:1039"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "state.initiative.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:outside",
+          "commandId": "saved-racial-attack"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snap1"
+        },
+        {
+          "op": "bind",
+          "as": "h1",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "n1",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "sp1",
+          "path": "view.spectator"
+        },
+        {
+          "op": "bind",
+          "as": "run1",
+          "value": {
+            "state": "${snap1}",
+            "human": "${h1}",
+            "narn": "${n1}",
+            "spectator": "${sp1}"
+          }
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:outside",
+          "commandId": "saved-racial-attack"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snap2"
+        },
+        {
+          "op": "bind",
+          "as": "h2",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "n2",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "sp2",
+          "path": "view.spectator"
+        },
+        {
+          "op": "bind",
+          "as": "run2",
+          "value": {
+            "state": "${snap2}",
+            "human": "${h2}",
+            "narn": "${n2}",
+            "spectator": "${sp2}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$run2",
+          "equals": "${run1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:1039: no conflict, participant or aftermath history is fabricated",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:1039"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "n",
+          "path": "state.participationHistory.length",
+          "default": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.participationHistory",
+          "default": [],
+          "length": "${n}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:217: only one matching faction cannot sponsor another copy",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:217"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:217",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${other}].race",
+          "value": "Non-Aligned"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${copy}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${copy}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:217: sponsorship does not require factions to remain after entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:217"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${other}].race",
+          "value": "Non-Aligned"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:217: target must have positive current Intrigue",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:217"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.intrigue",
+          "value": -20
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:217: a later ability bonus can satisfy the target requirement",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:217"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.intrigue",
+          "value": -20
+        },
+        {
+          "op": "push",
+          "path": "state.instances.${target}.continuous",
+          "value": {
+            "sourceId": "${target}",
+            "ability": "intrigue",
+            "amount": 1,
+            "until": "permanent",
+            "createsPsi": false
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.neutralized",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:217: wrong-race target is rejected",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:217"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "tdef",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${tdef}",
+          "set": {
+            "printedRace": "Neutral"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:217: the specified ability, not target's highest ability, controls return damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:217"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.intrigue",
+          "value": -19
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.psi",
+          "value": 30
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:217: blanking removes the printed attack permission",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:217"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:217: an in-play copy does not enforce Limited uniqueness",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:217"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:217",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${copy}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${copy}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:662: only one matching faction cannot sponsor another copy",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:662"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:662",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${other}].race",
+          "value": "Non-Aligned"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${copy}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${copy}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:662: sponsorship does not require factions to remain after entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:662"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${other}].race",
+          "value": "Non-Aligned"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:662: target must have positive current Diplomacy",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:662"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.diplomacy",
+          "value": -20
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:662: a later ability bonus can satisfy the target requirement",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:662"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.diplomacy",
+          "value": -20
+        },
+        {
+          "op": "push",
+          "path": "state.instances.${target}.continuous",
+          "value": {
+            "sourceId": "${target}",
+            "ability": "diplomacy",
+            "amount": 1,
+            "until": "permanent",
+            "createsPsi": false
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.neutralized",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:662: wrong-race target is rejected",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:662"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "tdef",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${tdef}",
+          "set": {
+            "printedRace": "Neutral"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:662: the specified ability, not target's highest ability, controls return damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:662"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.diplomacy",
+          "value": -19
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.psi",
+          "value": 30
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:662: blanking removes the printed attack permission",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:662"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:662: an in-play copy does not enforce Limited uniqueness",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:662"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:662",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${copy}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${copy}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:910: only one matching faction cannot sponsor another copy",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:910"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:910",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${other}].race",
+          "value": "Non-Aligned"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${copy}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${copy}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:910: sponsorship does not require factions to remain after entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:910"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${other}].race",
+          "value": "Non-Aligned"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:910: target must have positive current Diplomacy",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:910"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.diplomacy",
+          "value": -20
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:910: a later ability bonus can satisfy the target requirement",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:910"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.diplomacy",
+          "value": -20
+        },
+        {
+          "op": "push",
+          "path": "state.instances.${target}.continuous",
+          "value": {
+            "sourceId": "${target}",
+            "ability": "diplomacy",
+            "amount": 1,
+            "until": "permanent",
+            "createsPsi": false
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.neutralized",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:910: wrong-race target is rejected",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:910"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "tdef",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${tdef}",
+          "set": {
+            "printedRace": "Neutral"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:910: the specified ability, not target's highest ability, controls return damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:910"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.diplomacy",
+          "value": -19
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.psi",
+          "value": 30
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:910: blanking removes the printed attack permission",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:910"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:910: an in-play copy does not enforce Limited uniqueness",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:910"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:910",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${copy}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${copy}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:972: only one matching faction cannot sponsor another copy",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:972"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:972",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${other}].race",
+          "value": "Non-Aligned"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${copy}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${copy}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:972: sponsorship does not require factions to remain after entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:972"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${other}].race",
+          "value": "Non-Aligned"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:972: target must have positive current Leadership",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:972"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.leadership",
+          "value": -20
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:972: a later ability bonus can satisfy the target requirement",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:972"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.leadership",
+          "value": -20
+        },
+        {
+          "op": "push",
+          "path": "state.instances.${target}.continuous",
+          "value": {
+            "sourceId": "${target}",
+            "ability": "leadership",
+            "amount": 1,
+            "until": "permanent",
+            "createsPsi": false
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.neutralized",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:972: wrong-race target is rejected",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:972"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "tdef",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${tdef}",
+          "set": {
+            "printedRace": "Neutral"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:972: the specified ability, not target's highest ability, controls return damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:972"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.leadership",
+          "value": -19
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.psi",
+          "value": 30
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:972: blanking removes the printed attack permission",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:972"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > owner:972: an in-play copy does not enforce Limited uniqueness",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:972"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:972",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${copy}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${copy}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > Sponsorship gates reuse the existing as-two-factions permission, without enabling the blocked Home Faction agendas / R2 1999-12-04",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:662"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1012.name",
+          "equals": "Non-Aligned Fanatic"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:814",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1012",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${copy}"
+            }
+          ],
+          "as": "can1"
+        },
+        {
+          "op": "expect",
+          "path": "$can1",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${copy}"
+            }
+          ],
+          "as": "can2"
+        },
+        {
+          "op": "expect",
+          "path": "$can2",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > Open Season: tension five alone is not war",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:1039"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.relations",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 5
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > Open Season: a war declared after play enables attacks immediately",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:1039"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.relations",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        },
+        {
+          "op": "invoke",
+          "method": "declareWar",
+          "args": [
+            "seat-human",
+            "seat-narn",
+            "forced"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > Open Season: ending war removes its permission immediately",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:1039"
+          ]
+        },
+        {
+          "op": "delete",
+          "each": "state.relations[*kind=war].$map:id",
+          "path": "state.relations[id=${item}]"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > Open Season: fleet loyalty, not its controller being at war, determines permission",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:1039"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "adef",
+          "path": "state.instances.${attacker}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${adef}",
+          "set": {
+            "printedRace": "Centauri"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > Open Season: a war involving Human does not permit attacks on another Human fleet",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:1039"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "tdef",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${tdef}",
+          "set": {
+            "printedRace": "Human"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > Open Season: fleets of a warring race controlled by a different faction can attack",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:1039"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "adef",
+          "path": "state.instances.${attacker}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "tdef",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${adef}",
+          "set": {
+            "printedRace": "Narn"
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "${tdef}",
+          "set": {
+            "printedRace": "Human"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > Open Season: event source departure and blanking do not cancel its completed effect",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:1039"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > Open Season: expires at end of turn",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:1039"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > Open Season: Not Meant to Be cancels permission, retaining the six-influence printed cost",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:1039"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "recordId",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${other}].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[id=${recordId}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 6
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:outside"
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > Human Fanatic: Strife modifies actual Diplomacy damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:662"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.marks.strife",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 7
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > Human Fanatic: Danger Sense can prevent an out-of-conflict character exchange",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:662"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:309",
+          "zone": "support",
+          "as": "c"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${c}.attachedTo",
+          "value": "${target}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${c}.faceDown",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn.autoDeclineOptional",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:outside"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "reveal:${c}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "Racial special attacks / R1 p.21, Open Season and four Fanatics > Human Fanatic: a saved pre-attack response retains Diplomacy and both entry generations",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "racial-attack-fixtures#racialAttackSetup",
+          "args": [
+            "owner:662"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:309",
+          "zone": "support",
+          "as": "c"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${c}.attachedTo",
+          "value": "${target}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${c}.faceDown",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn.autoDeclineOptional",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:outside"
+        },
+        {
+          "op": "bind",
+          "as": "attGen",
+          "path": "state.instances.${attacker}.entryGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "tarGen",
+          "path": "state.instances.${target}.entryGeneration"
+        },
+        {
+          "op": "expect",
+          "path": "state.attackContext",
+          "partial": {
+            "attackAbility": "diplomacy",
+            "sourceAbility": "diplomacy",
+            "outsideConflict": true,
+            "attackerGeneration": "${attGen}",
+            "targetGeneration": "${tarGen}"
+          }
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "reveal:${c}",
+          "commandId": "saved-fanatic-dec-14-281-reveal:${c}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "saved-fanatic-dec-15-282-decline"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snap1"
+        },
+        {
+          "op": "bind",
+          "as": "h1",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "n1",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "sp1",
+          "path": "view.spectator"
+        },
+        {
+          "op": "bind",
+          "as": "run1",
+          "value": {
+            "state": "${snap1}",
+            "human": "${h1}",
+            "narn": "${n1}",
+            "spectator": "${sp1}"
+          }
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "reveal:${c}",
+          "commandId": "saved-fanatic-dec-14-281-reveal:${c}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "saved-fanatic-dec-15-282-decline"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snap2"
+        },
+        {
+          "op": "bind",
+          "as": "h2",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "n2",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "sp2",
+          "path": "view.spectator"
+        },
+        {
+          "op": "bind",
+          "as": "run2",
+          "value": {
+            "state": "${snap2}",
+            "human": "${h2}",
+            "narn": "${n2}",
+            "spectator": "${sp2}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$run2",
+          "equals": "${run1}"
+        }
+      ]
+    }
+  ]
+}

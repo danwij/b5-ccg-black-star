@@ -1,0 +1,3247 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-tactical-activations.test.ts",
+  "tests": [
+    {
+      "name": "Tactical activations: R1 targets / damage / modifiers / duration; C24 / REV > owner:250 executes its complete command path",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:250"
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before_diplomacy"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before_intrigue"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before_psi"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before_military"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before_leadership"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "attackOutgoingBonus",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "bonus"
+        },
+        {
+          "op": "expect",
+          "path": "$bonus",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Tactical activations: R1 targets / damage / modifiers / duration; C24 / REV > owner:830 executes its complete command path",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:830"
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before_diplomacy"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before_intrigue"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before_psi"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before_military"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before_leadership"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "invoke",
+          "method": "attackOutgoingBonus",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "bonus"
+        },
+        {
+          "op": "expect",
+          "path": "$bonus",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Tactical activations: R1 targets / damage / modifiers / duration; C24 / REV > owner:913 executes its complete command path",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:913"
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before_diplomacy"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before_intrigue"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before_psi"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before_military"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before_leadership"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after_diplomacy"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after_intrigue"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after_psi"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after_military"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after_leadership"
+        },
+        {
+          "op": "bind",
+          "as": "afterRatings",
+          "value": [
+            "${after_diplomacy}",
+            "${after_intrigue}",
+            "${after_psi}",
+            "${after_military}",
+            "${after_leadership}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$afterRatings",
+          "equals": [
+            {
+              "$max": [
+                0,
+                {
+                  "$add": [
+                    "${before_diplomacy}",
+                    -2
+                  ]
+                }
+              ]
+            },
+            {
+              "$max": [
+                0,
+                {
+                  "$add": [
+                    "${before_intrigue}",
+                    -2
+                  ]
+                }
+              ]
+            },
+            {
+              "$max": [
+                0,
+                {
+                  "$add": [
+                    "${before_psi}",
+                    -2
+                  ]
+                }
+              ]
+            },
+            {
+              "$max": [
+                0,
+                {
+                  "$add": [
+                    "${before_military}",
+                    -2
+                  ]
+                }
+              ]
+            },
+            {
+              "$max": [
+                0,
+                {
+                  "$add": [
+                    "${before_leadership}",
+                    -2
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Tactical activations: R1 targets / damage / modifiers / duration; C24 / REV > owner:1258 executes its complete command path",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:1258"
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.severeDamage",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.printedDelta.military",
+          "value": 20
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before_diplomacy"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before_intrigue"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before_psi"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before_military"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before_leadership"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.severeDamage",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Tactical activations: R1 targets / damage / modifiers / duration; C24 / REV > owner:159 executes its complete command path",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:159",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.outpost",
+          "zone": "support",
+          "as": "location"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": "${location}",
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before_diplomacy"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before_intrigue"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before_psi"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before_military"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before_leadership"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after_military"
+        },
+        {
+          "op": "expect",
+          "path": "$after_military",
+          "equals": {
+            "$add": [
+              "${before_military}",
+              5
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Tactical activations: R1 targets / damage / modifiers / duration; C24 / REV > Command Ship can boost another faction's fleet but cannot target itself",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:250"
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.zone",
+          "value": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "attackOutgoingBonus",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "bonus"
+        },
+        {
+          "op": "expect",
+          "path": "$bonus",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Tactical activations: R1 targets / damage / modifiers / duration; C24 / REV > Lorkans cannot boost another player's character",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:830"
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${peer}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Tactical activations: R1 targets / damage / modifiers / duration; C24 / REV > owner:250 bonus lasts through source departure and expires at end of turn",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:250"
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "attackOutgoingBonus",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "bonus"
+        },
+        {
+          "op": "expect",
+          "path": "$bonus",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "attackOutgoingBonus",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "bonusAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$bonusAfter",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Tactical activations: R1 targets / damage / modifiers / duration; C24 / REV > owner:830 bonus lasts through source departure and expires at end of turn",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:830"
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "attackOutgoingBonus",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "bonus"
+        },
+        {
+          "op": "expect",
+          "path": "$bonus",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "attackOutgoingBonus",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "bonusAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$bonusAfter",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Tactical activations: R1 targets / damage / modifiers / duration; C24 / REV > Command Ship bonus composes with Strife, half damage, and resistance",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:250"
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.marks.strife",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.printedDelta.military",
+          "value": 20
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.military",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.halfDamageWhenAttackedUntilEot",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.attackDamageResistUntilEot",
+          "value": 1
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "raw"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${peer}:${target}:wave-conflict-${conflictSerial}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": {
+            "$add": [
+              {
+                "$ceilDiv": [
+                  {
+                    "$add": [
+                      "${raw}",
+                      4
+                    ]
+                  },
+                  2
+                ]
+              },
+              -1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tactical activations: R1 targets / damage / modifiers / duration; C24 / REV > Minbari Telepath affects a printed ability already reduced to zero by damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:913"
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.printedDelta.diplomacy",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.printedDelta.leadership",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.normalDamage",
+          "value": 6
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "d0"
+        },
+        {
+          "op": "expect",
+          "path": "$d0",
+          "equals": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.normalDamage",
+          "value": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "d1"
+        },
+        {
+          "op": "expect",
+          "path": "$d1",
+          "equals": 4
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p0"
+        },
+        {
+          "op": "expect",
+          "path": "$p0",
+          "equals": 0
+        },
+        {
+          "op": "push",
+          "path": "state.instances.${peer}.continuous",
+          "value": {
+            "ability": "psi",
+            "amount": 3,
+            "until": "endOfTurn",
+            "sourceId": "${subject}",
+            "createsPsi": true
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "expect",
+          "path": "$p1",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Tactical activations: R1 targets / damage / modifiers / duration; C24 / REV > Minbari Telepath stages all reductions before checking neutralization and excess damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:913"
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.printedDelta.diplomacy",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.printedDelta.intrigue",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.printedDelta.psi",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.printedDelta.military",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.printedDelta.leadership",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.normalDamage",
+          "value": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.severeDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Tactical activations: R1 targets / damage / modifiers / duration; C24 / REV > Minbari Telepath's reductions survive source departure and expire normally",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:913"
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before_d"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after_d"
+        },
+        {
+          "op": "expect",
+          "path": "$after_d",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${before_d}",
+                  -2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after2_d"
+        },
+        {
+          "op": "expect",
+          "path": "$after2_d",
+          "equals": "${before_d}"
+        }
+      ]
+    },
+    {
+      "name": "Tactical activations: R1 targets / damage / modifiers / duration; C24 / REV > Robert Conner leaves severe damage and neutralization untouched",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:1258"
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.severeDamage",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.printedDelta.military",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.neutralized",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.normalDamage",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.severeDamage",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Tactical activations: R1 targets / damage / modifiers / duration; C24 / REV > Robert Conner respects Catastrophic Damage's total per-turn repair cap",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:1258"
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.severeDamage",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.printedDelta.military",
+          "value": 20
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:208",
+          "zone": "support",
+          "as": "cap"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${cap}.attachedTo",
+          "value": "${peer}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamageRemovedThisTurn",
+          "equals": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "repair:${peer}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamageRemovedThisTurn",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Tactical activations: R1 targets / damage / modifiers / duration; C24 / REV > Robert Conner discards Catastrophic Damage when fully repaired",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:1258"
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.severeDamage",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.printedDelta.military",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.severeDamage",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:208",
+          "zone": "support",
+          "as": "cap"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${cap}.attachedTo",
+          "value": "${peer}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${cap}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Tactical activations: R1 targets / damage / modifiers / duration; C24 / REV > Robert Conner rejects an enemy's fleet and a character",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:1258"
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.severeDamage",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.printedDelta.military",
+          "value": 20
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "second"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "enemy"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${enemy}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${subject}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${enemy}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Tactical activations: R1 targets / damage / modifiers / duration; C24 / REV > Bombing Run rejects an ineligible fleet: oppose",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:159",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.outpost",
+          "zone": "support",
+          "as": "location"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": "${location}",
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[0].role",
+          "value": "oppose"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Tactical activations: R1 targets / damage / modifiers / duration; C24 / REV > Bombing Run rejects an ineligible fleet: attack",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:159",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.outpost",
+          "zone": "support",
+          "as": "location"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": "${location}",
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[0].role",
+          "value": "attack"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Tactical activations: R1 targets / damage / modifiers / duration; C24 / REV > Bombing Run rejects an ineligible fleet: no-location",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:159",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.outpost",
+          "zone": "support",
+          "as": "location"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": "${location}",
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].targetLocationId",
+          "value": null
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Tactical activations: R1 targets / damage / modifiers / duration; C24 / REV > Bombing Run rejects an ineligible fleet: resolved",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:159",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.outpost",
+          "zone": "support",
+          "as": "location"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": "${location}",
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].status",
+          "value": "resolved"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Tactical activations: R1 targets / damage / modifiers / duration; C24 / REV > Bombing Run reverses only its own modifier and leaves influence paid",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:159",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.outpost",
+          "zone": "support",
+          "as": "location"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": "${location}",
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before_mil"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reverse"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reverse}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after_mil"
+        },
+        {
+          "op": "expect",
+          "path": "$after_mil",
+          "equals": "${before_mil}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Tactical activations: R1 targets / damage / modifiers / duration; C24 / REV > Bombing Run's disappearing bonus rechecks damage capacity: reverse",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:159",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.outpost",
+          "zone": "support",
+          "as": "location"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": "${location}",
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "baseline"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.normalDamage",
+          "value": {
+            "$add": [
+              "${baseline}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reverse"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reverse}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.severeDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Tactical activations: R1 targets / damage / modifiers / duration; C24 / REV > Bombing Run's disappearing bonus rechecks damage capacity: expire",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:159",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.outpost",
+          "zone": "support",
+          "as": "location"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": "${location}",
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "baseline"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.normalDamage",
+          "value": {
+            "$add": [
+              "${baseline}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.severeDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Tactical activations: R1 targets / damage / modifiers / duration; C24 / REV > Bombing Run rechecks a target that stops supporting, and resumes from a snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:159",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.outpost",
+          "zone": "support",
+          "as": "location"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": "${location}",
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "extra"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[0].commitments",
+          "value": {
+            "instanceId": "${extra}",
+            "seatId": "seat-narn",
+            "sideSeat": "seat-narn",
+            "role": "support",
+            "sourceAbility": "military",
+            "asAbility": "military"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "target"
+        },
+        {
+          "op": "save",
+          "name": "snapshot"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[0].role",
+          "value": "oppose"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "restore",
+          "name": "snapshot"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.continuous",
+          "some": {
+            "ability": "military",
+            "amount": 5
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tactical activations: R1 targets / damage / modifiers / duration; C24 / REV > activation rechecks a departed source before rotating or applying its effect",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "owner:830"
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "attackOutgoingBonus",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "bonus"
+        },
+        {
+          "op": "expect",
+          "path": "$bonus",
+          "equals": 0
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

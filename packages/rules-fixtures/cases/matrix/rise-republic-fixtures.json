@@ -1,0 +1,1622 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/rise-republic-fixtures.ts",
+  "templates": [
+    {
+      "id": "424026bcada727fe",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "rise-republic-fixtures#setup",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "riseAgenda"
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "riseFirstPayer"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${riseFirstPayer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "riseBeforeAdjustment"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${riseFirstPayer}.printedDelta.diplomacy",
+          "as": "risePriorDelta",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${riseFirstPayer}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              8,
+              {
+                "$mul": [
+                  -1,
+                  "${riseBeforeAdjustment}"
+                ]
+              },
+              "${risePriorDelta}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${riseFirstPayer}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "riseSecondPayer"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${riseSecondPayer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "riseBeforeAdjustment"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${riseSecondPayer}.printedDelta.diplomacy",
+          "as": "risePriorDelta",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${riseSecondPayer}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              7,
+              {
+                "$mul": [
+                  -1,
+                  "${riseBeforeAdjustment}"
+                ]
+              },
+              "${risePriorDelta}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${riseSecondPayer}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "riseUnusedPayer"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${riseUnusedPayer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "riseBeforeAdjustment"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${riseUnusedPayer}.printedDelta.diplomacy",
+          "as": "risePriorDelta",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${riseUnusedPayer}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              7,
+              {
+                "$mul": [
+                  -1,
+                  "${riseBeforeAdjustment}"
+                ]
+              },
+              "${risePriorDelta}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${riseUnusedPayer}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "riseInfluence"
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "risePower"
+        },
+        {
+          "op": "expect",
+          "path": "$risePower",
+          "equals": {
+            "$add": [
+              "${riseInfluence}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${riseAgenda}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "race:Narn"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${riseFirstPayer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${riseFirstPayer}.rotated",
+          "equals": false
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${riseSecondPayer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${riseFirstPayer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${riseSecondPayer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Centauri->Narn",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${riseAgenda}.rotated",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "riseSnapshotView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "riseSnapshotView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-league",
+          "as": "riseSnapshotView2"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "riseSnapshotView3"
+        },
+        {
+          "op": "restart",
+          "as": "riseSnapshot"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${riseSnapshotView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${riseSnapshotView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${riseSnapshotView2}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${riseSnapshotView3}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "424026bcada727fe-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "rise-republic-fixtures#setup",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "riseAgenda"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "riseFirstPayer"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${riseFirstPayer}"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "riseBeforeAdjustment"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${riseFirstPayer}.printedDelta.diplomacy",
+          "as": "risePriorDelta",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${riseFirstPayer}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              8,
+              {
+                "$mul": [
+                  -1,
+                  "${riseBeforeAdjustment}"
+                ]
+              },
+              "${risePriorDelta}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${riseFirstPayer}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "riseSecondPayer"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${riseSecondPayer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "riseBeforeAdjustment"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${riseSecondPayer}.printedDelta.diplomacy",
+          "as": "risePriorDelta",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${riseSecondPayer}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              7,
+              {
+                "$mul": [
+                  -1,
+                  "${riseBeforeAdjustment}"
+                ]
+              },
+              "${risePriorDelta}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${riseSecondPayer}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "riseUnusedPayer"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${riseUnusedPayer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "riseBeforeAdjustment"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${riseUnusedPayer}.printedDelta.diplomacy",
+          "as": "risePriorDelta",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${riseUnusedPayer}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              7,
+              {
+                "$mul": [
+                  -1,
+                  "${riseBeforeAdjustment}"
+                ]
+              },
+              "${risePriorDelta}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${riseUnusedPayer}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "riseInfluence"
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "risePower"
+        },
+        {
+          "op": "expect",
+          "path": "$risePower",
+          "equals": {
+            "$add": [
+              "${riseInfluence}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${riseAgenda}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "race:Narn"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${riseFirstPayer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${riseFirstPayer}.rotated",
+          "equals": false
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${riseSecondPayer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${riseFirstPayer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${riseSecondPayer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Centauri->Narn",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${riseAgenda}.rotated",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "riseSnapshotView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "riseSnapshotView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-league",
+          "as": "riseSnapshotView2"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "riseSnapshotView3"
+        },
+        {
+          "op": "restart",
+          "as": "riseSnapshot"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${riseSnapshotView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${riseSnapshotView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${riseSnapshotView2}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${riseSnapshotView3}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "4b39b1ae2d0c0922",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "rise-republic-fixtures#setup",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "riseAgenda"
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "riseFirstPayer"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${riseFirstPayer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "riseBeforeAdjustment"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${riseFirstPayer}.printedDelta.diplomacy",
+          "as": "risePriorDelta",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${riseFirstPayer}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              8,
+              {
+                "$mul": [
+                  -1,
+                  "${riseBeforeAdjustment}"
+                ]
+              },
+              "${risePriorDelta}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${riseFirstPayer}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "riseSecondPayer"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${riseSecondPayer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "riseBeforeAdjustment"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${riseSecondPayer}.printedDelta.diplomacy",
+          "as": "risePriorDelta",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${riseSecondPayer}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              7,
+              {
+                "$mul": [
+                  -1,
+                  "${riseBeforeAdjustment}"
+                ]
+              },
+              "${risePriorDelta}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${riseSecondPayer}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "riseUnusedPayer"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${riseUnusedPayer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "riseBeforeAdjustment"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${riseUnusedPayer}.printedDelta.diplomacy",
+          "as": "risePriorDelta",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${riseUnusedPayer}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              7,
+              {
+                "$mul": [
+                  -1,
+                  "${riseBeforeAdjustment}"
+                ]
+              },
+              "${risePriorDelta}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${riseUnusedPayer}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "riseInfluence"
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "risePower"
+        },
+        {
+          "op": "expect",
+          "path": "$risePower",
+          "equals": {
+            "$add": [
+              "${riseInfluence}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${riseAgenda}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "race:Narn"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${riseFirstPayer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${riseFirstPayer}.rotated",
+          "equals": false
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${riseSecondPayer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${riseFirstPayer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${riseSecondPayer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Centauri->Narn",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${riseAgenda}.rotated",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "riseSnapshotView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "riseSnapshotView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-league",
+          "as": "riseSnapshotView2"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "riseSnapshotView3"
+        },
+        {
+          "op": "restart",
+          "as": "riseSnapshot"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${riseSnapshotView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${riseSnapshotView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${riseSnapshotView2}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${riseSnapshotView3}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "4227eb7ef34a4692",
+      "params": [
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "rise-republic-fixtures#setup",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "riseAgenda"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "riseSampleFleet"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${riseSampleFleet}"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "riseBoostedMilitary"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${riseAgenda}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${riseSampleFleet}"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "riseNormalMilitary"
+        },
+        {
+          "op": "expect",
+          "path": "$riseBoostedMilitary",
+          "equals": {
+            "$add": [
+              "${riseNormalMilitary}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${riseAgenda}.suppressed",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "riseFirstPayer"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${riseFirstPayer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "riseBeforeAdjustment"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${riseFirstPayer}.printedDelta.diplomacy",
+          "as": "risePriorDelta",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${riseFirstPayer}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              8,
+              {
+                "$mul": [
+                  -1,
+                  "${riseBeforeAdjustment}"
+                ]
+              },
+              "${risePriorDelta}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${riseFirstPayer}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "riseSecondPayer"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${riseSecondPayer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "riseBeforeAdjustment"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${riseSecondPayer}.printedDelta.diplomacy",
+          "as": "risePriorDelta",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${riseSecondPayer}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              7,
+              {
+                "$mul": [
+                  -1,
+                  "${riseBeforeAdjustment}"
+                ]
+              },
+              "${risePriorDelta}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${riseSecondPayer}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "riseUnusedPayer"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${riseUnusedPayer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "riseBeforeAdjustment"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${riseUnusedPayer}.printedDelta.diplomacy",
+          "as": "risePriorDelta",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${riseUnusedPayer}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              7,
+              {
+                "$mul": [
+                  -1,
+                  "${riseBeforeAdjustment}"
+                ]
+              },
+              "${risePriorDelta}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${riseUnusedPayer}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "riseInfluence"
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "risePower"
+        },
+        {
+          "op": "expect",
+          "path": "$risePower",
+          "equals": {
+            "$add": [
+              "${riseInfluence}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${riseAgenda}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "race:Narn"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${riseFirstPayer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${riseFirstPayer}.rotated",
+          "equals": false
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${riseSecondPayer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${riseFirstPayer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${riseSecondPayer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Centauri->Narn",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${riseAgenda}.rotated",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "riseSnapshotView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "riseSnapshotView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-league",
+          "as": "riseSnapshotView2"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "riseSnapshotView3"
+        },
+        {
+          "op": "restart",
+          "as": "riseSnapshot"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${riseSnapshotView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${riseSnapshotView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${riseSnapshotView2}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${riseSnapshotView3}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "424026bcada727fe",
+      "name": "enabled card: 'Rise of the Republic' ('owner:1253') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:1253"
+      }
+    },
+    {
+      "template": "424026bcada727fe",
+      "name": "enabled card: 'Rise of the Republic' ('owner:1253') > layer mechanism — behavior:agenda.rise-of-the-republic",
+      "args": {
+        "subject": "owner:1253"
+      }
+    },
+    {
+      "template": "424026bcada727fe-peer",
+      "name": "enabled card: 'Rise of the Republic' ('owner:1253') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1253",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "424026bcada727fe-peer",
+      "name": "enabled card: 'Rise of the Republic' ('owner:1253') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1253",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "424026bcada727fe-peer",
+      "name": "enabled card: 'Rise of the Republic' ('owner:1253') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1253",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "424026bcada727fe-peer",
+      "name": "enabled card: 'Rise of the Republic' ('owner:1253') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1253",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "424026bcada727fe-peer",
+      "name": "enabled card: 'Rise of the Republic' ('owner:1253') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1253",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "4b39b1ae2d0c0922",
+      "name": "enabled card: 'Rise of the Republic' ('owner:1253') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:1253"
+      }
+    },
+    {
+      "template": "4227eb7ef34a4692",
+      "name": "enabled card: 'Rise of the Republic' ('owner:1253') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "4227eb7ef34a4692",
+      "name": "enabled card: 'Rise of the Republic' ('owner:1253') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "4227eb7ef34a4692",
+      "name": "enabled card: 'Rise of the Republic' ('owner:1253') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "4227eb7ef34a4692",
+      "name": "enabled card: 'Rise of the Republic' ('owner:1253') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "4227eb7ef34a4692",
+      "name": "enabled card: 'Rise of the Republic' ('owner:1253') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "peer": "owner:329"
+      }
+    }
+  ]
+}

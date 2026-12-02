@@ -1,0 +1,5156 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-telepath-groups.test.ts",
+  "tests": [
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:77: real paid sponsorship and legal target activation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:77"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1197"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1197"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "psi"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1197"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:77: rotated source cannot activate",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:77"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:77: neutralized source cannot activate",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:77"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:77: blanked source cannot activate",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:77"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:77: departed source cannot activate",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:77"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:77: snapshot reproduces the activation outcome",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:77"
+          ]
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "first"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "second"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:77: sustain retains one fixed bonus, then readying removes it",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:77"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1197"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "boosted"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1197"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": "${boosted}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1197"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": "${boosted}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:none"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1197"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r3"
+        },
+        {
+          "op": "expect",
+          "path": "$r3",
+          "lessThan": "${boosted}"
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:77: interrupted source ends its while-rotated grant permanently",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:77"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1197"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1197"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1197"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:253: real paid sponsorship and legal target activation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:253"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "psi"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              {
+                "$ceilDiv": [
+                  "${psi}",
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:253: rotated source cannot activate",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:253"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:253: neutralized source cannot activate",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:253"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:253: blanked source cannot activate",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:253"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:253: departed source cannot activate",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:253"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:253: snapshot reproduces the activation outcome",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:253"
+          ]
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "first"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "second"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:253: sustain retains one fixed bonus, then readying removes it",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:253"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "boosted"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": "${boosted}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": "${boosted}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:none"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r3"
+        },
+        {
+          "op": "expect",
+          "path": "$r3",
+          "lessThan": "${boosted}"
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:253: interrupted source ends its while-rotated grant permanently",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:253"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:869: real paid sponsorship and legal target activation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:869"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1197"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1197"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "psi"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1197"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:869: rotated source cannot activate",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:869"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:869: neutralized source cannot activate",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:869"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:869: blanked source cannot activate",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:869"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:869: departed source cannot activate",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:869"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:869: snapshot reproduces the activation outcome",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:869"
+          ]
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "first"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "second"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:869: sustain retains one fixed bonus, then readying removes it",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:869"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1197"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "boosted"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1197"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": "${boosted}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1197"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": "${boosted}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:none"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1197"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r3"
+        },
+        {
+          "op": "expect",
+          "path": "$r3",
+          "lessThan": "${boosted}"
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:869: interrupted source ends its while-rotated grant permanently",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:869"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1197"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1197"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1197"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:905: real paid sponsorship and legal target activation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:905"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "psi"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              {
+                "$ceilDiv": [
+                  "${psi}",
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:905: rotated source cannot activate",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:905"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:905: neutralized source cannot activate",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:905"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:905: blanked source cannot activate",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:905"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:905: departed source cannot activate",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:905"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:905: snapshot reproduces the activation outcome",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:905"
+          ]
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "first"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "second"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:905: sustain retains one fixed bonus, then readying removes it",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:905"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "boosted"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": "${boosted}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": "${boosted}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:none"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r3"
+        },
+        {
+          "op": "expect",
+          "path": "$r3",
+          "lessThan": "${boosted}"
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:905: interrupted source ends its while-rotated grant permanently",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:905"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:1294: real paid sponsorship and legal target activation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:1294"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "psi"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              {
+                "$ceilDiv": [
+                  "${psi}",
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:1294: rotated source cannot activate",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:1294"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:1294: neutralized source cannot activate",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:1294"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:1294: blanked source cannot activate",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:1294"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:1294: departed source cannot activate",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:1294"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:1294: snapshot reproduces the activation outcome",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:1294"
+          ]
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "first"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "second"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:1294: sustain retains one fixed bonus, then readying removes it",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:1294"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "boosted"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": "${boosted}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": "${boosted}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:none"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r3"
+        },
+        {
+          "op": "expect",
+          "path": "$r3",
+          "lessThan": "${boosted}"
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:1294: interrupted source ends its while-rotated grant permanently",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:1294"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:253: half current Psi rounds up and remains fixed when Psi changes",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:253"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${peer}.printedDelta",
+          "value": {
+            "diplomacy": 3
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "psi0"
+        },
+        {
+          "op": "expect",
+          "path": "$psi0",
+          "equals": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${peer}.printedDelta",
+          "value": {
+            "psi": 4
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after2"
+        },
+        {
+          "op": "expect",
+          "path": "$after2",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:253: a second copy of the same group, even foreign-controlled, cannot target the same character",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:253"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:253",
+          "zone": "support",
+          "as": "copy"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "activate:${copy}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${peer}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:253: a zero-Psi target is legal and remains targeted with zero bonus",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:253",
+            {
+              "$card": "owner:1197"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sustainedAbility.targets[0].id",
+          "equals": "${peer}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:253",
+          "zone": "support",
+          "as": "copy"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${copy}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${peer}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:905: half current Psi rounds up and remains fixed when Psi changes",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:905"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${peer}.printedDelta",
+          "value": {
+            "leadership": 3
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "psi0"
+        },
+        {
+          "op": "expect",
+          "path": "$psi0",
+          "equals": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${peer}.printedDelta",
+          "value": {
+            "psi": 4
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after2"
+        },
+        {
+          "op": "expect",
+          "path": "$after2",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:905: a second copy of the same group, even foreign-controlled, cannot target the same character",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:905"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:905",
+          "zone": "support",
+          "as": "copy"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "activate:${copy}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${peer}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:905: a zero-Psi target is legal and remains targeted with zero bonus",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:905",
+            {
+              "$card": "owner:1197"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sustainedAbility.targets[0].id",
+          "equals": "${peer}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:905",
+          "zone": "support",
+          "as": "copy"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${copy}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${peer}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:1294: half current Psi rounds up and remains fixed when Psi changes",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:1294"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${peer}.printedDelta",
+          "value": {
+            "intrigue": 3
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "psi0"
+        },
+        {
+          "op": "expect",
+          "path": "$psi0",
+          "equals": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${peer}.printedDelta",
+          "value": {
+            "psi": 4
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after2"
+        },
+        {
+          "op": "expect",
+          "path": "$after2",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:1294: a second copy of the same group, even foreign-controlled, cannot target the same character",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:1294"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1294",
+          "zone": "support",
+          "as": "copy"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "activate:${copy}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${peer}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:1294: a zero-Psi target is legal and remains targeted with zero bonus",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:1294",
+            {
+              "$card": "owner:1197"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sustainedAbility.targets[0].id",
+          "equals": "${peer}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1294",
+          "zone": "support",
+          "as": "copy"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${copy}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${peer}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > Mars Colony restricts to own characters; Anla'Shok may target another player's Ranger",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:869"
+          ],
+          "as": "s"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${peer}"
+          }
+        },
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:77"
+          ],
+          "as": "t"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1197"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "d"
+        },
+        {
+          "op": "expect",
+          "path": "$d",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1197"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p"
+        },
+        {
+          "op": "expect",
+          "path": "$p",
+          "equals": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1197"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "m"
+        },
+        {
+          "op": "expect",
+          "path": "$m",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > different telepath group families can boost the same character",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:253"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:905",
+          "zone": "support",
+          "as": "military"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${military}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "l"
+        },
+        {
+          "op": "expect",
+          "path": "$l",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > Anla'Shok gives the full Ranger sponsorship discount through actual payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:77"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1197",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              4
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:77: stale target selection cannot rotate or pay after target departure",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:77"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1197",
+          "zone": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "activate-target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:77: departure/re-entry cannot restore a previous generation's bonus",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:77"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1197"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1197"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1197"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:253: stale target selection cannot rotate or pay after target departure",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:253"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1228",
+          "zone": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "activate-target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:253: departure/re-entry cannot restore a previous generation's bonus",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:253"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:869: stale target selection cannot rotate or pay after target departure",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:869"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1228",
+          "zone": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "activate-target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:869: departure/re-entry cannot restore a previous generation's bonus",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:869"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1197"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1197"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1197"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:905: stale target selection cannot rotate or pay after target departure",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:905"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1228",
+          "zone": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "activate-target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:905: departure/re-entry cannot restore a previous generation's bonus",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:905"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:1294: stale target selection cannot rotate or pay after target departure",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:1294"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1228",
+          "zone": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "activate-target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > owner:1294: departure/re-entry cannot restore a previous generation's bonus",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:1294"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > a zero-Psi target can sustain the exclusive targeting relation without manufacturing a bonus",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:253",
+            {
+              "$card": "owner:1197"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1197"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "sustain:${subject}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1197"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > readying a telepath group releases its target for another copy",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:253"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:none"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:253",
+          "zone": "support",
+          "as": "copy"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${copy}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "d"
+        },
+        {
+          "op": "expect",
+          "path": "$d",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > Mars Colony / Focus Your Efforts: converted Intrigue survives readying the colony",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:869"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1197"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "d0"
+        },
+        {
+          "op": "expect",
+          "path": "$d0",
+          "equals": 2
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${peer}.controllerSeat",
+          "as": "peerSeat"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "${peerSeat}",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "wave-conflict-${cs}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:528",
+          "zone": "hand",
+          "as": "focus"
+        },
+        {
+          "op": "invoke",
+          "method": "openAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${focus}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "ability:diplomacy"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "ability:intrigue"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1197"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "i1"
+        },
+        {
+          "op": "expect",
+          "path": "$i1",
+          "equals": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1197"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "d2"
+        },
+        {
+          "op": "expect",
+          "path": "$d2",
+          "equals": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1197"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "i2"
+        },
+        {
+          "op": "expect",
+          "path": "$i2",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > Anla'Shok discount stops with blanking, neutralization, departure, or change of controller",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:77"
+          ],
+          "as": "s0"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1197"
+            }
+          ],
+          "as": "p0a"
+        },
+        {
+          "op": "expect",
+          "path": "$p0a",
+          "equals": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1197"
+            }
+          ],
+          "as": "p0b"
+        },
+        {
+          "op": "expect",
+          "path": "$p0b",
+          "equals": 6
+        },
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:77"
+          ],
+          "as": "s1"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1197"
+            }
+          ],
+          "as": "p1a"
+        },
+        {
+          "op": "expect",
+          "path": "$p1a",
+          "equals": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1197"
+            }
+          ],
+          "as": "p1b"
+        },
+        {
+          "op": "expect",
+          "path": "$p1b",
+          "equals": 6
+        },
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:77"
+          ],
+          "as": "s2"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1197"
+            }
+          ],
+          "as": "p2a"
+        },
+        {
+          "op": "expect",
+          "path": "$p2a",
+          "equals": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1197"
+            }
+          ],
+          "as": "p2b"
+        },
+        {
+          "op": "expect",
+          "path": "$p2b",
+          "equals": 6
+        },
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:77"
+          ],
+          "as": "s3"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1197"
+            }
+          ],
+          "as": "p3a"
+        },
+        {
+          "op": "expect",
+          "path": "$p3a",
+          "equals": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1197"
+            }
+          ],
+          "as": "p3b"
+        },
+        {
+          "op": "expect",
+          "path": "$p3b",
+          "equals": 6
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > Mars Colony cannot be sponsored by another race",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:869"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:869",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${copy}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "telepath groups and sustained locations / R1 Sustained Actions; R2 Military Telepaths, Secret Police > Anla'Shok discounts special fleet sponsorship without discounting promotion",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "telepath-group-fixtures#telepathSetup",
+          "args": [
+            "owner:77"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.ranger-battleglobe",
+          "from": "owner:714",
+          "set": {
+            "identityKey": "fixture.ranger-battleglobe",
+            "boldTraits": [
+              "Ranger Fleet."
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"fixture.ranger-battleglobe\"].printedCost",
+          "as": "cost"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.ranger-battleglobe"
+            }
+          ],
+          "as": "sc"
+        },
+        {
+          "op": "expect",
+          "path": "$sc",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${cost}",
+                  -2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "pr1"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "pr2"
+        },
+        {
+          "op": "expect",
+          "path": "$pr2",
+          "equals": "${pr1}"
+        }
+      ]
+    }
+  ]
+}

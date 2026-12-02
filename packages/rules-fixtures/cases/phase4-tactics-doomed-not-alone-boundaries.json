@@ -1,0 +1,1300 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-tactics-doomed-not-alone-boundaries.test.ts",
+  "tests": [
+    {
+      "name": "Doomed Expedition has identical public admission for a different hidden hand entry (restart=false)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "tactics-doomed-fixtures#doomedSetup"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "ambassador"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.doomed-retrieved",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "doomed-retrieved",
+            "primaryType": "location",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.doomed-retrieved",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.doomed-retrieved",
+          "zone": "deck",
+          "as": "card",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "forgetDeckOrder",
+          "args": [
+            "seat-narn"
+          ]
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${card}",
+          "at": 0
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.doomed-search",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "doomed-search",
+            "primaryType": "event",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.doomed-search",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.search"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.doomed-search",
+          "zone": "hand",
+          "as": "search",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paid"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "narnRead"
+        },
+        {
+          "op": "expect",
+          "path": "$narnRead",
+          "some": {
+            "id": "play:${search}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${search}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "option": "${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.doomedSearches[-1].cards.$map:id",
+          "equals": [
+            "${card}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.$json",
+          "notContains": "${card}"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "humanOffer"
+        },
+        {
+          "op": "bind",
+          "path": "$humanOffer[*id=play:${subjectId}]",
+          "as": "offered"
+        },
+        {
+          "op": "expect",
+          "path": "$offered",
+          "length": 1
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "humanFirstRead"
+        },
+        {
+          "op": "expect",
+          "path": "$humanFirstRead",
+          "some": {
+            "id": "play:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action",
+          "commandId": "replay-play"
+        },
+        {
+          "op": "choose",
+          "option": "${ambassador}",
+          "commandId": "replay-choice"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${card}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${card}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${card}.secretKey",
+          "value": "a-new-private-hand-entry"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${view}"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "humanReplay"
+        },
+        {
+          "op": "bind",
+          "path": "$humanReplay[*id=play:${subjectId}]",
+          "as": "offeredAgain"
+        },
+        {
+          "op": "expect",
+          "path": "$offeredAgain",
+          "equals": "${offered}"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "humanSecondRead"
+        },
+        {
+          "op": "expect",
+          "path": "$humanSecondRead",
+          "some": {
+            "id": "play:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action",
+          "commandId": "replay-play"
+        },
+        {
+          "op": "choose",
+          "option": "${ambassador}",
+          "commandId": "replay-choice"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.doomedReturns",
+          "length": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.operations",
+          "none": {
+            "kind": "handDiscard",
+            "targetInstanceId": "${card}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Doomed Expedition ignores ordinary draws as the qualifying action (restart=false)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "tactics-doomed-fixtures#doomedSetup"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.doomed-draw",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "doomed-draw",
+            "primaryType": "event",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.doomed-draw",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.with-us-or-against-us"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.doomed-draw",
+          "zone": "hand",
+          "as": "draw",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "narnDrawRead"
+        },
+        {
+          "op": "expect",
+          "path": "$narnDrawRead",
+          "some": {
+            "id": "play:${draw}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${draw}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paid"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Not Alone rejects a single legal target without paying or rotating (restart=false)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "tactics-not-alone-fixtures#notAloneSetup"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.not-alone-one-attacker",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "not-alone-one-attacker",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 5
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.not-alone-one-attacker",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.not-alone-one-attacker",
+          "zone": "support",
+          "as": "attacker",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.not-alone-only-target",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "not-alone-only-target",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.not-alone-only-target",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.not-alone-only-target",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.not-alone-only-conflict",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "not-alone-only-conflict",
+            "primaryType": "conflict",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.not-alone-only-conflict",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.diplomacy"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.not-alone-only-conflict",
+          "zone": "hand",
+          "as": "cf",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "delete",
+          "path": "state.reactionPresidentConflictSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "option": "declare:${cf}"
+        },
+        {
+          "op": "expect",
+          "path": "state.phase",
+          "equals": "action"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[-1].id",
+          "as": "conflict"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[-1].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[-1].faceDown",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "narnOpposeRead"
+        },
+        {
+          "op": "expect",
+          "path": "$narnOpposeRead",
+          "some": {
+            "id": "oppose:${target}:${conflict}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "oppose:${target}:${conflict}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paid"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.attackHistory",
+          "length": 0,
+          "default": []
+        }
+      ]
+    },
+    {
+      "name": "Doomed Expedition has identical public admission for a different hidden hand entry (restart=true)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "tactics-doomed-fixtures#doomedSetup"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "ambassador"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.doomed-retrieved",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "doomed-retrieved",
+            "primaryType": "location",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.doomed-retrieved",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.doomed-retrieved",
+          "zone": "deck",
+          "as": "card",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "forgetDeckOrder",
+          "args": [
+            "seat-narn"
+          ]
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${card}",
+          "at": 0
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.doomed-search",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "doomed-search",
+            "primaryType": "event",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.doomed-search",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.search"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.doomed-search",
+          "zone": "hand",
+          "as": "search",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paid"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "narnRead"
+        },
+        {
+          "op": "expect",
+          "path": "$narnRead",
+          "some": {
+            "id": "play:${search}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${search}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.doomedSearches[-1].cards.$map:id",
+          "equals": [
+            "${card}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.$json",
+          "notContains": "${card}"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "humanOffer"
+        },
+        {
+          "op": "bind",
+          "path": "$humanOffer[*id=play:${subjectId}]",
+          "as": "offered"
+        },
+        {
+          "op": "expect",
+          "path": "$offered",
+          "length": 1
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "humanFirstRead"
+        },
+        {
+          "op": "expect",
+          "path": "$humanFirstRead",
+          "some": {
+            "id": "play:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action",
+          "commandId": "replay-play"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "${ambassador}",
+          "commandId": "replay-choice"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${card}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${card}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${card}.secretKey",
+          "value": "a-new-private-hand-entry"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${view}"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "humanReplay"
+        },
+        {
+          "op": "bind",
+          "path": "$humanReplay[*id=play:${subjectId}]",
+          "as": "offeredAgain"
+        },
+        {
+          "op": "expect",
+          "path": "$offeredAgain",
+          "equals": "${offered}"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "humanSecondRead"
+        },
+        {
+          "op": "expect",
+          "path": "$humanSecondRead",
+          "some": {
+            "id": "play:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action",
+          "commandId": "replay-play"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "${ambassador}",
+          "commandId": "replay-choice"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.doomedReturns",
+          "length": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.operations",
+          "none": {
+            "kind": "handDiscard",
+            "targetInstanceId": "${card}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Doomed Expedition ignores ordinary draws as the qualifying action (restart=true)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "tactics-doomed-fixtures#doomedSetup"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.doomed-draw",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "doomed-draw",
+            "primaryType": "event",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.doomed-draw",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.with-us-or-against-us"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.doomed-draw",
+          "zone": "hand",
+          "as": "draw",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "narnDrawRead"
+        },
+        {
+          "op": "expect",
+          "path": "$narnDrawRead",
+          "some": {
+            "id": "play:${draw}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${draw}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paid"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Not Alone rejects a single legal target without paying or rotating (restart=true)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "tactics-not-alone-fixtures#notAloneSetup"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.not-alone-one-attacker",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "not-alone-one-attacker",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 5
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.not-alone-one-attacker",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.not-alone-one-attacker",
+          "zone": "support",
+          "as": "attacker",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.not-alone-only-target",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "not-alone-only-target",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.not-alone-only-target",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.not-alone-only-target",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.not-alone-only-conflict",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "not-alone-only-conflict",
+            "primaryType": "conflict",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.not-alone-only-conflict",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.diplomacy"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.not-alone-only-conflict",
+          "zone": "hand",
+          "as": "cf",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "delete",
+          "path": "state.reactionPresidentConflictSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "declare:${cf}"
+        },
+        {
+          "op": "expect",
+          "path": "state.phase",
+          "equals": "action"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[-1].id",
+          "as": "conflict"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[-1].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[-1].faceDown",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "narnOpposeRead"
+        },
+        {
+          "op": "expect",
+          "path": "$narnOpposeRead",
+          "some": {
+            "id": "oppose:${target}:${conflict}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "oppose:${target}:${conflict}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paid"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.attackHistory",
+          "length": 0,
+          "default": []
+        }
+      ]
+    }
+  ]
+}

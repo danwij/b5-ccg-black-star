@@ -1,0 +1,3941 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-character-timing.test.ts",
+  "tests": [
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > owner:731 full command behavior",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:731"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "setTension",
+          "args": [
+            "Minbari->Human",
+            4
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions[\"Minbari->Human\"]",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "setTension",
+          "args": [
+            "Narn->Human",
+            4
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions[\"Narn->Human\"]",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > owner:791 full command behavior",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:791"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 6
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > owner:845 full command behavior",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:845"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "addNormalDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            1
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*id=${peer}&normalDamage=4||id=${peer}&neutralized=true]",
+          "length": 1
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > owner:841 full command behavior",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:841"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.timing-peer"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.timing-peer"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${before}",
+                  -1
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > owner:814 full command behavior",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:814"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorshipRaceFactionCount",
+          "args": [
+            "seat-human",
+            "Non-Aligned"
+          ],
+          "as": "humanCount"
+        },
+        {
+          "op": "expect",
+          "path": "$humanCount",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorshipRaceFactionCount",
+          "args": [
+            "seat-narn",
+            "Non-Aligned"
+          ],
+          "as": "narnCount"
+        },
+        {
+          "op": "expect",
+          "path": "$narnCount",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "as": "gated",
+          "path": "catalog[\"fixture.human.cruiser\"]"
+        },
+        {
+          "op": "set",
+          "path": "$gated.printedRace",
+          "value": "Non-Aligned"
+        },
+        {
+          "op": "set",
+          "path": "$gated.behaviorRefsByRuleset",
+          "value": {
+            "published-original-v1": "fleet.security-centauri"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "${gated}"
+          ],
+          "as": "humanCost"
+        },
+        {
+          "op": "expect",
+          "path": "$humanCost",
+          "notEquals": "illegal"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            "${gated}"
+          ],
+          "as": "narnCost"
+        },
+        {
+          "op": "expect",
+          "path": "$narnCost",
+          "equals": "illegal"
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > owner:731 JSON snapshot reproduces the next action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:731"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "setTension",
+          "args": [
+            "Minbari->Human",
+            4
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions[\"Minbari->Human\"]",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "setTension",
+          "args": [
+            "Narn->Human",
+            4
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions[\"Narn->Human\"]",
+          "equals": 4
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "as": "first",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "as": "second",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > owner:791 JSON snapshot reproduces the next action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:791"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 6
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 2
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "as": "first",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "as": "second",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > owner:845 JSON snapshot reproduces the next action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:845"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "addNormalDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            1
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*id=${peer}&normalDamage=4||id=${peer}&neutralized=true]",
+          "length": 1
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "as": "first",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "as": "second",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > owner:841 JSON snapshot reproduces the next action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:841"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.timing-peer"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.timing-peer"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${before}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "as": "first",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "as": "second",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > owner:814 JSON snapshot reproduces the next action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:814"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorshipRaceFactionCount",
+          "args": [
+            "seat-human",
+            "Non-Aligned"
+          ],
+          "as": "humanCount"
+        },
+        {
+          "op": "expect",
+          "path": "$humanCount",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorshipRaceFactionCount",
+          "args": [
+            "seat-narn",
+            "Non-Aligned"
+          ],
+          "as": "narnCount"
+        },
+        {
+          "op": "expect",
+          "path": "$narnCount",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "as": "gated",
+          "path": "catalog[\"fixture.human.cruiser\"]"
+        },
+        {
+          "op": "set",
+          "path": "$gated.printedRace",
+          "value": "Non-Aligned"
+        },
+        {
+          "op": "set",
+          "path": "$gated.behaviorRefsByRuleset",
+          "value": {
+            "published-original-v1": "fleet.security-centauri"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "${gated}"
+          ],
+          "as": "humanCost"
+        },
+        {
+          "op": "expect",
+          "path": "$humanCost",
+          "notEquals": "illegal"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            "${gated}"
+          ],
+          "as": "narnCost"
+        },
+        {
+          "op": "expect",
+          "path": "$narnCost",
+          "equals": "illegal"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "as": "first",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "as": "second",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > owner:791 rejects unaffordable sponsorship",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:791"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > owner:845 rejects unaffordable sponsorship",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:845"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > owner:841 rejects unaffordable sponsorship",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:841"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > owner:814 rejects unaffordable sponsorship",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:814"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > owner:731 refuses blanked, neutralized, departed or already-neutralized-this-turn sources",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:731"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:731"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:731"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:731"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralizedAtTurn",
+          "value": "${turn}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > owner:791 refuses blanked, neutralized, departed or already-neutralized-this-turn sources",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:791"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:791"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:791"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:791"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralizedAtTurn",
+          "value": "${turn}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > owner:845 refuses blanked, neutralized, departed or already-neutralized-this-turn sources",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:845"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:845"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:845"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:845"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralizedAtTurn",
+          "value": "${turn}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > Jeffrey is a starting ambassador and cannot be sponsored",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:731"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:731",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.startingAmbassador",
+          "equals": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > Jeffrey protects only Minbari toward Human, including faction-id tension keys",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:731"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Minbari"
+        },
+        {
+          "op": "invoke",
+          "method": "setTension",
+          "args": [
+            "narn-faction->human-faction",
+            5
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions[\"narn-faction->human-faction\"]",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "setTension",
+          "args": [
+            "Human->Minbari",
+            4
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions[\"Human->Minbari\"]",
+          "equals": 4
+        },
+        {
+          "op": "invoke",
+          "method": "setTension",
+          "args": [
+            "Minbari->Human",
+            1
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions[\"Minbari->Human\"]",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "setTension",
+          "args": [
+            "Minbari->Human",
+            2
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions[\"Minbari->Human\"]",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > Jeffrey's completed action survives source departure but expires at EOT and has no event reversal ledger",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:731"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "setTension",
+          "args": [
+            "Minbari->Human",
+            4
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions[\"Minbari->Human\"]",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays",
+          "length": 0
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "setTension",
+          "args": [
+            "Minbari->Human",
+            4
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions[\"Minbari->Human\"]",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > Lennan must actually lead a live controlled non-neutralized fleet before any discard",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:791"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "none": {
+            "id": "activate:${subject}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:791"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "none": {
+            "id": "activate:${subject}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:791"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "none": {
+            "id": "activate:${subject}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:791"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "none": {
+            "id": "activate:${subject}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > Lennan uses current Leadership before discarding, repairs only normal damage and costs no rotation or influence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:791"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.printedDelta.leadership",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.severeDamage",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.severeDamage",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamageRemovedThisTurn",
+          "equals": 8
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > Lennan respects Severe Damage's shared per-turn repair allowance",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:791"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 6
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:208",
+          "zone": "support",
+          "as": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${aftermath}.attachedTo",
+          "value": "${fleet}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamageRemovedThisTurn",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > Lyndisty requires real earlier damage this turn; zero damage, old damage, own targets and neutralized history fail",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:845"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "invoke",
+          "method": "addNormalDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            0
+          ]
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "character.lyndisty"
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "$beh.character.activated"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:845"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "invoke",
+          "method": "addNormalDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            1
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.lastNormalDamageTurn",
+          "value": {
+            "$add": [
+              "${turn}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "character.lyndisty"
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "$beh.character.activated"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:845"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "invoke",
+          "method": "addNormalDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            1
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "character.lyndisty"
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "$beh.character.activated"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:845"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "invoke",
+          "method": "addNormalDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            1
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.neutralized",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "character.lyndisty"
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "$beh.character.activated"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:845"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "invoke",
+          "method": "addNormalDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            1
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.neutralizedAtTurn",
+          "value": "${turn}"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "character.lyndisty"
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "$beh.character.activated"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > Lyndisty does not treat damage to a Narn leader's fleet as damage to its leader",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:845"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "invoke",
+          "method": "addNormalDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            2
+          ]
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "character.lyndisty"
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "$beh.character.activated"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > Lyndisty non-attack damage bypasses resistance and can neutralize normally",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:845"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "patchCard",
+          "id": "fixture.timing-peer",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.attack-resist-3"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.normalDamage",
+          "value": 10
+        },
+        {
+          "op": "invoke",
+          "method": "addNormalDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            1
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.severeDamage",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > Lyndisty retains the historical eligibility after healing but clears it on re-entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:845"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "addNormalDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            1
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.normalDamage",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            "innerCircle",
+            "seat-narn",
+            "returnToPlay"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.lastNormalDamageTurn",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > Lyndisty pending target rechecks damage history, ownership and entry on resume",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:845"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "addNormalDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            1
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.timing-peer",
+          "zone": "support",
+          "as": "second"
+        },
+        {
+          "op": "invoke",
+          "method": "addNormalDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${second}"
+            },
+            1
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            "innerCircle",
+            "seat-narn",
+            "returnToPlay"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > Lyndisty rejects a saved choice even if a re-entered target takes new damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:845"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "addNormalDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            1
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.timing-peer",
+          "zone": "support",
+          "as": "second"
+        },
+        {
+          "op": "invoke",
+          "method": "addNormalDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${second}"
+            },
+            1
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            "innerCircle",
+            "seat-narn",
+            "returnToPlay"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "addNormalDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            1
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > Luhf/Syhf affects only controlled Inner Circle non-Pak'ma'ra characters and keeps text when rotated or neutralized",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:841"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.timing-peer"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": 11
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.timing-peer"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": 11
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.zone",
+          "value": "support"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.timing-peer"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r3"
+        },
+        {
+          "op": "expect",
+          "path": "$r3",
+          "equals": 12
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.timing-peer"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r4"
+        },
+        {
+          "op": "expect",
+          "path": "$r4",
+          "equals": 12
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "patchCard",
+          "id": "fixture.timing-peer",
+          "set": {
+            "boldTraits": [
+              "Pak'ma'ra."
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.timing-peer"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r5"
+        },
+        {
+          "op": "expect",
+          "path": "$r5",
+          "equals": 12
+        },
+        {
+          "op": "patchCard",
+          "id": "fixture.timing-peer",
+          "set": {
+            "boldTraits": [
+              "Drazi."
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.timing-peer"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r6"
+        },
+        {
+          "op": "expect",
+          "path": "$r6",
+          "equals": 11
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > Luhf/Syhf teardown: blank",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:841"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.timing-peer"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": 11
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.timing-peer"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": 12
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > Luhf/Syhf teardown: support",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:841"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.timing-peer"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": 11
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "support"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.timing-peer"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": 12
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > Luhf/Syhf teardown: gone",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:841"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.timing-peer"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": 11
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.timing-peer"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": 12
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > Luhf/Syhf teardown: foreign",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:841"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.timing-peer"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": 11
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.timing-peer"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": 12
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > Llort's count is a sponsorship-only minimum, does not stack, and keeps larger actual counts",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:814"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:814",
+          "zone": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorshipRaceFactionCount",
+          "args": [
+            "seat-human",
+            "Non-Aligned"
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions",
+          "length": 2
+        },
+        {
+          "op": "bind",
+          "as": "na2",
+          "path": "state.factions[seatId=seat-narn]"
+        },
+        {
+          "op": "set",
+          "path": "$na2.seatId",
+          "value": "na2"
+        },
+        {
+          "op": "set",
+          "path": "$na2.factionId",
+          "value": "na2"
+        },
+        {
+          "op": "set",
+          "path": "$na2.race",
+          "value": "Non-Aligned"
+        },
+        {
+          "op": "push",
+          "path": "state.factions",
+          "value": "${na2}"
+        },
+        {
+          "op": "bind",
+          "as": "na3",
+          "path": "state.factions[seatId=seat-narn]"
+        },
+        {
+          "op": "set",
+          "path": "$na3.seatId",
+          "value": "na3"
+        },
+        {
+          "op": "set",
+          "path": "$na3.factionId",
+          "value": "na3"
+        },
+        {
+          "op": "set",
+          "path": "$na3.race",
+          "value": "Non-Aligned"
+        },
+        {
+          "op": "push",
+          "path": "state.factions",
+          "value": "${na3}"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorshipRaceFactionCount",
+          "args": [
+            "seat-human",
+            "Non-Aligned"
+          ],
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorshipRaceFactionCount",
+          "args": [
+            "seat-human",
+            "Human"
+          ],
+          "as": "c3"
+        },
+        {
+          "op": "expect",
+          "path": "$c3",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > Llort's live text: blank",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:814"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorshipRaceFactionCount",
+          "args": [
+            "seat-human",
+            "Non-Aligned"
+          ],
+          "as": "c"
+        },
+        {
+          "op": "expect",
+          "path": "$c",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > Llort's live text: gone",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:814"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorshipRaceFactionCount",
+          "args": [
+            "seat-human",
+            "Non-Aligned"
+          ],
+          "as": "c"
+        },
+        {
+          "op": "expect",
+          "path": "$c",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > Llort's live text: foreign",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:814"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorshipRaceFactionCount",
+          "args": [
+            "seat-human",
+            "Non-Aligned"
+          ],
+          "as": "c"
+        },
+        {
+          "op": "expect",
+          "path": "$c",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > Llort's live text: neutralized",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:814"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorshipRaceFactionCount",
+          "args": [
+            "seat-human",
+            "Non-Aligned"
+          ],
+          "as": "c"
+        },
+        {
+          "op": "expect",
+          "path": "$c",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > Jeffrey can be selected through ordinary deck submission and opening setup",
+      "steps": [
+        {
+          "op": "base",
+          "base": "new/human-narn"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "acknowledge"
+        },
+        {
+          "op": "bind",
+          "as": "human",
+          "value": {
+            "$deck": "Human"
+          }
+        },
+        {
+          "op": "set",
+          "path": "$human.cards[definitionId=fixture.human.ambassador].definitionId",
+          "value": "owner:731"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitDeck",
+          "args": {
+            "deck": "${human}"
+          }
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "acknowledge"
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "submitDeck",
+          "args": {
+            "deck": {
+              "$deck": "Narn"
+            }
+          }
+        },
+        {
+          "op": "find",
+          "definition": "owner:731",
+          "seat": "seat-human",
+          "index": 0,
+          "as": "ambassador"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "as": "o1"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.cruiser",
+          "seat": "seat-human",
+          "as": "o2"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.event.gain-one",
+          "seat": "seat-human",
+          "as": "o3"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "${ambassador}",
+            "otherIds": [
+              "${o1}",
+              "${o2}",
+              "${o3}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "equals": "${ambassador}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ambassador}.zone",
+          "equals": "innerCircle"
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > Luhf/Syhf begins the passive after a paid promotion command",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:841"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.timing-peer"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": 12
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.timing-peer"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": 11
+        }
+      ]
+    },
+    {
+      "name": "Character timing, live Inner Circle text and sponsorship counts > Llort changes a typed sponsorship gate through the command path without granting racial permission",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-timing-fixtures#timingSetup",
+          "args": [
+            "owner:814"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.timing-na-gated",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.timing-na-gated",
+            "printedRace": "Non-Aligned",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.security-centauri"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.timing-na-gated",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Human"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.timing-na-gated"
+            }
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "$cost",
+          "equals": "illegal"
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

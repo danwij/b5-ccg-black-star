@@ -1,0 +1,686 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/ready-economy-fixtures.ts",
+  "templates": [
+    {
+      "id": "c9854eafe306dbd5",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-economy-fixtures#readyEconomySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "readyEconomyEvent"
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "readyPower"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${readyEconomyEvent}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${readyEconomyEvent}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "readyTurn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${readyTurn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].temporaryInfluence",
+          "equals": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "readyPowerAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$readyPowerAfter",
+          "equals": "${readyPower}"
+        }
+      ]
+    },
+    {
+      "id": "c9854eafe306dbd5-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-economy-fixtures#readyEconomySetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "readyEconomyEvent"
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "readyPower"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${readyEconomyEvent}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${readyEconomyEvent}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "readyTurn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${readyTurn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].temporaryInfluence",
+          "equals": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "readyPowerAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$readyPowerAfter",
+          "equals": "${readyPower}"
+        }
+      ]
+    },
+    {
+      "id": "c9854eafe306dbd5-contest",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-economy-fixtures#readyEconomySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "readyEconomyEvent"
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "readyPower"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${readyEconomyEvent}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${readyEconomyEvent}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "readyTurn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${readyTurn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].temporaryInfluence",
+          "equals": 4
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "readyPowerAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$readyPowerAfter",
+          "equals": "${readyPower}"
+        }
+      ]
+    },
+    {
+      "id": "64b6cf483cef5aee",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-economy-fixtures#readyEconomySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "readyEconomyEvent"
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "readyPower"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "readyEnemy"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${readyEconomyEvent}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${readyEnemy}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "yes"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${readyEconomyEvent}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "readyTurn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${readyTurn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "id": "89ee193c3e40e3ad",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-economy-fixtures#readyEconomySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "readyEconomyEvent"
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "readyPower"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${readyEconomyEvent}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${readyEconomyEvent}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "readyTurn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${readyTurn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "id": "a798747e573d7f20",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-economy-fixtures#readyEconomySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "readyEconomyEvent"
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "readyPower"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${readyEconomyEvent}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "yes"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${readyEconomyEvent}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 5
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "c9854eafe306dbd5",
+      "name": "enabled card: 'A Moment of Beauty' ('owner:14') > layer mechanism — behavior:event.a-moment-of-beauty, op:scheduleFactionAllowances",
+      "args": {
+        "subject": "owner:14"
+      }
+    },
+    {
+      "template": "c9854eafe306dbd5-peer",
+      "name": "enabled card: 'A Moment of Beauty' ('owner:14') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:14",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "c9854eafe306dbd5-peer",
+      "name": "enabled card: 'A Moment of Beauty' ('owner:14') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:14",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "c9854eafe306dbd5-peer",
+      "name": "enabled card: 'A Moment of Beauty' ('owner:14') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:14",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "c9854eafe306dbd5-peer",
+      "name": "enabled card: 'A Moment of Beauty' ('owner:14') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:14",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "c9854eafe306dbd5-peer",
+      "name": "enabled card: 'A Moment of Beauty' ('owner:14') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:14",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "c9854eafe306dbd5-contest",
+      "name": "enabled card: 'Cooperative Measure' ('owner:279') > layer mechanism — behavior:event.cooperative-measure, op:scheduleFactionAllowances",
+      "args": {
+        "subject": "owner:279"
+      }
+    },
+    {
+      "template": "64b6cf483cef5aee",
+      "name": "enabled card: 'Trade Sanctions' ('owner:1554') > layer mechanism — behavior:event.trade-sanctions, op:councilVote",
+      "args": {
+        "subject": "owner:1554"
+      }
+    },
+    {
+      "template": "89ee193c3e40e3ad",
+      "name": "enabled card: 'Trade War' ('owner:1555') > layer mechanism — behavior:event.trade-war, op:scheduleReadyPayment",
+      "args": {
+        "subject": "owner:1555"
+      }
+    },
+    {
+      "template": "a798747e573d7f20",
+      "name": "enabled card: 'Invent the Future' ('owner:712') > layer mechanism — behavior:event.invent-the-future, op:councilVote",
+      "args": {
+        "subject": "owner:712"
+      }
+    }
+  ]
+}

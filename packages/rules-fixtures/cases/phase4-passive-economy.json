@@ -1,0 +1,4013 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-passive-economy.test.ts",
+ "tests": [
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > owner:896: full paid entry and distinguishing mechanism",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:896"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1197"
+      }
+     ],
+     "as": "disc"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1197"
+      }
+     ],
+     "as": "norm"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "expect",
+     "path": "$disc",
+     "equals": {
+      "$max": [
+       0,
+       {
+        "$add": [
+         "${norm}",
+         -1
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1197",
+     "zone": "hand",
+     "as": "tg"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "as": "sb",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${tg}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${tg}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${sb}",
+       5
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > owner:896: blanked source stops its effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:896"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1197"
+      }
+     ],
+     "as": "active"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1197"
+      }
+     ],
+     "as": "inactive"
+    },
+    {
+     "op": "expect",
+     "path": "$inactive",
+     "notEquals": "${active}"
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > owner:896: departed source stops its effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:896"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1197"
+      }
+     ],
+     "as": "active"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1197"
+      }
+     ],
+     "as": "inactive"
+    },
+    {
+     "op": "expect",
+     "path": "$inactive",
+     "notEquals": "${active}"
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > owner:896: neutralized source stops its effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:896"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1197"
+      }
+     ],
+     "as": "active"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1197"
+      }
+     ],
+     "as": "inactive"
+    },
+    {
+     "op": "expect",
+     "path": "$inactive",
+     "notEquals": "${active}"
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > owner:896: foreign source stops its effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:896"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1197"
+      }
+     ],
+     "as": "active"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1197"
+      }
+     ],
+     "as": "inactive"
+    },
+    {
+     "op": "expect",
+     "path": "$inactive",
+     "notEquals": "${active}"
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > owner:896: passive cannot be activated as an action",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:896"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > owner:896: snapshot reproduces a paid use or initiative calculation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:896"
+     ]
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1197",
+     "zone": "hand",
+     "as": "tg"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${tg}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "snapA"
+    },
+    {
+     "op": "bind",
+     "as": "stA",
+     "path": "$snapA"
+    },
+    {
+     "op": "delete",
+     "path": "$stA.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1197",
+     "zone": "hand",
+     "as": "tg"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${tg}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "snapB"
+    },
+    {
+     "op": "bind",
+     "as": "stB",
+     "path": "$snapB"
+    },
+    {
+     "op": "delete",
+     "path": "$stB.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$stB",
+     "equals": "${stA}"
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > owner:912: full paid entry and distinguishing mechanism",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:912"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1197"
+      }
+     ],
+     "as": "disc"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1197"
+      }
+     ],
+     "as": "norm"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "expect",
+     "path": "$disc",
+     "equals": {
+      "$max": [
+       0,
+       {
+        "$add": [
+         "${norm}",
+         -2
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1197",
+     "zone": "hand",
+     "as": "tg"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "as": "sb",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${tg}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${tg}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${sb}",
+       4
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > owner:912: blanked source stops its effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:912"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1197"
+      }
+     ],
+     "as": "active"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1197"
+      }
+     ],
+     "as": "inactive"
+    },
+    {
+     "op": "expect",
+     "path": "$inactive",
+     "notEquals": "${active}"
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > owner:912: departed source stops its effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:912"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1197"
+      }
+     ],
+     "as": "active"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1197"
+      }
+     ],
+     "as": "inactive"
+    },
+    {
+     "op": "expect",
+     "path": "$inactive",
+     "notEquals": "${active}"
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > owner:912: neutralized source stops its effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:912"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1197"
+      }
+     ],
+     "as": "active"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1197"
+      }
+     ],
+     "as": "inactive"
+    },
+    {
+     "op": "expect",
+     "path": "$inactive",
+     "notEquals": "${active}"
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > owner:912: foreign source stops its effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:912"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1197"
+      }
+     ],
+     "as": "active"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1197"
+      }
+     ],
+     "as": "inactive"
+    },
+    {
+     "op": "expect",
+     "path": "$inactive",
+     "notEquals": "${active}"
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > owner:912: passive cannot be activated as an action",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:912"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > owner:912: snapshot reproduces a paid use or initiative calculation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:912"
+     ]
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1197",
+     "zone": "hand",
+     "as": "tg"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${tg}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "snapA"
+    },
+    {
+     "op": "bind",
+     "as": "stA",
+     "path": "$snapA"
+    },
+    {
+     "op": "delete",
+     "path": "$stA.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1197",
+     "zone": "hand",
+     "as": "tg"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${tg}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "snapB"
+    },
+    {
+     "op": "bind",
+     "as": "stB",
+     "path": "$snapB"
+    },
+    {
+     "op": "delete",
+     "path": "$stB.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$stB",
+     "equals": "${stA}"
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > owner:984: full paid entry and distinguishing mechanism",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:984"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.nightwatch-0",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.nightwatch-0",
+      "boldTraits": [
+       "Nightwatch."
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.nightwatch-0",
+     "zone": "innerCircle",
+     "as": "nw0"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.nightwatch-1",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.nightwatch-1",
+      "boldTraits": [
+       "Nightwatch."
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.nightwatch-1",
+     "zone": "innerCircle",
+     "as": "nw1"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1318",
+     "zone": "support",
+     "as": "tgt"
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${tgt}"
+      }
+     ],
+     "as": "disc"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${tgt}"
+      }
+     ],
+     "as": "norm"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "expect",
+     "path": "$disc",
+     "equals": {
+      "$add": [
+       "${norm}",
+       -2
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${tgt}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1318",
+     "zone": "support",
+     "as": "prT"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${prT}"
+      }
+     ],
+     "as": "prCost"
+    },
+    {
+     "op": "bind",
+     "as": "prBefore",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "promote:${prT}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${sponsor}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${prT}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${prBefore}",
+       "${prCost}"
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$prCost",
+     "equals": 9
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > owner:984: blanked source stops its effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:984"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.nightwatch-0",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.nightwatch-0",
+      "boldTraits": [
+       "Nightwatch."
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.nightwatch-0",
+     "zone": "innerCircle",
+     "as": "nw0"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.nightwatch-1",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.nightwatch-1",
+      "boldTraits": [
+       "Nightwatch."
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.nightwatch-1",
+     "zone": "innerCircle",
+     "as": "nw1"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1318",
+     "zone": "support",
+     "as": "activeT"
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${activeT}"
+      }
+     ],
+     "as": "active"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${activeT}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1318",
+     "zone": "support",
+     "as": "inactiveT"
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${inactiveT}"
+      }
+     ],
+     "as": "inactive"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${inactiveT}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "$inactive",
+     "notEquals": "${active}"
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > owner:984: departed source stops its effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:984"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.nightwatch-0",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.nightwatch-0",
+      "boldTraits": [
+       "Nightwatch."
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.nightwatch-0",
+     "zone": "innerCircle",
+     "as": "nw0"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.nightwatch-1",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.nightwatch-1",
+      "boldTraits": [
+       "Nightwatch."
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.nightwatch-1",
+     "zone": "innerCircle",
+     "as": "nw1"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1318",
+     "zone": "support",
+     "as": "activeT"
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${activeT}"
+      }
+     ],
+     "as": "active"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${activeT}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1318",
+     "zone": "support",
+     "as": "inactiveT"
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${inactiveT}"
+      }
+     ],
+     "as": "inactive"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${inactiveT}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "$inactive",
+     "notEquals": "${active}"
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > owner:984: neutralized source stops its effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:984"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.nightwatch-0",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.nightwatch-0",
+      "boldTraits": [
+       "Nightwatch."
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.nightwatch-0",
+     "zone": "innerCircle",
+     "as": "nw0"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.nightwatch-1",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.nightwatch-1",
+      "boldTraits": [
+       "Nightwatch."
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.nightwatch-1",
+     "zone": "innerCircle",
+     "as": "nw1"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1318",
+     "zone": "support",
+     "as": "activeT"
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${activeT}"
+      }
+     ],
+     "as": "active"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${activeT}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1318",
+     "zone": "support",
+     "as": "inactiveT"
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${inactiveT}"
+      }
+     ],
+     "as": "inactive"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${inactiveT}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "$inactive",
+     "notEquals": "${active}"
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > owner:984: foreign source stops its effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:984"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.nightwatch-0",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.nightwatch-0",
+      "boldTraits": [
+       "Nightwatch."
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.nightwatch-0",
+     "zone": "innerCircle",
+     "as": "nw0"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.nightwatch-1",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.nightwatch-1",
+      "boldTraits": [
+       "Nightwatch."
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.nightwatch-1",
+     "zone": "innerCircle",
+     "as": "nw1"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1318",
+     "zone": "support",
+     "as": "activeT"
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${activeT}"
+      }
+     ],
+     "as": "active"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${activeT}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1318",
+     "zone": "support",
+     "as": "inactiveT"
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${inactiveT}"
+      }
+     ],
+     "as": "inactive"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${inactiveT}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "$inactive",
+     "notEquals": "${active}"
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > owner:984: passive cannot be activated as an action",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:984"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > owner:984: snapshot reproduces a paid use or initiative calculation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:984"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.nightwatch-0",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.nightwatch-0",
+      "boldTraits": [
+       "Nightwatch."
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.nightwatch-0",
+     "zone": "innerCircle",
+     "as": "nw0"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.nightwatch-1",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.nightwatch-1",
+      "boldTraits": [
+       "Nightwatch."
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.nightwatch-1",
+     "zone": "innerCircle",
+     "as": "nw1"
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1318",
+     "zone": "support",
+     "as": "prT"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${prT}"
+      }
+     ],
+     "as": "prCost"
+    },
+    {
+     "op": "bind",
+     "as": "prBefore",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "promote:${prT}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${sponsor}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${prT}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${prBefore}",
+       "${prCost}"
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "snapA"
+    },
+    {
+     "op": "bind",
+     "as": "stA",
+     "path": "$snapA"
+    },
+    {
+     "op": "delete",
+     "path": "$stA.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1318",
+     "zone": "support",
+     "as": "prT"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${prT}"
+      }
+     ],
+     "as": "prCost"
+    },
+    {
+     "op": "bind",
+     "as": "prBefore",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "promote:${prT}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${sponsor}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${prT}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${prBefore}",
+       "${prCost}"
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "snapB"
+    },
+    {
+     "op": "bind",
+     "as": "stB",
+     "path": "$snapB"
+    },
+    {
+     "op": "delete",
+     "path": "$stB.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$stB",
+     "equals": "${stA}"
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > owner:1146: full paid entry and distinguishing mechanism",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:1146"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1197",
+     "zone": "support",
+     "as": "prT"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${prT}"
+      }
+     ],
+     "as": "prCost"
+    },
+    {
+     "op": "bind",
+     "as": "prBefore",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "promote:${prT}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${prT}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${prBefore}",
+       "${prCost}"
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$prCost",
+     "equals": 5
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > owner:1146: blanked source stops its effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:1146"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1197",
+     "zone": "support",
+     "as": "activeT"
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${activeT}"
+      }
+     ],
+     "as": "active"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${activeT}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1197",
+     "zone": "support",
+     "as": "inactiveT"
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${inactiveT}"
+      }
+     ],
+     "as": "inactive"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${inactiveT}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "$inactive",
+     "notEquals": "${active}"
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > owner:1146: departed source stops its effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:1146"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1197",
+     "zone": "support",
+     "as": "activeT"
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${activeT}"
+      }
+     ],
+     "as": "active"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${activeT}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1197",
+     "zone": "support",
+     "as": "inactiveT"
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${inactiveT}"
+      }
+     ],
+     "as": "inactive"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${inactiveT}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "$inactive",
+     "notEquals": "${active}"
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > owner:1146: neutralized source stops its effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:1146"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1197",
+     "zone": "support",
+     "as": "activeT"
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${activeT}"
+      }
+     ],
+     "as": "active"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${activeT}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1197",
+     "zone": "support",
+     "as": "inactiveT"
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${inactiveT}"
+      }
+     ],
+     "as": "inactive"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${inactiveT}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "$inactive",
+     "notEquals": "${active}"
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > owner:1146: foreign source stops its effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:1146"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1197",
+     "zone": "support",
+     "as": "activeT"
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${activeT}"
+      }
+     ],
+     "as": "active"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${activeT}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1197",
+     "zone": "support",
+     "as": "inactiveT"
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${inactiveT}"
+      }
+     ],
+     "as": "inactive"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${inactiveT}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "$inactive",
+     "notEquals": "${active}"
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > owner:1146: passive cannot be activated as an action",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:1146"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > owner:1146: snapshot reproduces a paid use or initiative calculation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:1146"
+     ]
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1197",
+     "zone": "support",
+     "as": "prT"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${prT}"
+      }
+     ],
+     "as": "prCost"
+    },
+    {
+     "op": "bind",
+     "as": "prBefore",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "promote:${prT}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${prT}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${prBefore}",
+       "${prCost}"
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "snapA"
+    },
+    {
+     "op": "bind",
+     "as": "stA",
+     "path": "$snapA"
+    },
+    {
+     "op": "delete",
+     "path": "$stA.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1197",
+     "zone": "support",
+     "as": "prT"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${prT}"
+      }
+     ],
+     "as": "prCost"
+    },
+    {
+     "op": "bind",
+     "as": "prBefore",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "promote:${prT}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${prT}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${prBefore}",
+       "${prCost}"
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "snapB"
+    },
+    {
+     "op": "bind",
+     "as": "stB",
+     "path": "$snapB"
+    },
+    {
+     "op": "delete",
+     "path": "$stB.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$stB",
+     "equals": "${stA}"
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > owner:1202: full paid entry and distinguishing mechanism",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:1202"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "as": "pb",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": {
+      "$add": [
+       "${pb}",
+       5
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "calculateInitiative",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.initiative",
+     "equals": [
+      "seat-narn",
+      "seat-human"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": "${pb}"
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > owner:1202: blanked source stops its effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:1202"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "activeHr",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": {
+      "$add": [
+       "${activeHr}",
+       5
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "calculateInitiative",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "active",
+     "path": "state.initiative.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "inactiveHr",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": {
+      "$add": [
+       "${inactiveHr}",
+       5
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "calculateInitiative",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "inactive",
+     "path": "state.initiative.$indexOf:seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "$inactive",
+     "notEquals": "${active}"
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > owner:1202: departed source stops its effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:1202"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "activeHr",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": {
+      "$add": [
+       "${activeHr}",
+       5
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "calculateInitiative",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "active",
+     "path": "state.initiative.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "bind",
+     "as": "inactiveHr",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": {
+      "$add": [
+       "${inactiveHr}",
+       5
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "calculateInitiative",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "inactive",
+     "path": "state.initiative.$indexOf:seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "$inactive",
+     "notEquals": "${active}"
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > owner:1202: neutralized source stops its effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:1202"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "activeHr",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": {
+      "$add": [
+       "${activeHr}",
+       5
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "calculateInitiative",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "active",
+     "path": "state.initiative.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "inactiveHr",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": {
+      "$add": [
+       "${inactiveHr}",
+       5
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "calculateInitiative",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "inactive",
+     "path": "state.initiative.$indexOf:seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "$inactive",
+     "notEquals": "${active}"
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > owner:1202: foreign source stops its effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:1202"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "activeHr",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": {
+      "$add": [
+       "${activeHr}",
+       5
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "calculateInitiative",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "active",
+     "path": "state.initiative.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "inactiveHr",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": {
+      "$add": [
+       "${inactiveHr}",
+       5
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "calculateInitiative",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "inactive",
+     "path": "state.initiative.$indexOf:seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "$inactive",
+     "notEquals": "${active}"
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > owner:1202: passive cannot be activated as an action",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:1202"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > owner:1202: snapshot reproduces a paid use or initiative calculation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:1202"
+     ]
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "invoke",
+     "method": "calculateInitiative",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "snapA"
+    },
+    {
+     "op": "bind",
+     "as": "stA",
+     "path": "$snapA"
+    },
+    {
+     "op": "delete",
+     "path": "$stA.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "invoke",
+     "method": "calculateInitiative",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "snapB"
+    },
+    {
+     "op": "bind",
+     "as": "stB",
+     "path": "$snapB"
+    },
+    {
+     "op": "delete",
+     "path": "$stB.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$stB",
+     "equals": "${stA}"
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > Melat retains its character discount after capture, under its new controller",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:896"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "transferControl",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "seat-narn",
+      {
+       "asLocationCapture": true
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.suppressed",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1197"
+      }
+     ],
+     "as": "e1"
+    },
+    {
+     "op": "expect",
+     "path": "$e1",
+     "equals": 6
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-narn]"
+      },
+      {
+       "$card": "owner:1197"
+      }
+     ],
+     "as": "e2"
+    },
+    {
+     "op": "expect",
+     "path": "$e2",
+     "equals": 5
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:543",
+     "zone": "support",
+     "as": "imp"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${imp}.attachedTo",
+     "value": "${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-narn]"
+      },
+      {
+       "$card": "owner:1197"
+      }
+     ],
+     "as": "e3"
+    },
+    {
+     "op": "expect",
+     "path": "$e3",
+     "equals": 6
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${imp}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-narn]"
+      },
+      {
+       "$card": "owner:1197"
+      }
+     ],
+     "as": "e4"
+    },
+    {
+     "op": "expect",
+     "path": "$e4",
+     "equals": 5
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > Proxima and Protectorate lose their inherent cost effects when captured",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:1146"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "transferControl",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "seat-narn",
+      {
+       "asLocationCapture": true
+      }
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1197",
+     "zone": "support",
+     "as": "t"
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-narn]"
+      },
+      {
+       "$ref": "state.instances.${t}"
+      }
+     ],
+     "as": "pc"
+    },
+    {
+     "op": "expect",
+     "path": "$pc",
+     "equals": 7
+    },
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:912"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "transferControl",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "seat-narn",
+      {
+       "asLocationCapture": true
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-narn]"
+      },
+      {
+       "$card": "owner:1197"
+      }
+     ],
+     "as": "sc"
+    },
+    {
+     "op": "expect",
+     "path": "$sc",
+     "equals": 6
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > Protectorate discounts neutral and absent-ambassador races, not a neutralized ambassador still in play",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:912"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1318"
+      }
+     ],
+     "as": "a"
+    },
+    {
+     "op": "expect",
+     "path": "$a",
+     "equals": 16
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1318"
+      }
+     ],
+     "as": "b"
+    },
+    {
+     "op": "expect",
+     "path": "$b",
+     "equals": 16
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1318"
+      }
+     ],
+     "as": "c"
+    },
+    {
+     "op": "expect",
+     "path": "$c",
+     "equals": 14
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1573"
+      }
+     ],
+     "as": "d"
+    },
+    {
+     "op": "expect",
+     "path": "$d",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > Nest ignores each other Nightwatch member once, including a neutralized or blanked member",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:984"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.nightwatch-0",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.nightwatch-0",
+      "boldTraits": [
+       "Nightwatch."
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.nightwatch-0",
+     "zone": "innerCircle",
+     "as": "nw0"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.nightwatch-1",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.nightwatch-1",
+      "boldTraits": [
+       "Nightwatch."
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.nightwatch-1",
+     "zone": "innerCircle",
+     "as": "nw1"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1318",
+     "zone": "support",
+     "as": "tgt"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${nw0}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${nw1}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${tgt}"
+      }
+     ],
+     "as": "c1"
+    },
+    {
+     "op": "expect",
+     "path": "$c1",
+     "equals": 9
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:984",
+     "zone": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${tgt}"
+      }
+     ],
+     "as": "c2"
+    },
+    {
+     "op": "expect",
+     "path": "$c2",
+     "equals": 9
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1197",
+     "zone": "support",
+     "as": "ord"
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${ord}"
+      }
+     ],
+     "as": "c3"
+    },
+    {
+     "op": "expect",
+     "path": "$c3",
+     "equals": 9
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > Proxima and Melat do not cross sponsor/promotion boundaries, and costs have a zero minimum",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:1146"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1197"
+      }
+     ],
+     "as": "p"
+    },
+    {
+     "op": "expect",
+     "path": "$p",
+     "equals": 6
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.zero-promotion",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.zero-promotion",
+      "printedCost": 0
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.zero-promotion",
+     "zone": "support",
+     "as": "zpT"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${zpT}"
+      }
+     ],
+     "as": "zpCost"
+    },
+    {
+     "op": "bind",
+     "as": "zpBefore",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "promote:${zpT}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${zpT}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${zpBefore}",
+       "${zpCost}"
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$zpCost",
+     "equals": 0
+    },
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:896"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1197",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${peer}"
+      }
+     ],
+     "as": "pp"
+    },
+    {
+     "op": "expect",
+     "path": "$pp",
+     "equals": 7
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > Surveillance requires a faction Vorlon mark, never creates spendable influence or power, and does not require rotation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:1202"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "r0",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "call",
+     "function": "stats.spendable",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "r1"
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r2"
+    },
+    {
+     "op": "bind",
+     "as": "resources",
+     "value": [
+      "${r0}",
+      "${r1}",
+      "${r2}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "qHr",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": {
+      "$add": [
+       "${qHr}",
+       5
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "calculateInitiative",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "q",
+     "path": "state.initiative.$indexOf:seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "a0",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "call",
+     "function": "stats.spendable",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "a1"
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "a2"
+    },
+    {
+     "op": "bind",
+     "as": "after",
+     "value": [
+      "${a0}",
+      "${a1}",
+      "${a2}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${resources}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks.vorlon",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks.vorlon",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > a faction with Shadow Marks cannot sponsor a Ranger, even with the required Vorlon mark",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:1202"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks.shadow",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > Protectorate: foreign characters actually pay doubled cost less two when their race has no ambassador",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:912"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.minbari-economy-ambassador",
+     "from": "fixture.human.ambassador",
+     "set": {
+      "identityKey": "fixture.minbari-economy-ambassador",
+      "printedRace": "Minbari"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.zone",
+     "value": "support"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.minbari-economy-ambassador",
+     "zone": "innerCircle",
+     "as": "amb"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "value": "${amb}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1318",
+     "zone": "hand",
+     "as": "tg"
+    },
+    {
+     "op": "bind",
+     "as": "bef",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${tg}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${tg}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${bef}",
+       14
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.narn.cruiser"
+      }
+     ],
+     "as": "ill"
+    },
+    {
+     "op": "expect",
+     "path": "$ill",
+     "equals": "illegal"
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > initiative-only bonus preserves ordinary ability tie breaking at equal adjusted ratings",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:1202"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 110
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.printedDelta.diplomacy",
+     "value": -100
+    },
+    {
+     "op": "invoke",
+     "method": "calculateInitiative",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.initiative",
+     "equals": [
+      "seat-human",
+      "seat-narn"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > Melat's capture exception does not bypass a separate timed text suppression",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:896"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "transferControl",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "seat-narn",
+      {
+       "asLocationCapture": true
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.textSuppressions",
+     "value": [
+      {
+       "id": "fixture-separate-blank",
+       "sourceId": "fixture-source",
+       "turn": "${turn}",
+       "generation": "${gen}"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-narn]"
+      },
+      {
+       "$card": "owner:1197"
+      }
+     ],
+     "as": "x"
+    },
+    {
+     "op": "expect",
+     "path": "$x",
+     "equals": 6
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > a discount disappearing changes future quotes without refunding past sponsorship or promotion",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:896"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1197"
+      }
+     ],
+     "as": "disc"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1197"
+      }
+     ],
+     "as": "norm"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "expect",
+     "path": "$disc",
+     "equals": {
+      "$max": [
+       0,
+       {
+        "$add": [
+         "${norm}",
+         -1
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1197",
+     "zone": "hand",
+     "as": "tg"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "as": "sb",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${tg}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${tg}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${sb}",
+       5
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "as": "paid",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    },
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:1146"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1197",
+     "zone": "support",
+     "as": "prT"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${prT}"
+      }
+     ],
+     "as": "prCost"
+    },
+    {
+     "op": "bind",
+     "as": "prBefore",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "promote:${prT}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${prT}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${prBefore}",
+       "${prCost}"
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$prCost",
+     "equals": 5
+    },
+    {
+     "op": "bind",
+     "as": "paid",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > Surveillance's mark belongs to the faction; foreign marks do not qualify and sponsorship does not purge it",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:1202"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sponsor}.marks.vorlon",
+     "equals": 1
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks.vorlon",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.ambassador",
+     "zone": "support",
+     "as": "foreign"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${foreign}.marks.vorlon",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "cs1"
+    },
+    {
+     "op": "expect",
+     "path": "$cs1",
+     "equals": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "support",
+     "as": "own"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${own}.marks.vorlon",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${own}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "cs2"
+    },
+    {
+     "op": "expect",
+     "path": "$cs2",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > a fresh sponsored location entry clears old capture suppression and restores its own passive",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:1146"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "transferControl",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "seat-narn",
+      {
+       "asLocationCapture": true
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.entryGeneration",
+     "equals": {
+      "$add": [
+       "${gen}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.suppressed",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.capturedFromSeat",
+     "equals": null
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1197",
+     "zone": "support",
+     "as": "qT"
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${qT}"
+      }
+     ],
+     "as": "q"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${qT}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "$q",
+     "equals": 5
+    }
+   ]
+  },
+  {
+   "name": "passive faction economy / R1 promotion and initiative; R2 Protectorate > Surveillance's bonus is applied by the actual Ready-round initiative boundary",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-economy-fixtures#economySetup",
+     "args": [
+      "owner:1202"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 105
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "conflict"
+    },
+    {
+     "op": "expect",
+     "path": "state.initiative",
+     "equals": [
+      "seat-narn",
+      "seat-human"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 100
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

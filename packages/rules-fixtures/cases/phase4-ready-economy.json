@@ -1,0 +1,5878 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-ready-economy.test.ts",
+ "tests": [
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:14: complete legal command and timed outcome",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:14"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "power"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].temporaryInfluence",
+     "equals": 0
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "powerAfter"
+    },
+    {
+     "op": "expect",
+     "path": "$powerAfter",
+     "equals": "${power}"
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:14: effect cannot be played outside the action round",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:14"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "draw"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "submitChoice",
+     "args": {
+      "decisionId": "no-action",
+      "optionIds": [
+       "play:${subject}"
+      ]
+     },
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.readyPayments",
+     "equals": [],
+     "default": []
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:14: snapshot before the next Ready round reproduces all public/private views",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:14"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "expState",
+     "path": "state"
+    },
+    {
+     "op": "bind",
+     "as": "expH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "expN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "expS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${expState}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${expH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${expN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${expS}"
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:14: completed effect survives source removal and blanking",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:14"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:14: Not Meant to Be reverses the scheduled or direct effects, retaining printed payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:14"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "counter"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${counter}"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "as": "printed",
+     "path": "catalog.owner:14.printedCost"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${printed}"
+    },
+    {
+     "op": "expect",
+     "path": "state.readyPayments",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].scheduledInfluence",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].scheduledInfluence",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.babylon5Influence",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.shadowInfluence",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.vorlonInfluence",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:279: complete legal command and timed outcome",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:279"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "power"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].temporaryInfluence",
+     "equals": 4
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "powerAfter"
+    },
+    {
+     "op": "expect",
+     "path": "$powerAfter",
+     "equals": "${power}"
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:279: effect cannot be played outside the action round",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:279"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "draw"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "submitChoice",
+     "args": {
+      "decisionId": "no-action",
+      "optionIds": [
+       "play:${subject}"
+      ]
+     },
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.readyPayments",
+     "equals": [],
+     "default": []
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:279: snapshot before the next Ready round reproduces all public/private views",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:279"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "expState",
+     "path": "state"
+    },
+    {
+     "op": "bind",
+     "as": "expH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "expN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "expS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${expState}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${expH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${expN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${expS}"
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:279: completed effect survives source removal and blanking",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:279"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].temporaryInfluence",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:279: Not Meant to Be reverses the scheduled or direct effects, retaining printed payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:279"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "counter"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${counter}"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "as": "printed",
+     "path": "catalog.owner:279.printedCost"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${printed}"
+    },
+    {
+     "op": "expect",
+     "path": "state.readyPayments",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].scheduledInfluence",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].scheduledInfluence",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.babylon5Influence",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.shadowInfluence",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.vorlonInfluence",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:712: complete legal command and timed outcome",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:712"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "power"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "yes"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.shadowInfluence",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.vorlonInfluence",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.babylon5Influence",
+     "equals": 5
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:712: effect cannot be played outside the action round",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:712"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "draw"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "submitChoice",
+     "args": {
+      "decisionId": "no-action",
+      "optionIds": [
+       "play:${subject}"
+      ]
+     },
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.readyPayments",
+     "equals": [],
+     "default": []
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:712: snapshot before the next Ready round reproduces all public/private views",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:712"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "yes"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "expState",
+     "path": "state"
+    },
+    {
+     "op": "bind",
+     "as": "expH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "expN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "expS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${expState}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${expH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${expN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${expS}"
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:712: completed effect survives source removal and blanking",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:712"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "yes"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.shadowInfluence",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:712: Not Meant to Be reverses the scheduled or direct effects, retaining printed payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:712"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "yes"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "counter"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${counter}"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.readyPayments",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].scheduledInfluence",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].scheduledInfluence",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.babylon5Influence",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.shadowInfluence",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.vorlonInfluence",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:1554: complete legal command and timed outcome",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:1554"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "power"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-91"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "yes"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:1554: effect cannot be played outside the action round",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:1554"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "draw"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "submitChoice",
+     "args": {
+      "decisionId": "no-action",
+      "optionIds": [
+       "play:${subject}"
+      ]
+     },
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.readyPayments",
+     "equals": [],
+     "default": []
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:1554: snapshot before the next Ready round reproduces all public/private views",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:1554"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-91"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "yes"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "expState",
+     "path": "state"
+    },
+    {
+     "op": "bind",
+     "as": "expH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "expN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "expS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${expState}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${expH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${expN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${expS}"
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:1554: completed effect survives source removal and blanking",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:1554"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-91"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "yes"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:1554: Not Meant to Be reverses the scheduled or direct effects, retaining printed payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:1554"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-91"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "yes"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "counter"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${counter}"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.readyPayments",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].scheduledInfluence",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].scheduledInfluence",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.babylon5Influence",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.shadowInfluence",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.vorlonInfluence",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:1555: complete legal command and timed outcome",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:1555"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "power"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:1555: effect cannot be played outside the action round",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:1555"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "draw"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "submitChoice",
+     "args": {
+      "decisionId": "no-action",
+      "optionIds": [
+       "play:${subject}"
+      ]
+     },
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.readyPayments",
+     "equals": [],
+     "default": []
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:1555: snapshot before the next Ready round reproduces all public/private views",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:1555"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "expState",
+     "path": "state"
+    },
+    {
+     "op": "bind",
+     "as": "expH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "expN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "expS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${expState}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${expH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${expN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${expS}"
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:1555: completed effect survives source removal and blanking",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:1555"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:1555: Not Meant to Be reverses the scheduled or direct effects, retaining printed payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:1555"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "counter"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${counter}"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "as": "printed",
+     "path": "catalog.owner:1555.printedCost"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${printed}"
+    },
+    {
+     "op": "expect",
+     "path": "state.readyPayments",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].scheduledInfluence",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].scheduledInfluence",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.babylon5Influence",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.shadowInfluence",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.vorlonInfluence",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:14: printed payment cannot be replaced by next-turn allowance",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:14"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].scheduledInfluence",
+     "equals": [],
+     "default": []
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:14: one global play per turn, including after reversal",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:14"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "counter"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${counter}"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+     "equals": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:14",
+     "zone": "hand",
+     "as": "copy"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${copy}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "as": "turnX",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnX}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "eventPlayLegal",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${copy}"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:14: only remaining allowance expires; persistent influence and unrelated temporary influence survive",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:14"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "forceApplyInfluence",
+        "basis": "fixed",
+        "amount": 2
+       }
+      ],
+      [
+       "seat:seat-human"
+      ]
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 1
+    },
+    {
+     "op": "bind",
+     "as": "tempNow",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "value": {
+      "$add": [
+       "${tempNow}",
+       5
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:279: printed payment cannot be replaced by next-turn allowance",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:279"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].scheduledInfluence",
+     "equals": [],
+     "default": []
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:279: one global play per turn, including after reversal",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:279"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "counter"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${counter}"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+     "equals": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:279",
+     "zone": "hand",
+     "as": "copy"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${copy}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "as": "turnX",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnX}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "eventPlayLegal",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${copy}"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:279: only remaining allowance expires; persistent influence and unrelated temporary influence survive",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:279"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "forceApplyInfluence",
+        "basis": "fixed",
+        "amount": 2
+       }
+      ],
+      [
+       "seat:seat-human"
+      ]
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 2
+    },
+    {
+     "op": "bind",
+     "as": "tempNow",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "value": {
+      "$add": [
+       "${tempNow}",
+       5
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > Moment: eligibility snapshots marks at play, including neutralized characters",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:14"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "amb",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${amb}.marks.vorlon",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].temporaryInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > Moment: no Vorlon marks means no scheduled grant; pictured marks alone are insufficient",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:14"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks",
+     "value": {}
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].scheduledInfluence",
+     "equals": [],
+     "default": []
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > Cooperative: membership and twice-recipient amount snapshot at play",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:279"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.isa.members",
+     "value": [
+      "seat-human"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.isa.exists",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].temporaryInfluence",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > Cooperative: one member receives two, nonmember receives none",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:279"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.isa.members",
+     "value": [
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].temporaryInfluence",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > Cooperative: absent ISA grants no allowance",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:279"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.isa.exists",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].scheduledInfluence",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].scheduledInfluence",
+     "equals": [],
+     "default": []
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > Invent: weighted council yes votes determine both force losses",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:712"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.isa.exists",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].voteWeight",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.vorlonInfluence",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "yes"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.shadowInfluence",
+     "equals": 6
+    },
+    {
+     "op": "expect",
+     "path": "state.vorlonInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.babylon5Influence",
+     "equals": 5
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > Invent: losses clamp independently and reverse exact deltas",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:712"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.vorlonInfluence",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "yes"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.shadowInfluence",
+     "equals": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "counter"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${counter}"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.shadowInfluence",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.vorlonInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > Invent: failure schedules four after restoration, not during this turn",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:712"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "no"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "no"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.readyPayments",
+     "length": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.readyPayments[0]",
+     "partial": {
+      "seatId": "seat-human",
+      "timing": "ready",
+      "amount": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 49
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.readyPayments",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.babylon5Influence",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > Invent: failed vote obligation reverses before collection",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:712"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "no"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "no"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "counter"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${counter}"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > Invent: no represented voters resolves synchronously and records the obligation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:712"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.isa.members",
+     "value": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "as": "opId",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].operationIds[0]"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].operationIds",
+     "length": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.readyPayments[0].operationId",
+     "equals": "${opId}"
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > Sanctions: failed vote has neither Babylon gain nor obligation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:1554"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-91"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "no"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "no"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.readyPayments",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.babylon5Influence",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > Sanctions: actor may target own faction",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:1554"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "yes"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > Sanctions: character cannot substitute for faction and rejected choice is atomic",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:1554"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "beforeCopy",
+     "path": "state"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "as": "afterCopy",
+     "path": "state"
+    },
+    {
+     "op": "delete",
+     "path": "$beforeCopy.receipts"
+    },
+    {
+     "op": "delete",
+     "path": "$afterCopy.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$afterCopy",
+     "equals": "${beforeCopy}"
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:712: mandatory payment exhausts available resources without reducing rating or inventing debt",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:712"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "no"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "no"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:712: obligation collects once and its actual payment is linked to parent",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:712"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "no"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "no"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "paid",
+     "path": "state.factions.$sum:appliedInfluence"
+    },
+    {
+     "op": "bind",
+     "as": "recOps",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].operationIds"
+    },
+    {
+     "op": "expect",
+     "path": "state.operations[*kind=forcedApplication&id in ${recOps}].length",
+     "greaterThan": 0
+    },
+    {
+     "op": "invoke",
+     "method": "collectReadyPayments",
+     "args": [
+      "ready"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "collectReadyPayments",
+     "args": [
+      "endReady"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions.$sum:appliedInfluence",
+     "equals": "${paid}"
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:1554: mandatory payment exhausts available resources without reducing rating or inventing debt",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:1554"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-91"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "yes"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].temporaryInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].temporaryInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:1554: obligation collects once and its actual payment is linked to parent",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:1554"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-91"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "yes"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "paid",
+     "path": "state.factions.$sum:appliedInfluence"
+    },
+    {
+     "op": "bind",
+     "as": "recOps",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].operationIds"
+    },
+    {
+     "op": "expect",
+     "path": "state.operations[*kind=forcedApplication&id in ${recOps}].length",
+     "greaterThan": 0
+    },
+    {
+     "op": "invoke",
+     "method": "collectReadyPayments",
+     "args": [
+      "ready"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "collectReadyPayments",
+     "args": [
+      "endReady"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions.$sum:appliedInfluence",
+     "equals": "${paid}"
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:1555: mandatory payment exhausts available resources without reducing rating or inventing debt",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:1555"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].temporaryInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].temporaryInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:1555: obligation collects once and its actual payment is linked to parent",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:1555"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "paid",
+     "path": "state.factions.$sum:appliedInfluence"
+    },
+    {
+     "op": "bind",
+     "as": "recOps",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].operationIds"
+    },
+    {
+     "op": "expect",
+     "path": "state.operations[*kind=forcedApplication&id in ${recOps}].length",
+     "greaterThan": 0
+    },
+    {
+     "op": "invoke",
+     "method": "collectReadyPayments",
+     "args": [
+      "ready"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "collectReadyPayments",
+     "args": [
+      "endReady"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions.$sum:appliedInfluence",
+     "equals": "${paid}"
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > Trade War: relationships are counted at the next Ready boundary, not at play",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:1555"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.relations",
+     "value": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": [
+      {
+       "id": "new-trade",
+       "kind": "free-trade",
+       "duringCivilWar": false,
+       "parties": [
+        "seat-human",
+        "seat-narn"
+       ]
+      },
+      {
+       "id": "another-trade",
+       "kind": "free-trade",
+       "duringCivilWar": false,
+       "parties": [
+        "seat-human",
+        "third"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > Trade War: dissolved trade and war relations impose no payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:1555"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.relations",
+     "value": [
+      {
+       "id": "war",
+       "kind": "war",
+       "duringCivilWar": false,
+       "parties": [
+        "seat-human",
+        "seat-narn"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > Ready versus endReady: restoration precedes both; ready payment precedes end payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:712"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "no"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "no"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1554",
+     "zone": "hand",
+     "as": "second"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${second}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "yes"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${second}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 6
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 6
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 6
+    },
+    {
+     "op": "expect",
+     "path": "state.operations[*kind=forcedApplication].$map:amount",
+     "equals": [
+      4,
+      2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > Public observations expose only seat obligations, never source or operation identifiers",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:1554"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-91"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "yes"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "as": "turnP",
+     "path": "state.turn"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator.factions[seatId=seat-narn].readyPayments",
+     "equals": [
+      {
+       "turn": {
+        "$add": [
+         "${turnP}",
+         1
+        ]
+       },
+       "timing": "endReady",
+       "amount": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:712: mid-vote snapshot preserves the future obligation and all seat views",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:712"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human",
+     "commandId": "saved-ready-dec-10-269-seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "no",
+     "commandId": "saved-ready-dec-11-271-no"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "no",
+     "commandId": "saved-ready-dec-11-272-no"
+    },
+    {
+     "op": "bind",
+     "as": "expState",
+     "path": "state"
+    },
+    {
+     "op": "bind",
+     "as": "expH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "expN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "expS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human",
+     "commandId": "saved-ready-dec-10-269-seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "no",
+     "commandId": "saved-ready-dec-11-271-no"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "no",
+     "commandId": "saved-ready-dec-11-272-no"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${expState}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${expH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${expN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${expS}"
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:1554: mid-vote snapshot preserves the future obligation and all seat views",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:1554"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-91"
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human",
+     "commandId": "saved-ready-dec-10-270-seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes",
+     "commandId": "saved-ready-dec-11-272-yes"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "yes",
+     "commandId": "saved-ready-dec-11-273-yes"
+    },
+    {
+     "op": "bind",
+     "as": "expState",
+     "path": "state"
+    },
+    {
+     "op": "bind",
+     "as": "expH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "expN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "expS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human",
+     "commandId": "saved-ready-dec-10-270-seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes",
+     "commandId": "saved-ready-dec-11-272-yes"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "yes",
+     "commandId": "saved-ready-dec-11-273-yes"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${expState}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${expH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${expN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${expS}"
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:712: collected payment can be reversed only within its actual payment turn",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:712"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "no"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "no"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "recOps",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].operationIds"
+    },
+    {
+     "op": "expect",
+     "path": "state.operations[*kind=forcedApplication&id in ${recOps}].length",
+     "greaterThan": 0
+    },
+    {
+     "op": "bind",
+     "as": "pid0",
+     "path": "state.operations[*kind=forcedApplication&id in ${recOps}][0].id"
+    },
+    {
+     "op": "bind",
+     "as": "pseat0",
+     "path": "state.operations[id=${pid0}].seatId"
+    },
+    {
+     "op": "bind",
+     "as": "pbef0",
+     "path": "state.factions[seatId=${pseat0}].appliedInfluence"
+    },
+    {
+     "op": "bind",
+     "as": "pord0",
+     "path": "state.operations[id=${pid0}].ordinaryApplied",
+     "default": 0
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[id=${pid0}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${pseat0}].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${pbef0}",
+       {
+        "$mul": [
+         "${pord0}",
+         -1
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[id=${pid0}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${pseat0}].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${pbef0}",
+       {
+        "$mul": [
+         "${pord0}",
+         -1
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.readyPayments",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:712: expired payment reversal does not refund another turn's influence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:712"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "no"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "no"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "payId",
+     "path": "state.operations[*kind=forcedApplication][0].id"
+    },
+    {
+     "op": "bind",
+     "as": "turnE",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnE}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[id=${payId}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:1554: collected payment can be reversed only within its actual payment turn",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:1554"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-91"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "yes"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "recOps",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].operationIds"
+    },
+    {
+     "op": "expect",
+     "path": "state.operations[*kind=forcedApplication&id in ${recOps}].length",
+     "greaterThan": 0
+    },
+    {
+     "op": "bind",
+     "as": "pid0",
+     "path": "state.operations[*kind=forcedApplication&id in ${recOps}][0].id"
+    },
+    {
+     "op": "bind",
+     "as": "pseat0",
+     "path": "state.operations[id=${pid0}].seatId"
+    },
+    {
+     "op": "bind",
+     "as": "pbef0",
+     "path": "state.factions[seatId=${pseat0}].appliedInfluence"
+    },
+    {
+     "op": "bind",
+     "as": "pord0",
+     "path": "state.operations[id=${pid0}].ordinaryApplied",
+     "default": 0
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[id=${pid0}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${pseat0}].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${pbef0}",
+       {
+        "$mul": [
+         "${pord0}",
+         -1
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[id=${pid0}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${pseat0}].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${pbef0}",
+       {
+        "$mul": [
+         "${pord0}",
+         -1
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.readyPayments",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:1554: expired payment reversal does not refund another turn's influence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:1554"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-91"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "yes"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "payId",
+     "path": "state.operations[*kind=forcedApplication][0].id"
+    },
+    {
+     "op": "bind",
+     "as": "turnE",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnE}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[id=${payId}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:1555: collected payment can be reversed only within its actual payment turn",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:1555"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "recOps",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].operationIds"
+    },
+    {
+     "op": "expect",
+     "path": "state.operations[*kind=forcedApplication&id in ${recOps}].length",
+     "greaterThan": 0
+    },
+    {
+     "op": "bind",
+     "as": "pid0",
+     "path": "state.operations[*kind=forcedApplication&id in ${recOps}][0].id"
+    },
+    {
+     "op": "bind",
+     "as": "pseat0",
+     "path": "state.operations[id=${pid0}].seatId"
+    },
+    {
+     "op": "bind",
+     "as": "pbef0",
+     "path": "state.factions[seatId=${pseat0}].appliedInfluence"
+    },
+    {
+     "op": "bind",
+     "as": "pord0",
+     "path": "state.operations[id=${pid0}].ordinaryApplied",
+     "default": 0
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[id=${pid0}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${pseat0}].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${pbef0}",
+       {
+        "$mul": [
+         "${pord0}",
+         -1
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[id=${pid0}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${pseat0}].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${pbef0}",
+       {
+        "$mul": [
+         "${pord0}",
+         -1
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "as": "pid1",
+     "path": "state.operations[*kind=forcedApplication&id in ${recOps}][1].id"
+    },
+    {
+     "op": "bind",
+     "as": "pseat1",
+     "path": "state.operations[id=${pid1}].seatId"
+    },
+    {
+     "op": "bind",
+     "as": "pbef1",
+     "path": "state.factions[seatId=${pseat1}].appliedInfluence"
+    },
+    {
+     "op": "bind",
+     "as": "pord1",
+     "path": "state.operations[id=${pid1}].ordinaryApplied",
+     "default": 0
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[id=${pid1}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${pseat1}].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${pbef1}",
+       {
+        "$mul": [
+         "${pord1}",
+         -1
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[id=${pid1}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${pseat1}].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${pbef1}",
+       {
+        "$mul": [
+         "${pord1}",
+         -1
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.readyPayments",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:1555: expired payment reversal does not refund another turn's influence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:1555"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "payId",
+     "path": "state.operations[*kind=forcedApplication][0].id"
+    },
+    {
+     "op": "bind",
+     "as": "turnE",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnE}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[id=${payId}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > Sanctions: eliminated target is skipped without moving its debt to another faction",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:1554"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-91"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "yes"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].eliminated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.readyPayments",
+     "equals": [],
+     "default": []
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > Sanctions: a next-turn allowance can cover mandatory excess over ordinary rating",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:1554"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "turnG",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].scheduledInfluence",
+     "value": [
+      {
+       "id": "other-grant",
+       "turn": {
+        "$add": [
+         "${turnG}",
+         1
+        ]
+       },
+       "amount": 3
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-91"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "yes"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].temporaryInfluence",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].scheduledInfluence[0].remaining",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > Trade War: skipping sustain still reaches end-of-Ready mandatory payments",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:1555"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "as": "turnS",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.forbidSustainUntilTurn",
+     "value": {
+      "$add": [
+       "${turnS}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:14: temporary allowance does not increase initiative rating / R1 p.8",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:14"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 8
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 9
+    },
+    {
+     "op": "set",
+     "path": "state.isa.members",
+     "value": [
+      "seat-human"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.initiative",
+     "equals": [
+      "seat-human",
+      "seat-narn"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Delayed Ready economy / R1 influence, temporary allowances and vote outcomes > owner:279: temporary allowance does not increase initiative rating / R1 p.8",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ready-economy-fixtures#readyEconomySetup",
+     "args": [
+      "owner:279"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 8
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 9
+    },
+    {
+     "op": "set",
+     "path": "state.isa.members",
+     "value": [
+      "seat-human"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.initiative",
+     "equals": [
+      "seat-human",
+      "seat-narn"
+     ]
+    }
+   ]
+  }
+ ]
+}

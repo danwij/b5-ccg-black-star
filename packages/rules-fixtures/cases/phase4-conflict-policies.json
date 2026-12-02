@@ -1,0 +1,4185 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-conflict-policies.test.ts",
+ "tests": [
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > owner:1396 full legal command path",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:1396"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "peerSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.policy-neutral-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.policy-neutral-${peerSerial}",
+      "personalityKey": null,
+      "printedRace": "Neutral",
+      "printedCost": 3,
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 10
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.policy-neutral-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "bind",
+     "as": "peerGen",
+     "path": "state.instances.${peer}.entryGeneration"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.won",
+     "zone": "hand",
+     "as": "aftermathCard"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "value": "resolved"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].won",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${aftermathCard}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > owner:1467 full legal command path",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:1467"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "peerSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.policy-neutral-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.policy-neutral-${peerSerial}",
+      "personalityKey": null,
+      "printedRace": "Neutral",
+      "printedCost": 3,
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 10
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.policy-neutral-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "bind",
+     "as": "peerGen",
+     "path": "state.instances.${peer}.entryGeneration"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "canParticipate",
+     "args": [
+      {
+       "$ref": "state.instances.${peer}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      },
+      "support"
+     ],
+     "as": "p1"
+    },
+    {
+     "op": "expect",
+     "path": "$p1",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "participationTextAllows",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "p2"
+    },
+    {
+     "op": "expect",
+     "path": "$p2",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > owner:698 full legal command path",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:698"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "peerSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.policy-neutral-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.policy-neutral-${peerSerial}",
+      "personalityKey": null,
+      "printedRace": "Neutral",
+      "printedCost": 3,
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 10
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.policy-neutral-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "bind",
+     "as": "peerGen",
+     "path": "state.instances.${peer}.entryGeneration"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "call",
+     "function": "stats.gainInfluence",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      1,
+      {
+       "conflictId": "${conflict.id}"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > owner:817 full legal command path",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:817"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "peerSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.policy-neutral-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.policy-neutral-${peerSerial}",
+      "personalityKey": null,
+      "printedRace": "Neutral",
+      "printedCost": 3,
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 10
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.policy-neutral-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "bind",
+     "as": "peerGen",
+     "path": "state.instances.${peer}.entryGeneration"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].opposition",
+     "atLeast": 5
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > owner:1578 full legal command path",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:1578"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "peerSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.policy-neutral-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.policy-neutral-${peerSerial}",
+      "personalityKey": null,
+      "printedRace": "Neutral",
+      "printedCost": 3,
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 10
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.policy-neutral-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "bind",
+     "as": "peerGen",
+     "path": "state.instances.${peer}.entryGeneration"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.policy-neutral-${peerSerial}"
+      }
+     ],
+     "as": "sc1"
+    },
+    {
+     "op": "expect",
+     "path": "$sc1",
+     "equals": 5
+    },
+    {
+     "op": "bind",
+     "as": "innerCount",
+     "path": "state.instances[*controllerSeat=seat-human&zone=innerCircle].$size"
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${peer}"
+      }
+     ],
+     "as": "pc1"
+    },
+    {
+     "op": "expect",
+     "path": "$pc1",
+     "equals": {
+      "$add": [
+       3,
+       "${innerCount}"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > owner:1396 saves and replays deterministically",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:1396"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "peerSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.policy-neutral-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.policy-neutral-${peerSerial}",
+      "personalityKey": null,
+      "printedRace": "Neutral",
+      "printedCost": 3,
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 10
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.policy-neutral-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "bind",
+     "as": "peerGen",
+     "path": "state.instances.${peer}.entryGeneration"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.won",
+     "zone": "hand",
+     "as": "aftermathCard"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "value": "resolved"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].won",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${aftermathCard}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "firstFull"
+    },
+    {
+     "op": "delete",
+     "path": "$firstFull.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "secondFull"
+    },
+    {
+     "op": "delete",
+     "path": "$secondFull.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$secondFull",
+     "equals": "${firstFull}"
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > owner:1467 saves and replays deterministically",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:1467"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "peerSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.policy-neutral-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.policy-neutral-${peerSerial}",
+      "personalityKey": null,
+      "printedRace": "Neutral",
+      "printedCost": 3,
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 10
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.policy-neutral-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "bind",
+     "as": "peerGen",
+     "path": "state.instances.${peer}.entryGeneration"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "canParticipate",
+     "args": [
+      {
+       "$ref": "state.instances.${peer}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      },
+      "support"
+     ],
+     "as": "p1"
+    },
+    {
+     "op": "expect",
+     "path": "$p1",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "participationTextAllows",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "p2"
+    },
+    {
+     "op": "expect",
+     "path": "$p2",
+     "equals": true
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "firstFull"
+    },
+    {
+     "op": "delete",
+     "path": "$firstFull.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "secondFull"
+    },
+    {
+     "op": "delete",
+     "path": "$secondFull.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$secondFull",
+     "equals": "${firstFull}"
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > owner:698 saves and replays deterministically",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:698"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "peerSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.policy-neutral-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.policy-neutral-${peerSerial}",
+      "personalityKey": null,
+      "printedRace": "Neutral",
+      "printedCost": 3,
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 10
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.policy-neutral-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "bind",
+     "as": "peerGen",
+     "path": "state.instances.${peer}.entryGeneration"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "call",
+     "function": "stats.gainInfluence",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      1,
+      {
+       "conflictId": "${conflict.id}"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": "${before}"
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "firstFull"
+    },
+    {
+     "op": "delete",
+     "path": "$firstFull.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "secondFull"
+    },
+    {
+     "op": "delete",
+     "path": "$secondFull.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$secondFull",
+     "equals": "${firstFull}"
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > owner:817 saves and replays deterministically",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:817"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "peerSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.policy-neutral-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.policy-neutral-${peerSerial}",
+      "personalityKey": null,
+      "printedRace": "Neutral",
+      "printedCost": 3,
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 10
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.policy-neutral-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "bind",
+     "as": "peerGen",
+     "path": "state.instances.${peer}.entryGeneration"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].opposition",
+     "atLeast": 5
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "firstFull"
+    },
+    {
+     "op": "delete",
+     "path": "$firstFull.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "secondFull"
+    },
+    {
+     "op": "delete",
+     "path": "$secondFull.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$secondFull",
+     "equals": "${firstFull}"
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > owner:1578 saves and replays deterministically",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:1578"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "peerSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.policy-neutral-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.policy-neutral-${peerSerial}",
+      "personalityKey": null,
+      "printedRace": "Neutral",
+      "printedCost": 3,
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 10
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.policy-neutral-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "bind",
+     "as": "peerGen",
+     "path": "state.instances.${peer}.entryGeneration"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.policy-neutral-${peerSerial}"
+      }
+     ],
+     "as": "sc1"
+    },
+    {
+     "op": "expect",
+     "path": "$sc1",
+     "equals": 5
+    },
+    {
+     "op": "bind",
+     "as": "innerCount",
+     "path": "state.instances[*controllerSeat=seat-human&zone=innerCircle].$size"
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${peer}"
+      }
+     ],
+     "as": "pc1"
+    },
+    {
+     "op": "expect",
+     "path": "$pc1",
+     "equals": {
+      "$add": [
+       3,
+       "${innerCount}"
+      ]
+     }
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "firstFull"
+    },
+    {
+     "op": "delete",
+     "path": "$firstFull.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "secondFull"
+    },
+    {
+     "op": "delete",
+     "path": "$secondFull.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$secondFull",
+     "equals": "${firstFull}"
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > owner:1396 source departure does not cancel its timed effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:1396"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "priorJson",
+     "path": "state.conflictPolicies.$json"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflictPolicies.$json",
+     "equals": "${priorJson}"
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > owner:1467 source departure does not cancel its timed effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:1467"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "priorJson",
+     "path": "state.conflictPolicies.$json"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflictPolicies.$json",
+     "equals": "${priorJson}"
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > owner:698 source departure does not cancel its timed effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:698"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "priorJson",
+     "path": "state.conflictPolicies.$json"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflictPolicies.$json",
+     "equals": "${priorJson}"
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > owner:817 source departure does not cancel its timed effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:817"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "priorJson",
+     "path": "state.conflictPolicies.$json"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflictPolicies.$json",
+     "equals": "${priorJson}"
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > owner:1578 source departure does not cancel its timed effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:1578"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "priorJson",
+     "path": "state.conflictPolicies.$json"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflictPolicies.$json",
+     "equals": "${priorJson}"
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > owner:1396 reversal removes only its own policy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:1396"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1396",
+     "zone": "hand",
+     "as": "copy"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${copy}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflictPolicies",
+     "length": 2
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-narn",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "rev"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${rev}"
+    },
+    {
+     "op": "bind",
+     "as": "reversePlay",
+     "path": "state.eventPlays[definitionId=owner:1396&!reversed].id"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${reversePlay}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflictPolicies",
+     "length": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.conflictPolicies[0].sourceId",
+     "equals": "${copy}"
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > owner:1467 reversal removes only its own policy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:1467"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1467",
+     "zone": "hand",
+     "as": "copy"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${copy}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflictPolicies",
+     "length": 2
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-narn",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "rev"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${rev}"
+    },
+    {
+     "op": "bind",
+     "as": "reversePlay",
+     "path": "state.eventPlays[definitionId=owner:1467&!reversed].id"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${reversePlay}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflictPolicies",
+     "length": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.conflictPolicies[0].sourceId",
+     "equals": "${copy}"
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > owner:698 reversal removes only its own policy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:698"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:698",
+     "zone": "hand",
+     "as": "copy"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${copy}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflictPolicies",
+     "length": 2
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-narn",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "rev"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${rev}"
+    },
+    {
+     "op": "bind",
+     "as": "reversePlay",
+     "path": "state.eventPlays[definitionId=owner:698&!reversed].id"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${reversePlay}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflictPolicies",
+     "length": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.conflictPolicies[0].sourceId",
+     "equals": "${copy}"
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > owner:817 reversal removes only its own policy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:817"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:817",
+     "zone": "hand",
+     "as": "copy"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${copy}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflictPolicies",
+     "length": 2
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-narn",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "rev"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${rev}"
+    },
+    {
+     "op": "bind",
+     "as": "reversePlay",
+     "path": "state.eventPlays[definitionId=owner:817&!reversed].id"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${reversePlay}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflictPolicies",
+     "length": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.conflictPolicies[0].sourceId",
+     "equals": "${copy}"
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > owner:1578 reversal removes only its own policy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:1578"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1578",
+     "zone": "hand",
+     "as": "copy"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${copy}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflictPolicies",
+     "length": 2
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-narn",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "rev"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${rev}"
+    },
+    {
+     "op": "bind",
+     "as": "reversePlay",
+     "path": "state.eventPlays[definitionId=owner:1578&!reversed].id"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${reversePlay}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflictPolicies",
+     "length": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.conflictPolicies[0].sourceId",
+     "equals": "${copy}"
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > owner:1396 expires only at its printed duration",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:1396"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflictPolicies",
+     "length": 0
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflictPolicies",
+     "length": 0
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > owner:1467 expires only at its printed duration",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:1467"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflictPolicies",
+     "length": 0
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflictPolicies",
+     "length": 0
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > owner:698 expires only at its printed duration",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:698"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflictPolicies",
+     "length": 0
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflictPolicies",
+     "length": 0
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > owner:817 expires only at its printed duration",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:817"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflictPolicies",
+     "length": 0
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflictPolicies",
+     "length": 0
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > owner:1578 expires only at its printed duration",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:1578"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflictPolicies",
+     "length": 1
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflictPolicies",
+     "length": 0
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > Status Quo requires a Vorlon Mark and payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:1396"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.marks",
+     "value": {}
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.marks.vorlon",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.conflictPolicies",
+     "equals": [],
+     "default": []
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > Status Quo protects controlled cards against other players but allows foreign targets",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:1396"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "peerSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.policy-neutral-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.policy-neutral-${peerSerial}",
+      "personalityKey": null,
+      "printedRace": "Neutral",
+      "printedCost": 3,
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 10
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.policy-neutral-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "bind",
+     "as": "peerGen",
+     "path": "state.instances.${peer}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "value": "resolved"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].won",
+     "value": true
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": {
+      "instanceId": "${peer}",
+      "entryGeneration": "${peerGen}",
+      "seatId": "seat-human",
+      "sideSeat": "seat-human",
+      "role": "support",
+      "sourceAbility": "intrigue",
+      "asAbility": "intrigue"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:296",
+     "zone": "hand",
+     "as": "oc"
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathTargets",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      },
+      "any-participant"
+     ],
+     "as": "t1"
+    },
+    {
+     "op": "expect",
+     "path": "$t1",
+     "notContains": "${peer}"
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathTargets",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      },
+      "any-participant"
+     ],
+     "as": "t2"
+    },
+    {
+     "op": "expect",
+     "path": "$t2",
+     "contains": "${target}"
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > Status Quo does not remove existing aftermaths or stop explicit discard-pile retrieval",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:1396"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.won",
+     "zone": "support",
+     "as": "old"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${old}.attachedTo",
+     "value": "${ambassador}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${old}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:523",
+     "zone": "hand",
+     "as": "flash"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "value": "resolved"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].won",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].behaviorId",
+     "value": "conflict.babylon-4"
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathTargets",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      },
+      "none"
+     ],
+     "as": "tg"
+    },
+    {
+     "op": "expect",
+     "path": "$tg",
+     "equals": []
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${flash}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "lg"
+    },
+    {
+     "op": "expect",
+     "path": "$lg",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${flash}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > Tense Situation quotes and pays every ready Neutral character across both factions, not fleets or neutralized characters",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:1467"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "aSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.policy-neutral-${aSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.policy-neutral-${aSerial}",
+      "personalityKey": null,
+      "printedRace": "Neutral",
+      "printedCost": 3,
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 10
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.policy-neutral-${aSerial}",
+     "zone": "support",
+     "as": "a"
+    },
+    {
+     "op": "bind",
+     "as": "aGen",
+     "path": "state.instances.${a}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "bSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.policy-neutral-${bSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.policy-neutral-${bSerial}",
+      "personalityKey": null,
+      "printedRace": "Neutral",
+      "printedCost": 3,
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 10
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.policy-neutral-${bSerial}",
+     "zone": "support",
+     "as": "b"
+    },
+    {
+     "op": "bind",
+     "as": "bGen",
+     "path": "state.instances.${b}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "cSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.policy-neutral-${cSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.policy-neutral-${cSerial}",
+      "personalityKey": null,
+      "printedRace": "Neutral",
+      "printedCost": 3,
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 10
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.policy-neutral-${cSerial}",
+     "zone": "support",
+     "as": "c"
+    },
+    {
+     "op": "bind",
+     "as": "cGen",
+     "path": "state.instances.${c}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${c}.neutralized",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "fleetSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.policy-neutral-${fleetSerial}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.policy-neutral-${fleetSerial}",
+      "personalityKey": null,
+      "printedRace": "Neutral",
+      "printedCost": 3,
+      "printedAbilities": {
+       "military": 10
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.policy-neutral-${fleetSerial}",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "bind",
+     "as": "fleetGen",
+     "path": "state.instances.${fleet}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "invoke",
+     "method": "eventInfluenceCost",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "${conflict.id}"
+     ],
+     "as": "cost"
+    },
+    {
+     "op": "expect",
+     "path": "$cost",
+     "equals": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "canParticipate",
+     "args": [
+      {
+       "$ref": "state.instances.${a}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      },
+      "support"
+     ],
+     "as": "cp1"
+    },
+    {
+     "op": "expect",
+     "path": "$cp1",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "canParticipate",
+     "args": [
+      {
+       "$ref": "state.instances.${b}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      },
+      "oppose"
+     ],
+     "as": "cp2"
+    },
+    {
+     "op": "expect",
+     "path": "$cp2",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > Tense Situation rejects insufficient influence and rechecks the chosen conflict",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:1467"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "peerSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.policy-neutral-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.policy-neutral-${peerSerial}",
+      "personalityKey": null,
+      "printedRace": "Neutral",
+      "printedCost": 3,
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 10
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.policy-neutral-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "bind",
+     "as": "peerGen",
+     "path": "state.instances.${peer}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.conflictPolicies",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].status",
+     "value": "canceled"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > Tense Situation forbids Neutral attacks and Neutral leaders joining later, preserving existing contributions",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:1467"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "aSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.policy-neutral-${aSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.policy-neutral-${aSerial}",
+      "personalityKey": null,
+      "printedRace": "Neutral",
+      "printedCost": 3,
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 10
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.policy-neutral-${aSerial}",
+     "zone": "support",
+     "as": "a"
+    },
+    {
+     "op": "bind",
+     "as": "aGen",
+     "path": "state.instances.${a}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "fleetSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.policy-neutral-${fleetSerial}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.policy-neutral-${fleetSerial}",
+      "personalityKey": null,
+      "printedRace": "Neutral",
+      "printedCost": 3,
+      "printedAbilities": {
+       "military": 10
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.policy-neutral-${fleetSerial}",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "bind",
+     "as": "fleetGen",
+     "path": "state.instances.${fleet}.entryGeneration"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": {
+      "instanceId": "${a}",
+      "seatId": "seat-human",
+      "sideSeat": "seat-human",
+      "role": "support",
+      "sourceAbility": "intrigue",
+      "asAbility": "intrigue"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict.id}].commitments[1]"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "k"
+    },
+    {
+     "op": "expect",
+     "path": "$k",
+     "equals": 10
+    },
+    {
+     "op": "invoke",
+     "method": "attackTargets",
+     "args": [
+      {
+       "$ref": "state.instances.${a}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "at"
+    },
+    {
+     "op": "expect",
+     "path": "$at",
+     "equals": []
+    },
+    {
+     "op": "invoke",
+     "method": "participationTextAllows",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "pt"
+    },
+    {
+     "op": "expect",
+     "path": "$pt",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > Tense Situation reversal refunds effect-text influence and restores entry permission",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:1467"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "aSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.policy-neutral-${aSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.policy-neutral-${aSerial}",
+      "personalityKey": null,
+      "printedRace": "Neutral",
+      "printedCost": 3,
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 10
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.policy-neutral-${aSerial}",
+     "zone": "support",
+     "as": "a"
+    },
+    {
+     "op": "bind",
+     "as": "aGen",
+     "path": "state.instances.${a}.entryGeneration"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 1
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-narn",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "rev"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${rev}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "canParticipate",
+     "args": [
+      {
+       "$ref": "state.instances.${a}"
+      },
+      {
+       "$ref": "state.conflicts[0]"
+      },
+      "support"
+     ],
+     "as": "cp"
+    },
+    {
+     "op": "expect",
+     "path": "$cp",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > Insufficient Support counts a supporting fleet and leader as two even when neutralized",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:698"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "fleetSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.policy-neutral-${fleetSerial}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.policy-neutral-${fleetSerial}",
+      "personalityKey": null,
+      "printedRace": "Neutral",
+      "printedCost": 3,
+      "printedAbilities": {
+       "military": 10
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.policy-neutral-${fleetSerial}",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "bind",
+     "as": "fleetGen",
+     "path": "state.instances.${fleet}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "leaderSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.policy-neutral-${leaderSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.policy-neutral-${leaderSerial}",
+      "personalityKey": null,
+      "printedRace": "Neutral",
+      "printedCost": 3,
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 10
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.policy-neutral-${leaderSerial}",
+     "zone": "support",
+     "as": "leader"
+    },
+    {
+     "op": "bind",
+     "as": "leaderGen",
+     "path": "state.instances.${leader}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${leader}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${leader}.leaderOf",
+     "value": "${fleet}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": [
+      {
+       "instanceId": "${fleet}",
+       "entryGeneration": "${fleetGen}",
+       "seatId": "seat-human",
+       "sideSeat": "seat-human",
+       "role": "support",
+       "sourceAbility": "military",
+       "asAbility": "military"
+      },
+      {
+       "instanceId": "${leader}",
+       "entryGeneration": "${leaderGen}",
+       "leadingFleetId": "${fleet}",
+       "seatId": "seat-human",
+       "sideSeat": "seat-human",
+       "role": "leader",
+       "sourceAbility": "leadership",
+       "asAbility": "leadership"
+      }
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.conflictSupporterCount",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "n1"
+    },
+    {
+     "op": "expect",
+     "path": "$n1",
+     "equals": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "call",
+     "function": "stats.conflictSupporterCount",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "n2"
+    },
+    {
+     "op": "expect",
+     "path": "$n2",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > Insufficient Support permits influence with four supporters, not three; opposing and attacking cards do not substitute",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:698"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": []
+    },
+    {
+     "op": "bind",
+     "as": "p0Serial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.policy-neutral-${p0Serial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.policy-neutral-${p0Serial}",
+      "personalityKey": null,
+      "printedRace": "Neutral",
+      "printedCost": 3,
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 10
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.policy-neutral-${p0Serial}",
+     "zone": "support",
+     "as": "p0"
+    },
+    {
+     "op": "bind",
+     "as": "p0Gen",
+     "path": "state.instances.${p0}.entryGeneration"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": {
+      "instanceId": "${p0}",
+      "entryGeneration": "${p0Gen}",
+      "seatId": "seat-human",
+      "sideSeat": "seat-human",
+      "role": "support",
+      "sourceAbility": "intrigue",
+      "asAbility": "intrigue"
+     }
+    },
+    {
+     "op": "bind",
+     "as": "p1Serial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.policy-neutral-${p1Serial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.policy-neutral-${p1Serial}",
+      "personalityKey": null,
+      "printedRace": "Neutral",
+      "printedCost": 3,
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 10
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.policy-neutral-${p1Serial}",
+     "zone": "support",
+     "as": "p1"
+    },
+    {
+     "op": "bind",
+     "as": "p1Gen",
+     "path": "state.instances.${p1}.entryGeneration"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": {
+      "instanceId": "${p1}",
+      "entryGeneration": "${p1Gen}",
+      "seatId": "seat-human",
+      "sideSeat": "seat-human",
+      "role": "support",
+      "sourceAbility": "intrigue",
+      "asAbility": "intrigue"
+     }
+    },
+    {
+     "op": "bind",
+     "as": "p2Serial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.policy-neutral-${p2Serial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.policy-neutral-${p2Serial}",
+      "personalityKey": null,
+      "printedRace": "Neutral",
+      "printedCost": 3,
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 10
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.policy-neutral-${p2Serial}",
+     "zone": "support",
+     "as": "p2"
+    },
+    {
+     "op": "bind",
+     "as": "p2Gen",
+     "path": "state.instances.${p2}.entryGeneration"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": {
+      "instanceId": "${p2}",
+      "entryGeneration": "${p2Gen}",
+      "seatId": "seat-human",
+      "sideSeat": "seat-human",
+      "role": "support",
+      "sourceAbility": "intrigue",
+      "asAbility": "intrigue"
+     }
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "call",
+     "function": "stats.gainInfluence",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      1,
+      {
+       "conflictId": "${conflict.id}"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": "${before}"
+    },
+    {
+     "op": "bind",
+     "as": "paSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.policy-neutral-${paSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.policy-neutral-${paSerial}",
+      "personalityKey": null,
+      "printedRace": "Neutral",
+      "printedCost": 3,
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 10
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.policy-neutral-${paSerial}",
+     "zone": "support",
+     "as": "pa"
+    },
+    {
+     "op": "bind",
+     "as": "paGen",
+     "path": "state.instances.${pa}.entryGeneration"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": {
+      "instanceId": "${pa}",
+      "seatId": "seat-human",
+      "sideSeat": "seat-human",
+      "role": "attack",
+      "sourceAbility": "intrigue",
+      "asAbility": "intrigue"
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.gainInfluence",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      1,
+      {
+       "conflictId": "${conflict.id}"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": "${before}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments[3].role",
+     "value": "support"
+    },
+    {
+     "op": "call",
+     "function": "stats.gainInfluence",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      1,
+      {
+       "conflictId": "${conflict.id}"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > Insufficient Support leaves victory and conflict losses intact and blocks homeworld gain eligibility",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:698"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:161",
+     "zone": "support",
+     "as": "card"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].cardInstanceId",
+     "value": "${card}"
+    },
+    {
+     "op": "bind",
+     "as": "behaviorId",
+     "path": "catalog.owner:161.behaviorRefsByRuleset.published-original-v1"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].behaviorId",
+     "value": "${behaviorId}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].type",
+     "value": "military"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].initiationAutomaticSupport",
+     "value": 10
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].won",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": "${before}"
+    },
+    {
+     "op": "expect",
+     "path": "state.operations",
+     "none": {
+      "kind": "gainInfluence",
+      "conflictId": "${conflict.id}",
+      "seatId": "seat-human"
+     }
+    },
+    {
+     "op": "bind",
+     "as": "oldNarn",
+     "path": "state.factions[seatId=seat-narn].influenceRating"
+    },
+    {
+     "op": "call",
+     "function": "stats.gainInfluence",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.factions[seatId=seat-narn]"
+      },
+      1,
+      {
+       "conflictId": "${conflict.id}"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": {
+      "$add": [
+       "${oldNarn}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.gainInfluence",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      1
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > Lockdown pays five per current Intrigue conflict and affects later Intrigue conflicts, not Diplomacy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:817"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "twoCopy",
+     "path": "state.conflicts[id=${conflict.id}]"
+    },
+    {
+     "op": "set",
+     "path": "$twoCopy.id",
+     "value": "${conflict.id}-two"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts",
+     "value": "${twoCopy}"
+    },
+    {
+     "op": "invoke",
+     "method": "eventInfluenceCost",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      null
+     ],
+     "as": "cost"
+    },
+    {
+     "op": "expect",
+     "path": "$cost",
+     "equals": 10
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 10
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].opposition",
+     "equals": 5
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=wave-conflict-${cs}].opposition",
+     "lessThan": 5
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].type",
+     "value": "intrigue"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].commitments",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=wave-conflict-${cs}].opposition",
+     "equals": 5
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > Lockdown zero-cost entry affects future conflicts and refunds effect-text payment on reversal",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:817"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-narn",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "rev"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${rev}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflictPolicies",
+     "length": 0
+    },
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:817"
+     ],
+     "as": "t"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-narn",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "rev"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${rev}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > Lockdown adds opposition to a multisided Intrigue conflict without changing its largest-side rule",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:817"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].multiSide",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].opposition",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].won",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > Uncertain Times applies through next turn to both players, with no promotion surcharge",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:1578"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "aSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.policy-neutral-${aSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.policy-neutral-${aSerial}",
+      "personalityKey": null,
+      "printedRace": "Neutral",
+      "printedCost": 3,
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 10
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.policy-neutral-${aSerial}",
+     "zone": "support",
+     "as": "a"
+    },
+    {
+     "op": "bind",
+     "as": "aGen",
+     "path": "state.instances.${a}.entryGeneration"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-narn]"
+      },
+      {
+       "$card": "fixture.policy-neutral-${aSerial}"
+      }
+     ],
+     "as": "sc1"
+    },
+    {
+     "op": "expect",
+     "path": "$sc1",
+     "equals": 5
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${a}"
+      }
+     ],
+     "as": "promotion"
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.policy-neutral-${aSerial}"
+      }
+     ],
+     "as": "sc2"
+    },
+    {
+     "op": "expect",
+     "path": "$sc2",
+     "equals": 5
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.policy-neutral-${aSerial}"
+      }
+     ],
+     "as": "sc3"
+    },
+    {
+     "op": "expect",
+     "path": "$sc3",
+     "equals": 3
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${a}"
+      }
+     ],
+     "as": "pc2"
+    },
+    {
+     "op": "expect",
+     "path": "$pc2",
+     "equals": "${promotion}"
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > Tense Situation rejects a stale saved target decision: source-reentered",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:1467"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "peerSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.policy-neutral-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.policy-neutral-${peerSerial}",
+      "personalityKey": null,
+      "printedRace": "Neutral",
+      "printedCost": 3,
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 10
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.policy-neutral-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "bind",
+     "as": "peerGen",
+     "path": "state.instances.${peer}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "twoCopy",
+     "path": "state.conflicts[id=${conflict.id}]"
+    },
+    {
+     "op": "set",
+     "path": "$twoCopy.id",
+     "value": "${conflict.id}-two"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts",
+     "value": "${twoCopy}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "target"
+    },
+    {
+     "op": "bind",
+     "as": "subjectGen",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.entryGeneration",
+     "value": {
+      "$add": [
+       "${subjectGen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${conflict.id}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.conflictPolicies",
+     "equals": [],
+     "default": []
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > Tense Situation rejects a stale saved target decision: conflict-canceled",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:1467"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "peerSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.policy-neutral-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.policy-neutral-${peerSerial}",
+      "personalityKey": null,
+      "printedRace": "Neutral",
+      "printedCost": 3,
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 10
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.policy-neutral-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "bind",
+     "as": "peerGen",
+     "path": "state.instances.${peer}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "twoCopy",
+     "path": "state.conflicts[id=${conflict.id}]"
+    },
+    {
+     "op": "set",
+     "path": "$twoCopy.id",
+     "value": "${conflict.id}-two"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts",
+     "value": "${twoCopy}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "value": "canceled"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${conflict.id}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.conflictPolicies",
+     "equals": [],
+     "default": []
+    }
+   ]
+  },
+  {
+   "name": "Temporary conflict policies / R1 participation, D02 and R2 Insufficient Support > Insufficient Support freezes the resolution count and does not inherit re-entered participants",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-policy-fixtures#policySetup",
+     "args": [
+      "owner:698"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": []
+    },
+    {
+     "op": "bind",
+     "as": "p0Serial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.policy-neutral-${p0Serial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.policy-neutral-${p0Serial}",
+      "personalityKey": null,
+      "printedRace": "Neutral",
+      "printedCost": 3,
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 10
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.policy-neutral-${p0Serial}",
+     "zone": "support",
+     "as": "p0"
+    },
+    {
+     "op": "bind",
+     "as": "p0Gen",
+     "path": "state.instances.${p0}.entryGeneration"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": {
+      "instanceId": "${p0}",
+      "entryGeneration": "${p0Gen}",
+      "seatId": "seat-human",
+      "sideSeat": "seat-human",
+      "role": "support",
+      "sourceAbility": "intrigue",
+      "asAbility": "intrigue"
+     }
+    },
+    {
+     "op": "bind",
+     "as": "p1Serial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.policy-neutral-${p1Serial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.policy-neutral-${p1Serial}",
+      "personalityKey": null,
+      "printedRace": "Neutral",
+      "printedCost": 3,
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 10
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.policy-neutral-${p1Serial}",
+     "zone": "support",
+     "as": "p1"
+    },
+    {
+     "op": "bind",
+     "as": "p1Gen",
+     "path": "state.instances.${p1}.entryGeneration"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": {
+      "instanceId": "${p1}",
+      "entryGeneration": "${p1Gen}",
+      "seatId": "seat-human",
+      "sideSeat": "seat-human",
+      "role": "support",
+      "sourceAbility": "intrigue",
+      "asAbility": "intrigue"
+     }
+    },
+    {
+     "op": "bind",
+     "as": "p2Serial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.policy-neutral-${p2Serial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.policy-neutral-${p2Serial}",
+      "personalityKey": null,
+      "printedRace": "Neutral",
+      "printedCost": 3,
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 10
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.policy-neutral-${p2Serial}",
+     "zone": "support",
+     "as": "p2"
+    },
+    {
+     "op": "bind",
+     "as": "p2Gen",
+     "path": "state.instances.${p2}.entryGeneration"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": {
+      "instanceId": "${p2}",
+      "entryGeneration": "${p2Gen}",
+      "seatId": "seat-human",
+      "sideSeat": "seat-human",
+      "role": "support",
+      "sourceAbility": "intrigue",
+      "asAbility": "intrigue"
+     }
+    },
+    {
+     "op": "bind",
+     "as": "p3Serial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.policy-neutral-${p3Serial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.policy-neutral-${p3Serial}",
+      "personalityKey": null,
+      "printedRace": "Neutral",
+      "printedCost": 3,
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 10
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.policy-neutral-${p3Serial}",
+     "zone": "support",
+     "as": "p3"
+    },
+    {
+     "op": "bind",
+     "as": "p3Gen",
+     "path": "state.instances.${p3}.entryGeneration"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": {
+      "instanceId": "${p3}",
+      "entryGeneration": "${p3Gen}",
+      "seatId": "seat-human",
+      "sideSeat": "seat-human",
+      "role": "support",
+      "sourceAbility": "intrigue",
+      "asAbility": "intrigue"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].supportingParticipantCount",
+     "equals": 4
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${p0}.entryGeneration",
+     "value": {
+      "$add": [
+       "${p0Gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.conflictSupporterCount",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "n"
+    },
+    {
+     "op": "expect",
+     "path": "$n",
+     "equals": 3
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "call",
+     "function": "stats.gainInfluence",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      1,
+      {
+       "conflictId": "${conflict.id}"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

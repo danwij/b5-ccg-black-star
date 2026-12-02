@@ -1,0 +1,3614 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/medical-services-five-fixtures.ts",
+  "templates": [
+    {
+      "id": "1ef04c664daf75b7",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "enhancement.healing-artifact"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "medicalSubject"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "medicalTarget"
+        },
+        {
+          "op": "bind",
+          "path": "$receiver",
+          "as": "medicalReceiver"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${medicalTarget}.severeDamage",
+          "as": "priorSevereDamage"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${medicalSubject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${medicalTarget}#1",
+            "${medicalTarget}#2"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${medicalTarget}.severeDamage",
+          "equals": {
+            "$add": [
+              "${priorSevereDamage}",
+              -2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${medicalReceiver}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${medicalReceiver}.severeDamage",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "medicalInvariantProblems"
+        },
+        {
+          "op": "expect",
+          "path": "$medicalInvariantProblems",
+          "equals": []
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "medicalRestartView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "medicalRestartView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "medicalRestartView2"
+        },
+        {
+          "op": "restart",
+          "as": "medicalRestart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${medicalRestartView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${medicalRestartView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${medicalRestartView2}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "1ef04c664daf75b7-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "enhancement.healing-artifact"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "medicalSubject"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "medicalTarget"
+        },
+        {
+          "op": "bind",
+          "path": "$receiver",
+          "as": "medicalReceiver"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${medicalTarget}.severeDamage",
+          "as": "priorSevereDamage"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${medicalSubject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${medicalTarget}#1",
+            "${medicalTarget}#2"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${medicalTarget}.severeDamage",
+          "equals": {
+            "$add": [
+              "${priorSevereDamage}",
+              -2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${medicalReceiver}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${medicalReceiver}.severeDamage",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "medicalInvariantProblems"
+        },
+        {
+          "op": "expect",
+          "path": "$medicalInvariantProblems",
+          "equals": []
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "medicalRestartView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "medicalRestartView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "medicalRestartView2"
+        },
+        {
+          "op": "restart",
+          "as": "medicalRestart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${medicalRestartView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${medicalRestartView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${medicalRestartView2}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "2369b7f28e91a31c",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.bloodied-but-unbowed"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "medicalSubject"
+        },
+        {
+          "op": "bind",
+          "path": "$fleet",
+          "as": "medicalFleet"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${medicalFleet}.definitionId",
+          "as": "medicalFleetPrinting"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${medicalFleet}",
+          "as": "healthyFleet"
+        },
+        {
+          "op": "merge",
+          "path": "$healthyFleet",
+          "value": {
+            "normalDamage": 0,
+            "severeDamage": 0,
+            "neutralized": false,
+            "faceDown": false
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "$healthyFleet"
+            },
+            {
+              "$card": "${medicalFleetPrinting}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "healthyMilitary"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${medicalSubject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${medicalFleet}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${medicalFleet}.faceDown",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${medicalFleet}.severeDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${medicalFleet}.normalDamage",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${healthyMilitary}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "medicalInvariantProblems"
+        },
+        {
+          "op": "expect",
+          "path": "$medicalInvariantProblems",
+          "equals": []
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "medicalRestartView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "medicalRestartView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "medicalRestartView2"
+        },
+        {
+          "op": "restart",
+          "as": "medicalRestart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${medicalRestartView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${medicalRestartView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${medicalRestartView2}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "2369b7f28e91a31c-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.bloodied-but-unbowed"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "medicalSubject"
+        },
+        {
+          "op": "bind",
+          "path": "$fleet",
+          "as": "medicalFleet"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${medicalFleet}.definitionId",
+          "as": "medicalFleetPrinting"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${medicalFleet}",
+          "as": "healthyFleet"
+        },
+        {
+          "op": "merge",
+          "path": "$healthyFleet",
+          "value": {
+            "normalDamage": 0,
+            "severeDamage": 0,
+            "neutralized": false,
+            "faceDown": false
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "$healthyFleet"
+            },
+            {
+              "$card": "${medicalFleetPrinting}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "healthyMilitary"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${medicalSubject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${medicalFleet}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${medicalFleet}.faceDown",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${medicalFleet}.severeDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${medicalFleet}.normalDamage",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${healthyMilitary}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "medicalInvariantProblems"
+        },
+        {
+          "op": "expect",
+          "path": "$medicalInvariantProblems",
+          "equals": []
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "medicalRestartView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "medicalRestartView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "medicalRestartView2"
+        },
+        {
+          "op": "restart",
+          "as": "medicalRestart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${medicalRestartView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${medicalRestartView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${medicalRestartView2}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "4fddd333ef5736d1",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.lazarenn"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "medicalSubject"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "medicalTarget"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${medicalTarget}.severeDamage",
+          "as": "priorSevereDamage"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${medicalSubject}"
+        },
+        {
+          "op": "invoke",
+          "method": "race",
+          "args": [
+            {
+              "$ref": "state.instances.${medicalTarget}"
+            }
+          ],
+          "as": "lazarennRace"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              1,
+              {
+                "$in": [
+                  "${lazarennRace}",
+                  [
+                    "Non-Aligned"
+                  ]
+                ]
+              }
+            ]
+          },
+          "as": "lazarennHealed"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${medicalTarget}|severe${lazarennHealed}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${medicalTarget}.severeDamage",
+          "equals": {
+            "$add": [
+              "${priorSevereDamage}",
+              {
+                "$mul": [
+                  -1,
+                  "${lazarennHealed}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "medicalInvariantProblems"
+        },
+        {
+          "op": "expect",
+          "path": "$medicalInvariantProblems",
+          "equals": []
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "medicalRestartView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "medicalRestartView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "medicalRestartView2"
+        },
+        {
+          "op": "restart",
+          "as": "medicalRestart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${medicalRestartView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${medicalRestartView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${medicalRestartView2}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "4fddd333ef5736d1-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.lazarenn"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "medicalSubject"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "medicalTarget"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${medicalTarget}.severeDamage",
+          "as": "priorSevereDamage"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${medicalSubject}"
+        },
+        {
+          "op": "invoke",
+          "method": "race",
+          "args": [
+            {
+              "$ref": "state.instances.${medicalTarget}"
+            }
+          ],
+          "as": "lazarennRace"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              1,
+              {
+                "$in": [
+                  "${lazarennRace}",
+                  [
+                    "Non-Aligned"
+                  ]
+                ]
+              }
+            ]
+          },
+          "as": "lazarennHealed"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${medicalTarget}|severe${lazarennHealed}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${medicalTarget}.severeDamage",
+          "equals": {
+            "$add": [
+              "${priorSevereDamage}",
+              {
+                "$mul": [
+                  -1,
+                  "${lazarennHealed}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "medicalInvariantProblems"
+        },
+        {
+          "op": "expect",
+          "path": "$medicalInvariantProblems",
+          "equals": []
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "medicalRestartView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "medicalRestartView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "medicalRestartView2"
+        },
+        {
+          "op": "restart",
+          "as": "medicalRestart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${medicalRestartView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${medicalRestartView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${medicalRestartView2}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "2332fd345199a07f",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "enhancement.healing-artifact"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "medicalSubject"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "medicalTarget"
+        },
+        {
+          "op": "bind",
+          "path": "$receiver",
+          "as": "medicalReceiver"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${medicalTarget}.severeDamage",
+          "as": "priorSevereDamage"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${medicalSubject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${medicalTarget}#1",
+            "${medicalTarget}#2"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${medicalTarget}.severeDamage",
+          "equals": {
+            "$add": [
+              "${priorSevereDamage}",
+              -2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${medicalReceiver}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${medicalReceiver}.severeDamage",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "medicalInvariantProblems"
+        },
+        {
+          "op": "expect",
+          "path": "$medicalInvariantProblems",
+          "equals": []
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "medicalRestartView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "medicalRestartView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "medicalRestartView2"
+        },
+        {
+          "op": "restart",
+          "as": "medicalRestart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${medicalRestartView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${medicalRestartView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${medicalRestartView2}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "78a112a61c0872b4",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.bloodied-but-unbowed"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "medicalSubject"
+        },
+        {
+          "op": "bind",
+          "path": "$fleet",
+          "as": "medicalFleet"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${medicalFleet}.definitionId",
+          "as": "medicalFleetPrinting"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${medicalFleet}",
+          "as": "healthyFleet"
+        },
+        {
+          "op": "merge",
+          "path": "$healthyFleet",
+          "value": {
+            "normalDamage": 0,
+            "severeDamage": 0,
+            "neutralized": false,
+            "faceDown": false
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "$healthyFleet"
+            },
+            {
+              "$card": "${medicalFleetPrinting}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "healthyMilitary"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${medicalSubject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${medicalFleet}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${medicalFleet}.faceDown",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${medicalFleet}.severeDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${medicalFleet}.normalDamage",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${healthyMilitary}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "medicalInvariantProblems"
+        },
+        {
+          "op": "expect",
+          "path": "$medicalInvariantProblems",
+          "equals": []
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "medicalRestartView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "medicalRestartView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "medicalRestartView2"
+        },
+        {
+          "op": "restart",
+          "as": "medicalRestart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${medicalRestartView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${medicalRestartView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${medicalRestartView2}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "a484803f176b6f7c",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.lazarenn"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "medicalSubject"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "medicalTarget"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${medicalTarget}.severeDamage",
+          "as": "priorSevereDamage"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${medicalSubject}"
+        },
+        {
+          "op": "invoke",
+          "method": "race",
+          "args": [
+            {
+              "$ref": "state.instances.${medicalTarget}"
+            }
+          ],
+          "as": "lazarennRace"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              1,
+              {
+                "$in": [
+                  "${lazarennRace}",
+                  [
+                    "Non-Aligned"
+                  ]
+                ]
+              }
+            ]
+          },
+          "as": "lazarennHealed"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${medicalTarget}|severe${lazarennHealed}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${medicalTarget}.severeDamage",
+          "equals": {
+            "$add": [
+              "${priorSevereDamage}",
+              {
+                "$mul": [
+                  -1,
+                  "${lazarennHealed}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "medicalInvariantProblems"
+        },
+        {
+          "op": "expect",
+          "path": "$medicalInvariantProblems",
+          "equals": []
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "medicalRestartView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "medicalRestartView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "medicalRestartView2"
+        },
+        {
+          "op": "restart",
+          "as": "medicalRestart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${medicalRestartView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${medicalRestartView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${medicalRestartView2}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "68bd063ec5333b38",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.nhuk-vrek"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "medicalCandidate"
+        },
+        {
+          "op": "invoke",
+          "method": "medicalPakmara",
+          "args": [],
+          "as": "medicalEligibility"
+        },
+        {
+          "op": "expect",
+          "path": "$medicalEligibility.$map:id",
+          "notContains": "${medicalCandidate}"
+        }
+      ]
+    },
+    {
+      "id": "4533eff57b46fe03",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "enhancement.fleet-support-base"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "medicalSubject"
+        },
+        {
+          "op": "bind",
+          "path": "$fleet",
+          "as": "medicalFirstFleet"
+        },
+        {
+          "op": "bind",
+          "path": "$fleet2",
+          "as": "medicalSecondFleet"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${medicalFirstFleet}.normalDamage",
+          "as": "medicalFirstDamageBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${medicalSecondFleet}.normalDamage",
+          "as": "medicalSecondDamageBefore"
+        },
+        {
+          "op": "bind",
+          "as": "medicalCombinedDamageBefore",
+          "value": {
+            "$add": [
+              "${medicalFirstDamageBefore}",
+              "${medicalSecondDamageBefore}"
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${medicalSubject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${medicalFirstFleet}#1",
+            "${medicalFirstFleet}#2",
+            "${medicalSecondFleet}#1",
+            "${medicalSecondFleet}#2"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${medicalFirstFleet}.normalDamage",
+          "as": "medicalFirstDamageAfter"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${medicalSecondFleet}.normalDamage",
+          "as": "medicalSecondDamageAfter"
+        },
+        {
+          "op": "bind",
+          "as": "medicalCombinedDamageAfter",
+          "value": {
+            "$add": [
+              "${medicalFirstDamageAfter}",
+              "${medicalSecondDamageAfter}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$medicalCombinedDamageAfter",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${medicalCombinedDamageBefore}",
+                  -4
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${medicalSubject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "medicalInvariantProblems"
+        },
+        {
+          "op": "expect",
+          "path": "$medicalInvariantProblems",
+          "equals": []
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "medicalProjection0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "medicalProjection1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "medicalProjection2"
+        },
+        {
+          "op": "restart",
+          "as": "medicalRestored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${medicalProjection0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${medicalProjection1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${medicalProjection2}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "97b75584ed8ce9a9",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.nhuk-vrek"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "medicalSubject"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "medicalPatient"
+        },
+        {
+          "op": "bind",
+          "path": "$donors[0].id",
+          "as": "medicalFirstDonor"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${medicalSubject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${medicalPatient}"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${medicalFirstDonor}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${medicalFirstDonor}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${medicalPatient}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${medicalPatient}.normalDamage",
+          "as": "medicalPatientNormalDamage"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${medicalPatient}.severeDamage",
+          "as": "medicalPatientSevereDamage"
+        },
+        {
+          "op": "bind",
+          "as": "medicalPatientDamage",
+          "value": {
+            "$add": [
+              "${medicalPatientNormalDamage}",
+              "${medicalPatientSevereDamage}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$medicalPatientDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${medicalSubject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "medicalInvariantProblems"
+        },
+        {
+          "op": "expect",
+          "path": "$medicalInvariantProblems",
+          "equals": []
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "medicalProjection0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "medicalProjection1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "medicalProjection2"
+        },
+        {
+          "op": "restart",
+          "as": "medicalRestored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${medicalProjection0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${medicalProjection1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${medicalProjection2}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "d41bbc21a36dca3e",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "enhancement.fleet-support-base"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "medicalSubject"
+        },
+        {
+          "op": "bind",
+          "path": "$fleet",
+          "as": "medicalFirstFleet"
+        },
+        {
+          "op": "bind",
+          "path": "$fleet2",
+          "as": "medicalSecondFleet"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${medicalFirstFleet}.normalDamage",
+          "as": "medicalFirstDamageBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${medicalSecondFleet}.normalDamage",
+          "as": "medicalSecondDamageBefore"
+        },
+        {
+          "op": "bind",
+          "as": "medicalCombinedDamageBefore",
+          "value": {
+            "$add": [
+              "${medicalFirstDamageBefore}",
+              "${medicalSecondDamageBefore}"
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${medicalSubject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${medicalFirstFleet}#1",
+            "${medicalFirstFleet}#2",
+            "${medicalSecondFleet}#1",
+            "${medicalSecondFleet}#2"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${medicalFirstFleet}.normalDamage",
+          "as": "medicalFirstDamageAfter"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${medicalSecondFleet}.normalDamage",
+          "as": "medicalSecondDamageAfter"
+        },
+        {
+          "op": "bind",
+          "as": "medicalCombinedDamageAfter",
+          "value": {
+            "$add": [
+              "${medicalFirstDamageAfter}",
+              "${medicalSecondDamageAfter}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$medicalCombinedDamageAfter",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${medicalCombinedDamageBefore}",
+                  -4
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${medicalFirstFleet}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${medicalSecondFleet}.normalDamage",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${medicalSubject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "medicalInvariantProblems"
+        },
+        {
+          "op": "expect",
+          "path": "$medicalInvariantProblems",
+          "equals": []
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "medicalProjection0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "medicalProjection1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "medicalProjection2"
+        },
+        {
+          "op": "restart",
+          "as": "medicalRestored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${medicalProjection0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${medicalProjection1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${medicalProjection2}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "4c22fda98d8f17d8",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "enhancement.fleet-support-base"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "medicalSubject"
+        },
+        {
+          "op": "bind",
+          "path": "$fleet",
+          "as": "medicalFirstFleet"
+        },
+        {
+          "op": "bind",
+          "path": "$fleet2",
+          "as": "medicalSecondFleet"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${medicalFirstFleet}.normalDamage",
+          "as": "medicalFirstDamageBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${medicalSecondFleet}.normalDamage",
+          "as": "medicalSecondDamageBefore"
+        },
+        {
+          "op": "bind",
+          "as": "medicalCombinedDamageBefore",
+          "value": {
+            "$add": [
+              "${medicalFirstDamageBefore}",
+              "${medicalSecondDamageBefore}"
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${medicalSubject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${medicalFirstFleet}#1",
+            "${medicalFirstFleet}#2",
+            "${medicalSecondFleet}#1",
+            "${medicalSecondFleet}#2"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${medicalFirstFleet}.normalDamage",
+          "as": "medicalFirstDamageAfter"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${medicalSecondFleet}.normalDamage",
+          "as": "medicalSecondDamageAfter"
+        },
+        {
+          "op": "bind",
+          "as": "medicalCombinedDamageAfter",
+          "value": {
+            "$add": [
+              "${medicalFirstDamageAfter}",
+              "${medicalSecondDamageAfter}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$medicalCombinedDamageAfter",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${medicalCombinedDamageBefore}",
+                  -4
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${medicalFirstFleet}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${medicalSecondFleet}.normalDamage",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${medicalSubject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "medicalInvariantProblems"
+        },
+        {
+          "op": "expect",
+          "path": "$medicalInvariantProblems",
+          "equals": []
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "medicalProjection0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "medicalProjection1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "medicalProjection2"
+        },
+        {
+          "op": "restart",
+          "as": "medicalRestored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${medicalProjection0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${medicalProjection1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${medicalProjection2}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "a793c948c8431254",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.nhuk-vrek"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "medicalSubject"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "medicalPatient"
+        },
+        {
+          "op": "bind",
+          "path": "$donors[0].id",
+          "as": "medicalFirstDonor"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${medicalSubject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${medicalPatient}"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${medicalFirstDonor}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${medicalFirstDonor}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${medicalPatient}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${medicalPatient}.normalDamage",
+          "as": "medicalPatientNormalDamage"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${medicalPatient}.severeDamage",
+          "as": "medicalPatientSevereDamage"
+        },
+        {
+          "op": "bind",
+          "as": "medicalPatientDamage",
+          "value": {
+            "$add": [
+              "${medicalPatientNormalDamage}",
+              "${medicalPatientSevereDamage}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$medicalPatientDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${medicalSubject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "medicalInvariantProblems"
+        },
+        {
+          "op": "expect",
+          "path": "$medicalInvariantProblems",
+          "equals": []
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "medicalProjection0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "medicalProjection1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "medicalProjection2"
+        },
+        {
+          "op": "restart",
+          "as": "medicalRestored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${medicalProjection0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${medicalProjection1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${medicalProjection2}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "1ef04c664daf75b7",
+      "name": "enabled card: 'Healing Artifact' ('owner:624') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:624"
+      }
+    },
+    {
+      "template": "1ef04c664daf75b7",
+      "name": "enabled card: 'Healing Artifact' ('owner:624') > layer mechanism — behavior:enhancement.healing-artifact, flag:medicalService:artifact, op:medicalService",
+      "args": {
+        "subject": "owner:624"
+      }
+    },
+    {
+      "template": "1ef04c664daf75b7-peer",
+      "name": "enabled card: 'Healing Artifact' ('owner:624') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:624",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "1ef04c664daf75b7-peer",
+      "name": "enabled card: 'Healing Artifact' ('owner:624') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:624",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "1ef04c664daf75b7-peer",
+      "name": "enabled card: 'Healing Artifact' ('owner:624') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:624",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "1ef04c664daf75b7-peer",
+      "name": "enabled card: 'Healing Artifact' ('owner:624') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:624",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "1ef04c664daf75b7-peer",
+      "name": "enabled card: 'Healing Artifact' ('owner:624') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:624",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "2369b7f28e91a31c",
+      "name": "enabled card: 'Bloodied but Unbowed' ('owner:152') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:152"
+      }
+    },
+    {
+      "template": "2369b7f28e91a31c",
+      "name": "enabled card: 'Bloodied but Unbowed' ('owner:152') > layer mechanism — behavior:event.bloodied-but-unbowed, op:fleetRecovery",
+      "args": {
+        "subject": "owner:152"
+      }
+    },
+    {
+      "template": "2369b7f28e91a31c-peer",
+      "name": "enabled card: 'Bloodied but Unbowed' ('owner:152') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:152",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "2369b7f28e91a31c-peer",
+      "name": "enabled card: 'Bloodied but Unbowed' ('owner:152') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:152",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "2369b7f28e91a31c-peer",
+      "name": "enabled card: 'Bloodied but Unbowed' ('owner:152') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:152",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "2369b7f28e91a31c-peer",
+      "name": "enabled card: 'Bloodied but Unbowed' ('owner:152') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:152",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "2369b7f28e91a31c-peer",
+      "name": "enabled card: 'Bloodied but Unbowed' ('owner:152') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:152",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "4fddd333ef5736d1",
+      "name": "enabled card: 'Lazarenn' ('owner:781') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:781"
+      }
+    },
+    {
+      "template": "4fddd333ef5736d1",
+      "name": "enabled card: 'Lazarenn' ('owner:781') > layer mechanism — behavior:character.lazarenn, flag:medicalService:lazarenn, op:medicalService",
+      "args": {
+        "subject": "owner:781"
+      }
+    },
+    {
+      "template": "4fddd333ef5736d1-peer",
+      "name": "enabled card: 'Lazarenn' ('owner:781') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:781",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "4fddd333ef5736d1-peer",
+      "name": "enabled card: 'Lazarenn' ('owner:781') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:781",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "4fddd333ef5736d1-peer",
+      "name": "enabled card: 'Lazarenn' ('owner:781') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:781",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "4fddd333ef5736d1-peer",
+      "name": "enabled card: 'Lazarenn' ('owner:781') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:781",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "4fddd333ef5736d1-peer",
+      "name": "enabled card: 'Lazarenn' ('owner:781') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:781",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "2332fd345199a07f",
+      "name": "enabled card: 'Healing Artifact' ('owner:624') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:624"
+      }
+    },
+    {
+      "template": "78a112a61c0872b4",
+      "name": "enabled card: 'Bloodied but Unbowed' ('owner:152') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:152"
+      }
+    },
+    {
+      "template": "a484803f176b6f7c",
+      "name": "enabled card: 'Lazarenn' ('owner:781') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:781"
+      }
+    },
+    {
+      "template": "68bd063ec5333b38",
+      "name": "enabled card: 'Nhuk/Vrek' ('owner:995') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:995",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "68bd063ec5333b38",
+      "name": "enabled card: 'Nhuk/Vrek' ('owner:995') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:995",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "68bd063ec5333b38",
+      "name": "enabled card: 'Nhuk/Vrek' ('owner:995') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:995",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "68bd063ec5333b38",
+      "name": "enabled card: 'Nhuk/Vrek' ('owner:995') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:995",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "68bd063ec5333b38",
+      "name": "enabled card: 'Nhuk/Vrek' ('owner:995') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:995",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "4533eff57b46fe03",
+      "name": "enabled card: 'Fleet Support Base' ('owner:524') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:524",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "4533eff57b46fe03",
+      "name": "enabled card: 'Fleet Support Base' ('owner:524') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:524",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "4533eff57b46fe03",
+      "name": "enabled card: 'Fleet Support Base' ('owner:524') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:524",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "4533eff57b46fe03",
+      "name": "enabled card: 'Fleet Support Base' ('owner:524') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:524",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "4533eff57b46fe03",
+      "name": "enabled card: 'Fleet Support Base' ('owner:524') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:524",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "97b75584ed8ce9a9",
+      "name": "enabled card: 'Nhuk/Vrek' ('owner:995') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:995"
+      }
+    },
+    {
+      "template": "97b75584ed8ce9a9",
+      "name": "enabled card: 'Nhuk/Vrek' ('owner:995') > layer mechanism — behavior:character.nhuk-vrek, flag:medicalService:nhuk, op:medicalService",
+      "args": {
+        "subject": "owner:995"
+      }
+    },
+    {
+      "template": "d41bbc21a36dca3e",
+      "name": "enabled card: 'Fleet Support Base' ('owner:524') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:524"
+      }
+    },
+    {
+      "template": "d41bbc21a36dca3e",
+      "name": "enabled card: 'Fleet Support Base' ('owner:524') > layer mechanism — behavior:enhancement.fleet-support-base, flag:medicalService:repair, op:medicalService",
+      "args": {
+        "subject": "owner:524"
+      }
+    },
+    {
+      "template": "4c22fda98d8f17d8",
+      "name": "enabled card: 'Fleet Support Base' ('owner:524') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:524"
+      }
+    },
+    {
+      "template": "a793c948c8431254",
+      "name": "enabled card: 'Nhuk/Vrek' ('owner:995') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:995"
+      }
+    }
+  ]
+}

@@ -1,0 +1,2310 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/vorlon-legacy-regressions.test.ts",
+  "tests": [
+    {
+      "name": "owner:1673 / published-original-v1 / R2:p137:e11-e12 substitution boundaries > matrix native interaction with owner:426",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "vorlon-legacy-fixtures#vorlonLegacyTable"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.enhancedFactionSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1673.id",
+          "equals": "owner:1673"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:426.primaryType",
+          "equals": "event"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:426",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "invoke",
+          "method": "playVorlonInfluence",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            true
+          ],
+          "as": "vi"
+        },
+        {
+          "op": "expect",
+          "path": "$vi",
+          "equals": 8
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${peer}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "marks"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${caster}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].strengthAdjustments[0].amount",
+          "equals": 8
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "owner:1673 / published-original-v1 / R2:p137:e11-e12 substitution boundaries > matrix native interaction with owner:1393",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "vorlon-legacy-fixtures#vorlonLegacyTable"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.enhancedFactionSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1673.id",
+          "equals": "owner:1673"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1393.primaryType",
+          "equals": "enhancement"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${caster}.marks.vorlon",
+          "value": 12
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1393",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "invoke",
+          "method": "playVorlonInfluence",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            true
+          ],
+          "as": "vi"
+        },
+        {
+          "op": "expect",
+          "path": "$vi",
+          "equals": 12
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${peer}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "marks"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 11
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "owner:1673 / published-original-v1 / R2:p137:e11-e12 substitution boundaries > matrix native interaction with owner:1518",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "vorlon-legacy-fixtures#vorlonLegacyTable"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.enhancedFactionSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1673.id",
+          "equals": "owner:1673"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1518.primaryType",
+          "equals": "event"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1518",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "invoke",
+          "method": "playVorlonInfluence",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            true
+          ],
+          "as": "vi"
+        },
+        {
+          "op": "expect",
+          "path": "$vi",
+          "equals": 8
+        },
+        {
+          "op": "bind",
+          "as": "babylon",
+          "path": "state.babylon5Influence"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${caster}.marks.vorlon",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 9
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 5
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${peer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.side",
+          "equals": "vorlon"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "marks"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "some": {
+            "kind": "ban-vorlon-plays"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 9
+        }
+      ]
+    },
+    {
+      "name": "owner:1673 / published-original-v1 / R2:p137:e11-e12 substitution boundaries > matrix native interaction with owner:131",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "vorlon-legacy-fixtures#vorlonLegacyTable"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.enhancedFactionSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1673.id",
+          "equals": "owner:1673"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:131.primaryType",
+          "equals": "conflict"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:131",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "invoke",
+          "method": "playVorlonInfluence",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            true
+          ],
+          "as": "vi"
+        },
+        {
+          "op": "expect",
+          "path": "$vi",
+          "equals": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:829",
+          "zone": "support",
+          "as": "lorien"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${caster}.marks.destiny",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursorIdx",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "declare:${peer}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${peer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.side",
+          "equals": "vorlon"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "marks"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${peer}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${peer}].automaticOpposition",
+          "equals": 8
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "owner:1673 / published-original-v1 / R2:p137:e11-e12 substitution boundaries > matrix native interaction with owner:1354",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "vorlon-legacy-fixtures#vorlonLegacyTable"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.enhancedFactionSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1673.id",
+          "equals": "owner:1673"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1354.primaryType",
+          "equals": "conflict"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1354",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "invoke",
+          "method": "playVorlonInfluence",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            true
+          ],
+          "as": "vi"
+        },
+        {
+          "op": "expect",
+          "path": "$vi",
+          "equals": 8
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursorIdx",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "declare:${peer}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${peer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.side",
+          "equals": "vorlon"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "marks"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${peer}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${peer}].automaticOpposition",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "owner:1673 / published-original-v1 / R2:p137:e11-e12 substitution boundaries > matrix native interaction with owner:1674",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "vorlon-legacy-fixtures#vorlonLegacyTable"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.enhancedFactionSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1673.id",
+          "equals": "owner:1673"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1674.primaryType",
+          "equals": "conflict"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1674",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "invoke",
+          "method": "playVorlonInfluence",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            true
+          ],
+          "as": "vi"
+        },
+        {
+          "op": "expect",
+          "path": "$vi",
+          "equals": 8
+        },
+        {
+          "op": "set",
+          "path": "state.isa.exists",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.isa.members",
+          "value": [
+            "seat-human",
+            "seat-narn"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursorIdx",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "declare:${peer}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${peer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.side",
+          "equals": "vorlon"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "marks"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${peer}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${peer}].automaticOpposition",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "owner:1673 / published-original-v1 / R2:p137:e11-e12 substitution boundaries > matrix native interaction with owner:1489",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "vorlon-legacy-fixtures#vorlonLegacyTable"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.enhancedFactionSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1673.id",
+          "equals": "owner:1673"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1489.primaryType",
+          "equals": "event"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1489",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "invoke",
+          "method": "playVorlonInfluence",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            true
+          ],
+          "as": "vi"
+        },
+        {
+          "op": "expect",
+          "path": "$vi",
+          "equals": 8
+        },
+        {
+          "op": "bind",
+          "as": "babylon",
+          "path": "state.babylon5Influence"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${caster}.marks.destiny",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${peer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.side",
+          "equals": "vorlon"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "marks"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": {
+            "$add": [
+              "${babylon}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${caster}.marks.destiny",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "owner:1673 / published-original-v1 / R2:p137:e11-e12 substitution boundaries > matrix native interaction with owner:1687",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "vorlon-legacy-fixtures#vorlonLegacyTable"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.enhancedFactionSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1673.id",
+          "equals": "owner:1673"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1687.primaryType",
+          "equals": "event"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1687",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "invoke",
+          "method": "playVorlonInfluence",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            true
+          ],
+          "as": "vi"
+        },
+        {
+          "op": "expect",
+          "path": "$vi",
+          "equals": 8
+        },
+        {
+          "op": "bind",
+          "as": "deck",
+          "path": "state.deckOrder.seat-human.length"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${peer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.side",
+          "equals": "vorlon"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "marks"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "inst-61"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "inst-23"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "inst-19"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "inst-59"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "inst-13"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "inst-5"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "inst-53"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "inst-15"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "inst-57"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human.length",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${deck}",
+                  -10
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "owner:1673 / published-original-v1 / R2:p137:e11-e12 substitution boundaries > preserves Shadow Assault opposition on native reveal, Dark Legacy=false",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "vorlon-legacy-fixtures#vorlonLegacyTable"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.enhancedFactionSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${caster}.marks",
+          "value": {
+            "shadow": 8
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1326",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:265",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursorIdx",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${peer}"
+        },
+        {
+          "op": "invoke",
+          "method": "determineDeclarationConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${peer}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${peer}].automaticOpposition",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "owner:1673 / published-original-v1 / R2:p137:e11-e12 substitution boundaries > preserves Shadow Assault opposition on native reveal, Dark Legacy=true",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "vorlon-legacy-fixtures#vorlonLegacyTable"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.enhancedFactionSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${caster}.marks",
+          "value": {
+            "shadow": 8
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:311",
+          "zone": "support",
+          "as": "grant",
+          "set": {
+            "enhancedFactionSeat": "seat-human"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1326",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:265",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursorIdx",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${peer}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "marks"
+        },
+        {
+          "op": "invoke",
+          "method": "determineDeclarationConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${peer}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${peer}].automaticOpposition",
+          "equals": 8
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "owner:1673 / published-original-v1 / R2:p137:e11-e12 substitution boundaries > preserves Shadow Symbiont's target-faction mark quote through reveal",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "vorlon-legacy-fixtures#vorlonLegacyTable"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.enhancedFactionSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnAmb}.marks.vorlon",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${caster}.marks",
+          "value": {}
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1337",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursorIdx",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${peer}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "char-target:${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${peer}].targetCardId",
+          "equals": "${target}"
+        },
+        {
+          "op": "invoke",
+          "method": "determineDeclarationConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${peer}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${peer}].automaticOpposition",
+          "equals": 8
+        }
+      ]
+    },
+    {
+      "name": "owner:1673 / published-original-v1 / R2:p137:e11-e12 substitution boundaries > offers a native Stasis sponsorship using ten faction marks when the actual pool is two",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "vorlon-legacy-fixtures#vorlonLegacyTable"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.enhancedFactionSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${caster}.marks.vorlon",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1393",
+          "zone": "hand",
+          "as": "stasis"
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${stasis}"
+            }
+          ],
+          "as": "cs"
+        },
+        {
+          "op": "expect",
+          "path": "$cs",
+          "equals": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${stasis}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.side",
+          "equals": "vorlon"
+        },
+        {
+          "op": "save",
+          "name": "pending"
+        },
+        {
+          "op": "restore",
+          "name": "pending"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "marks"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${stasis}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sponsor}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 11
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${caster}.marks.vorlon",
+          "equals": 10
+        }
+      ]
+    },
+    {
+      "name": "owner:1673 / published-original-v1 / R2:p137:e11-e12 substitution boundaries > revalidates the Stasis minimum against the selected lower mark value before payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "vorlon-legacy-fixtures#vorlonLegacyTable"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.enhancedFactionSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${caster}.marks.vorlon",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 12
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1393",
+          "zone": "hand",
+          "as": "stasis"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${stasis}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.side",
+          "equals": "vorlon"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$before.receipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "marks",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "after",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$after.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "global"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${stasis}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 12
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 11
+        }
+      ]
+    },
+    {
+      "name": "owner:1673 / published-original-v1 / R2:p137:e11-e12 substitution boundaries > uses the selected Vorlon value for Their Own Destiny without changing the actual pools",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "vorlon-legacy-fixtures#vorlonLegacyTable"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.enhancedFactionSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${caster}.marks.vorlon",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 9
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 9
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 5
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1518",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "marks"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${event}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "some": {
+            "kind": "ban-vorlon-plays"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "none": {
+            "kind": "ban-shadow-plays"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 9
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 9
+        }
+      ]
+    },
+    {
+      "name": "owner:1673 / published-original-v1 / R2:p137:e11-e12 substitution boundaries > rejects a changed granting enhancement answering an earlier saved choice: generation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "vorlon-legacy-fixtures#vorlonLegacyTable"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.enhancedFactionSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${warning}"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$before.receipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "marks",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "after",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$after.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1673 / published-original-v1 / R2:p137:e11-e12 substitution boundaries > rejects a changed granting enhancement answering an earlier saved choice: faceDown",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "vorlon-legacy-fixtures#vorlonLegacyTable"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.enhancedFactionSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${warning}"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$before.receipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "marks",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "after",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$after.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1673 / published-original-v1 / R2:p137:e11-e12 substitution boundaries > rejects a changed granting enhancement answering an earlier saved choice: blank",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "vorlon-legacy-fixtures#vorlonLegacyTable"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.enhancedFactionSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${warning}"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$before.receipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "marks",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "after",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$after.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1673 / published-original-v1 / R2:p137:e11-e12 substitution boundaries > rejects a changed granting enhancement answering an earlier saved choice: departure",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "vorlon-legacy-fixtures#vorlonLegacyTable"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.enhancedFactionSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${warning}"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$before.receipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "marks",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "after",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$after.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1673 / published-original-v1 / R2:p137:e11-e12 substitution boundaries > revalidates the first grant across chained Shadow and Vorlon choices, changed=false",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "vorlon-legacy-fixtures#vorlonLegacyTable"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.enhancedFactionSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${caster}.marks.vorlon",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:311",
+          "zone": "support",
+          "as": "shadow",
+          "set": {
+            "enhancedFactionSeat": "seat-human"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1518",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 9
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 9
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 5
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.side",
+          "equals": "shadow"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "marks"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.side",
+          "equals": "vorlon"
+        },
+        {
+          "op": "save",
+          "name": "mid"
+        },
+        {
+          "op": "restore",
+          "name": "mid"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "marks",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${event}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules[*kind=ban-shadow-plays||kind=ban-vorlon-plays]",
+          "length": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 9
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 9
+        }
+      ]
+    },
+    {
+      "name": "owner:1673 / published-original-v1 / R2:p137:e11-e12 substitution boundaries > revalidates the first grant across chained Shadow and Vorlon choices, changed=true",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "vorlon-legacy-fixtures#vorlonLegacyTable"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.enhancedFactionSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${caster}.marks.vorlon",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:311",
+          "zone": "support",
+          "as": "shadow",
+          "set": {
+            "enhancedFactionSeat": "seat-human"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1518",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 9
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 9
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 5
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.side",
+          "equals": "shadow"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "marks"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.side",
+          "equals": "vorlon"
+        },
+        {
+          "op": "save",
+          "name": "mid"
+        },
+        {
+          "op": "restore",
+          "name": "mid"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${shadow}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${shadow}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "marks",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${event}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "owner:1673 / published-original-v1 / R2:p137:e11-e12 substitution boundaries > offers a fresh value when the same Early Warning returns to hand and is played again",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "vorlon-legacy-fixtures#vorlonLegacyTable"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.enhancedFactionSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${warning}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "marks"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${warning}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${caster}.rotated",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${warning}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${warning}.faceDown",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${caster}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${caster}.marks.vorlon",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 5
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${warning}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "marks"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${warning}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${caster}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].strengthAdjustments.$map:amount",
+          "equals": [
+            8,
+            2
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 6
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${warning}.vorlonPlay",
+          "absent": true
+        }
+      ]
+    }
+  ]
+}

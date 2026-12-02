@@ -1,0 +1,7758 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-conversion-batch.test.ts",
+ "tests": [
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > owner:141 legal sponsored behavior",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:141"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:141\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:141\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.black-ops-consultant"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "as": "tgtSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${tgtSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${tgtSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 4,
+       "intrigue": 4,
+       "psi": 4,
+       "leadership": 4
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${tgtSerial}",
+     "zone": "support",
+     "as": "tgt"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${tgt}"
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${tgt}.abilityConversions",
+     "partial": [
+      {
+       "source": "leadership",
+       "as": "intrigue",
+       "untilTurn": "${turn}"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > owner:900 legal sponsored behavior",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:900"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:900\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:900\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.michael-garibaldi"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "as": "enSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${enSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${enSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${enSerial}",
+     "zone": "support",
+     "as": "en"
+    },
+    {
+     "op": "bind",
+     "as": "cfSeat",
+     "path": "state.instances.${en}.controllerSeat"
+    },
+    {
+     "op": "serial",
+     "as": "cfSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cfSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${en}",
+         "seatId": "${cfSeat}",
+         "sideSeat": "${cfSeat}",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cfSerial}].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cfSerial}].commitments[0].role",
+     "value": "support"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "oppose:${subject}:wave-conflict-${cfSerial}"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cfSerial}].commitments[instanceId=${subject}]"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cfSerial}]"
+      }
+     ],
+     "as": "contrib"
+    },
+    {
+     "op": "expect",
+     "path": "$contrib",
+     "equals": 6
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > owner:803 legal sponsored behavior",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:803"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:803\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:803\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.lieutenant-tewart"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.loyaltyRace",
+     "equals": "Human"
+    },
+    {
+     "op": "bind",
+     "as": "flSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${flSerial}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${flSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${flSerial}",
+     "zone": "support",
+     "as": "fl"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fl}.controllerSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fl}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fl}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${subject}:${fl}"
+    },
+    {
+     "op": "bind",
+     "as": "enSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${enSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${enSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${enSerial}",
+     "zone": "support",
+     "as": "en"
+    },
+    {
+     "op": "bind",
+     "as": "cfSeat",
+     "path": "state.instances.${en}.controllerSeat"
+    },
+    {
+     "op": "serial",
+     "as": "cfSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cfSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${en}",
+         "seatId": "${cfSeat}",
+         "sideSeat": "${cfSeat}",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "participationAbility",
+     "args": [
+      {
+       "$ref": "state.instances.${fl}"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cfSerial}]"
+      }
+     ],
+     "as": "use"
+    },
+    {
+     "op": "expect",
+     "path": "$use.source",
+     "equals": "military"
+    },
+    {
+     "op": "expect",
+     "path": "$use.as",
+     "equals": "military"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fl}:wave-conflict-${cfSerial}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=wave-conflict-${cfSerial}].commitments[instanceId=${subject}].role",
+     "equals": "leader"
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > owner:977 legal sponsored behavior",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:977"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:977\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:977\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.navigator-robertson"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.loyaltyRace",
+     "equals": "Human"
+    },
+    {
+     "op": "bind",
+     "as": "flSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${flSerial}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${flSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${flSerial}",
+     "zone": "support",
+     "as": "fl"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fl}.controllerSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fl}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fl}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${subject}:${fl}"
+    },
+    {
+     "op": "bind",
+     "as": "enSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${enSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${enSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${enSerial}",
+     "zone": "support",
+     "as": "en"
+    },
+    {
+     "op": "bind",
+     "as": "cfSeat",
+     "path": "state.instances.${en}.controllerSeat"
+    },
+    {
+     "op": "serial",
+     "as": "cfSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cfSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "leadership",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.leadership",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${en}",
+         "seatId": "${cfSeat}",
+         "sideSeat": "${cfSeat}",
+         "role": "oppose",
+         "sourceAbility": "leadership",
+         "asAbility": "leadership"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "participationAbility",
+     "args": [
+      {
+       "$ref": "state.instances.${fl}"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cfSerial}]"
+      }
+     ],
+     "as": "use"
+    },
+    {
+     "op": "expect",
+     "path": "$use.source",
+     "equals": "military"
+    },
+    {
+     "op": "expect",
+     "path": "$use.as",
+     "equals": "military"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fl}:wave-conflict-${cfSerial}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=wave-conflict-${cfSerial}].commitments[instanceId=${subject}].role",
+     "equals": "leader"
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > owner:441 legal sponsored behavior",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:441"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:441\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:441\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.elric"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "effectiveBoldTraits",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "traits"
+    },
+    {
+     "op": "expect",
+     "path": "$traits",
+     "contains": "Techno-mage"
+    },
+    {
+     "op": "expect",
+     "path": "$traits",
+     "contains": "Seeress"
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > owner:141 settled JSON state resumes identically",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:141"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:141\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:141\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.black-ops-consultant"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "as": "tgtSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${tgtSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${tgtSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 4,
+       "intrigue": 4,
+       "psi": 4,
+       "leadership": 4
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${tgtSerial}",
+     "zone": "support",
+     "as": "tgt"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${tgt}"
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${tgt}.abilityConversions",
+     "partial": [
+      {
+       "source": "leadership",
+       "as": "intrigue",
+       "untilTurn": "${turn}"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "bind",
+     "as": "st1",
+     "path": "state"
+    },
+    {
+     "op": "delete",
+     "path": "$st1.receipts"
+    },
+    {
+     "op": "bind",
+     "as": "vw1",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "rec1",
+     "value": {
+      "state": "${st1}",
+      "view": "${vw1}"
+     }
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "bind",
+     "as": "st2",
+     "path": "state"
+    },
+    {
+     "op": "delete",
+     "path": "$st2.receipts"
+    },
+    {
+     "op": "bind",
+     "as": "vw2",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "rec2",
+     "value": {
+      "state": "${st2}",
+      "view": "${vw2}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$rec2",
+     "equals": "${rec1}"
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > owner:900 settled JSON state resumes identically",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:900"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:900\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:900\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.michael-garibaldi"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "as": "enSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${enSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${enSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${enSerial}",
+     "zone": "support",
+     "as": "en"
+    },
+    {
+     "op": "bind",
+     "as": "cfSeat",
+     "path": "state.instances.${en}.controllerSeat"
+    },
+    {
+     "op": "serial",
+     "as": "cfSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cfSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${en}",
+         "seatId": "${cfSeat}",
+         "sideSeat": "${cfSeat}",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cfSerial}].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cfSerial}].commitments[0].role",
+     "value": "support"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "oppose:${subject}:wave-conflict-${cfSerial}"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cfSerial}].commitments[instanceId=${subject}]"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cfSerial}]"
+      }
+     ],
+     "as": "contrib"
+    },
+    {
+     "op": "expect",
+     "path": "$contrib",
+     "equals": 6
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "bind",
+     "as": "st1",
+     "path": "state"
+    },
+    {
+     "op": "delete",
+     "path": "$st1.receipts"
+    },
+    {
+     "op": "bind",
+     "as": "vw1",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "rec1",
+     "value": {
+      "state": "${st1}",
+      "view": "${vw1}"
+     }
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "bind",
+     "as": "st2",
+     "path": "state"
+    },
+    {
+     "op": "delete",
+     "path": "$st2.receipts"
+    },
+    {
+     "op": "bind",
+     "as": "vw2",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "rec2",
+     "value": {
+      "state": "${st2}",
+      "view": "${vw2}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$rec2",
+     "equals": "${rec1}"
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > owner:803 settled JSON state resumes identically",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:803"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:803\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:803\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.lieutenant-tewart"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.loyaltyRace",
+     "equals": "Human"
+    },
+    {
+     "op": "bind",
+     "as": "flSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${flSerial}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${flSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${flSerial}",
+     "zone": "support",
+     "as": "fl"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fl}.controllerSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fl}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fl}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${subject}:${fl}"
+    },
+    {
+     "op": "bind",
+     "as": "enSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${enSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${enSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${enSerial}",
+     "zone": "support",
+     "as": "en"
+    },
+    {
+     "op": "bind",
+     "as": "cfSeat",
+     "path": "state.instances.${en}.controllerSeat"
+    },
+    {
+     "op": "serial",
+     "as": "cfSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cfSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${en}",
+         "seatId": "${cfSeat}",
+         "sideSeat": "${cfSeat}",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "participationAbility",
+     "args": [
+      {
+       "$ref": "state.instances.${fl}"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cfSerial}]"
+      }
+     ],
+     "as": "use"
+    },
+    {
+     "op": "expect",
+     "path": "$use.source",
+     "equals": "military"
+    },
+    {
+     "op": "expect",
+     "path": "$use.as",
+     "equals": "military"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fl}:wave-conflict-${cfSerial}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=wave-conflict-${cfSerial}].commitments[instanceId=${subject}].role",
+     "equals": "leader"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "bind",
+     "as": "st1",
+     "path": "state"
+    },
+    {
+     "op": "delete",
+     "path": "$st1.receipts"
+    },
+    {
+     "op": "bind",
+     "as": "vw1",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "rec1",
+     "value": {
+      "state": "${st1}",
+      "view": "${vw1}"
+     }
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "bind",
+     "as": "st2",
+     "path": "state"
+    },
+    {
+     "op": "delete",
+     "path": "$st2.receipts"
+    },
+    {
+     "op": "bind",
+     "as": "vw2",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "rec2",
+     "value": {
+      "state": "${st2}",
+      "view": "${vw2}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$rec2",
+     "equals": "${rec1}"
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > owner:977 settled JSON state resumes identically",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:977"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:977\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:977\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.navigator-robertson"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.loyaltyRace",
+     "equals": "Human"
+    },
+    {
+     "op": "bind",
+     "as": "flSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${flSerial}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${flSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${flSerial}",
+     "zone": "support",
+     "as": "fl"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fl}.controllerSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fl}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fl}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${subject}:${fl}"
+    },
+    {
+     "op": "bind",
+     "as": "enSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${enSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${enSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${enSerial}",
+     "zone": "support",
+     "as": "en"
+    },
+    {
+     "op": "bind",
+     "as": "cfSeat",
+     "path": "state.instances.${en}.controllerSeat"
+    },
+    {
+     "op": "serial",
+     "as": "cfSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cfSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "leadership",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.leadership",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${en}",
+         "seatId": "${cfSeat}",
+         "sideSeat": "${cfSeat}",
+         "role": "oppose",
+         "sourceAbility": "leadership",
+         "asAbility": "leadership"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "participationAbility",
+     "args": [
+      {
+       "$ref": "state.instances.${fl}"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cfSerial}]"
+      }
+     ],
+     "as": "use"
+    },
+    {
+     "op": "expect",
+     "path": "$use.source",
+     "equals": "military"
+    },
+    {
+     "op": "expect",
+     "path": "$use.as",
+     "equals": "military"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fl}:wave-conflict-${cfSerial}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=wave-conflict-${cfSerial}].commitments[instanceId=${subject}].role",
+     "equals": "leader"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "bind",
+     "as": "st1",
+     "path": "state"
+    },
+    {
+     "op": "delete",
+     "path": "$st1.receipts"
+    },
+    {
+     "op": "bind",
+     "as": "vw1",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "rec1",
+     "value": {
+      "state": "${st1}",
+      "view": "${vw1}"
+     }
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "bind",
+     "as": "st2",
+     "path": "state"
+    },
+    {
+     "op": "delete",
+     "path": "$st2.receipts"
+    },
+    {
+     "op": "bind",
+     "as": "vw2",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "rec2",
+     "value": {
+      "state": "${st2}",
+      "view": "${vw2}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$rec2",
+     "equals": "${rec1}"
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > owner:441 settled JSON state resumes identically",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:441"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:441\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:441\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.elric"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "effectiveBoldTraits",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "traits"
+    },
+    {
+     "op": "expect",
+     "path": "$traits",
+     "contains": "Techno-mage"
+    },
+    {
+     "op": "expect",
+     "path": "$traits",
+     "contains": "Seeress"
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "bind",
+     "as": "st1",
+     "path": "state"
+    },
+    {
+     "op": "delete",
+     "path": "$st1.receipts"
+    },
+    {
+     "op": "bind",
+     "as": "vw1",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "rec1",
+     "value": {
+      "state": "${st1}",
+      "view": "${vw1}"
+     }
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "bind",
+     "as": "st2",
+     "path": "state"
+    },
+    {
+     "op": "delete",
+     "path": "$st2.receipts"
+    },
+    {
+     "op": "bind",
+     "as": "vw2",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "rec2",
+     "value": {
+      "state": "${st2}",
+      "view": "${vw2}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$rec2",
+     "equals": "${rec1}"
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > owner:803 sponsorship captures loyalty without changing raw printing",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:803"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:803\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:803\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.lieutenant-tewart"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "call",
+     "function": "effectiveRace",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:803"
+      }
+     ],
+     "as": "er1"
+    },
+    {
+     "op": "expect",
+     "path": "$er1",
+     "equals": "Narn"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:803\"].printedRace",
+     "equals": "Neutral"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "call",
+     "function": "effectiveRace",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:803"
+      }
+     ],
+     "as": "er2"
+    },
+    {
+     "op": "expect",
+     "path": "$er2",
+     "equals": "Narn"
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "pc"
+    },
+    {
+     "op": "expect",
+     "path": "$pc",
+     "equals": 11
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > owner:977 sponsorship captures loyalty without changing raw printing",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:977"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:977\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:977\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.navigator-robertson"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "call",
+     "function": "effectiveRace",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:977"
+      }
+     ],
+     "as": "er1"
+    },
+    {
+     "op": "expect",
+     "path": "$er1",
+     "equals": "Narn"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:977\"].printedRace",
+     "equals": "Neutral"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "call",
+     "function": "effectiveRace",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:977"
+      }
+     ],
+     "as": "er2"
+    },
+    {
+     "op": "expect",
+     "path": "$er2",
+     "equals": "Narn"
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "pc"
+    },
+    {
+     "op": "expect",
+     "path": "$pc",
+     "equals": 11
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > owner:803 actual promotion uses new loyalty",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:803"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:803\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:803\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.lieutenant-tewart"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "promote:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 11
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > owner:977 actual promotion uses new loyalty",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:977"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:977\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:977\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.navigator-robertson"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "promote:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 11
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > owner:803 put-into-play and return do not fire sponsorship loyalty",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:803"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:803\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:803\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.lieutenant-tewart"
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support",
+      "seat-human",
+      "putIntoPlay"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.loyaltyRace",
+     "absent": true
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support",
+      "seat-human",
+      "returnToPlay"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "effectiveRace",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:803"
+      }
+     ],
+     "as": "er"
+    },
+    {
+     "op": "expect",
+     "path": "$er",
+     "equals": "Neutral"
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > owner:977 put-into-play and return do not fire sponsorship loyalty",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:977"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:977\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:977\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.navigator-robertson"
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support",
+      "seat-human",
+      "putIntoPlay"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.loyaltyRace",
+     "absent": true
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support",
+      "seat-human",
+      "returnToPlay"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "effectiveRace",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:977"
+      }
+     ],
+     "as": "er"
+    },
+    {
+     "op": "expect",
+     "path": "$er",
+     "equals": "Neutral"
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > owner:803 loyalty survives blanking and control transfer, then clears on departure",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:803"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:803\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:803\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.lieutenant-tewart"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "transferControl",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "seat-narn",
+      {}
+     ]
+    },
+    {
+     "op": "call",
+     "function": "effectiveRace",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:803"
+      }
+     ],
+     "as": "er1"
+    },
+    {
+     "op": "expect",
+     "path": "$er1",
+     "equals": "Human"
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-narn]"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "pc"
+    },
+    {
+     "op": "expect",
+     "path": "$pc",
+     "equals": 11
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.loyaltyRace",
+     "absent": true
+    },
+    {
+     "op": "call",
+     "function": "effectiveRace",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:803"
+      }
+     ],
+     "as": "er2"
+    },
+    {
+     "op": "expect",
+     "path": "$er2",
+     "equals": "Neutral"
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > owner:977 loyalty survives blanking and control transfer, then clears on departure",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:977"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:977\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:977\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.navigator-robertson"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "transferControl",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "seat-narn",
+      {}
+     ]
+    },
+    {
+     "op": "call",
+     "function": "effectiveRace",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:977"
+      }
+     ],
+     "as": "er1"
+    },
+    {
+     "op": "expect",
+     "path": "$er1",
+     "equals": "Human"
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-narn]"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "pc"
+    },
+    {
+     "op": "expect",
+     "path": "$pc",
+     "equals": 11
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.loyaltyRace",
+     "absent": true
+    },
+    {
+     "op": "call",
+     "function": "effectiveRace",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:977"
+      }
+     ],
+     "as": "er2"
+    },
+    {
+     "op": "expect",
+     "path": "$er2",
+     "equals": "Neutral"
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > Drakh racial loyalty cannot change even in a malformed old snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:803"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:803\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:803\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.lieutenant-tewart"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "as": "d",
+     "path": "catalog[\"owner:803\"]"
+    },
+    {
+     "op": "set",
+     "path": "$d.printedRace",
+     "value": "Drakh"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.loyaltyRace",
+     "value": "Human"
+    },
+    {
+     "op": "call",
+     "function": "effectiveRace",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "${d}"
+     ],
+     "as": "er"
+    },
+    {
+     "op": "expect",
+     "path": "$er",
+     "equals": "Drakh"
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > loyalty affects racial event targeting and bonuses, not only promotion",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:803"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:803\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:803\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.lieutenant-tewart"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "eventAdditionalTargetLegal",
+     "args": [
+      "seat-human",
+      {
+       "targetPrintedRace": "Human",
+       "target": "character",
+       "influenceCost": 0,
+       "ops": []
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "a1"
+    },
+    {
+     "op": "expect",
+     "path": "$a1",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "eventAdditionalTargetLegal",
+     "args": [
+      "seat-human",
+      {
+       "targetPrintedRace": "Narn",
+       "target": "character",
+       "influenceCost": 0,
+       "ops": []
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "a2"
+    },
+    {
+     "op": "expect",
+     "path": "$a2",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > owner:803 new loyalty is public while hand identity stays private",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:803"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:803\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:803\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.lieutenant-tewart"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "for",
+     "over": {
+      "viewer": [
+       "seat-human",
+       "seat-narn",
+       "spectator"
+      ]
+     },
+     "steps": [
+      {
+       "op": "expect",
+       "path": "view.${viewer}.cards[viewRef=${subject}].race",
+       "equals": "Human"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "sk",
+     "path": "state.instances.${subject}.secretKey"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards[viewRef=${sk}].race",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > owner:977 new loyalty is public while hand identity stays private",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:977"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:977\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:977\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.navigator-robertson"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "for",
+     "over": {
+      "viewer": [
+       "seat-human",
+       "seat-narn",
+       "spectator"
+      ]
+     },
+     "steps": [
+      {
+       "op": "expect",
+       "path": "view.${viewer}.cards[viewRef=${subject}].race",
+       "equals": "Human"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "sk",
+     "path": "state.instances.${subject}.secretKey"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards[viewRef=${sk}].race",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > Tewart fleet permission ends when leader is blanked",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:803"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:803\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:803\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.lieutenant-tewart"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "as": "flSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${flSerial}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${flSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${flSerial}",
+     "zone": "support",
+     "as": "fl"
+    },
+    {
+     "op": "bind",
+     "as": "enSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${enSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${enSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${enSerial}",
+     "zone": "support",
+     "as": "en"
+    },
+    {
+     "op": "bind",
+     "as": "cfSeat",
+     "path": "state.instances.${en}.controllerSeat"
+    },
+    {
+     "op": "serial",
+     "as": "cfSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cfSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${en}",
+         "seatId": "${cfSeat}",
+         "sideSeat": "${cfSeat}",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${subject}:${fl}"
+    },
+    {
+     "op": "invoke",
+     "method": "canParticipate",
+     "args": [
+      {
+       "$ref": "state.instances.${fl}"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cfSerial}]"
+      },
+      "support"
+     ],
+     "as": "cp1"
+    },
+    {
+     "op": "expect",
+     "path": "$cp1",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "canParticipate",
+     "args": [
+      {
+       "$ref": "state.instances.${fl}"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cfSerial}]"
+      },
+      "support"
+     ],
+     "as": "cp2"
+    },
+    {
+     "op": "expect",
+     "path": "$cp2",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > Tewart fleet permission ends when leader is neutralized",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:803"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:803\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:803\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.lieutenant-tewart"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "as": "flSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${flSerial}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${flSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${flSerial}",
+     "zone": "support",
+     "as": "fl"
+    },
+    {
+     "op": "bind",
+     "as": "enSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${enSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${enSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${enSerial}",
+     "zone": "support",
+     "as": "en"
+    },
+    {
+     "op": "bind",
+     "as": "cfSeat",
+     "path": "state.instances.${en}.controllerSeat"
+    },
+    {
+     "op": "serial",
+     "as": "cfSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cfSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${en}",
+         "seatId": "${cfSeat}",
+         "sideSeat": "${cfSeat}",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${subject}:${fl}"
+    },
+    {
+     "op": "invoke",
+     "method": "canParticipate",
+     "args": [
+      {
+       "$ref": "state.instances.${fl}"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cfSerial}]"
+      },
+      "support"
+     ],
+     "as": "cp1"
+    },
+    {
+     "op": "expect",
+     "path": "$cp1",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "canParticipate",
+     "args": [
+      {
+       "$ref": "state.instances.${fl}"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cfSerial}]"
+      },
+      "support"
+     ],
+     "as": "cp2"
+    },
+    {
+     "op": "expect",
+     "path": "$cp2",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > Tewart fleet permission ends when leader is departed",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:803"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:803\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:803\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.lieutenant-tewart"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "as": "flSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${flSerial}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${flSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${flSerial}",
+     "zone": "support",
+     "as": "fl"
+    },
+    {
+     "op": "bind",
+     "as": "enSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${enSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${enSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${enSerial}",
+     "zone": "support",
+     "as": "en"
+    },
+    {
+     "op": "bind",
+     "as": "cfSeat",
+     "path": "state.instances.${en}.controllerSeat"
+    },
+    {
+     "op": "serial",
+     "as": "cfSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cfSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${en}",
+         "seatId": "${cfSeat}",
+         "sideSeat": "${cfSeat}",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${subject}:${fl}"
+    },
+    {
+     "op": "invoke",
+     "method": "canParticipate",
+     "args": [
+      {
+       "$ref": "state.instances.${fl}"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cfSerial}]"
+      },
+      "support"
+     ],
+     "as": "cp1"
+    },
+    {
+     "op": "expect",
+     "path": "$cp1",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "canParticipate",
+     "args": [
+      {
+       "$ref": "state.instances.${fl}"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cfSerial}]"
+      },
+      "support"
+     ],
+     "as": "cp2"
+    },
+    {
+     "op": "expect",
+     "path": "$cp2",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > Tewart fleet permission ends when leader is detached",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:803"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:803\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:803\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.lieutenant-tewart"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "as": "flSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${flSerial}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${flSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${flSerial}",
+     "zone": "support",
+     "as": "fl"
+    },
+    {
+     "op": "bind",
+     "as": "enSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${enSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${enSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${enSerial}",
+     "zone": "support",
+     "as": "en"
+    },
+    {
+     "op": "bind",
+     "as": "cfSeat",
+     "path": "state.instances.${en}.controllerSeat"
+    },
+    {
+     "op": "serial",
+     "as": "cfSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cfSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${en}",
+         "seatId": "${cfSeat}",
+         "sideSeat": "${cfSeat}",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${subject}:${fl}"
+    },
+    {
+     "op": "invoke",
+     "method": "canParticipate",
+     "args": [
+      {
+       "$ref": "state.instances.${fl}"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cfSerial}]"
+      },
+      "support"
+     ],
+     "as": "cp1"
+    },
+    {
+     "op": "expect",
+     "path": "$cp1",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.leaderOf",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "canParticipate",
+     "args": [
+      {
+       "$ref": "state.instances.${fl}"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cfSerial}]"
+      },
+      "support"
+     ],
+     "as": "cp2"
+    },
+    {
+     "op": "expect",
+     "path": "$cp2",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > Tewart fleet permission ends when leader is foreign",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:803"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:803\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:803\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.lieutenant-tewart"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "as": "flSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${flSerial}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${flSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${flSerial}",
+     "zone": "support",
+     "as": "fl"
+    },
+    {
+     "op": "bind",
+     "as": "enSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${enSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${enSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${enSerial}",
+     "zone": "support",
+     "as": "en"
+    },
+    {
+     "op": "bind",
+     "as": "cfSeat",
+     "path": "state.instances.${en}.controllerSeat"
+    },
+    {
+     "op": "serial",
+     "as": "cfSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cfSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${en}",
+         "seatId": "${cfSeat}",
+         "sideSeat": "${cfSeat}",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${subject}:${fl}"
+    },
+    {
+     "op": "invoke",
+     "method": "canParticipate",
+     "args": [
+      {
+       "$ref": "state.instances.${fl}"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cfSerial}]"
+      },
+      "support"
+     ],
+     "as": "cp1"
+    },
+    {
+     "op": "expect",
+     "path": "$cp1",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "canParticipate",
+     "args": [
+      {
+       "$ref": "state.instances.${fl}"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cfSerial}]"
+      },
+      "support"
+     ],
+     "as": "cp2"
+    },
+    {
+     "op": "expect",
+     "path": "$cp2",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > a fleet cannot acquire Robertson's permission by merely sharing his faction",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:977"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:977\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:977\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.navigator-robertson"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "as": "flSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${flSerial}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${flSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${flSerial}",
+     "zone": "support",
+     "as": "fl"
+    },
+    {
+     "op": "bind",
+     "as": "enSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${enSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${enSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${enSerial}",
+     "zone": "support",
+     "as": "en"
+    },
+    {
+     "op": "bind",
+     "as": "cfSeat",
+     "path": "state.instances.${en}.controllerSeat"
+    },
+    {
+     "op": "serial",
+     "as": "cfSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cfSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "leadership",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.leadership",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${en}",
+         "seatId": "${cfSeat}",
+         "sideSeat": "${cfSeat}",
+         "role": "oppose",
+         "sourceAbility": "leadership",
+         "asAbility": "leadership"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fl}:wave-conflict-${cfSerial}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > Tewart's non-standard participation is attacked using Military, not Diplomacy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:803"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:803\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:803\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.lieutenant-tewart"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.loyaltyRace",
+     "equals": "Human"
+    },
+    {
+     "op": "bind",
+     "as": "flSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${flSerial}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${flSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${flSerial}",
+     "zone": "support",
+     "as": "fl"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fl}.controllerSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fl}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fl}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${subject}:${fl}"
+    },
+    {
+     "op": "bind",
+     "as": "enSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${enSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${enSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${enSerial}",
+     "zone": "support",
+     "as": "en"
+    },
+    {
+     "op": "bind",
+     "as": "cfSeat",
+     "path": "state.instances.${en}.controllerSeat"
+    },
+    {
+     "op": "serial",
+     "as": "cfSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cfSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${en}",
+         "seatId": "${cfSeat}",
+         "sideSeat": "${cfSeat}",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "participationAbility",
+     "args": [
+      {
+       "$ref": "state.instances.${fl}"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cfSerial}]"
+      }
+     ],
+     "as": "use"
+    },
+    {
+     "op": "expect",
+     "path": "$use.source",
+     "equals": "military"
+    },
+    {
+     "op": "expect",
+     "path": "$use.as",
+     "equals": "military"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fl}:wave-conflict-${cfSerial}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=wave-conflict-${cfSerial}].commitments[instanceId=${subject}].role",
+     "equals": "leader"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=wave-conflict-${cfSerial}].commitments[instanceId=${fl}].asAbility",
+     "equals": "military"
+    },
+    {
+     "op": "bind",
+     "as": "attSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${attSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${attSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${attSerial}",
+     "zone": "support",
+     "as": "att"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${att}:${fl}:wave-conflict-${cfSerial}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "attackTargets",
+     "args": [
+      {
+       "$ref": "state.instances.${att}"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cfSerial}]"
+      }
+     ],
+     "as": "at"
+    },
+    {
+     "op": "expect",
+     "path": "$at",
+     "none": {
+      "id": "${subject}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > Garibaldi Intrigue support has the correct contextual multiplier",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:900"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:900\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:900\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.michael-garibaldi"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "as": "enSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${enSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${enSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${enSerial}",
+     "zone": "support",
+     "as": "en"
+    },
+    {
+     "op": "bind",
+     "as": "cfSeat",
+     "path": "state.instances.${en}.controllerSeat"
+    },
+    {
+     "op": "serial",
+     "as": "cfSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cfSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${en}",
+         "seatId": "${cfSeat}",
+         "sideSeat": "${cfSeat}",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${subject}:wave-conflict-${cfSerial}"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:900"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "rate"
+    },
+    {
+     "op": "expect",
+     "path": "$rate",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > Garibaldi Intrigue oppose has the correct contextual multiplier",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:900"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:900\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:900\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.michael-garibaldi"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "as": "enSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${enSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${enSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${enSerial}",
+     "zone": "support",
+     "as": "en"
+    },
+    {
+     "op": "bind",
+     "as": "cfSeat",
+     "path": "state.instances.${en}.controllerSeat"
+    },
+    {
+     "op": "serial",
+     "as": "cfSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cfSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${en}",
+         "seatId": "${cfSeat}",
+         "sideSeat": "${cfSeat}",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cfSerial}].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "oppose:${subject}:wave-conflict-${cfSerial}"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:900"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "rate"
+    },
+    {
+     "op": "expect",
+     "path": "$rate",
+     "equals": 6
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > Garibaldi doubles modified current Intrigue, including prior damage / R2:p73:e2 + D01",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:900"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:900\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:900\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.michael-garibaldi"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "push",
+     "path": "state.instances.${subject}.continuous",
+     "value": {
+      "sourceId": "${subject}",
+      "ability": "intrigue",
+      "amount": 2,
+      "until": "endOfTurn",
+      "createsPsi": false
+     }
+    },
+    {
+     "op": "bind",
+     "as": "enSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${enSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${enSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${enSerial}",
+     "zone": "support",
+     "as": "en"
+    },
+    {
+     "op": "bind",
+     "as": "cfSeat",
+     "path": "state.instances.${en}.controllerSeat"
+    },
+    {
+     "op": "serial",
+     "as": "cfSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cfSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${en}",
+         "seatId": "${cfSeat}",
+         "sideSeat": "${cfSeat}",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cfSerial}].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "oppose:${subject}:wave-conflict-${cfSerial}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.normalDamage",
+     "value": 1
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:900"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "rate1"
+    },
+    {
+     "op": "expect",
+     "path": "$rate1",
+     "equals": 8
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:900"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "rate2"
+    },
+    {
+     "op": "expect",
+     "path": "$rate2",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > Garibaldi supports Diplomacy using Intrigue and returns doubled Intrigue when attacked / R2:p73:e3/e4",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:900"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:900\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:900\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.michael-garibaldi"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "as": "enSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${enSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${enSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 1,
+       "intrigue": 1,
+       "psi": 1,
+       "leadership": 1
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${enSerial}",
+     "zone": "support",
+     "as": "en"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${enSerial}",
+     "set": {
+      "printedAbilities": {
+       "diplomacy": 1,
+       "intrigue": 0,
+       "leadership": 20
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "as": "cfSeat",
+     "path": "state.instances.${en}.controllerSeat"
+    },
+    {
+     "op": "serial",
+     "as": "cfSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cfSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${en}",
+         "seatId": "${cfSeat}",
+         "sideSeat": "${cfSeat}",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${subject}:wave-conflict-${cfSerial}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=wave-conflict-${cfSerial}].commitments[instanceId=${subject}].sourceAbility",
+     "equals": "intrigue"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:900"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "rate"
+    },
+    {
+     "op": "expect",
+     "path": "$rate",
+     "equals": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${en}:${subject}:wave-conflict-${cfSerial}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${en}.normalDamage",
+     "equals": 6
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.normalDamage",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > an Intrigue-only attacker cannot attack Garibaldi's converted Diplomacy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:900"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:900\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:900\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.michael-garibaldi"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "as": "enSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${enSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${enSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${enSerial}",
+     "zone": "support",
+     "as": "en"
+    },
+    {
+     "op": "bind",
+     "as": "cfSeat",
+     "path": "state.instances.${en}.controllerSeat"
+    },
+    {
+     "op": "serial",
+     "as": "cfSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cfSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${en}",
+         "seatId": "${cfSeat}",
+         "sideSeat": "${cfSeat}",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${subject}:wave-conflict-${cfSerial}"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${enSerial}",
+     "set": {
+      "printedAbilities": {
+       "intrigue": 20
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${en}:${subject}:wave-conflict-${cfSerial}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > Garibaldi chooses native Diplomacy separately from converted Intrigue / R2:p73:e1",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:900"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:900\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:900\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.michael-garibaldi"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "push",
+     "path": "state.instances.${subject}.continuous",
+     "value": {
+      "sourceId": "${subject}",
+      "ability": "diplomacy",
+      "amount": 2,
+      "until": "endOfTurn",
+      "createsPsi": false
+     }
+    },
+    {
+     "op": "bind",
+     "as": "enSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${enSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${enSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${enSerial}",
+     "zone": "support",
+     "as": "en"
+    },
+    {
+     "op": "bind",
+     "as": "cfSeat",
+     "path": "state.instances.${en}.controllerSeat"
+    },
+    {
+     "op": "serial",
+     "as": "cfSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cfSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${en}",
+         "seatId": "${cfSeat}",
+         "sideSeat": "${cfSeat}",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${subject}:wave-conflict-${cfSerial}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "equals": [
+      "diplomacy",
+      "intrigue"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "diplomacy"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cfSerial}].commitments[instanceId=${subject}]"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cfSerial}]"
+      }
+     ],
+     "as": "ct"
+    },
+    {
+     "op": "expect",
+     "path": "$ct",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > Garibaldi does not double when attacking another participant",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:900"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:900\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:900\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.michael-garibaldi"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "as": "enSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${enSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${enSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 1,
+       "intrigue": 1,
+       "psi": 1,
+       "leadership": 1
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${enSerial}",
+     "zone": "support",
+     "as": "en"
+    },
+    {
+     "op": "bind",
+     "as": "cfSeat",
+     "path": "state.instances.${en}.controllerSeat"
+    },
+    {
+     "op": "serial",
+     "as": "cfSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cfSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${en}",
+         "seatId": "${cfSeat}",
+         "sideSeat": "${cfSeat}",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${enSerial}",
+     "set": {
+      "printedAbilities": {
+       "diplomacy": 20,
+       "intrigue": 1
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${subject}:${en}:wave-conflict-${cfSerial}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${en}.normalDamage",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > Elric is discarded when his current faction possesses shadow",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:441"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:441\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:441\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.elric"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks.shadow",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > Elric is discarded when his current faction possesses vorlon",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:441"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:441\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:441\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.elric"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks.vorlon",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > Elric stays in hand when the Shadow War starts / R2:p36:e7",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:441"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:441\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:441\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.elric"
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > Elric can enter during the Shadow War but is immediately discarded",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:441"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:441\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:441\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.elric"
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 7
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > neutralization does not blank Elric's continuous discard condition",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:441"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:441\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:441\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.elric"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > blanking Elric removes his effect-granted Seeress identity and delays his discard",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:441"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:441\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:441\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.elric"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "effectiveBoldTraits",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "tr"
+    },
+    {
+     "op": "expect",
+     "path": "$tr",
+     "notContains": "Seeress"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > Elric pays a real Seeress rotation cost for Things to Come",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:441"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:441\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:441\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.elric"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1525",
+     "zone": "hand",
+     "as": "ev"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${ev}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 8
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > owner:141 sponsorship/activation is not a reversible event",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:141"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:141\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:141\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.black-ops-consultant"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "as": "tgtSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${tgtSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${tgtSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 4,
+       "intrigue": 4,
+       "psi": 4,
+       "leadership": 4
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${tgtSerial}",
+     "zone": "support",
+     "as": "tgt"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${tgt}"
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${tgt}.abilityConversions",
+     "partial": [
+      {
+       "source": "leadership",
+       "as": "intrigue",
+       "untilTurn": "${turn}"
+      }
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "rev"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-narn",
+     "value": -1
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${rev}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > owner:900 sponsorship/activation is not a reversible event",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:900"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:900\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:900\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.michael-garibaldi"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "as": "enSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${enSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${enSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${enSerial}",
+     "zone": "support",
+     "as": "en"
+    },
+    {
+     "op": "bind",
+     "as": "cfSeat",
+     "path": "state.instances.${en}.controllerSeat"
+    },
+    {
+     "op": "serial",
+     "as": "cfSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cfSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${en}",
+         "seatId": "${cfSeat}",
+         "sideSeat": "${cfSeat}",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cfSerial}].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cfSerial}].commitments[0].role",
+     "value": "support"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "oppose:${subject}:wave-conflict-${cfSerial}"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cfSerial}].commitments[instanceId=${subject}]"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cfSerial}]"
+      }
+     ],
+     "as": "contrib"
+    },
+    {
+     "op": "expect",
+     "path": "$contrib",
+     "equals": 6
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "rev"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-narn",
+     "value": -1
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${rev}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > owner:803 sponsorship/activation is not a reversible event",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:803"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:803\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:803\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.lieutenant-tewart"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.loyaltyRace",
+     "equals": "Human"
+    },
+    {
+     "op": "bind",
+     "as": "flSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${flSerial}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${flSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${flSerial}",
+     "zone": "support",
+     "as": "fl"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fl}.controllerSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fl}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fl}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${subject}:${fl}"
+    },
+    {
+     "op": "bind",
+     "as": "enSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${enSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${enSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${enSerial}",
+     "zone": "support",
+     "as": "en"
+    },
+    {
+     "op": "bind",
+     "as": "cfSeat",
+     "path": "state.instances.${en}.controllerSeat"
+    },
+    {
+     "op": "serial",
+     "as": "cfSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cfSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${en}",
+         "seatId": "${cfSeat}",
+         "sideSeat": "${cfSeat}",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "participationAbility",
+     "args": [
+      {
+       "$ref": "state.instances.${fl}"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cfSerial}]"
+      }
+     ],
+     "as": "use"
+    },
+    {
+     "op": "expect",
+     "path": "$use.source",
+     "equals": "military"
+    },
+    {
+     "op": "expect",
+     "path": "$use.as",
+     "equals": "military"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fl}:wave-conflict-${cfSerial}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=wave-conflict-${cfSerial}].commitments[instanceId=${subject}].role",
+     "equals": "leader"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "rev"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-narn",
+     "value": -1
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${rev}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > owner:977 sponsorship/activation is not a reversible event",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:977"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:977\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:977\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.navigator-robertson"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.loyaltyRace",
+     "equals": "Human"
+    },
+    {
+     "op": "bind",
+     "as": "flSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${flSerial}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${flSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${flSerial}",
+     "zone": "support",
+     "as": "fl"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fl}.controllerSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fl}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fl}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${subject}:${fl}"
+    },
+    {
+     "op": "bind",
+     "as": "enSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${enSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${enSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${enSerial}",
+     "zone": "support",
+     "as": "en"
+    },
+    {
+     "op": "bind",
+     "as": "cfSeat",
+     "path": "state.instances.${en}.controllerSeat"
+    },
+    {
+     "op": "serial",
+     "as": "cfSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cfSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "leadership",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.leadership",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${en}",
+         "seatId": "${cfSeat}",
+         "sideSeat": "${cfSeat}",
+         "role": "oppose",
+         "sourceAbility": "leadership",
+         "asAbility": "leadership"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "participationAbility",
+     "args": [
+      {
+       "$ref": "state.instances.${fl}"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cfSerial}]"
+      }
+     ],
+     "as": "use"
+    },
+    {
+     "op": "expect",
+     "path": "$use.source",
+     "equals": "military"
+    },
+    {
+     "op": "expect",
+     "path": "$use.as",
+     "equals": "military"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fl}:wave-conflict-${cfSerial}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=wave-conflict-${cfSerial}].commitments[instanceId=${subject}].role",
+     "equals": "leader"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "rev"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-narn",
+     "value": -1
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${rev}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > owner:441 sponsorship/activation is not a reversible event",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:441"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:441\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:441\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.elric"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "effectiveBoldTraits",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "traits"
+    },
+    {
+     "op": "expect",
+     "path": "$traits",
+     "contains": "Techno-mage"
+    },
+    {
+     "op": "expect",
+     "path": "$traits",
+     "contains": "Seeress"
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "rev"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-narn",
+     "value": -1
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${rev}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > Garibaldi's multiplier does not double Strife damage / R2:p73:e2",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:900"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:900\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:900\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.michael-garibaldi"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks.strife",
+     "value": 1
+    },
+    {
+     "op": "bind",
+     "as": "enSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${enSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${enSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 1,
+       "intrigue": 1,
+       "psi": 1,
+       "leadership": 1
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${enSerial}",
+     "zone": "support",
+     "as": "en"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${enSerial}",
+     "set": {
+      "printedAbilities": {
+       "diplomacy": 1,
+       "leadership": 20
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "as": "cfSeat",
+     "path": "state.instances.${en}.controllerSeat"
+    },
+    {
+     "op": "serial",
+     "as": "cfSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cfSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${en}",
+         "seatId": "${cfSeat}",
+         "sideSeat": "${cfSeat}",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${subject}:wave-conflict-${cfSerial}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${en}:${subject}:wave-conflict-${cfSerial}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${en}.normalDamage",
+     "equals": 8
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > Garibaldi's contextual doubling is not a permanent printed increase",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:900"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:900\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:900\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.michael-garibaldi"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "as": "enSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${enSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${enSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${enSerial}",
+     "zone": "support",
+     "as": "en"
+    },
+    {
+     "op": "bind",
+     "as": "cfSeat",
+     "path": "state.instances.${en}.controllerSeat"
+    },
+    {
+     "op": "serial",
+     "as": "cfSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cfSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${en}",
+         "seatId": "${cfSeat}",
+         "sideSeat": "${cfSeat}",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cfSerial}].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "oppose:${subject}:wave-conflict-${cfSerial}"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:900"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "rate1"
+    },
+    {
+     "op": "expect",
+     "path": "$rate1",
+     "equals": 6
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cfSerial}].status",
+     "value": "canceled"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:900"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "rate2"
+    },
+    {
+     "op": "expect",
+     "path": "$rate2",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.printedDelta",
+     "equals": {}
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > Garibaldi's conversion choice survives restart and rejects later blanking",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:900"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:900\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:900\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.michael-garibaldi"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "push",
+     "path": "state.instances.${subject}.continuous",
+     "value": {
+      "sourceId": "${subject}",
+      "ability": "diplomacy",
+      "amount": 2,
+      "until": "endOfTurn",
+      "createsPsi": false
+     }
+    },
+    {
+     "op": "bind",
+     "as": "enSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${enSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${enSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${enSerial}",
+     "zone": "support",
+     "as": "en"
+    },
+    {
+     "op": "bind",
+     "as": "cfSeat",
+     "path": "state.instances.${en}.controllerSeat"
+    },
+    {
+     "op": "serial",
+     "as": "cfSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cfSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${en}",
+         "seatId": "${cfSeat}",
+         "sideSeat": "${cfSeat}",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${subject}:wave-conflict-${cfSerial}"
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "intrigue"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].commitments[instanceId=${subject}].sourceAbility",
+     "equals": "intrigue"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "intrigue",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > Nowhere But Down prevents Garibaldi's contextual increase",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:900"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:900\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:900\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.michael-garibaldi"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1023",
+     "zone": "support",
+     "as": "blk"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${blk}.attachedTo",
+     "value": "${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "enSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${enSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${enSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${enSerial}",
+     "zone": "support",
+     "as": "en"
+    },
+    {
+     "op": "bind",
+     "as": "cfSeat",
+     "path": "state.instances.${en}.controllerSeat"
+    },
+    {
+     "op": "serial",
+     "as": "cfSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cfSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${en}",
+         "seatId": "${cfSeat}",
+         "sideSeat": "${cfSeat}",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cfSerial}].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "oppose:${subject}:wave-conflict-${cfSerial}"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:900"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "rate"
+    },
+    {
+     "op": "expect",
+     "path": "$rate",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > Elric ignores marks possessed only by other factions",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:441"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:441\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:441\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.elric"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "as": "enSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${enSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${enSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${enSerial}",
+     "zone": "support",
+     "as": "en"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${en}.marks.shadow",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > Elric checks his new controller after transfer into a marked faction",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:441"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:441\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:441\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.elric"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "as": "enSerial",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${enSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${enSerial}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${enSerial}",
+     "zone": "support",
+     "as": "en"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${en}.marks.shadow",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "transferControl",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "seat-narn",
+      {}
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > rotated Elric cannot pay a Seeress rotation cost",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:441"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:441\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:441\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.elric"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1525",
+     "zone": "hand",
+     "as": "ev"
+    },
+    {
+     "op": "bind",
+     "as": "paid",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${ev}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > Elric is a Techno-mage for the real Death of a Planet declaration gate",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:441"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:441\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:441\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.elric"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:318",
+     "zone": "hand",
+     "as": "dp"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.outpost",
+     "zone": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "declare"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${dp}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts",
+     "some": {
+      "cardInstanceId": "${dp}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > a racial ability aura follows sponsored loyalty while the printing stays Neutral",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:803"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:803\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:803\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.lieutenant-tewart"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Centauri"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "push",
+     "path": "state.instances.${subject}.continuous",
+     "value": {
+      "sourceId": "${subject}",
+      "ability": "intrigue",
+      "amount": 5,
+      "until": "endOfTurn",
+      "createsPsi": false
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:923",
+     "zone": "support",
+     "as": "min"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:803"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "rate1"
+    },
+    {
+     "op": "expect",
+     "path": "$rate1",
+     "equals": 4
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${min}.rotated",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:803"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "rate2"
+    },
+    {
+     "op": "expect",
+     "path": "$rate2",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:803\"].printedRace",
+     "equals": "Neutral"
+    }
+   ]
+  },
+  {
+   "name": "Five-printing conversion/loyalty batch / R1 Used As, racial loyalty; R2 Garibaldi, Elric > an Elric in hand cannot satisfy Death of a Planet's controlled Techno-mage gate",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ability-conversion-fixtures#conversionSetup",
+     "args": [
+      "owner:441"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:441\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:441\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+     "equals": "character.elric"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:318",
+     "zone": "hand",
+     "as": "dp"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.outpost",
+     "zone": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "declare"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${dp}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "result.error.message",
+     "contains": "Techno-mage"
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

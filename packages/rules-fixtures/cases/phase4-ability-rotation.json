@@ -1,0 +1,2210 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-ability-rotation.test.ts",
+  "tests": [
+    {
+      "name": "ability rotation cards / R1 Teep, Mundane, Used As and costs > owner:148 complete printed behavior",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-rotation-fixtures#abilitySetup",
+          "args": [
+            "owner:148"
+          ],
+          "as": "first"
+        },
+        {
+          "op": "base",
+          "fixture": "ability-rotation-fixtures#abilitySetup",
+          "args": [
+            "owner:148"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.rotated",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture-ability-target"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "psi"
+        },
+        {
+          "op": "expect",
+          "path": "$psi",
+          "equals": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture-ability-target"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "lead"
+        },
+        {
+          "op": "expect",
+          "path": "$lead",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "ability rotation cards / R1 Teep, Mundane, Used As and costs > owner:494 complete printed behavior",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-rotation-fixtures#abilitySetup",
+          "args": [
+            "owner:494"
+          ],
+          "as": "first"
+        },
+        {
+          "op": "base",
+          "fixture": "ability-rotation-fixtures#abilitySetup",
+          "args": [
+            "owner:494"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "ability rotation cards / R1 Teep, Mundane, Used As and costs > owner:1060 complete printed behavior",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-rotation-fixtures#abilitySetup",
+          "args": [
+            "owner:1060"
+          ],
+          "as": "first"
+        },
+        {
+          "op": "base",
+          "fixture": "ability-rotation-fixtures#abilitySetup",
+          "args": [
+            "owner:1060"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "abilityActionPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans"
+        },
+        {
+          "op": "expect",
+          "path": "$plans",
+          "some": {
+            "payer": {
+              "id": "${payer}"
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "ability-permission:${plans[0].id}:${payer}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "ability rotation cards / R1 Teep, Mundane, Used As and costs > owner:1161 complete printed behavior",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-rotation-fixtures#abilitySetup",
+          "args": [
+            "owner:1161"
+          ],
+          "as": "first"
+        },
+        {
+          "op": "base",
+          "fixture": "ability-rotation-fixtures#abilitySetup",
+          "args": [
+            "owner:1161"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "invoke",
+          "method": "abilityActionPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans"
+        },
+        {
+          "op": "expect",
+          "path": "$plans",
+          "some": {
+            "payer": {
+              "id": "${payer}"
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "ability-permission:${plans[0].id}:${payer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "ability rotation cards / R1 Teep, Mundane, Used As and costs > owner:1457 complete printed behavior",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-rotation-fixtures#abilitySetup",
+          "args": [
+            "owner:1457"
+          ],
+          "as": "first"
+        },
+        {
+          "op": "base",
+          "fixture": "ability-rotation-fixtures#abilitySetup",
+          "args": [
+            "owner:1457"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "invoke",
+          "method": "abilityActionPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans"
+        },
+        {
+          "op": "expect",
+          "path": "$plans",
+          "some": {
+            "payer": {
+              "id": "${payer}"
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "ability-permission:${plans[0].id}:${payer}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "ability rotation cards / R1 Teep, Mundane, Used As and costs > owner:148 settled snapshot replay",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-rotation-fixtures#abilitySetup",
+          "args": [
+            "owner:148"
+          ]
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "first"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "second"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "ability rotation cards / R1 Teep, Mundane, Used As and costs > owner:494 settled snapshot replay",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-rotation-fixtures#abilitySetup",
+          "args": [
+            "owner:494"
+          ]
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "first"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "second"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "ability rotation cards / R1 Teep, Mundane, Used As and costs > owner:1060 settled snapshot replay",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-rotation-fixtures#abilitySetup",
+          "args": [
+            "owner:1060"
+          ]
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "first"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "second"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "ability rotation cards / R1 Teep, Mundane, Used As and costs > owner:1161 settled snapshot replay",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-rotation-fixtures#abilitySetup",
+          "args": [
+            "owner:1161"
+          ]
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "first"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "second"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "ability rotation cards / R1 Teep, Mundane, Used As and costs > owner:1457 settled snapshot replay",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-rotation-fixtures#abilitySetup",
+          "args": [
+            "owner:1457"
+          ]
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "first"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "second"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "ability rotation cards / R1 Teep, Mundane, Used As and costs > Block chooses a teep without requiring or paying a rotation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-rotation-fixtures#abilitySetup",
+          "args": [
+            "owner:148"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture-ability-target"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "psi"
+        },
+        {
+          "op": "expect",
+          "path": "$psi",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "ability rotation cards / R1 Teep, Mundane, Used As and costs > Block rejects a character not actually using Psi in a current conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-rotation-fixtures#abilitySetup",
+          "args": [
+            "owner:148"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].commitments[0].sourceAbility",
+          "value": "intrigue"
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "invoke",
+          "method": "eventAdditionalTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "$beh.event"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "ability rotation cards / R1 Teep, Mundane, Used As and costs > Falsified Orders rejects equality and missing faction marks",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-rotation-fixtures#abilitySetup",
+          "args": [
+            "owner:494"
+          ],
+          "as": "first"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.printedDelta.military",
+          "value": 6
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "ability-rotation-fixtures#abilitySetup",
+          "args": [
+            "owner:494"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks",
+          "value": {}
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "ability rotation cards / R1 Teep, Mundane, Used As and costs > owner:1060 grants repeated actions with fresh controlled teeps",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-rotation-fixtures#abilitySetup",
+          "args": [
+            "owner:1060"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "abilityActionPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans1"
+        },
+        {
+          "op": "expect",
+          "path": "$plans1",
+          "some": {
+            "payer": {
+              "id": "${payer}"
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "ability-permission:${plans1[0].id}:${payer}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "abilityActionPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans2"
+        },
+        {
+          "op": "expect",
+          "path": "$plans2",
+          "some": {
+            "payer": {
+              "id": "${second}"
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "ability-permission:${plans2[0].id}:${second}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "ability rotation cards / R1 Teep, Mundane, Used As and costs > owner:1161 grants repeated actions with fresh controlled teeps",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-rotation-fixtures#abilitySetup",
+          "args": [
+            "owner:1161"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "invoke",
+          "method": "abilityActionPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans1"
+        },
+        {
+          "op": "expect",
+          "path": "$plans1",
+          "some": {
+            "payer": {
+              "id": "${payer}"
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "ability-permission:${plans1[0].id}:${payer}"
+        },
+        {
+          "op": "invoke",
+          "method": "abilityActionPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans2"
+        },
+        {
+          "op": "expect",
+          "path": "$plans2",
+          "some": {
+            "payer": {
+              "id": "${second}"
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "ability-permission:${plans2[0].id}:${second}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "ability rotation cards / R1 Teep, Mundane, Used As and costs > Pain compares the target's highest ability and uses strict inequality",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-rotation-fixtures#abilitySetup",
+          "args": [
+            "owner:1060"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.diplomacy",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "abilityActionPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans"
+        },
+        {
+          "op": "invoke",
+          "method": "abilityActionTargets",
+          "args": [
+            {
+              "$ref": "$plans[0]"
+            }
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "none": {
+            "id": "${target}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ability rotation cards / R1 Teep, Mundane, Used As and costs > Telepath Block rejects zero Psi and equality",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-rotation-fixtures#abilitySetup",
+          "args": [
+            "owner:1457"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "invoke",
+          "method": "abilityActionPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.psi",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "abilityActionTargets",
+          "args": [
+            {
+              "$ref": "$plans[0]"
+            }
+          ],
+          "as": "targets1"
+        },
+        {
+          "op": "expect",
+          "path": "$targets1",
+          "none": {
+            "id": "${target}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.psi",
+          "value": -3
+        },
+        {
+          "op": "invoke",
+          "method": "abilityActionTargets",
+          "args": [
+            {
+              "$ref": "$plans[0]"
+            }
+          ],
+          "as": "targets2"
+        },
+        {
+          "op": "expect",
+          "path": "$targets2",
+          "none": {
+            "id": "${target}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ability rotation cards / R1 Teep, Mundane, Used As and costs > Block uses current Psi at play and its penalty does not follow later source changes",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-rotation-fixtures#abilitySetup",
+          "args": [
+            "owner:148"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer}.normalDamage",
+          "value": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture-ability-target"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer}.normalDamage",
+          "value": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture-ability-target"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture-ability-target"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r3"
+        },
+        {
+          "op": "expect",
+          "path": "$r3",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "ability rotation cards / R1 Teep, Mundane, Used As and costs > Block reverses the printed penalty and retains its payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-rotation-fixtures#abilitySetup",
+          "args": [
+            "owner:148"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture-ability-target"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "ability rotation cards / R1 Teep, Mundane, Used As and costs > Falsified Orders reverses target rotation without refunding its chosen character rotation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-rotation-fixtures#abilitySetup",
+          "args": [
+            "owner:494"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "ability rotation cards / R1 Teep, Mundane, Used As and costs > owner:1060 expires its permissions at turn end",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-rotation-fixtures#abilitySetup",
+          "args": [
+            "owner:1060"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "abilityActionPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plansBefore"
+        },
+        {
+          "op": "expect",
+          "path": "$plansBefore",
+          "some": {
+            "payer": {
+              "id": "${payer}"
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "abilityActionPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plansAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$plansAfter",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "ability rotation cards / R1 Teep, Mundane, Used As and costs > owner:1161 expires its permissions at turn end",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-rotation-fixtures#abilitySetup",
+          "args": [
+            "owner:1161"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "invoke",
+          "method": "abilityActionPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plansBefore"
+        },
+        {
+          "op": "expect",
+          "path": "$plansBefore",
+          "some": {
+            "payer": {
+              "id": "${payer}"
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "abilityActionPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plansAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$plansAfter",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "ability rotation cards / R1 Teep, Mundane, Used As and costs > owner:1060 reversal removes permission but preserves subsequent paid actions",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-rotation-fixtures#abilitySetup",
+          "args": [
+            "owner:1060"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "abilityActionPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans"
+        },
+        {
+          "op": "expect",
+          "path": "$plans",
+          "some": {
+            "payer": {
+              "id": "${payer}"
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "ability-permission:${plans[0].id}:${payer}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "invoke",
+          "method": "abilityActionPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plansAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$plansAfter",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "ability rotation cards / R1 Teep, Mundane, Used As and costs > owner:1161 reversal removes permission but preserves subsequent paid actions",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-rotation-fixtures#abilitySetup",
+          "args": [
+            "owner:1161"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "invoke",
+          "method": "abilityActionPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans"
+        },
+        {
+          "op": "expect",
+          "path": "$plans",
+          "some": {
+            "payer": {
+              "id": "${payer}"
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "ability-permission:${plans[0].id}:${payer}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "invoke",
+          "method": "abilityActionPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plansAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$plansAfter",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "ability rotation cards / R1 Teep, Mundane, Used As and costs > Psychic Projection accepts a damaged teep even with zero current Psi as the payer",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-rotation-fixtures#abilitySetup",
+          "args": [
+            "owner:1161"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer}.normalDamage",
+          "value": 6
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payer}"
+            },
+            {
+              "$card": "fixture-ability-payer"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "isTeep",
+          "args": [
+            {
+              "$ref": "state.instances.${payer}"
+            }
+          ],
+          "as": "teep"
+        },
+        {
+          "op": "expect",
+          "path": "$teep",
+          "equals": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "invoke",
+          "method": "abilityActionPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans"
+        },
+        {
+          "op": "expect",
+          "path": "$plans",
+          "some": {
+            "payer": {
+              "id": "${payer}"
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "ability-permission:${plans[0].id}:${payer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "ability rotation cards / R1 Teep, Mundane, Used As and costs > Psychic Projection uses fully-healed Psi to exclude a damaged teep as its mundane target",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-rotation-fixtures#abilitySetup",
+          "args": [
+            "owner:1161"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer}.normalDamage",
+          "value": 6
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "invoke",
+          "method": "eventAdditionalTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "$beh.event"
+            },
+            {
+              "$ref": "state.instances.${payer}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "ability rotation cards / R1 Teep, Mundane, Used As and costs > Psychic Projection does not bind to a returned incarnation of its fixed target",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-rotation-fixtures#abilitySetup",
+          "args": [
+            "owner:1161"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "support",
+            "seat-narn",
+            "returnToPlay"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "abilityActionPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans"
+        },
+        {
+          "op": "invoke",
+          "method": "abilityActionTargets",
+          "args": [
+            {
+              "$ref": "$plans[0]"
+            }
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "ability rotation cards / R1 Teep, Mundane, Used As and costs > Telepath Block follows host control, not enhancement control, and source blanking suspends it",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-rotation-fixtures#abilitySetup",
+          "args": [
+            "owner:1457"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "abilityActionPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "expect",
+          "path": "$p1",
+          "none": {
+            "payer": {
+              "id": "${payer}"
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "abilityActionPlans",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "p2"
+        },
+        {
+          "op": "expect",
+          "path": "$p2",
+          "some": {
+            "payer": {
+              "id": "${payer}"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "abilityActionPlans",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "p3"
+        },
+        {
+          "op": "expect",
+          "path": "$p3",
+          "none": {
+            "payer": {
+              "id": "${payer}"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "abilityActionPlans",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "p4"
+        },
+        {
+          "op": "expect",
+          "path": "$p4",
+          "none": {
+            "payer": {
+              "id": "${payer}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ability rotation cards / R1 Teep, Mundane, Used As and costs > Pain rejects a stale target generation before rotating the selected teep",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-rotation-fixtures#abilitySetup",
+          "args": [
+            "owner:1060"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "abilityActionPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plan"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.printedDelta.psi",
+          "value": -10
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.printedDelta.diplomacy",
+          "value": -10
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.printedDelta.intrigue",
+          "value": -10
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.printedDelta.leadership",
+          "value": -10
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "ability-permission:${plan[0].id}:${payer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "ability-permission-target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.entryGeneration",
+          "value": 2
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "ability rotation cards / R1 Teep, Mundane, Used As and costs > Falsified Orders rechecks current Intrigue before paying a selected rotation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-rotation-fixtures#abilitySetup",
+          "args": [
+            "owner:494"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "event-rotation-cost"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer}.normalDamage",
+          "value": 8
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "ability rotation cards / R1 Teep, Mundane, Used As and costs > A neutralized-this-turn teep cannot perform a granted action after an unusual ready/heal",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-rotation-fixtures#abilitySetup",
+          "args": [
+            "owner:1161"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer}.neutralizedAtTurn",
+          "value": "${turn}"
+        },
+        {
+          "op": "invoke",
+          "method": "abilityActionPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "p"
+        },
+        {
+          "op": "expect",
+          "path": "$p",
+          "none": {
+            "payer": {
+              "id": "${payer}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ability rotation cards / R1 Teep, Mundane, Used As and costs > The native ready-action ban prevents repeating that specific granted action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-rotation-fixtures#abilitySetup",
+          "args": [
+            "owner:1060"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "abilityActionPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans"
+        },
+        {
+          "op": "expect",
+          "path": "$plans",
+          "some": {
+            "payer": {
+              "id": "${payer}"
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "ability-permission:${plans[0].id}:${payer}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReadyAction",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$ref": "state.instances.${payer}"
+            },
+            {
+              "preserve": false,
+              "banPreviousAction": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.rotated",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "abilityActionPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "p"
+        },
+        {
+          "op": "expect",
+          "path": "$p",
+          "none": {
+            "payer": {
+              "id": "${payer}"
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$p",
+          "some": {
+            "payer": {
+              "id": "${second}"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

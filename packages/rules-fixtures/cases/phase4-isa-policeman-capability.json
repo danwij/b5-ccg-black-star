@@ -1,0 +1,2321 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-isa-policeman-capability.test.ts",
+ "tests": [
+  {
+   "name": "Universal Policeman loss capability / original rules > applies the resolution census to the score, without participants or a contested war",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1597"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+     "value": [
+      {
+       "id": "isa-win",
+       "sourceInstanceId": "${host}",
+       "amount": 3,
+       "role": "support",
+       "sideSeat": "seat-human"
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[*primaryType=fleet].$map:id",
+     "as": "fleetDefs"
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "hand"
+     ],
+     "each": "state.instances[*definitionId in ${fleetDefs}].$map:id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.cruiser",
+     "zone": "support",
+     "as": "otherFleet"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.controllerSeat",
+     "as": "hostSeat"
+    },
+    {
+     "op": "serial",
+     "as": "wcid"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${wcid}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${host}",
+         "seatId": "${hostSeat}",
+         "sideSeat": "${hostSeat}",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].commitments",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].behaviorId",
+     "value": "conflict.affirmation-of-power"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].strengthAdjustments",
+     "value": [
+      {
+       "id": "support",
+       "sourceInstanceId": "${host}",
+       "amount": 3,
+       "role": "support",
+       "sideSeat": "seat-human"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].opposition",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].support",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].won",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].contested",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].commitments",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Universal Policeman loss capability / original rules > distinguishes influence-losing faction wars from location capture alone (R1 war outcomes)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1597"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+     "value": [
+      {
+       "id": "isa-win",
+       "sourceInstanceId": "${host}",
+       "amount": 3,
+       "role": "support",
+       "sideSeat": "seat-human"
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[*primaryType=fleet].$map:id",
+     "as": "fleetDefs"
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "hand"
+     ],
+     "each": "state.instances[*definitionId in ${fleetDefs}].$map:id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.cruiser",
+     "zone": "support",
+     "as": "otherFleet"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.controllerSeat",
+     "as": "hostSeat"
+    },
+    {
+     "op": "serial",
+     "as": "wcid"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${wcid}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${host}",
+         "seatId": "${hostSeat}",
+         "sideSeat": "${hostSeat}",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].commitments",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].behaviorId",
+     "value": "conflict.affirmation-of-power"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].behaviorId",
+     "value": "conflict.war"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].war",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].targetFactionSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "universalPolicemanOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ],
+     "as": "opp"
+    },
+    {
+     "op": "expect",
+     "path": "$opp",
+     "equals": 2
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.outpost",
+     "zone": "support",
+     "as": "loc"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].targetLocationId",
+     "value": "${loc}"
+    },
+    {
+     "op": "invoke",
+     "method": "universalPolicemanOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ],
+     "as": "opp"
+    },
+    {
+     "op": "expect",
+     "path": "$opp",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Universal Policeman loss capability / original rules > recognizes an active fleet's Military permission in a Diplomacy conflict",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1597"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+     "value": [
+      {
+       "id": "isa-win",
+       "sourceInstanceId": "${host}",
+       "amount": 3,
+       "role": "support",
+       "sideSeat": "seat-human"
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[*primaryType=fleet].$map:id",
+     "as": "fleetDefs"
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "hand"
+     ],
+     "each": "state.instances[*definitionId in ${fleetDefs}].$map:id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.cruiser",
+     "zone": "support",
+     "as": "otherFleet"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.controllerSeat",
+     "as": "hostSeat"
+    },
+    {
+     "op": "serial",
+     "as": "wcid"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${wcid}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${host}",
+         "seatId": "${hostSeat}",
+         "sideSeat": "${hostSeat}",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].commitments",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].behaviorId",
+     "value": "conflict.affirmation-of-power"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].type",
+     "value": "diplomacy"
+    },
+    {
+     "op": "invoke",
+     "method": "universalPolicemanOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ],
+     "as": "opp"
+    },
+    {
+     "op": "expect",
+     "path": "$opp",
+     "equals": 0
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.policeman-security",
+     "from": "fixture.narn.cruiser",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fleet.security-narn"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.policeman-security",
+     "zone": "support",
+     "as": "security"
+    },
+    {
+     "op": "invoke",
+     "method": "universalPolicemanOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ],
+     "as": "opp"
+    },
+    {
+     "op": "expect",
+     "path": "$opp",
+     "equals": 3
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${security}.rotated",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "universalPolicemanOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ],
+     "as": "opp"
+    },
+    {
+     "op": "expect",
+     "path": "$opp",
+     "equals": 3
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${security}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "universalPolicemanOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ],
+     "as": "opp"
+    },
+    {
+     "op": "expect",
+     "path": "$opp",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Universal Policeman loss capability / original rules > rechecks explicit permission and the fleet census after restoring a saved resolution",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1597"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+     "value": [
+      {
+       "id": "isa-win",
+       "sourceInstanceId": "${host}",
+       "amount": 3,
+       "role": "support",
+       "sideSeat": "seat-human"
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[*primaryType=fleet].$map:id",
+     "as": "fleetDefs"
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "hand"
+     ],
+     "each": "state.instances[*definitionId in ${fleetDefs}].$map:id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.cruiser",
+     "zone": "support",
+     "as": "otherFleet"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.controllerSeat",
+     "as": "hostSeat"
+    },
+    {
+     "op": "serial",
+     "as": "wcid"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${wcid}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${host}",
+         "seatId": "${hostSeat}",
+         "sideSeat": "${hostSeat}",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].commitments",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].behaviorId",
+     "value": "conflict.affirmation-of-power"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].type",
+     "value": "diplomacy"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].alternateOppositionAbilities",
+     "value": [
+      "military"
+     ]
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "invoke",
+     "method": "universalPolicemanOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ],
+     "as": "opp"
+    },
+    {
+     "op": "expect",
+     "path": "$opp",
+     "equals": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "universalPolicemanOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ],
+     "as": "opp"
+    },
+    {
+     "op": "expect",
+     "path": "$opp",
+     "equals": 1
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].alternateOppositionAbilities",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "universalPolicemanOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ],
+     "as": "opp"
+    },
+    {
+     "op": "expect",
+     "path": "$opp",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Universal Policeman loss capability / original rules > distinguishes target influence loss, actor loss, and losses to everyone except the actor",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1597"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+     "value": [
+      {
+       "id": "isa-win",
+       "sourceInstanceId": "${host}",
+       "amount": 3,
+       "role": "support",
+       "sideSeat": "seat-human"
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[*primaryType=fleet].$map:id",
+     "as": "fleetDefs"
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "hand"
+     ],
+     "each": "state.instances[*definitionId in ${fleetDefs}].$map:id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.cruiser",
+     "zone": "support",
+     "as": "otherFleet"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.controllerSeat",
+     "as": "hostSeat"
+    },
+    {
+     "op": "serial",
+     "as": "wcid"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${wcid}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${host}",
+         "seatId": "${hostSeat}",
+         "sideSeat": "${hostSeat}",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].commitments",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].behaviorId",
+     "value": "conflict.affirmation-of-power"
+    },
+    {
+     "op": "set",
+     "path": "state.isa.members",
+     "value": [
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].behaviorId",
+     "value": "conflict.resist-control"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].targetFactionSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "universalPolicemanOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ],
+     "as": "opp"
+    },
+    {
+     "op": "expect",
+     "path": "$opp",
+     "equals": 1
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].targetFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "invoke",
+     "method": "universalPolicemanOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ],
+     "as": "opp"
+    },
+    {
+     "op": "expect",
+     "path": "$opp",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].behaviorId",
+     "value": "conflict.on-all-fronts"
+    },
+    {
+     "op": "invoke",
+     "method": "universalPolicemanOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ],
+     "as": "opp"
+    },
+    {
+     "op": "expect",
+     "path": "$opp",
+     "equals": 1
+    },
+    {
+     "op": "set",
+     "path": "state.isa.members",
+     "value": [
+      "seat-human"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "universalPolicemanOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ],
+     "as": "opp"
+    },
+    {
+     "op": "expect",
+     "path": "$opp",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Universal Policeman loss capability / original rules > includes typed mark-dependent loss while excluding a gain-only conversion",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1597"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+     "value": [
+      {
+       "id": "isa-win",
+       "sourceInstanceId": "${host}",
+       "amount": 3,
+       "role": "support",
+       "sideSeat": "seat-human"
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[*primaryType=fleet].$map:id",
+     "as": "fleetDefs"
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "hand"
+     ],
+     "each": "state.instances[*definitionId in ${fleetDefs}].$map:id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.cruiser",
+     "zone": "support",
+     "as": "otherFleet"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.controllerSeat",
+     "as": "hostSeat"
+    },
+    {
+     "op": "serial",
+     "as": "wcid"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${wcid}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${host}",
+         "seatId": "${hostSeat}",
+         "sideSeat": "${hostSeat}",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].commitments",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].behaviorId",
+     "value": "conflict.affirmation-of-power"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].behaviorId",
+     "value": "conflict.informant"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].targetFactionSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "universalPolicemanOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ],
+     "as": "opp"
+    },
+    {
+     "op": "expect",
+     "path": "$opp",
+     "equals": 2
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].behaviorId",
+     "value": "conflict.isa-free-trade"
+    },
+    {
+     "op": "invoke",
+     "method": "universalPolicemanOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ],
+     "as": "opp"
+    },
+    {
+     "op": "expect",
+     "path": "$opp",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Universal Policeman loss capability / original rules > records opposition for a qualifying multiple-side conflict without altering its non-opposable winner rule (R1 Won)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1597"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+     "value": [
+      {
+       "id": "isa-win",
+       "sourceInstanceId": "${host}",
+       "amount": 3,
+       "role": "support",
+       "sideSeat": "seat-human"
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[*primaryType=fleet].$map:id",
+     "as": "fleetDefs"
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "hand"
+     ],
+     "each": "state.instances[*definitionId in ${fleetDefs}].$map:id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.cruiser",
+     "zone": "support",
+     "as": "otherFleet"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.controllerSeat",
+     "as": "hostSeat"
+    },
+    {
+     "op": "serial",
+     "as": "wcid"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${wcid}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${host}",
+         "seatId": "${hostSeat}",
+         "sideSeat": "${hostSeat}",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].commitments",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].behaviorId",
+     "value": "conflict.affirmation-of-power"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.policeman-multiple",
+     "from": "owner:550",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.seeds-of-anarchy"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.policeman-multiple",
+     "zone": "support",
+     "as": "multi"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].cardInstanceId",
+     "value": "${multi}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].behaviorId",
+     "value": "conflict.seeds-of-anarchy"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].type",
+     "value": "intrigue"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].alternateParticipationAbilities",
+     "value": [
+      "military"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].multiSide",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].strengthAdjustments",
+     "value": [
+      {
+       "id": "human",
+       "sourceInstanceId": "${host}",
+       "amount": 3,
+       "role": "support",
+       "sideSeat": "seat-human"
+      },
+      {
+       "id": "narn",
+       "sourceInstanceId": "${host}",
+       "amount": 4,
+       "role": "support",
+       "sideSeat": "seat-narn"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].opposition",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].sides",
+     "equals": {
+      "seat-human": 3,
+      "seat-narn": 4
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].won",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 48
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 50
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].commitments",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Universal Policeman loss capability / original rules > respects a military prohibition when Military would be converted to Diplomacy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1597"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+     "value": [
+      {
+       "id": "isa-win",
+       "sourceInstanceId": "${host}",
+       "amount": 3,
+       "role": "support",
+       "sideSeat": "seat-human"
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[*primaryType=fleet].$map:id",
+     "as": "fleetDefs"
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "hand"
+     ],
+     "each": "state.instances[*definitionId in ${fleetDefs}].$map:id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.cruiser",
+     "zone": "support",
+     "as": "otherFleet"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.controllerSeat",
+     "as": "hostSeat"
+    },
+    {
+     "op": "serial",
+     "as": "wcid"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${wcid}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${host}",
+         "seatId": "${hostSeat}",
+         "sideSeat": "${hostSeat}",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].commitments",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].behaviorId",
+     "value": "conflict.affirmation-of-power"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "cid"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].type",
+     "value": "diplomacy"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.abilityConversions",
+     "value": [
+      {
+       "source": "military",
+       "as": "diplomacy",
+       "untilTurn": "${turn}"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "universalPolicemanOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ],
+     "as": "opp"
+    },
+    {
+     "op": "expect",
+     "path": "$opp",
+     "equals": 2
+    },
+    {
+     "op": "set",
+     "path": "state.participationEffects",
+     "value": [
+      {
+       "id": "ban",
+       "kind": "ban-ability",
+       "turn": "${turn}",
+       "sourceSeat": "seat-human",
+       "conflictId": "${cid}",
+       "ability": "military",
+       "active": true
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "universalPolicemanOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ],
+     "as": "opp"
+    },
+    {
+     "op": "expect",
+     "path": "$opp",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Universal Policeman loss capability / original rules > respects a diplomacy prohibition when Military would be converted to Diplomacy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1597"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+     "value": [
+      {
+       "id": "isa-win",
+       "sourceInstanceId": "${host}",
+       "amount": 3,
+       "role": "support",
+       "sideSeat": "seat-human"
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[*primaryType=fleet].$map:id",
+     "as": "fleetDefs"
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "hand"
+     ],
+     "each": "state.instances[*definitionId in ${fleetDefs}].$map:id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.cruiser",
+     "zone": "support",
+     "as": "otherFleet"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.controllerSeat",
+     "as": "hostSeat"
+    },
+    {
+     "op": "serial",
+     "as": "wcid"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${wcid}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${host}",
+         "seatId": "${hostSeat}",
+         "sideSeat": "${hostSeat}",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].commitments",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].behaviorId",
+     "value": "conflict.affirmation-of-power"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "cid"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].type",
+     "value": "diplomacy"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.abilityConversions",
+     "value": [
+      {
+       "source": "military",
+       "as": "diplomacy",
+       "untilTurn": "${turn}"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "universalPolicemanOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ],
+     "as": "opp"
+    },
+    {
+     "op": "expect",
+     "path": "$opp",
+     "equals": 2
+    },
+    {
+     "op": "set",
+     "path": "state.participationEffects",
+     "value": [
+      {
+       "id": "ban",
+       "kind": "ban-ability",
+       "turn": "${turn}",
+       "sourceSeat": "seat-human",
+       "conflictId": "${cid}",
+       "ability": "diplomacy",
+       "active": true
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "universalPolicemanOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ],
+     "as": "opp"
+    },
+    {
+     "op": "expect",
+     "path": "$opp",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Universal Policeman loss capability / original rules > does not treat the printed Military type as permission through a global Military ban",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1597"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+     "value": [
+      {
+       "id": "isa-win",
+       "sourceInstanceId": "${host}",
+       "amount": 3,
+       "role": "support",
+       "sideSeat": "seat-human"
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[*primaryType=fleet].$map:id",
+     "as": "fleetDefs"
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "hand"
+     ],
+     "each": "state.instances[*definitionId in ${fleetDefs}].$map:id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.cruiser",
+     "zone": "support",
+     "as": "otherFleet"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.controllerSeat",
+     "as": "hostSeat"
+    },
+    {
+     "op": "serial",
+     "as": "wcid"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${wcid}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${host}",
+         "seatId": "${hostSeat}",
+         "sideSeat": "${hostSeat}",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].commitments",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].behaviorId",
+     "value": "conflict.affirmation-of-power"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "cid"
+    },
+    {
+     "op": "set",
+     "path": "state.participationEffects",
+     "value": [
+      {
+       "id": "ban",
+       "kind": "ban-ability",
+       "turn": "${turn}",
+       "sourceSeat": "seat-human",
+       "conflictId": "${cid}",
+       "ability": "military",
+       "active": true
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "universalPolicemanOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ],
+     "as": "opp"
+    },
+    {
+     "op": "expect",
+     "path": "$opp",
+     "equals": 0
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

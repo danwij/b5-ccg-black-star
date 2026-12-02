@@ -1,0 +1,5300 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-aftermath-settlement-five.test.ts",
+  "tests": [
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > owner:556 performs its full native settlement",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:556"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:556"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${receiver}"
+            },
+            {
+              "$card": "fixture.narn.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${other}].unrest",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "restoredH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "restoredN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "restoredS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${restoredH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${restoredN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${restoredS}"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > owner:1256 performs its full native settlement",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1256"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1256"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${receiver}"
+            },
+            {
+              "$card": "fixture.narn.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${receiver}",
+            "${second}"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "options": [
+            "${receiver}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "restoredH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "restoredN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "restoredS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${restoredH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${restoredN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${restoredS}"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > owner:1453 performs its full native settlement",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1453"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1453"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${receiver}"
+            },
+            {
+              "$card": "fixture.narn.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${receiver}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "restoredH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "restoredN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "restoredS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${restoredH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${restoredN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${restoredS}"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > owner:1622 performs its full native settlement",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1622"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1622"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${receiver}"
+            },
+            {
+              "$card": "fixture.narn.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${receiver}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${receiver}"
+            },
+            {
+              "$card": "fixture.narn.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.marks.doom",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${other}].unrest",
+          "equals": 2
+        },
+        {
+          "op": "bind",
+          "as": "restoredH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "restoredN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "restoredS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${restoredH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${restoredN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${restoredS}"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > owner:1668 performs its full native settlement",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1668"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1668"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${receiver}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${host}",
+            "${receiver}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${receiver}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.continuous",
+          "equals": []
+        },
+        {
+          "op": "bind",
+          "as": "restoredH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "restoredN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "restoredS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${restoredH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${restoredN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${restoredS}"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > Front Page applies the correct unrest at failure margin 9",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:556"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].opposition",
+          "value": 12
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${other}].unrest",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > Front Page applies the correct unrest at failure margin 10",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:556"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].opposition",
+          "value": 13
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${other}].unrest",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > Front Page applies the correct unrest at failure margin 11",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:556"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].opposition",
+          "value": 14
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${other}].unrest",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > Front Page accepts a Media group without inventing a character requirement",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:556"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:890.primaryType",
+          "equals": "group"
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > Front Page rejects a faction lacking a Conspiracy Mark",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:556"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=${other}].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.marks.conspiracy",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > owner:556 needs a ready qualifying payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:556"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > owner:1453 needs a ready qualifying payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1453"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > Rivalry cannot target a faction with just one non-ambassador Inner Circle character",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1256"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${second}"
+            },
+            "support"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > Rivalry requires a selected participant, not a third character elsewhere",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1256"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "innerCircle",
+          "as": "third"
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${second}",
+            "${third}"
+          ],
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > Rivalry lets the target controller choose the other character",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1256"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${receiver}",
+            "${second}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "dec",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${dec}",
+            "optionIds": [
+              "${receiver}"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "options": [
+            "${second}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.zone",
+          "equals": "innerCircle"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > Techno-Virus allows no neutralizations but still rotates its payer",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1453"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > Techno-Virus rejects two participants from the same faction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1453"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "secondGen",
+          "path": "state.instances.${second}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${conflict.id}].commitments",
+          "value": {
+            "instanceId": "${second}",
+            "entryGeneration": "${secondGen}",
+            "seatId": "seat-narn",
+            "sideSeat": "seat-narn",
+            "role": "oppose",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${receiver}",
+            "${second}"
+          ],
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > Techno-Virus protects a faction controlling a Techno-mage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1453"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:585",
+          "zone": "support",
+          "as": "mage"
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralized",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > Techno-Virus needs the actor to have initiated the conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1453"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > Vicious Rumors requires target participation and a Doom Mark",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1622"
+          ],
+          "as": "participant"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].commitments",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1622"
+          ],
+          "as": "doom"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-3.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-5.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-7.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-9.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-11.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-13.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-15.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-17.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-19.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-21.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-23.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-25.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-27.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-29.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-31.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-33.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-35.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-37.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-39.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-41.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-43.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-45.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-47.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-49.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-51.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-53.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-55.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-57.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-59.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-61.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-63.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-65.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-67.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-69.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-71.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-73.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-75.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-77.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-79.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-81.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-83.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-85.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-87.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-89.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-91.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-93.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-95.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-97.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-99.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-101.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-103.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-105.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-107.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-109.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-111.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-113.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-115.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-117.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-119.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-121.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-123.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-125.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-127.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-129.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-131.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-133.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-135.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-137.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-139.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-141.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-143.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-145.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-147.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-149.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-151.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-153.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-155.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-157.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-159.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-161.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-163.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-165.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-167.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-169.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-171.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-173.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-175.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-177.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-179.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.matrix-owner-1622-266.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${receiver}.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.matrix-owner-890-269.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.matrix-owner-1622-271.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.matrix-owner-1622-272.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > Vicious Rumors retains its independent clauses when highest abilities tie",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1622"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${receiver}.printedDelta",
+          "value": {
+            "diplomacy": 0,
+            "intrigue": 0
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${receiver}.printedDelta.intrigue",
+          "value": 0
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${receiver}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.continuous",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.marks.doom",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${other}].unrest",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > Vicious Rumors' permanent penalty survives the source leaving and turn change",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1622"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${receiver}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.continuous",
+          "some": {
+            "amount": -1,
+            "until": "permanent"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > Both Damned accepts Won intrigue",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1668"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].type",
+          "value": "intrigue"
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${host}",
+            "${receiver}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > Both Damned accepts Won military",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1668"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].type",
+          "value": "military"
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${host}",
+            "${receiver}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > Both Damned rejects other conflict outcomes and types",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1668"
+          ],
+          "as": "lost"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].won",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1668"
+          ],
+          "as": "type"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].type",
+          "value": "psi"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > owner:556 preserves every settlement-stage snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:556"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > owner:1256 preserves every settlement-stage snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1256"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "as": "m1H",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "m1N",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "m1S",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${m1H}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${m1N}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${m1S}"
+        },
+        {
+          "op": "use",
+          "engine": "restored1"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${receiver}",
+            "${second}"
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${receiver}",
+            "${second}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "a1H",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "a1N",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "a1S",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "restored1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${a1H}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${a1N}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${a1S}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "as": "m2H",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "m2N",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "m2S",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored2"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${m2H}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${m2N}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${m2S}"
+        },
+        {
+          "op": "use",
+          "engine": "restored2"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "options": [
+            "${receiver}"
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "options": [
+            "${receiver}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "a2H",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "a2N",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "a2S",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "restored2"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${a2H}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${a2N}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${a2S}"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > owner:1453 preserves every settlement-stage snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1453"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "as": "m1H",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "m1N",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "m1S",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${m1H}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${m1N}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${m1S}"
+        },
+        {
+          "op": "use",
+          "engine": "restored1"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${receiver}"
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${receiver}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "a1H",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "a1N",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "a1S",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "restored1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${a1H}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${a1N}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${a1S}"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > owner:1668 preserves every settlement-stage snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1668"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "as": "m1H",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "m1N",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "m1S",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${m1H}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${m1N}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${m1S}"
+        },
+        {
+          "op": "use",
+          "engine": "restored1"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${receiver}",
+            "${second}"
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${receiver}",
+            "${second}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "a1H",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "a1N",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "a1S",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "restored1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${a1H}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${a1N}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${a1S}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "as": "m2H",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "m2N",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "m2S",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored2"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${m2H}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${m2N}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${m2S}"
+        },
+        {
+          "op": "use",
+          "engine": "restored2"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${receiver}"
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${receiver}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "a2H",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "a2N",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "a2S",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "restored2"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${a2H}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${a2N}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${a2S}"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > owner:1256 rejects a selected entry changed before the victim choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1256"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${receiver}",
+            "${second}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.entryGeneration",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "as": "dec",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${dec}",
+            "optionIds": [
+              "${receiver}"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > owner:1668 rejects a selected entry changed before the victim choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1668"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${receiver}",
+            "${second}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.entryGeneration",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "as": "dec",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${dec}",
+            "optionIds": [
+              "${receiver}"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > owner:556 records actual reversible effects after discarding its source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:556"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.aftermathPlays[definitionId=owner:556]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "as": "op0",
+          "path": "state.aftermathPlays[definitionId=owner:556].operationIds[0]"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[id=${op0}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${other}].unrest",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "as": "restoredH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "restoredN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "restoredS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${restoredH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${restoredN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${restoredS}"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > owner:1256 records actual reversible effects after discarding its source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1256"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${receiver}",
+            "${second}"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "options": [
+            "${receiver}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.aftermathPlays[definitionId=owner:1256]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "as": "op0",
+          "path": "state.aftermathPlays[definitionId=owner:1256].operationIds[0]"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[id=${op0}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "bind",
+          "as": "restoredH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "restoredN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "restoredS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${restoredH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${restoredN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${restoredS}"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > owner:1453 records actual reversible effects after discarding its source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1453"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${receiver}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.aftermathPlays[definitionId=owner:1453]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "as": "op0",
+          "path": "state.aftermathPlays[definitionId=owner:1453].operationIds[0]"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[id=${op0}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "restoredH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "restoredN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "restoredS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${restoredH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${restoredN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${restoredS}"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > owner:1622 records actual reversible effects after discarding its source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1622"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${receiver}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.aftermathPlays[definitionId=owner:1622]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "as": "op0",
+          "path": "state.aftermathPlays[definitionId=owner:1622].operationIds[0]"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[id=${op0}]"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "op1",
+          "path": "state.aftermathPlays[definitionId=owner:1622].operationIds[1]"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[id=${op1}]"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "op2",
+          "path": "state.aftermathPlays[definitionId=owner:1622].operationIds[2]"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[id=${op2}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.marks.doom",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${other}].unrest",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.continuous",
+          "equals": []
+        },
+        {
+          "op": "bind",
+          "as": "restoredH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "restoredN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "restoredS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${restoredH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${restoredN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${restoredS}"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > owner:1668 records actual reversible effects after discarding its source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1668"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${host}",
+            "${receiver}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.aftermathPlays[definitionId=owner:1668]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "as": "op0",
+          "path": "state.aftermathPlays[definitionId=owner:1668].operationIds[0]"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[id=${op0}]"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "op1",
+          "path": "state.aftermathPlays[definitionId=owner:1668].operationIds[1]"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[id=${op1}]"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "op2",
+          "path": "state.aftermathPlays[definitionId=owner:1668].operationIds[2]"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[id=${op2}]"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "op3",
+          "path": "state.aftermathPlays[definitionId=owner:1668].operationIds[3]"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[id=${op3}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.continuous",
+          "equals": []
+        },
+        {
+          "op": "bind",
+          "as": "restoredH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "restoredN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "restoredS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${restoredH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${restoredN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${restoredS}"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > Front Page records the actual capped unrest change",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:556"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${other}].unrest",
+          "value": 4
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${other}].unrest",
+          "equals": 5
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[kind=directedChange]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${other}].unrest",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > Rivalry reversal respects a later promotion and demotion",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1256"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${receiver}",
+            "${second}"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "options": [
+            "${receiver}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${receiver}"
+            },
+            "innerCircle"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${receiver}"
+            },
+            "support"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[kind=rowTransition]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > Techno-Virus preserves secondary leader neutralization on direct reversal",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1453"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${receiver}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetGen",
+          "path": "state.instances.${fleet}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${conflict.id}].commitments",
+          "value": {
+            "instanceId": "${fleet}",
+            "entryGeneration": "${fleetGen}",
+            "seatId": "seat-narn",
+            "sideSeat": "seat-narn",
+            "role": "oppose",
+            "sourceAbility": "military",
+            "asAbility": "military"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${fleet}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[targetInstanceId=${fleet}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > Techno-Virus protection checks character/fleet types rather than a trait on a group",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1453"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:890",
+          "zone": "support",
+          "as": "group"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:890",
+          "set": {
+            "boldTraits": [
+              "Techno-mage"
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${receiver}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > Both Damned and Vicious Rumors never neutralize an undamaged zero-ability character",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1668"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.doom",
+          "value": 20
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${host}",
+            "${receiver}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${receiver}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ability"
+        },
+        {
+          "op": "expect",
+          "path": "$ability",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > ability penalties use native damage-threshold neutralization when damage is present",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1668"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${receiver}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.doom",
+          "value": 20
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${host}",
+            "${receiver}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > rotation-payment damage belongs to Cloud of Doom rather than the paid aftermath",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:556"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:154",
+          "zone": "support",
+          "as": "media"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${media}.marks.doom",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:238",
+          "zone": "hand",
+          "as": "cloud"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${cloud}"
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${media}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "as": "op0",
+          "path": "state.aftermathPlays[definitionId=owner:556].operationIds[0]"
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[id=${op0}].causalRuleId",
+          "absent": true
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[id=${op0}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${media}.normalDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > owner:556 rejects a stale rotation payer without applying effects",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:556"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:890",
+          "zone": "support",
+          "as": "extra"
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.stage",
+          "equals": "payer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer}.entryGeneration",
+          "value": 2
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${payer}"
+          ],
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${extra}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > owner:1453 rejects a stale rotation payer without applying effects",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1453"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:585",
+          "zone": "support",
+          "as": "extra"
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.stage",
+          "equals": "payer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer}.entryGeneration",
+          "value": 2
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${payer}"
+          ],
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${extra}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > Vicious Rumors chooses a currently boosted highest ability",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1622"
+          ]
+        },
+        {
+          "op": "push",
+          "path": "state.instances.${receiver}.continuous",
+          "value": {
+            "ability": "intrigue",
+            "amount": 20,
+            "until": "permanent",
+            "sourceId": "${host}",
+            "createsPsi": false
+          }
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${receiver}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.continuous",
+          "some": {
+            "ability": "intrigue",
+            "amount": -1
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.continuous",
+          "none": {
+            "ability": "diplomacy",
+            "amount": -1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > In the Spotlight reverses Both Damned's actual initiator penalty",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1668"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${host}",
+            "${receiver}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=${other}].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.marks.vorlon",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.printedDelta.intrigue",
+          "value": 50
+        },
+        {
+          "op": "bind",
+          "as": "ambGen",
+          "path": "state.instances.${otherAmb}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${conflict.id}].commitments",
+          "value": {
+            "instanceId": "${otherAmb}",
+            "entryGeneration": "${ambGen}",
+            "seatId": "seat-narn",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "intrigue",
+            "asAbility": "intrigue"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:686",
+          "zone": "hand",
+          "as": "spotlight"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "spotlight-settlement",
+            "chooserSeat": "seat-narn",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${spotlight}",
+                "label": "In the Spotlight"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "options": [
+            "aftermath:${spotlight}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.aftermathPlays[definitionId=owner:1668].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.continuous",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > Vicious Rumors can be played by a nonparticipant and can target a participant leader",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1622"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "recEntry",
+          "path": "state.conflicts[id=${conflict.id}].commitments[instanceId=${receiver}]"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].commitments",
+          "value": [
+            "${recEntry}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].commitments[0].role",
+          "value": "leader"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": true
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.marks.doom",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > Both Damned can be played by another player on the initiator's characters",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1668"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${receiver}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${receiver}",
+            "${second}"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${receiver}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.continuous",
+          "some": {
+            "amount": -3
+          }
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > Both Damned excludes ambassador as victim but counts his marks",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1668"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.doom",
+          "value": 3
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${host}",
+            "${receiver}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.continuous[*amount=-5]",
+          "length": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.continuous",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > Both Damned evaluates both current Doom totals once, not at later turn changes",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1668"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${host}",
+            "${receiver}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.doom",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${receiver}.marks.doom",
+          "value": 10
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.continuous[*ability=diplomacy]",
+          "length": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.continuous[*ability=diplomacy]",
+          "some": {
+            "amount": -4
+          }
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > owner:556 offers only the initiator faction despite another eligible faction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:556"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.conspiracy",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "extra"
+        },
+        {
+          "op": "bind",
+          "as": "commit",
+          "path": "state.conflicts[id=${conflict.id}].commitments[0]"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${conflict.id}].commitments",
+          "value": "${commit}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].commitments[-1].instanceId",
+          "value": "${extra}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].commitments[-1].seatId",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "extraGen",
+          "path": "state.instances.${extra}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].commitments[-1].entryGeneration",
+          "value": "${extraGen}"
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathTargets",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            },
+            "initiator-faction",
+            null,
+            "${beh.aftermath}"
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "equals": [
+            "seat:seat-narn"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > owner:1256 offers only the initiator faction despite another eligible faction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:1256"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.conspiracy",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "extra"
+        },
+        {
+          "op": "bind",
+          "as": "commit",
+          "path": "state.conflicts[id=${conflict.id}].commitments[0]"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${conflict.id}].commitments",
+          "value": "${commit}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].commitments[-1].instanceId",
+          "value": "${extra}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].commitments[-1].seatId",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "extraGen",
+          "path": "state.instances.${extra}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].commitments[-1].entryGeneration",
+          "value": "${extraGen}"
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathTargets",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            },
+            "initiator-faction",
+            null,
+            "${beh.aftermath}"
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "equals": [
+            "seat:seat-narn"
+          ]
+        }
+      ]
+    }
+  ]
+}

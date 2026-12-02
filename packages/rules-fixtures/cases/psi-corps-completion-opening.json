@@ -1,0 +1,69 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/psi-corps-completion-opening.test.ts",
+ "tests": [
+  {
+   "name": "Unchanged Psi Corps Control and Human Diplomacy submit and open, reverse=false",
+   "steps": [
+    { "op": "base", "base": "psi-deck-opening/forward" },
+    { "op": "invoke", "method": "validateDeck", "args": ["seat-0", "${deck0}"], "as": "validation0" },
+    { "op": "expect", "path": "$validation0", "equals": null },
+    { "op": "command", "actor": "seat-0", "kind": "acknowledge", "args": {} },
+    { "op": "expect", "path": "result.error.message", "absent": true },
+    { "op": "expect", "path": "result.ok", "equals": true },
+    { "op": "command", "actor": "seat-0", "kind": "submitDeck", "args": { "deck": "${deck0}" } },
+    { "op": "expect", "path": "result.error.message", "absent": true },
+    { "op": "expect", "path": "result.ok", "equals": true },
+    { "op": "invoke", "method": "validateDeck", "args": ["seat-1", "${deck1}"], "as": "validation1" },
+    { "op": "expect", "path": "$validation1", "equals": null },
+    { "op": "command", "actor": "seat-1", "kind": "acknowledge", "args": {} },
+    { "op": "expect", "path": "result.error.message", "absent": true },
+    { "op": "expect", "path": "result.ok", "equals": true },
+    { "op": "command", "actor": "seat-1", "kind": "submitDeck", "args": { "deck": "${deck1}" } },
+    { "op": "expect", "path": "result.error.message", "absent": true },
+    { "op": "expect", "path": "result.ok", "equals": true },
+    { "op": "command", "actor": "seat-0", "kind": "selectOpening", "args": { "ambassadorId": "inst-13", "otherIds": ["inst-35", "inst-115", "inst-117"] } },
+    { "op": "expect", "path": "result.error.message", "absent": true },
+    { "op": "expect", "path": "result.ok", "equals": true },
+    { "op": "expect", "path": "state.instances.inst-13.zone", "equals": "innerCircle" },
+    { "op": "command", "actor": "seat-1", "kind": "selectOpening", "args": { "ambassadorId": "inst-165", "otherIds": ["inst-223", "inst-121", "inst-187"] } },
+    { "op": "expect", "path": "result.error.message", "absent": true },
+    { "op": "expect", "path": "result.ok", "equals": true },
+    { "op": "expect", "path": "state.instances.inst-165.zone", "equals": "innerCircle" },
+    { "op": "expect", "path": "state.status", "equals": "playing" }
+   ]
+  },
+  {
+   "name": "Unchanged Psi Corps Control and Human Diplomacy submit and open, reverse=true",
+   "steps": [
+    { "op": "base", "base": "psi-deck-opening/reverse" },
+    { "op": "invoke", "method": "validateDeck", "args": ["seat-0", "${deck0}"], "as": "validation0" },
+    { "op": "expect", "path": "$validation0", "equals": null },
+    { "op": "command", "actor": "seat-0", "kind": "acknowledge", "args": {} },
+    { "op": "expect", "path": "result.error.message", "absent": true },
+    { "op": "expect", "path": "result.ok", "equals": true },
+    { "op": "command", "actor": "seat-0", "kind": "submitDeck", "args": { "deck": "${deck0}" } },
+    { "op": "expect", "path": "result.error.message", "absent": true },
+    { "op": "expect", "path": "result.ok", "equals": true },
+    { "op": "invoke", "method": "validateDeck", "args": ["seat-1", "${deck1}"], "as": "validation1" },
+    { "op": "expect", "path": "$validation1", "equals": null },
+    { "op": "command", "actor": "seat-1", "kind": "acknowledge", "args": {} },
+    { "op": "expect", "path": "result.error.message", "absent": true },
+    { "op": "expect", "path": "result.ok", "equals": true },
+    { "op": "command", "actor": "seat-1", "kind": "submitDeck", "args": { "deck": "${deck1}" } },
+    { "op": "expect", "path": "result.error.message", "absent": true },
+    { "op": "expect", "path": "result.ok", "equals": true },
+    { "op": "command", "actor": "seat-0", "kind": "selectOpening", "args": { "ambassadorId": "inst-13", "otherIds": ["inst-35", "inst-115", "inst-117"] } },
+    { "op": "expect", "path": "result.error.message", "absent": true },
+    { "op": "expect", "path": "result.ok", "equals": true },
+    { "op": "expect", "path": "state.instances.inst-13.zone", "equals": "innerCircle" },
+    { "op": "command", "actor": "seat-1", "kind": "selectOpening", "args": { "ambassadorId": "inst-165", "otherIds": ["inst-223", "inst-121", "inst-187"] } },
+    { "op": "expect", "path": "result.error.message", "absent": true },
+    { "op": "expect", "path": "result.ok", "equals": true },
+    { "op": "expect", "path": "state.instances.inst-165.zone", "equals": "innerCircle" },
+    { "op": "expect", "path": "state.status", "equals": "playing" }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

@@ -1,0 +1,1758 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/passive-economy-fixtures.ts",
+  "templates": [
+    {
+      "id": "0ec8e759c9ea04e4",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "passive-economy-fixtures#economySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "groupInstance",
+          "path": "$subject"
+        },
+        {
+          "op": "bind",
+          "as": "sponsorInstance",
+          "path": "$sponsor"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${groupInstance}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "ratingBefore",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": {
+            "$add": [
+              "${ratingBefore}",
+              5
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "calculateInitiative",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.initiative",
+          "equals": [
+            "seat-narn",
+            "seat-human"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${ratingBefore}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsorInstance}.marks.vorlon",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "counterpartType",
+          "path": "catalog.${peer}.primaryType"
+        },
+        {
+          "op": "bind",
+          "as": "targetZones",
+          "value": {
+            "agenda": "agenda"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "markerZone",
+          "path": "$targetZones.${counterpartType}",
+          "default": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "${markerZone}",
+          "as": "markerInstance"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${markerInstance}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "factionMarkTotal",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "vorlon"
+          ],
+          "as": "totalVorlon"
+        },
+        {
+          "op": "expect",
+          "path": "$totalVorlon",
+          "atLeast": 1
+        }
+      ]
+    },
+    {
+      "id": "d2d76c478a12cab5",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "passive-economy-fixtures#economySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "economySource"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${economySource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "candidate"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${candidate}"
+            }
+          ],
+          "as": "discounted"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${economySource}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${candidate}"
+            }
+          ],
+          "as": "normal"
+        },
+        {
+          "op": "expect",
+          "path": "$discounted",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${normal}",
+                  {
+                    "$mul": [
+                      -1,
+                      2
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "d2d76c478a12cab5-nightwatch",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "passive-economy-fixtures#economySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "economySource"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${economySource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.nightwatch-0",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.nightwatch-0",
+            "boldTraits": [
+              "Nightwatch."
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.nightwatch-0",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.nightwatch-1",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.nightwatch-1",
+            "boldTraits": [
+              "Nightwatch."
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.nightwatch-1",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "candidate"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${candidate}"
+            }
+          ],
+          "as": "discounted"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${economySource}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${candidate}"
+            }
+          ],
+          "as": "normal"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${economySource}.suppressed",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "nightwatchTraits",
+          "value": [
+            "Nightwatch.",
+            "Nightwatch. Media.",
+            "Nightwatch. Earth Alliance Senator."
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${peer}.boldTraits[*@ in ${nightwatchTraits}].length",
+          "as": "traitHits"
+        },
+        {
+          "op": "bind",
+          "as": "traitReading",
+          "value": [
+            {
+              "count": "${traitHits}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "nightwatchDiscount",
+          "value": 0
+        },
+        {
+          "op": "for",
+          "over": {
+            "matching": "$traitReading[*count>0]"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "nightwatchDiscount",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$discounted",
+          "equals": {
+            "$add": [
+              "${normal}",
+              {
+                "$mul": [
+                  -1,
+                  "${nightwatchDiscount}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${candidate}.zone",
+          "value": "discard"
+        }
+      ]
+    },
+    {
+      "id": "d2d76c478a12cab5-olivia",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "passive-economy-fixtures#economySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "economySource"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${economySource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "${peer}"
+            }
+          ],
+          "as": "discounted"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${economySource}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "${peer}"
+            }
+          ],
+          "as": "normal"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${economySource}.suppressed",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "prices",
+          "value": [
+            {
+              "cost": "${normal}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "wantedPrice",
+          "value": "illegal"
+        },
+        {
+          "op": "for",
+          "over": {
+            "price": "$prices[*cost>-Infinity]"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "wantedPrice",
+              "value": {
+                "$max": [
+                  0,
+                  {
+                    "$add": [
+                      "${normal}",
+                      {
+                        "$mul": [
+                          -1,
+                          1
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$discounted",
+          "equals": "${wantedPrice}"
+        }
+      ]
+    },
+    {
+      "id": "d2d76c478a12cab5-qetesh",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "passive-economy-fixtures#economySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "economySource"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${economySource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "${peer}"
+            }
+          ],
+          "as": "discounted"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${economySource}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "${peer}"
+            }
+          ],
+          "as": "normal"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${economySource}.suppressed",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "prices",
+          "value": [
+            {
+              "cost": "${normal}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "wantedPrice",
+          "value": "illegal"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${peer}.printedRace",
+          "as": "sampleRace",
+          "default": "Neutral"
+        },
+        {
+          "op": "bind",
+          "as": "ambassadorDiscount",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "as": "neutralDiscount",
+          "value": {
+            "Neutral": 2
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions[*ambassadorInstanceId]"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "path": "state.instances.${seat.ambassadorInstanceId}",
+              "as": "ambassador"
+            },
+            {
+              "op": "bind",
+              "path": "catalog.${ambassador.definitionId}.printedRace",
+              "as": "ambassadorRace",
+              "default": "Neutral"
+            },
+            {
+              "op": "bind",
+              "as": "ambassadorReading",
+              "value": [
+                {
+                  "zone": "${ambassador.zone}",
+                  "race": "${ambassadorRace}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "sameRace": "$ambassadorReading[*zone in support,innerCircle&race=${sampleRace}]"
+              },
+              "steps": [
+                {
+                  "op": "bind",
+                  "as": "ambassadorDiscount",
+                  "path": "$neutralDiscount.${sampleRace}",
+                  "default": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "price": "$prices[*cost>-Infinity]"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "wantedPrice",
+              "value": {
+                "$max": [
+                  0,
+                  {
+                    "$add": [
+                      "${normal}",
+                      {
+                        "$mul": [
+                          -1,
+                          "${ambassadorDiscount}"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$discounted",
+          "equals": "${wantedPrice}"
+        }
+      ]
+    },
+    {
+      "id": "2ed3dbcb306c46af",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "passive-economy-fixtures#economySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "groupInstance",
+          "path": "$subject"
+        },
+        {
+          "op": "bind",
+          "as": "sponsorInstance",
+          "path": "$sponsor"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${groupInstance}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "ratingBefore",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": {
+            "$add": [
+              "${ratingBefore}",
+              5
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "calculateInitiative",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.initiative",
+          "equals": [
+            "seat-narn",
+            "seat-human"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${ratingBefore}"
+        }
+      ]
+    },
+    {
+      "id": "32155c04346e8746",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "passive-economy-fixtures#economySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "economySource"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${economySource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "definition": "owner:1197",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "economyTarget"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${economyTarget}"
+            }
+          ],
+          "as": "economyPromotionCost"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paidBeforePromotion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${economyTarget}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${economyTarget}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paidBeforePromotion}",
+              "${economyPromotionCost}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$economyPromotionCost",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "id": "32155c04346e8746-melat",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "passive-economy-fixtures#economySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "economySource"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${economySource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1197"
+            }
+          ],
+          "as": "discounted"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${economySource}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1197"
+            }
+          ],
+          "as": "normal"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${economySource}.suppressed",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "prices",
+          "value": [
+            {
+              "cost": "${normal}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "wantedPrice",
+          "value": "illegal"
+        },
+        {
+          "op": "for",
+          "over": {
+            "price": "$prices[*cost>-Infinity]"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "wantedPrice",
+              "value": {
+                "$max": [
+                  0,
+                  {
+                    "$add": [
+                      "${normal}",
+                      {
+                        "$mul": [
+                          -1,
+                          1
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$discounted",
+          "equals": "${wantedPrice}"
+        },
+        {
+          "op": "inject",
+          "definition": "owner:1197",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "economyTarget"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paidBeforeSponsorship"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${economyTarget}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${economyTarget}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paidBeforeSponsorship}",
+              5
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "32155c04346e8746-protectorate",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "passive-economy-fixtures#economySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "economySource"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${economySource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1197"
+            }
+          ],
+          "as": "discounted"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${economySource}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1197"
+            }
+          ],
+          "as": "normal"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${economySource}.suppressed",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "prices",
+          "value": [
+            {
+              "cost": "${normal}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "wantedPrice",
+          "value": "illegal"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.owner:1197.printedRace",
+          "as": "sampleRace",
+          "default": "Neutral"
+        },
+        {
+          "op": "bind",
+          "as": "ambassadorDiscount",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "as": "neutralDiscount",
+          "value": {
+            "Neutral": 2
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions[*ambassadorInstanceId]"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "path": "state.instances.${seat.ambassadorInstanceId}",
+              "as": "ambassador"
+            },
+            {
+              "op": "bind",
+              "path": "catalog.${ambassador.definitionId}.printedRace",
+              "as": "ambassadorRace",
+              "default": "Neutral"
+            },
+            {
+              "op": "bind",
+              "as": "ambassadorReading",
+              "value": [
+                {
+                  "zone": "${ambassador.zone}",
+                  "race": "${ambassadorRace}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "sameRace": "$ambassadorReading[*zone in support,innerCircle&race=${sampleRace}]"
+              },
+              "steps": [
+                {
+                  "op": "bind",
+                  "as": "ambassadorDiscount",
+                  "path": "$neutralDiscount.${sampleRace}",
+                  "default": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "price": "$prices[*cost>-Infinity]"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "wantedPrice",
+              "value": {
+                "$max": [
+                  0,
+                  {
+                    "$add": [
+                      "${normal}",
+                      {
+                        "$mul": [
+                          -1,
+                          "${ambassadorDiscount}"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$discounted",
+          "equals": "${wantedPrice}"
+        },
+        {
+          "op": "inject",
+          "definition": "owner:1197",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "economyTarget"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paidBeforeSponsorship"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${economyTarget}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${economyTarget}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paidBeforeSponsorship}",
+              4
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "29341d80cf2326d2",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "passive-economy-fixtures#economySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "economySource"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${economySource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.nightwatch-0",
+          "set": {
+            "identityKey": "fixture.nightwatch-0",
+            "boldTraits": [
+              "Nightwatch."
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.nightwatch-0",
+          "seat": "seat-human",
+          "zone": "innerCircle",
+          "as": "nightwatch0"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.nightwatch-1",
+          "set": {
+            "identityKey": "fixture.nightwatch-1",
+            "boldTraits": [
+              "Nightwatch."
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.nightwatch-1",
+          "seat": "seat-human",
+          "zone": "innerCircle",
+          "as": "nightwatch1"
+        },
+        {
+          "op": "inject",
+          "definition": "owner:1318",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "discountWitness"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${discountWitness}"
+            }
+          ],
+          "as": "nightwatchDiscounted"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${economySource}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${discountWitness}"
+            }
+          ],
+          "as": "nightwatchNormal"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${economySource}.suppressed",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "$nightwatchDiscounted",
+          "equals": {
+            "$add": [
+              "${nightwatchNormal}",
+              -2
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${discountWitness}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "inject",
+          "definition": "owner:1318",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "economyTarget"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${economyTarget}"
+            }
+          ],
+          "as": "economyPromotionCost"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paidBeforePromotion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${economyTarget}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${economyTarget}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paidBeforePromotion}",
+              "${economyPromotionCost}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$economyPromotionCost",
+          "equals": 9
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "0ec8e759c9ea04e4",
+      "name": "enabled card: 'Rangers Surveillance' ('owner:1202') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:1202",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "0ec8e759c9ea04e4",
+      "name": "enabled card: 'Rangers Surveillance' ('owner:1202') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:1202",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "0ec8e759c9ea04e4",
+      "name": "enabled card: 'Rangers Surveillance' ('owner:1202') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:1202",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "0ec8e759c9ea04e4",
+      "name": "enabled card: 'Rangers Surveillance' ('owner:1202') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:1202",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "0ec8e759c9ea04e4",
+      "name": "enabled card: 'Rangers Surveillance' ('owner:1202') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:1202",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "0ec8e759c9ea04e4",
+      "name": "enabled card: 'Rangers Surveillance' ('owner:1202') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1202",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "0ec8e759c9ea04e4",
+      "name": "enabled card: 'Rangers Surveillance' ('owner:1202') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1202",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "0ec8e759c9ea04e4",
+      "name": "enabled card: 'Rangers Surveillance' ('owner:1202') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1202",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "0ec8e759c9ea04e4",
+      "name": "enabled card: 'Rangers Surveillance' ('owner:1202') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1202",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "0ec8e759c9ea04e4",
+      "name": "enabled card: 'Rangers Surveillance' ('owner:1202') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1202",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "0ec8e759c9ea04e4",
+      "name": "enabled card: 'Rangers Surveillance' ('owner:1202') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:1202",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "0ec8e759c9ea04e4",
+      "name": "enabled card: 'Rangers Surveillance' ('owner:1202') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:1202",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "0ec8e759c9ea04e4",
+      "name": "enabled card: 'Rangers Surveillance' ('owner:1202') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:1202",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "0ec8e759c9ea04e4",
+      "name": "enabled card: 'Rangers Surveillance' ('owner:1202') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:1202",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "0ec8e759c9ea04e4",
+      "name": "enabled card: 'Rangers Surveillance' ('owner:1202') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:1202",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "0ec8e759c9ea04e4",
+      "name": "enabled card: 'Rangers Surveillance' ('owner:1202') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:1202",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "0ec8e759c9ea04e4",
+      "name": "enabled card: 'Rangers Surveillance' ('owner:1202') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:1202",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "0ec8e759c9ea04e4",
+      "name": "enabled card: 'Rangers Surveillance' ('owner:1202') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:1202",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "0ec8e759c9ea04e4",
+      "name": "enabled card: 'Rangers Surveillance' ('owner:1202') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:1202",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "0ec8e759c9ea04e4",
+      "name": "enabled card: 'Rangers Surveillance' ('owner:1202') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:1202",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "0ec8e759c9ea04e4",
+      "name": "enabled card: 'Rangers Surveillance' ('owner:1202') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:1202",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "0ec8e759c9ea04e4",
+      "name": "enabled card: 'Rangers Surveillance' ('owner:1202') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:1202",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "0ec8e759c9ea04e4",
+      "name": "enabled card: 'Rangers Surveillance' ('owner:1202') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:1202",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "0ec8e759c9ea04e4",
+      "name": "enabled card: 'Rangers Surveillance' ('owner:1202') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:1202",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "0ec8e759c9ea04e4",
+      "name": "enabled card: 'Rangers Surveillance' ('owner:1202') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:1202",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "0ec8e759c9ea04e4",
+      "name": "enabled card: 'Rangers Surveillance' ('owner:1202') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:1202",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "0ec8e759c9ea04e4",
+      "name": "enabled card: 'Rangers Surveillance' ('owner:1202') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:1202",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "0ec8e759c9ea04e4",
+      "name": "enabled card: 'Rangers Surveillance' ('owner:1202') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:1202",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "0ec8e759c9ea04e4",
+      "name": "enabled card: 'Rangers Surveillance' ('owner:1202') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:1202",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "0ec8e759c9ea04e4",
+      "name": "enabled card: 'Rangers Surveillance' ('owner:1202') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:1202",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "d2d76c478a12cab5",
+      "name": "enabled card: 'Proxima III' ('owner:1146') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1146",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "d2d76c478a12cab5",
+      "name": "enabled card: 'Proxima III' ('owner:1146') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1146",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "d2d76c478a12cab5",
+      "name": "enabled card: 'Proxima III' ('owner:1146') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1146",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "d2d76c478a12cab5",
+      "name": "enabled card: 'Proxima III' ('owner:1146') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1146",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "d2d76c478a12cab5",
+      "name": "enabled card: 'Proxima III' ('owner:1146') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1146",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "d2d76c478a12cab5-nightwatch",
+      "name": "enabled card: 'Nest of Vipers' ('owner:984') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:984",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "d2d76c478a12cab5-nightwatch",
+      "name": "enabled card: 'Nest of Vipers' ('owner:984') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:984",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "d2d76c478a12cab5-nightwatch",
+      "name": "enabled card: 'Nest of Vipers' ('owner:984') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:984",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "d2d76c478a12cab5-nightwatch",
+      "name": "enabled card: 'Nest of Vipers' ('owner:984') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:984",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "d2d76c478a12cab5-nightwatch",
+      "name": "enabled card: 'Nest of Vipers' ('owner:984') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:984",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "d2d76c478a12cab5-olivia",
+      "name": "enabled card: 'Melat' ('owner:896') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:896",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "d2d76c478a12cab5-olivia",
+      "name": "enabled card: 'Melat' ('owner:896') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:896",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "d2d76c478a12cab5-olivia",
+      "name": "enabled card: 'Melat' ('owner:896') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:896",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "d2d76c478a12cab5-olivia",
+      "name": "enabled card: 'Melat' ('owner:896') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:896",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "d2d76c478a12cab5-olivia",
+      "name": "enabled card: 'Melat' ('owner:896') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:896",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "d2d76c478a12cab5-qetesh",
+      "name": "enabled card: 'Minbari Protectorate' ('owner:912') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:912",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "d2d76c478a12cab5-qetesh",
+      "name": "enabled card: 'Minbari Protectorate' ('owner:912') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:912",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "d2d76c478a12cab5-qetesh",
+      "name": "enabled card: 'Minbari Protectorate' ('owner:912') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:912",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "d2d76c478a12cab5-qetesh",
+      "name": "enabled card: 'Minbari Protectorate' ('owner:912') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:912",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "d2d76c478a12cab5-qetesh",
+      "name": "enabled card: 'Minbari Protectorate' ('owner:912') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:912",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "2ed3dbcb306c46af",
+      "name": "enabled card: 'Rangers Surveillance' ('owner:1202') > layer mechanism — behavior:group.rangers-surveillance, flag:initiativeInfluence",
+      "args": {
+        "subject": "owner:1202"
+      }
+    },
+    {
+      "template": "32155c04346e8746",
+      "name": "enabled card: 'Proxima III' ('owner:1146') > layer mechanism — behavior:location.proxima-iii, flag:locationPromotionCost",
+      "args": {
+        "subject": "owner:1146"
+      }
+    },
+    {
+      "template": "32155c04346e8746-melat",
+      "name": "enabled card: 'Melat' ('owner:896') > layer mechanism — behavior:location.melat, flag:locationCharacterCost",
+      "args": {
+        "subject": "owner:896"
+      }
+    },
+    {
+      "template": "32155c04346e8746-protectorate",
+      "name": "enabled card: 'Minbari Protectorate' ('owner:912') > layer mechanism — behavior:location.minbari-protectorate, flag:locationCharacterCost",
+      "args": {
+        "subject": "owner:912"
+      }
+    },
+    {
+      "template": "29341d80cf2326d2",
+      "name": "enabled card: 'Nest of Vipers' ('owner:984') > layer mechanism — behavior:group.nest-of-vipers, flag:traitPromotionCount",
+      "args": {
+        "subject": "owner:984"
+      }
+    }
+  ]
+}

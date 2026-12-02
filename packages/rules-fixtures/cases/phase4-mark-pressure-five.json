@@ -1,0 +1,2956 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-mark-pressure-five.test.ts",
+ "tests": [
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > owner:388 whole printing paid sponsorship and mechanism",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:388",
+      false
+     ],
+     "as": "discarded"
+    },
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:388",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4,
+      "vorlon": 3
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > owner:1329 whole printing paid sponsorship and mechanism",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1329",
+      false
+     ],
+     "as": "discarded"
+    },
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1329",
+      true
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "requiredPlayMarks",
+     "args": [
+      {
+       "mark": "vorlon",
+       "amount": 1
+      }
+     ],
+     "as": "req1"
+    },
+    {
+     "op": "expect",
+     "path": "$req1",
+     "equals": 2
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${narnAmb}.marks.vorlon",
+     "as": "narnVorlon",
+     "default": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${narnAmb}.marks.vorlon",
+     "value": {
+      "$max": [
+       3,
+       "${narnVorlon}"
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:372",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${event}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "requiredPlayMarks",
+     "args": [
+      {
+       "mark": "vorlon",
+       "amount": 1
+      }
+     ],
+     "as": "req2"
+    },
+    {
+     "op": "expect",
+     "path": "$req2",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > owner:1373 whole printing paid sponsorship and mechanism",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1373",
+      false
+     ],
+     "as": "discarded"
+    },
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1373",
+      true
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "targetId"
+    },
+    {
+     "op": "serial",
+     "as": "targetKey"
+    },
+    {
+     "op": "defineCard",
+     "id": "mark-peer-${targetId}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "mark-peer-${targetKey}",
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 6,
+       "leadership": 4
+      },
+      "boldTraits": [
+       "Corporate"
+      ],
+      "printedMarks": {},
+      "printedRace": "Human"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "mark-peer-${targetId}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 30
+    },
+    {
+     "op": "invoke",
+     "method": "checkNeutralization",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "corporate-promotion"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "promote"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "innerCircle"
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > owner:1393 whole printing paid sponsorship and mechanism",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1393",
+      false
+     ],
+     "as": "discarded"
+    },
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1393",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.vorlon",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "applyEndReadyMarkPayments"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > owner:1454 whole printing paid sponsorship and mechanism",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1454",
+      false
+     ],
+     "as": "discarded"
+    },
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1454",
+      true
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${narnAmb}.marks.vorlon",
+     "as": "narnVorlon",
+     "default": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${narnAmb}.marks.vorlon",
+     "value": {
+      "$max": [
+       3,
+       "${narnVorlon}"
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:372",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${event}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.normalDamage",
+     "equals": 1
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.shadow",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > owner:388 rejects unaffordable native entry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:388",
+      false
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 80
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > owner:1329 rejects unaffordable native entry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1329",
+      false
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 80
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > owner:1373 rejects unaffordable native entry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1373",
+      false
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 80
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > owner:1393 rejects unaffordable native entry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1393",
+      false
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 80
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > owner:1454 rejects unaffordable native entry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1454",
+      false
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 80
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > Beginning-turn floor rounds up and caps at five without lowering higher unrest",
+   "steps": [
+    {
+     "op": "for",
+     "over": {
+      "row": [
+       {
+        "shadow": 0,
+        "vorlon": 0,
+        "before": 3,
+        "expected": 3
+       },
+       {
+        "shadow": 1,
+        "vorlon": 0,
+        "before": 0,
+        "expected": 1
+       },
+       {
+        "shadow": 3,
+        "vorlon": 0,
+        "before": 0,
+        "expected": 1
+       },
+       {
+        "shadow": 3,
+        "vorlon": 1,
+        "before": 0,
+        "expected": 2
+       },
+       {
+        "shadow": 20,
+        "vorlon": 0,
+        "before": 0,
+        "expected": 5
+       }
+      ]
+     },
+     "steps": [
+      {
+       "op": "base",
+       "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+       "args": [
+        "owner:388",
+        true
+       ]
+      },
+      {
+       "op": "set",
+       "path": "state.instances.${host}.marks",
+       "value": {
+        "shadow": "${row.shadow}",
+        "vorlon": "${row.vorlon}"
+       }
+      },
+      {
+       "op": "set",
+       "path": "state.factions[seatId=seat-human].unrest",
+       "value": "${row.before}"
+      },
+      {
+       "op": "bind",
+       "path": "state.turn",
+       "as": "turn"
+      },
+      {
+       "op": "set",
+       "path": "state.turn",
+       "value": {
+        "$add": [
+         "${turn}",
+         1
+        ]
+       }
+      },
+      {
+       "op": "invoke",
+       "method": "beginReady"
+      },
+      {
+       "op": "expect",
+       "path": "state.factions[seatId=seat-human].unrest",
+       "equals": "${row.expected}"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > Beginning-turn floor is not enforced again during the turn",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:388",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.shadow",
+     "value": 9
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > Stasis rejects sponsorship below ten Vorlon influence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1393",
+      false
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.vorlonInfluence",
+     "value": 9
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > Stasis applies each faction's live Vorlon total once per Ready round and never spends rating",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1393",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.vorlon",
+     "value": 4
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${otherAmb}.marks.vorlon",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "applyEndReadyMarkPayments"
+    },
+    {
+     "op": "invoke",
+     "method": "applyEndReadyMarkPayments"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 80
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > Sogayu offers a true free promotion without rotating a sponsor or paying influence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1373",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "serial",
+     "as": "targetId"
+    },
+    {
+     "op": "serial",
+     "as": "targetKey"
+    },
+    {
+     "op": "defineCard",
+     "id": "mark-peer-${targetId}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "mark-peer-${targetKey}",
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 6,
+       "leadership": 4
+      },
+      "boldTraits": [
+       "Corporate"
+      ],
+      "printedMarks": {},
+      "printedRace": "Human"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "mark-peer-${targetId}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 30
+    },
+    {
+     "op": "invoke",
+     "method": "checkNeutralization",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vh"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vs"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vh}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vs}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "promote"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "promote"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "rv"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${rv}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${before}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > Sogayu may decline, preserving the interrupted pending choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1373",
+      true
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.pending.resume.flow",
+     "as": "pf"
+    },
+    {
+     "op": "serial",
+     "as": "targetId"
+    },
+    {
+     "op": "serial",
+     "as": "targetKey"
+    },
+    {
+     "op": "defineCard",
+     "id": "mark-peer-${targetId}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "mark-peer-${targetKey}",
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 6,
+       "leadership": 4
+      },
+      "boldTraits": [
+       "Corporate"
+      ],
+      "printedMarks": {},
+      "printedRace": "Human"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "mark-peer-${targetId}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 30
+    },
+    {
+     "op": "invoke",
+     "method": "checkNeutralization",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "${pf}"
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > Sogayu does not promote for foreign neighbor",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1373",
+      true
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "targetId"
+    },
+    {
+     "op": "serial",
+     "as": "targetKey"
+    },
+    {
+     "op": "defineCard",
+     "id": "mark-peer-${targetId}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "mark-peer-${targetKey}",
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 6,
+       "leadership": 4
+      },
+      "boldTraits": [
+       "Corporate"
+      ],
+      "printedMarks": {},
+      "printedRace": "Narn"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "mark-peer-${targetId}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 30
+    },
+    {
+     "op": "invoke",
+     "method": "checkNeutralization",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "corporate-promotion"
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > Sogayu does not promote for not-Corporate neighbor",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1373",
+      true
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "targetId"
+    },
+    {
+     "op": "serial",
+     "as": "targetKey"
+    },
+    {
+     "op": "defineCard",
+     "id": "mark-peer-${targetId}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "mark-peer-${targetKey}",
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 6,
+       "leadership": 4
+      },
+      "boldTraits": [],
+      "printedMarks": {},
+      "printedRace": "Human"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "mark-peer-${targetId}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 30
+    },
+    {
+     "op": "invoke",
+     "method": "checkNeutralization",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "corporate-promotion"
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > Sogayu does not promote for self neighbor",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1373",
+      true
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.id",
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 30
+    },
+    {
+     "op": "invoke",
+     "method": "checkNeutralization",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "corporate-promotion"
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > Sogayu does not promote for rotated neighbor",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1373",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": true
+    },
+    {
+     "op": "serial",
+     "as": "targetId"
+    },
+    {
+     "op": "serial",
+     "as": "targetKey"
+    },
+    {
+     "op": "defineCard",
+     "id": "mark-peer-${targetId}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "mark-peer-${targetKey}",
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 6,
+       "leadership": 4
+      },
+      "boldTraits": [
+       "Corporate"
+      ],
+      "printedMarks": {},
+      "printedRace": "Human"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "mark-peer-${targetId}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 30
+    },
+    {
+     "op": "invoke",
+     "method": "checkNeutralization",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "corporate-promotion"
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > Sogayu does not promote for neutralized neighbor",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1373",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "serial",
+     "as": "targetId"
+    },
+    {
+     "op": "serial",
+     "as": "targetKey"
+    },
+    {
+     "op": "defineCard",
+     "id": "mark-peer-${targetId}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "mark-peer-${targetKey}",
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 6,
+       "leadership": 4
+      },
+      "boldTraits": [
+       "Corporate"
+      ],
+      "printedMarks": {},
+      "printedRace": "Human"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "mark-peer-${targetId}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 30
+    },
+    {
+     "op": "invoke",
+     "method": "checkNeutralization",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "corporate-promotion"
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > Sogayu does not promote for blanked neighbor",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1373",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "serial",
+     "as": "targetId"
+    },
+    {
+     "op": "serial",
+     "as": "targetKey"
+    },
+    {
+     "op": "defineCard",
+     "id": "mark-peer-${targetId}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "mark-peer-${targetKey}",
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 6,
+       "leadership": 4
+      },
+      "boldTraits": [
+       "Corporate"
+      ],
+      "printedMarks": {},
+      "printedRace": "Human"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "mark-peer-${targetId}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 30
+    },
+    {
+     "op": "invoke",
+     "method": "checkNeutralization",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "corporate-promotion"
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > Techno-mage takes one damage per marked event and does not repeat on a second pump",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1454",
+      true
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${narnAmb}.marks.vorlon",
+     "as": "narnVorlon",
+     "default": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${narnAmb}.marks.vorlon",
+     "value": {
+      "$max": [
+       3,
+       "${narnVorlon}"
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:372",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${event}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.normalDamage",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.normalDamage",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > Techno-mage discards on either own faction's elder mark and remains with neither",
+   "steps": [
+    {
+     "op": "for",
+     "over": {
+      "mark": [
+       "shadow",
+       "vorlon"
+      ]
+     },
+     "steps": [
+      {
+       "op": "base",
+       "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+       "args": [
+        "owner:1454",
+        true
+       ]
+      },
+      {
+       "op": "set",
+       "path": "state.instances.${host}.marks.${mark}",
+       "value": 1
+      },
+      {
+       "op": "invoke",
+       "method": "pump"
+      },
+      {
+       "op": "expect",
+       "path": "state.instances.${subject}.zone",
+       "equals": "discard"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > End-Ready spending runs through the Ready round rather than at sponsorship",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1393",
+      true
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 7
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.vorlon",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady"
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "conflict"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > An unmarked card does not hurt Techno-mage",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1454",
+      true
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.event.gain-one",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${event}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.normalDamage",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > A hidden conflict does not cause marked-play reactions until revealed",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1454",
+      true
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:146",
+     "zone": "support",
+     "as": "card"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${host}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].cardInstanceId",
+     "value": "${card}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].faceDown",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].status",
+     "value": "declared"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].declaredTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].initiatedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.normalDamage",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > A marked character sponsorship causes one Mage packet in another faction",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1454",
+      true
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${otherAmb}.marks.shadow",
+     "value": 1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1329",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "sponsor:${card}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.normalDamage",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > Sogayu cannot bypass an explicit promotion prohibition",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1373",
+      true
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:767",
+     "zone": "support",
+     "as": "effect"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${effect}.attachedTo",
+     "value": "${subject}"
+    },
+    {
+     "op": "serial",
+     "as": "targetId"
+    },
+    {
+     "op": "serial",
+     "as": "targetKey"
+    },
+    {
+     "op": "defineCard",
+     "id": "mark-peer-${targetId}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "mark-peer-${targetKey}",
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 6,
+       "leadership": 4
+      },
+      "boldTraits": [
+       "Corporate"
+      ],
+      "printedMarks": {},
+      "printedRace": "Human"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "mark-peer-${targetId}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 30
+    },
+    {
+     "op": "invoke",
+     "method": "checkNeutralization",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "corporate-promotion"
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > Sogayu responds to neutralization from an actual event command",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1373",
+      true
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "targetId"
+    },
+    {
+     "op": "serial",
+     "as": "targetKey"
+    },
+    {
+     "op": "defineCard",
+     "id": "mark-peer-${targetId}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "mark-peer-${targetKey}",
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 6,
+       "leadership": 4
+      },
+      "boldTraits": [
+       "Corporate"
+      ],
+      "printedMarks": {},
+      "printedRace": "Human"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "mark-peer-${targetId}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 2
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.event.direct-damage-five",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "corporate-promotion"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "promote"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "innerCircle"
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > Shadow Contact requires its own Shadow mark before sponsorship",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1329",
+      false
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {}
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > Stasis paid influence is not restored by an actual Glitch",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1393",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.vorlon",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "applyEndReadyMarkPayments"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:590",
+     "zone": "hand",
+     "as": "glitch"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${glitch}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 3
+    },
+    {
+     "op": "invoke",
+     "method": "hostTextBlanked",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "blanked"
+    },
+    {
+     "op": "expect",
+     "path": "$blanked",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > Stasis pays as much as available without going below zero resources",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1393",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.vorlon",
+     "value": 7
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 78
+    },
+    {
+     "op": "invoke",
+     "method": "applyEndReadyMarkPayments"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 80
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 80
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > Shadow Contact blocks an event at its old mark requirement and records the increased reversal price",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1329",
+      true
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "rescueId"
+    },
+    {
+     "op": "serial",
+     "as": "rescueKey"
+    },
+    {
+     "op": "defineCard",
+     "id": "mark-peer-${rescueId}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "mark-peer-${rescueKey}",
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 6,
+       "leadership": 4
+      },
+      "boldTraits": [
+       "Corporate"
+      ],
+      "printedMarks": {},
+      "printedRace": "Human"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "mark-peer-${rescueId}",
+     "zone": "support",
+     "as": "rescue"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${rescue}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${rescue}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${rescue}.marks.vorlon",
+     "value": 2
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${rescue}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "stateTreatmentTargetLegal",
+     "args": [
+      "seat-human",
+      "vorlon-rescue",
+      {
+       "$ref": "state.instances.${rescue}"
+      }
+     ],
+     "as": "legal1"
+    },
+    {
+     "op": "expect",
+     "path": "$legal1",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${rescue}.marks.vorlon",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "stateTreatmentTargetLegal",
+     "args": [
+      "seat-human",
+      "vorlon-rescue",
+      {
+       "$ref": "state.instances.${rescue}"
+      }
+     ],
+     "as": "legal2"
+    },
+    {
+     "op": "expect",
+     "path": "$legal2",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${rescue}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${narnAmb}.marks.vorlon",
+     "as": "narnVorlon",
+     "default": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${narnAmb}.marks.vorlon",
+     "value": {
+      "$max": [
+       3,
+       "${narnVorlon}"
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:372",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${event}"
+      }
+     ],
+     "as": "beh"
+    },
+    {
+     "op": "bind",
+     "path": "$beh.event.requireFactionMarks.amount",
+     "as": "amt"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${narnAmb}.marks.vorlon",
+     "value": "${amt}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${event}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${narnAmb}.marks.vorlon",
+     "value": {
+      "$add": [
+       "${amt}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${event}"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${event}].marksRequired",
+     "equals": {
+      "$add": [
+       "${amt}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > Shadow Contact checks sponsorship marks too, without purging them",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1329",
+      true
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1202",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${otherAmb}.marks.vorlon",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "sponsor:${card}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${otherAmb}.marks.vorlon",
+     "value": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "sponsor:${card}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${otherAmb}.marks.vorlon",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > Shadow Contact's forced rotation does not charge an attached rotation cost",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1329",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "value": "${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1084",
+     "zone": "support",
+     "as": "enemies"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${enemies}.attachedTo",
+     "value": "${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 80
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${narnAmb}.marks.vorlon",
+     "as": "narnVorlon",
+     "default": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${narnAmb}.marks.vorlon",
+     "value": {
+      "$max": [
+       3,
+       "${narnVorlon}"
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:372",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${event}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 80
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > Techno-mage's printed keyword participates in existing trait queries",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1454",
+      true
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "effectiveBoldTraits",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "traits1"
+    },
+    {
+     "op": "expect",
+     "path": "$traits1",
+     "contains": "Techno-mage"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "effectiveBoldTraits",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "traits2"
+    },
+    {
+     "op": "expect",
+     "path": "$traits2",
+     "notContains": "Techno-mage"
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > Sogayu's accepted promotion survives removal of the neutralization cause",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1373",
+      true
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "targetId"
+    },
+    {
+     "op": "serial",
+     "as": "targetKey"
+    },
+    {
+     "op": "defineCard",
+     "id": "mark-peer-${targetId}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "mark-peer-${targetKey}",
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 6,
+       "leadership": 4
+      },
+      "boldTraits": [
+       "Corporate"
+      ],
+      "printedMarks": {},
+      "printedRace": "Human"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "mark-peer-${targetId}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 30
+    },
+    {
+     "op": "invoke",
+     "method": "checkNeutralization",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "promote"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "innerCircle"
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > Sogayu rejects a stale source entry after its offer",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1373",
+      true
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "targetId"
+    },
+    {
+     "op": "serial",
+     "as": "targetKey"
+    },
+    {
+     "op": "defineCard",
+     "id": "mark-peer-${targetId}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "mark-peer-${targetKey}",
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 6,
+       "leadership": 4
+      },
+      "boldTraits": [
+       "Corporate"
+      ],
+      "printedMarks": {},
+      "printedRace": "Human"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "mark-peer-${targetId}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 30
+    },
+    {
+     "op": "invoke",
+     "method": "checkNeutralization",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.entryGeneration",
+     "as": "gen"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "promote",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > Mage reactions are not refunded by reversing the event which triggered them",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1454",
+      true
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${narnAmb}.marks.vorlon",
+     "as": "narnVorlon",
+     "default": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${narnAmb}.marks.vorlon",
+     "value": {
+      "$max": [
+       3,
+       "${narnVorlon}"
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:372",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${event}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "counter"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${counter}"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${event}].reversed",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.normalDamage",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > A resumed snapshot does not repeat marked-play damage",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1454",
+      true
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${narnAmb}.marks.vorlon",
+     "as": "narnVorlon",
+     "default": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${narnAmb}.marks.vorlon",
+     "value": {
+      "$max": [
+       3,
+       "${narnVorlon}"
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:372",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${event}"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vh"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vs"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vh}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vs}"
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.normalDamage",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Mark pressure five / R1 marks and Free / R2:p113:e11 > Shadow Contact readiness, blanking and neutralization control the extra requirement",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "mark-pressure-five-fixtures#markPressureSetup",
+     "args": [
+      "owner:1329",
+      true
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "requiredPlayMarks",
+     "args": [
+      {
+       "mark": "vorlon",
+       "amount": 1
+      }
+     ],
+     "as": "r0"
+    },
+    {
+     "op": "expect",
+     "path": "$r0",
+     "equals": 2
+    },
+    {
+     "op": "for",
+     "over": {
+      "mode": [
+       "rotated",
+       "suppressed",
+       "neutralized"
+      ]
+     },
+     "steps": [
+      {
+       "op": "set",
+       "path": "state.instances.${subject}.${mode}",
+       "value": true
+      },
+      {
+       "op": "invoke",
+       "method": "requiredPlayMarks",
+       "args": [
+        {
+         "mark": "vorlon",
+         "amount": 1
+        }
+       ],
+       "as": "rm"
+      },
+      {
+       "op": "expect",
+       "path": "$rm",
+       "equals": 1
+      },
+      {
+       "op": "set",
+       "path": "state.instances.${subject}.${mode}",
+       "value": false
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "requiredPlayMarks",
+     "args": [
+      {
+       "mark": "shadow",
+       "amount": 1
+      }
+     ],
+     "as": "r1"
+    },
+    {
+     "op": "expect",
+     "path": "$r1",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "requiredPlayMarks",
+     "args": [
+      {
+       "mark": "vorlon",
+       "amount": 0
+      }
+     ],
+     "as": "r2"
+    },
+    {
+     "op": "expect",
+     "path": "$r2",
+     "equals": 0
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

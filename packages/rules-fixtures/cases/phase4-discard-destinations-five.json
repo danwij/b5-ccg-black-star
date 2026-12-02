@@ -1,0 +1,7568 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-discard-destinations-five.test.ts",
+ "tests": [
+  {
+   "name": "Immediate discard destinations / R1 triggered effects, R2 p19 p86 p102 > owner:236 actual Draw cleanup offers and completes its immediate destination",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:236"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.civil-servants"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard-response"
+    },
+    {
+     "op": "bind",
+     "as": "resp",
+     "path": "state.pending.options[id~=${target}].id"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${resp}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "call",
+     "function": "discard-order.orderedDiscard",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "seat-human"
+     ],
+     "as": "od"
+    },
+    {
+     "op": "expect",
+     "path": "$od",
+     "notContains": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.discardResponses",
+     "length": 0,
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.discardResponseResume",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Immediate discard destinations / R1 triggered effects, R2 p19 p86 p102 > owner:1061 actual Draw cleanup offers and completes its immediate destination",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:1061"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1061\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.pakmara-lurkers"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1061\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard-response"
+    },
+    {
+     "op": "bind",
+     "as": "resp",
+     "path": "state.pending.options[id~=${target}].id"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${resp}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "call",
+     "function": "discard-order.orderedDiscard",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "seat-human"
+     ],
+     "as": "od"
+    },
+    {
+     "op": "expect",
+     "path": "$od",
+     "notContains": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.discardResponses",
+     "length": 0,
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.discardResponseResume",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Immediate discard destinations / R1 triggered effects, R2 p19 p86 p102 > owner:1270 actual Draw cleanup offers and completes its immediate destination",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:1270"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1270\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "enhancement.salvage-yard"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1270\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard-response"
+    },
+    {
+     "op": "bind",
+     "as": "resp",
+     "path": "state.pending.options[id~=${target}].id"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${resp}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "call",
+     "function": "discard-order.orderedDiscard",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "seat-human"
+     ],
+     "as": "od"
+    },
+    {
+     "op": "expect",
+     "path": "$od",
+     "notContains": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.discardResponses",
+     "length": 0,
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.discardResponseResume",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Immediate discard destinations / R1 triggered effects, R2 p19 p86 p102 > owner:1619 actual Draw cleanup offers and completes its immediate destination",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:1619"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1619\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "character.venlesh"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1619\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard-response"
+    },
+    {
+     "op": "bind",
+     "as": "resp",
+     "path": "state.pending.options[id~=${target}].id"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${resp}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "call",
+     "function": "discard-order.orderedDiscard",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "seat-human"
+     ],
+     "as": "od"
+    },
+    {
+     "op": "expect",
+     "path": "$od",
+     "notContains": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.discardResponses",
+     "length": 0,
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.discardResponseResume",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Immediate discard destinations / R1 triggered effects, R2 p19 p86 p102 > Civil Servants pays printed cost and resets damage, marks and modifiers",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:236"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.civil-servants"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta",
+     "value": {
+      "intrigue": 10
+     }
+    },
+    {
+     "op": "bind",
+     "as": "secret",
+     "path": "state.instances.${target}.secretKey"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard-response"
+    },
+    {
+     "op": "bind",
+     "as": "resp",
+     "path": "state.pending.options[id~=${target}].id"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${resp}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.printedDelta",
+     "equals": {}
+    },
+    {
+     "op": "bind",
+     "as": "pm",
+     "path": "catalog[\"fixture.human.diplomat\"].printedMarks"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.marks",
+     "equals": "${pm}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.secretKey",
+     "notEquals": "${secret}"
+    }
+   ]
+  },
+  {
+   "name": "Immediate discard destinations / R1 triggered effects, R2 p19 p86 p102 > owner:236 serializes and resumes its authenticated choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:236"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.civil-servants"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "restart",
+     "as": "clone"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard-response"
+    },
+    {
+     "op": "bind",
+     "as": "resp",
+     "path": "state.pending.options[id~=${target}].id"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${resp}",
+     "commandId": "resume-discard"
+    },
+    {
+     "op": "bind",
+     "as": "mainState",
+     "path": "state"
+    },
+    {
+     "op": "bind",
+     "as": "mainH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "mainN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "use",
+     "engine": "clone"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${resp}",
+     "commandId": "resume-discard"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${mainState}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${mainH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${mainN}"
+    }
+   ]
+  },
+  {
+   "name": "Immediate discard destinations / R1 triggered effects, R2 p19 p86 p102 > owner:1061 serializes and resumes its authenticated choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:1061"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1061\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.pakmara-lurkers"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1061\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "restart",
+     "as": "clone"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard-response"
+    },
+    {
+     "op": "bind",
+     "as": "resp",
+     "path": "state.pending.options[id~=${target}].id"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${resp}",
+     "commandId": "resume-discard"
+    },
+    {
+     "op": "bind",
+     "as": "mainState",
+     "path": "state"
+    },
+    {
+     "op": "bind",
+     "as": "mainH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "mainN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "use",
+     "engine": "clone"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${resp}",
+     "commandId": "resume-discard"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${mainState}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${mainH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${mainN}"
+    }
+   ]
+  },
+  {
+   "name": "Immediate discard destinations / R1 triggered effects, R2 p19 p86 p102 > owner:1270 serializes and resumes its authenticated choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:1270"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1270\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "enhancement.salvage-yard"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1270\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "restart",
+     "as": "clone"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard-response"
+    },
+    {
+     "op": "bind",
+     "as": "resp",
+     "path": "state.pending.options[id~=${target}].id"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${resp}",
+     "commandId": "resume-discard"
+    },
+    {
+     "op": "bind",
+     "as": "mainState",
+     "path": "state"
+    },
+    {
+     "op": "bind",
+     "as": "mainH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "mainN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "use",
+     "engine": "clone"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${resp}",
+     "commandId": "resume-discard"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${mainState}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${mainH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${mainN}"
+    }
+   ]
+  },
+  {
+   "name": "Immediate discard destinations / R1 triggered effects, R2 p19 p86 p102 > owner:1619 serializes and resumes its authenticated choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:1619"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1619\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "character.venlesh"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1619\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "restart",
+     "as": "clone"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard-response"
+    },
+    {
+     "op": "bind",
+     "as": "resp",
+     "path": "state.pending.options[id~=${target}].id"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${resp}",
+     "commandId": "resume-discard"
+    },
+    {
+     "op": "bind",
+     "as": "mainState",
+     "path": "state"
+    },
+    {
+     "op": "bind",
+     "as": "mainH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "mainN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "use",
+     "engine": "clone"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${resp}",
+     "commandId": "resume-discard"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${mainState}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${mainH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${mainN}"
+    }
+   ]
+  },
+  {
+   "name": "Immediate discard destinations / R1 triggered effects, R2 p19 p86 p102 > owner:236 optional decline leaves the card discarded without payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:236"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.civil-servants"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Immediate discard destinations / R1 triggered effects, R2 p19 p86 p102 > owner:1061 optional decline leaves the card discarded without payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:1061"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1061\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.pakmara-lurkers"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1061\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Immediate discard destinations / R1 triggered effects, R2 p19 p86 p102 > owner:1270 optional decline leaves the card discarded without payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:1270"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1270\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "enhancement.salvage-yard"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1270\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Immediate discard destinations / R1 triggered effects, R2 p19 p86 p102 > owner:1619 optional decline leaves the card discarded without payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:1619"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1619\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "character.venlesh"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1619\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Immediate discard destinations / R1 triggered effects, R2 p19 p86 p102 > Venlesh prevention applies both separate costs and cannot retry the same discard",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:1619"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1619\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "character.venlesh"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1619\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard-response"
+    },
+    {
+     "op": "bind",
+     "as": "resp",
+     "path": "state.pending.options[id~=${target}].id"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${resp}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "venlesh-prevention"
+    },
+    {
+     "op": "restart",
+     "as": "clone"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "prevent",
+     "commandId": "prevent-restart"
+    },
+    {
+     "op": "bind",
+     "as": "mainState",
+     "path": "state"
+    },
+    {
+     "op": "use",
+     "engine": "clone"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "prevent",
+     "commandId": "prevent-restart"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${mainState}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.discardResponses",
+     "length": 0,
+     "default": []
+    }
+   ]
+  },
+  {
+   "name": "Immediate discard destinations / R1 triggered effects, R2 p19 p86 p102 > Pak'ma'ra Lurkers rounds half cost upward and rotates",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:1061"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1061\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.pakmara-lurkers"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1061\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.human.diplomat",
+     "set": {
+      "printedCost": 5
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard-response"
+    },
+    {
+     "op": "bind",
+     "as": "resp",
+     "path": "state.pending.options[id~=${target}].id"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${resp}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.rotated",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "as": "idKey",
+     "path": "catalog[\"fixture.human.diplomat\"].identityKey"
+    },
+    {
+     "op": "expect",
+     "path": "state.bannedIdentityKeys",
+     "contains": "${idKey}"
+    }
+   ]
+  },
+  {
+   "name": "Immediate discard destinations / R1 triggered effects, R2 p19 p86 p102 > Lurkers refuses rotated",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:1061"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1061\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.pakmara-lurkers"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1061\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "discard-response"
+    }
+   ]
+  },
+  {
+   "name": "Immediate discard destinations / R1 triggered effects, R2 p19 p86 p102 > Lurkers refuses neutralized",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:1061"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1061\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.pakmara-lurkers"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1061\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "discard-response"
+    }
+   ]
+  },
+  {
+   "name": "Immediate discard destinations / R1 triggered effects, R2 p19 p86 p102 > Lurkers refuses multiple",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:1061"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1061\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.pakmara-lurkers"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1061\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.human.diplomat",
+     "set": {
+      "identityClass": "multiple"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "discard-response"
+    }
+   ]
+  },
+  {
+   "name": "Immediate discard destinations / R1 triggered effects, R2 p19 p86 p102 > Lurkers refuses missing-cost",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:1061"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1061\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.pakmara-lurkers"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1061\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.human.diplomat",
+     "set": {
+      "undefinedInfluenceCost": true
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "discard-response"
+    }
+   ]
+  },
+  {
+   "name": "Immediate discard destinations / R1 triggered effects, R2 p19 p86 p102 > Lurkers refuses insufficient",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:1061"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1061\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.pakmara-lurkers"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1061\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "discard-response"
+    }
+   ]
+  },
+  {
+   "name": "Immediate discard destinations / R1 triggered effects, R2 p19 p86 p102 > Civil Servants refuses limited",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:236"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.civil-servants"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.human.diplomat",
+     "set": {
+      "identityClass": "limited"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "discard-response"
+    }
+   ]
+  },
+  {
+   "name": "Immediate discard destinations / R1 triggered effects, R2 p19 p86 p102 > Civil Servants refuses ability-four",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:236"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.civil-servants"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.human.diplomat",
+     "merge": {
+      "printedAbilities": {
+       "intrigue": 4
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "discard-response"
+    }
+   ]
+  },
+  {
+   "name": "Immediate discard destinations / R1 triggered effects, R2 p19 p86 p102 > Civil Servants refuses wrong-race",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:236"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.civil-servants"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.human.diplomat",
+     "set": {
+      "printedRace": "Narn"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "discard-response"
+    }
+   ]
+  },
+  {
+   "name": "Immediate discard destinations / R1 triggered effects, R2 p19 p86 p102 > Salvage Yard compares printed seven despite current damage",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:1270"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1270\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "enhancement.salvage-yard"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1270\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.human.cruiser",
+     "set": {
+      "printedAbilities": {
+       "military": 7
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "discard-response"
+    }
+   ]
+  },
+  {
+   "name": "Immediate discard destinations / R1 triggered effects, R2 p19 p86 p102 > owner:236 source loss after the offer rejects without spending",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:236"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.civil-servants"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard-response"
+    },
+    {
+     "op": "bind",
+     "as": "resp",
+     "path": "state.pending.options[id~=${target}].id"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.zone",
+     "value": "removed"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${resp}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "as": "after",
+     "path": "state"
+    },
+    {
+     "op": "delete",
+     "path": "$before.receipts"
+    },
+    {
+     "op": "delete",
+     "path": "$after.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Immediate discard destinations / R1 triggered effects, R2 p19 p86 p102 > owner:1061 source loss after the offer rejects without spending",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:1061"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1061\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.pakmara-lurkers"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1061\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard-response"
+    },
+    {
+     "op": "bind",
+     "as": "resp",
+     "path": "state.pending.options[id~=${target}].id"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.zone",
+     "value": "removed"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${resp}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "as": "after",
+     "path": "state"
+    },
+    {
+     "op": "delete",
+     "path": "$before.receipts"
+    },
+    {
+     "op": "delete",
+     "path": "$after.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Immediate discard destinations / R1 triggered effects, R2 p19 p86 p102 > owner:1270 source loss after the offer rejects without spending",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:1270"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1270\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "enhancement.salvage-yard"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1270\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard-response"
+    },
+    {
+     "op": "bind",
+     "as": "resp",
+     "path": "state.pending.options[id~=${target}].id"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.zone",
+     "value": "removed"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${resp}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "as": "after",
+     "path": "state"
+    },
+    {
+     "op": "delete",
+     "path": "$before.receipts"
+    },
+    {
+     "op": "delete",
+     "path": "$after.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Immediate discard destinations / R1 triggered effects, R2 p19 p86 p102 > wrong actor, stale decision and changed target generation are rejected",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:236"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.civil-servants"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard-response"
+    },
+    {
+     "op": "bind",
+     "as": "resp",
+     "path": "state.pending.options[id~=${target}].id"
+    },
+    {
+     "op": "bind",
+     "as": "pDec",
+     "path": "state.pending.decisionId"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state"
+    },
+    {
+     "op": "command",
+     "actor": "seat-narn",
+     "kind": "submitChoice",
+     "args": {
+      "decisionId": "${pDec}",
+      "optionIds": [
+       "${resp}"
+      ]
+     },
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "submitChoice",
+     "args": {
+      "decisionId": "stale",
+      "optionIds": [
+       "${resp}"
+      ]
+     },
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "as": "after",
+     "path": "state"
+    },
+    {
+     "op": "delete",
+     "path": "$before.receipts"
+    },
+    {
+     "op": "delete",
+     "path": "$after.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${target}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${resp}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Immediate discard destinations / R1 triggered effects, R2 p19 p86 p102 > an originally enemy-owned loyal fleet returns to its original owner",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:1270"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1270\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "enhancement.salvage-yard"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1270\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.ownerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard-response"
+    },
+    {
+     "op": "bind",
+     "as": "resp",
+     "path": "state.pending.options[id~=${target}].id"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${resp}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.ownerSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.controllerSeat",
+     "equals": "seat-narn"
+    }
+   ]
+  },
+  {
+   "name": "Immediate discard destinations / R1 triggered effects, R2 p19 p86 p102 > In the Line of Duty removes the Limited supporting casualty and bans reentry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:685"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:685\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "aftermath.in-the-line-of-duty"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:685\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "bind",
+     "as": "tgen",
+     "path": "state.instances.${target}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "hgen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "entryGeneration": "${tgen}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "intrigue",
+         "asAbility": "military"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.attackHistory",
+     "value": [
+      {
+       "id": "line-attack",
+       "turn": "${turn}",
+       "sequence": 1,
+       "attackerId": "${host}",
+       "attackerGeneration": "${hgen}",
+       "attackerSeat": "seat-narn",
+       "targetId": "${target}",
+       "targetGeneration": "${tgen}",
+       "targetSeat": "seat-human",
+       "targetAmbassador": false,
+       "damage": 3,
+       "completed": true,
+       "neutralized": true,
+       "conflictId": "wave-conflict-${cs}"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "aftermath"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "wave-conflict-${cs}"
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "wave-conflict-${cs}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.aftermathMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "as": "hcur",
+     "path": "$order.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${hcur}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAftermath",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "as": "idKey",
+     "path": "catalog[\"fixture.human.diplomat\"].identityKey"
+    },
+    {
+     "op": "expect",
+     "path": "state.bannedIdentityKeys",
+     "contains": "${idKey}"
+    }
+   ]
+  },
+  {
+   "name": "Discard response boundary counterexamples > owner:236 does not trigger from a hand discard",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:236"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.civil-servants"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.faceDown",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "discard:${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "discard-response"
+    }
+   ]
+  },
+  {
+   "name": "Discard response boundary counterexamples > owner:1061 does not trigger from a hand discard",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:1061"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1061\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.pakmara-lurkers"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1061\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.faceDown",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "discard:${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "discard-response"
+    }
+   ]
+  },
+  {
+   "name": "Discard response boundary counterexamples > owner:1270 does not trigger from a hand discard",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:1270"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1270\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "enhancement.salvage-yard"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1270\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.faceDown",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "discard:${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "discard-response"
+    }
+   ]
+  },
+  {
+   "name": "Discard response boundary counterexamples > owner:1619 does not trigger from a hand discard",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:1619"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1619\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "character.venlesh"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1619\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.faceDown",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "discard:${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "discard-response"
+    }
+   ]
+  },
+  {
+   "name": "Discard response boundary counterexamples > owner:236 rejects a source that reentered or became face down",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:236"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.civil-servants"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard-response"
+    },
+    {
+     "op": "bind",
+     "as": "resp",
+     "path": "state.pending.options[id~=${target}].id"
+    },
+    {
+     "op": "bind",
+     "as": "sgen",
+     "path": "state.instances.${source}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.entryGeneration",
+     "value": {
+      "$add": [
+       "${sgen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${resp}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Discard response boundary counterexamples > owner:1061 rejects a source that reentered or became face down",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:1061"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1061\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.pakmara-lurkers"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1061\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard-response"
+    },
+    {
+     "op": "bind",
+     "as": "resp",
+     "path": "state.pending.options[id~=${target}].id"
+    },
+    {
+     "op": "bind",
+     "as": "sgen",
+     "path": "state.instances.${source}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.entryGeneration",
+     "value": {
+      "$add": [
+       "${sgen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${resp}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Discard response boundary counterexamples > owner:1270 rejects a source that reentered or became face down",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:1270"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1270\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "enhancement.salvage-yard"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1270\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard-response"
+    },
+    {
+     "op": "bind",
+     "as": "resp",
+     "path": "state.pending.options[id~=${target}].id"
+    },
+    {
+     "op": "bind",
+     "as": "sgen",
+     "path": "state.instances.${source}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.entryGeneration",
+     "value": {
+      "$add": [
+       "${sgen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${resp}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Discard response boundary counterexamples > Civil Servants retains last-known loyalty when loyalty changes on leaving play",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:236"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.civil-servants"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.human.diplomat",
+     "set": {
+      "printedRace": "Narn"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.loyaltyRace",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard-response"
+    },
+    {
+     "op": "bind",
+     "as": "resp",
+     "path": "state.pending.options[id~=${target}].id"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${resp}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.loyaltyRace",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Discard response boundary counterexamples > Lurkers cannot choose a discarded enhancement with a character printing",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:1061"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1061\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.pakmara-lurkers"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1061\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.convertedCardType",
+     "value": "enhancement"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "discard-response"
+    }
+   ]
+  },
+  {
+   "name": "Discard response boundary counterexamples > one Lurkers source chooses either simultaneous casualty, rather than choosing silently",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:1061"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1061\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.pakmara-lurkers"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1061\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "support",
+     "as": "second"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${second}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${second}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard-response"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": {
+       "$matches": ":${second}$"
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "as": "optS",
+     "path": "state.pending.options[id~=${second}].id"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${optS}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${second}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "discard-response"
+    }
+   ]
+  },
+  {
+   "name": "Discard response boundary counterexamples > Civil Servants may recover two ordered simultaneous casualties with separate payments",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:236"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.civil-servants"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "support",
+     "as": "second"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${second}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${second}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard-response"
+    },
+    {
+     "op": "bind",
+     "as": "resp",
+     "path": "state.pending.options[id~=${target}].id"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${resp}"
+    },
+    {
+     "op": "bind",
+     "as": "optS",
+     "path": "state.pending.options[id~=${second}].id"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${optS}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${second}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Discard response boundary counterexamples > a returned card appears in the restored Draw discard choices",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:236"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.civil-servants"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard-response"
+    },
+    {
+     "op": "bind",
+     "as": "resp",
+     "path": "state.pending.options[id~=${target}].id"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${resp}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "discard:${target}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Discard response boundary counterexamples > Venlesh skips a player who cannot pay five",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:1619"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1619\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "character.venlesh"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1619\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 4
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard-response"
+    },
+    {
+     "op": "bind",
+     "as": "resp",
+     "path": "state.pending.options[id~=${target}].id"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${resp}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "venlesh-prevention"
+    }
+   ]
+  },
+  {
+   "name": "Discard response boundary counterexamples > Salvage Yard cannot respond after its location left play",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:1270"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1270\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "enhancement.salvage-yard"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1270\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard-response"
+    },
+    {
+     "op": "bind",
+     "as": "resp",
+     "path": "state.pending.options[id~=${target}].id"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.zone",
+     "value": "removed"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${resp}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Discard response boundary counterexamples > Line of Duty rejects multiple",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:685"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:685\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "aftermath.in-the-line-of-duty"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:685\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "bind",
+     "as": "tgen",
+     "path": "state.instances.${target}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "hgen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "entryGeneration": "${tgen}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "intrigue",
+         "asAbility": "military"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.attackHistory",
+     "value": [
+      {
+       "id": "line-attack",
+       "turn": "${turn}",
+       "sequence": 1,
+       "attackerId": "${host}",
+       "attackerGeneration": "${hgen}",
+       "attackerSeat": "seat-narn",
+       "targetId": "${target}",
+       "targetGeneration": "${tgen}",
+       "targetSeat": "seat-human",
+       "targetAmbassador": false,
+       "damage": 3,
+       "completed": true,
+       "neutralized": true,
+       "conflictId": "wave-conflict-${cs}"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "aftermath"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "wave-conflict-${cs}"
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "wave-conflict-${cs}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.aftermathMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "as": "hcur",
+     "path": "$order.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${hcur}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAftermath",
+     "args": []
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.human.diplomat",
+     "set": {
+      "identityClass": "multiple"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${source}"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Discard response boundary counterexamples > Line of Duty rejects inner-circle",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:685"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:685\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "aftermath.in-the-line-of-duty"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:685\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "bind",
+     "as": "tgen",
+     "path": "state.instances.${target}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "hgen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "entryGeneration": "${tgen}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "intrigue",
+         "asAbility": "military"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.attackHistory",
+     "value": [
+      {
+       "id": "line-attack",
+       "turn": "${turn}",
+       "sequence": 1,
+       "attackerId": "${host}",
+       "attackerGeneration": "${hgen}",
+       "attackerSeat": "seat-narn",
+       "targetId": "${target}",
+       "targetGeneration": "${tgen}",
+       "targetSeat": "seat-human",
+       "targetAmbassador": false,
+       "damage": 3,
+       "completed": true,
+       "neutralized": true,
+       "conflictId": "wave-conflict-${cs}"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "aftermath"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "wave-conflict-${cs}"
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "wave-conflict-${cs}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.aftermathMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "as": "hcur",
+     "path": "$order.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${hcur}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAftermath",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${source}"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Discard response boundary counterexamples > Line of Duty rejects other-conflict",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:685"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:685\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "aftermath.in-the-line-of-duty"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:685\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "bind",
+     "as": "tgen",
+     "path": "state.instances.${target}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "hgen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "entryGeneration": "${tgen}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "intrigue",
+         "asAbility": "military"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.attackHistory",
+     "value": [
+      {
+       "id": "line-attack",
+       "turn": "${turn}",
+       "sequence": 1,
+       "attackerId": "${host}",
+       "attackerGeneration": "${hgen}",
+       "attackerSeat": "seat-narn",
+       "targetId": "${target}",
+       "targetGeneration": "${tgen}",
+       "targetSeat": "seat-human",
+       "targetAmbassador": false,
+       "damage": 3,
+       "completed": true,
+       "neutralized": true,
+       "conflictId": "wave-conflict-${cs}"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "aftermath"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "wave-conflict-${cs}"
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "wave-conflict-${cs}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.aftermathMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "as": "hcur",
+     "path": "$order.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${hcur}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAftermath",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.attackHistory[0].conflictId",
+     "value": "other"
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${source}"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Discard response boundary counterexamples > Line of Duty rejects old-turn",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:685"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:685\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "aftermath.in-the-line-of-duty"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:685\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "bind",
+     "as": "tgen",
+     "path": "state.instances.${target}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "hgen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "entryGeneration": "${tgen}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "intrigue",
+         "asAbility": "military"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.attackHistory",
+     "value": [
+      {
+       "id": "line-attack",
+       "turn": "${turn}",
+       "sequence": 1,
+       "attackerId": "${host}",
+       "attackerGeneration": "${hgen}",
+       "attackerSeat": "seat-narn",
+       "targetId": "${target}",
+       "targetGeneration": "${tgen}",
+       "targetSeat": "seat-human",
+       "targetAmbassador": false,
+       "damage": 3,
+       "completed": true,
+       "neutralized": true,
+       "conflictId": "wave-conflict-${cs}"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "aftermath"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "wave-conflict-${cs}"
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "wave-conflict-${cs}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.aftermathMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "as": "hcur",
+     "path": "$order.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${hcur}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAftermath",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.attackHistory[0].turn",
+     "value": {
+      "$add": [
+       "${turn}",
+       -1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${source}"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Discard response boundary counterexamples > Line of Duty rejects not-neutralized",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:685"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:685\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "aftermath.in-the-line-of-duty"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:685\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "bind",
+     "as": "tgen",
+     "path": "state.instances.${target}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "hgen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "entryGeneration": "${tgen}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "intrigue",
+         "asAbility": "military"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.attackHistory",
+     "value": [
+      {
+       "id": "line-attack",
+       "turn": "${turn}",
+       "sequence": 1,
+       "attackerId": "${host}",
+       "attackerGeneration": "${hgen}",
+       "attackerSeat": "seat-narn",
+       "targetId": "${target}",
+       "targetGeneration": "${tgen}",
+       "targetSeat": "seat-human",
+       "targetAmbassador": false,
+       "damage": 3,
+       "completed": true,
+       "neutralized": true,
+       "conflictId": "wave-conflict-${cs}"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "aftermath"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "wave-conflict-${cs}"
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "wave-conflict-${cs}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.aftermathMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "as": "hcur",
+     "path": "$order.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${hcur}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAftermath",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.attackHistory[0].neutralized",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${source}"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Discard response boundary counterexamples > Line of Duty rejects nonparticipant",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:685"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:685\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "aftermath.in-the-line-of-duty"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:685\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "bind",
+     "as": "tgen",
+     "path": "state.instances.${target}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "hgen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "entryGeneration": "${tgen}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "intrigue",
+         "asAbility": "military"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.attackHistory",
+     "value": [
+      {
+       "id": "line-attack",
+       "turn": "${turn}",
+       "sequence": 1,
+       "attackerId": "${host}",
+       "attackerGeneration": "${hgen}",
+       "attackerSeat": "seat-narn",
+       "targetId": "${target}",
+       "targetGeneration": "${tgen}",
+       "targetSeat": "seat-human",
+       "targetAmbassador": false,
+       "damage": 3,
+       "completed": true,
+       "neutralized": true,
+       "conflictId": "wave-conflict-${cs}"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "aftermath"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "wave-conflict-${cs}"
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "wave-conflict-${cs}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.aftermathMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "as": "hcur",
+     "path": "$order.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${hcur}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAftermath",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].commitments",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${source}"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Discard response boundary counterexamples > Line of Duty rejects reentered",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:685"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:685\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "aftermath.in-the-line-of-duty"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:685\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "bind",
+     "as": "tgen",
+     "path": "state.instances.${target}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "hgen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "entryGeneration": "${tgen}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "intrigue",
+         "asAbility": "military"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.attackHistory",
+     "value": [
+      {
+       "id": "line-attack",
+       "turn": "${turn}",
+       "sequence": 1,
+       "attackerId": "${host}",
+       "attackerGeneration": "${hgen}",
+       "attackerSeat": "seat-narn",
+       "targetId": "${target}",
+       "targetGeneration": "${tgen}",
+       "targetSeat": "seat-human",
+       "targetAmbassador": false,
+       "damage": 3,
+       "completed": true,
+       "neutralized": true,
+       "conflictId": "wave-conflict-${cs}"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "aftermath"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "wave-conflict-${cs}"
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "wave-conflict-${cs}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.aftermathMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "as": "hcur",
+     "path": "$order.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${hcur}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAftermath",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.entryGeneration",
+     "value": {
+      "$add": [
+       "${tgen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${source}"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Discard response boundary counterexamples > Line of Duty includes Unique and remains eligible after healing the attack casualty",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:685"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:685\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "aftermath.in-the-line-of-duty"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:685\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.human.diplomat",
+     "set": {
+      "identityClass": "unique"
+     }
+    },
+    {
+     "op": "bind",
+     "as": "tgen",
+     "path": "state.instances.${target}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "hgen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "entryGeneration": "${tgen}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "intrigue",
+         "asAbility": "military"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.attackHistory",
+     "value": [
+      {
+       "id": "line-attack",
+       "turn": "${turn}",
+       "sequence": 1,
+       "attackerId": "${host}",
+       "attackerGeneration": "${hgen}",
+       "attackerSeat": "seat-narn",
+       "targetId": "${target}",
+       "targetGeneration": "${tgen}",
+       "targetSeat": "seat-human",
+       "targetAmbassador": false,
+       "damage": 3,
+       "completed": true,
+       "neutralized": true,
+       "conflictId": "wave-conflict-${cs}"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "aftermath"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "wave-conflict-${cs}"
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "wave-conflict-${cs}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.aftermathMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "as": "hcur",
+     "path": "$order.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${hcur}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAftermath",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": false
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "removed"
+    }
+   ]
+  },
+  {
+   "name": "Discard response boundary counterexamples > Line of Duty rejection rechecks source and target generations at the final choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:685"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:685\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "aftermath.in-the-line-of-duty"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:685\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "bind",
+     "as": "tgen",
+     "path": "state.instances.${target}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "hgen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "entryGeneration": "${tgen}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "intrigue",
+         "asAbility": "military"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.attackHistory",
+     "value": [
+      {
+       "id": "line-attack",
+       "turn": "${turn}",
+       "sequence": 1,
+       "attackerId": "${host}",
+       "attackerGeneration": "${hgen}",
+       "attackerSeat": "seat-narn",
+       "targetId": "${target}",
+       "targetGeneration": "${tgen}",
+       "targetSeat": "seat-human",
+       "targetAmbassador": false,
+       "damage": 3,
+       "completed": true,
+       "neutralized": true,
+       "conflictId": "wave-conflict-${cs}"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "aftermath"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "wave-conflict-${cs}"
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "wave-conflict-${cs}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.aftermathMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "as": "hcur",
+     "path": "$order.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${hcur}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAftermath",
+     "args": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "support",
+     "as": "second"
+    },
+    {
+     "op": "bind",
+     "as": "sgen2",
+     "path": "state.instances.${second}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.attackHistory[0].neutralizedTargets",
+     "value": [
+      {
+       "id": "${target}",
+       "generation": "${tgen}",
+       "seatId": "seat-human",
+       "type": "character"
+      },
+      {
+       "id": "${second}",
+       "generation": "${sgen2}",
+       "seatId": "seat-human",
+       "type": "character"
+      }
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${source}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.entryGeneration",
+     "value": {
+      "$add": [
+       "${tgen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Discard response boundary counterexamples > Line of Duty restart before the target gives identical removal and ban",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:685"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:685\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "aftermath.in-the-line-of-duty"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:685\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "bind",
+     "as": "tgen",
+     "path": "state.instances.${target}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "hgen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "entryGeneration": "${tgen}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "intrigue",
+         "asAbility": "military"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.attackHistory",
+     "value": [
+      {
+       "id": "line-attack",
+       "turn": "${turn}",
+       "sequence": 1,
+       "attackerId": "${host}",
+       "attackerGeneration": "${hgen}",
+       "attackerSeat": "seat-narn",
+       "targetId": "${target}",
+       "targetGeneration": "${tgen}",
+       "targetSeat": "seat-human",
+       "targetAmbassador": false,
+       "damage": 3,
+       "completed": true,
+       "neutralized": true,
+       "conflictId": "wave-conflict-${cs}"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "aftermath"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "wave-conflict-${cs}"
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "wave-conflict-${cs}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.aftermathMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "as": "hcur",
+     "path": "$order.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${hcur}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAftermath",
+     "args": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "support",
+     "as": "second"
+    },
+    {
+     "op": "bind",
+     "as": "sgen2",
+     "path": "state.instances.${second}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.attackHistory[0].neutralizedTargets",
+     "value": [
+      {
+       "id": "${target}",
+       "generation": "${tgen}",
+       "seatId": "seat-human",
+       "type": "character"
+      },
+      {
+       "id": "${second}",
+       "generation": "${sgen2}",
+       "seatId": "seat-human",
+       "type": "character"
+      }
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${source}"
+    },
+    {
+     "op": "restart",
+     "as": "clone"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}",
+     "commandId": "line-restart"
+    },
+    {
+     "op": "bind",
+     "as": "mainState",
+     "path": "state"
+    },
+    {
+     "op": "use",
+     "engine": "clone"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}",
+     "commandId": "line-restart"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${mainState}"
+    }
+   ]
+  },
+  {
+   "name": "Discard triggers during another player's action > owner:236 interrupts an opponent's real discard event without spending an ordinary action",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:236"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.civil-servants"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1208",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks.doom",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "as": "ncur",
+     "path": "$order.$indexOf:seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${ncur}"
+    },
+    {
+     "op": "bind",
+     "as": "turn0",
+     "path": "state.turn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${event}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard-response"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.chooserSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard-response"
+    },
+    {
+     "op": "bind",
+     "as": "resp",
+     "path": "state.pending.options[id~=${target}].id"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${resp}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${event}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.turn",
+     "equals": "${turn0}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.chooserSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "sponsor:${target}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Discard triggers during another player's action > owner:1061 interrupts an opponent's real discard event without spending an ordinary action",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:1061"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1061\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.pakmara-lurkers"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1061\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1208",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks.doom",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "as": "ncur",
+     "path": "$order.$indexOf:seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${ncur}"
+    },
+    {
+     "op": "bind",
+     "as": "turn0",
+     "path": "state.turn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${event}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard-response"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.chooserSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard-response"
+    },
+    {
+     "op": "bind",
+     "as": "resp",
+     "path": "state.pending.options[id~=${target}].id"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${resp}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${event}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.turn",
+     "equals": "${turn0}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.chooserSeat",
+     "equals": "seat-human"
+    }
+   ]
+  },
+  {
+   "name": "Discard triggers during another player's action > owner:1619 interrupts an opponent's real discard event without spending an ordinary action",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:1619"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1619\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "character.venlesh"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1619\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1208",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks.doom",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "as": "ncur",
+     "path": "$order.$indexOf:seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${ncur}"
+    },
+    {
+     "op": "bind",
+     "as": "turn0",
+     "path": "state.turn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${event}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard-response"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.chooserSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard-response"
+    },
+    {
+     "op": "bind",
+     "as": "resp",
+     "path": "state.pending.options[id~=${target}].id"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${resp}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${event}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.turn",
+     "equals": "${turn0}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.chooserSeat",
+     "equals": "seat-human"
+    }
+   ]
+  },
+  {
+   "name": "Discard triggers during another player's action > owner:236 inactive text has no discard response",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:236"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.civil-servants"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "discard-response"
+    }
+   ]
+  },
+  {
+   "name": "Discard triggers during another player's action > owner:1061 inactive text has no discard response",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:1061"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1061\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.pakmara-lurkers"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1061\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "discard-response"
+    }
+   ]
+  },
+  {
+   "name": "Discard triggers during another player's action > owner:1270 inactive text has no discard response",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:1270"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1270\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "enhancement.salvage-yard"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1270\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "discard-response"
+    }
+   ]
+  },
+  {
+   "name": "Discard triggers during another player's action > a neutralized Civil Servants still has its triggered text until it leaves play",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:236"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.civil-servants"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1208",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks.doom",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${event}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard-response"
+    },
+    {
+     "op": "bind",
+     "as": "resp",
+     "path": "state.pending.options[id~=${target}].id"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${resp}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Discard triggers during another player's action > Lurkers removal prevents a competing Venlesh return without charging Venlesh",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:1619"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1619\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "character.venlesh"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1619\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1061",
+     "zone": "support",
+     "as": "lurkers"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "bind",
+     "as": "optL",
+     "path": "state.pending.options[id~=lurkers:${lurkers}:].id"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${optL}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "venlesh-prevention"
+    }
+   ]
+  },
+  {
+   "name": "Discard triggers during another player's action > Line of Duty enforces the same permanent ban on put-into-play and sponsor admission",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:685"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:685\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "aftermath.in-the-line-of-duty"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:685\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "bind",
+     "as": "tgen",
+     "path": "state.instances.${target}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "hgen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "entryGeneration": "${tgen}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "intrigue",
+         "asAbility": "military"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.attackHistory",
+     "value": [
+      {
+       "id": "line-attack",
+       "turn": "${turn}",
+       "sequence": 1,
+       "attackerId": "${host}",
+       "attackerGeneration": "${hgen}",
+       "attackerSeat": "seat-narn",
+       "targetId": "${target}",
+       "targetGeneration": "${tgen}",
+       "targetSeat": "seat-human",
+       "targetAmbassador": false,
+       "damage": 3,
+       "completed": true,
+       "neutralized": true,
+       "conflictId": "wave-conflict-${cs}"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "aftermath"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "wave-conflict-${cs}"
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "wave-conflict-${cs}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.aftermathMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "as": "hcur",
+     "path": "$order.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${hcur}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAftermath",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${source}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "hand",
+     "as": "copy"
+    },
+    {
+     "op": "invoke",
+     "method": "identityAllows",
+     "args": [
+      {
+       "$card": "fixture.human.diplomat"
+      }
+     ],
+     "as": "allowed"
+    },
+    {
+     "op": "expect",
+     "path": "$allowed",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${copy}"
+      },
+      "support",
+      "seat-human",
+      "putIntoPlay"
+     ],
+     "throws": "cannot reenter"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${copy}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Native attack and sponsorship integration > Line of Duty uses actual completed attack history rather than damage alone",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:685"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:685\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "aftermath.in-the-line-of-duty"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:685\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "bind",
+     "as": "tgen",
+     "path": "state.instances.${target}.entryGeneration"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "support",
+     "as": "attacker"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.narn.diplomat",
+     "set": {
+      "printedAbilities": {
+       "intrigue": 5,
+       "diplomacy": 10
+      }
+     }
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "entryGeneration": "${tgen}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "as": "ncur",
+     "path": "$order.$indexOf:seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${ncur}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${attacker}:${target}:wave-conflict-${cs}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory",
+     "some": {
+      "completed": true,
+      "targetId": "${target}",
+      "conflictId": "wave-conflict-${cs}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].status",
+     "value": "resolved"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].won",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "aftermath"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "wave-conflict-${cs}"
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "wave-conflict-${cs}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.aftermathMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "as": "hcur",
+     "path": "$order.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${hcur}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAftermath",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "removed"
+    }
+   ]
+  },
+  {
+   "name": "Native attack and sponsorship integration > Salvage Yard sponsors for ten onto an own location",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:1270"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1270\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "enhancement.salvage-yard"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1270\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.attachedTo",
+     "value": null
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 10
+    }
+   ]
+  },
+  {
+   "name": "REV01 scoped reversal after an indirect recovery > reversing State Visit cannot undo the later Civil Servants return or its payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:236"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.civil-servants"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1394",
+     "zone": "hand",
+     "as": "boost"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${boost}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "diplomacy"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.continuous.length",
+     "greaterThan": 0
+    },
+    {
+     "op": "bind",
+     "as": "rec",
+     "path": "state.eventPlays[sourceInstanceId=${boost}].id"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${boost}].operationIds.length",
+     "greaterThan": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1208",
+     "zone": "hand",
+     "as": "doom"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks.doom",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${doom}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard-response"
+    },
+    {
+     "op": "bind",
+     "as": "resp",
+     "path": "state.pending.options[id~=${target}].id"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${resp}"
+    },
+    {
+     "op": "bind",
+     "as": "thirdF",
+     "path": "state.factions[1]"
+    },
+    {
+     "op": "set",
+     "path": "$thirdF.seatId",
+     "value": "seat-third"
+    },
+    {
+     "op": "set",
+     "path": "$thirdF.factionId",
+     "value": "third"
+    },
+    {
+     "op": "set",
+     "path": "$thirdF.ambassadorInstanceId",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "$thirdF.lastSubstantiveSequence",
+     "value": 0
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${thirdF}"
+    },
+    {
+     "op": "push",
+     "path": "state.initiative",
+     "value": "seat-third"
+    },
+    {
+     "op": "bind",
+     "as": "prefN",
+     "path": "state.preferences.seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.seat-third",
+     "value": "${prefN}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-third",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "counter"
+    },
+    {
+     "op": "action",
+     "actor": "seat-third",
+     "option": "play:${counter}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-third",
+     "option": "${rec}"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[id=${rec}].reversed",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.continuous",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Limited personality removal across versions > owner:685 bars a differently printed version even from a free-entry path",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:685"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:685\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "aftermath.in-the-line-of-duty"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:685\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.alternate-removed-personality",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "alternate-removed-personality",
+      "name": "Another version"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.alternate-removed-personality",
+     "zone": "hand",
+     "as": "copy"
+    },
+    {
+     "op": "bind",
+     "as": "tgen",
+     "path": "state.instances.${target}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "hgen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "entryGeneration": "${tgen}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "intrigue",
+         "asAbility": "military"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.attackHistory",
+     "value": [
+      {
+       "id": "line-attack",
+       "turn": "${turn}",
+       "sequence": 1,
+       "attackerId": "${host}",
+       "attackerGeneration": "${hgen}",
+       "attackerSeat": "seat-narn",
+       "targetId": "${target}",
+       "targetGeneration": "${tgen}",
+       "targetSeat": "seat-human",
+       "targetAmbassador": false,
+       "damage": 3,
+       "completed": true,
+       "neutralized": true,
+       "conflictId": "wave-conflict-${cs}"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "aftermath"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "wave-conflict-${cs}"
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "wave-conflict-${cs}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.aftermathMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "as": "hcur",
+     "path": "$order.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${hcur}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAftermath",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${source}"
+    },
+    {
+     "op": "invoke",
+     "method": "identityAllows",
+     "args": [
+      {
+       "$card": "fixture.alternate-removed-personality"
+      }
+     ],
+     "as": "allowed"
+    },
+    {
+     "op": "expect",
+     "path": "$allowed",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${copy}"
+      },
+      "support",
+      "seat-human",
+      "putIntoPlay"
+     ],
+     "throws": "cannot reenter"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${copy}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Limited personality removal across versions > owner:1061 bars a differently printed version even from a free-entry path",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:1061"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1061\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.pakmara-lurkers"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1061\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.alternate-removed-personality",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "alternate-removed-personality",
+      "name": "Another version"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.alternate-removed-personality",
+     "zone": "hand",
+     "as": "copy"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard-response"
+    },
+    {
+     "op": "bind",
+     "as": "resp",
+     "path": "state.pending.options[id~=${target}].id"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${resp}"
+    },
+    {
+     "op": "invoke",
+     "method": "identityAllows",
+     "args": [
+      {
+       "$card": "fixture.alternate-removed-personality"
+      }
+     ],
+     "as": "allowed"
+    },
+    {
+     "op": "expect",
+     "path": "$allowed",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${copy}"
+      },
+      "support",
+      "seat-human",
+      "putIntoPlay"
+     ],
+     "throws": "cannot reenter"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${copy}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Resolution discard and post-action affordability > Civil Servants offers after They're Just Mundanes completes its direct influence gain",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:236"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.civil-servants"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1522",
+     "zone": "hand",
+     "as": "aftermath"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].psiCorps",
+     "value": true
+    },
+    {
+     "op": "push",
+     "path": "state.factions[seatId=seat-human].designations",
+     "value": "psi-corps"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 2
+    },
+    {
+     "op": "bind",
+     "as": "tgen",
+     "path": "state.instances.${target}.entryGeneration"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "entryGeneration": "${tgen}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].status",
+     "value": "resolved"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].won",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "aftermath"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "wave-conflict-${cs}"
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "wave-conflict-${cs}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.aftermathMarks",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "promptAftermath",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${aftermath}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard-response"
+    },
+    {
+     "op": "bind",
+     "as": "resp",
+     "path": "state.pending.options[id~=${target}].id"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${resp}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${aftermath}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "New stratified counterparts: sourced regression fixes > Lyta combines three Vorlon marks with ready Underground Railroad's printed two discount",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:236"
+     ],
+     "as": "setup"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.civil-servants"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:236\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "base",
+     "base": "action/human-narn",
+     "as": "round"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:846",
+     "zone": "hand",
+     "as": "subject"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.inst-1.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1583",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.marks.vorlon",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.inst-1.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "New stratified counterparts: sourced regression fixes > half-Psi as Intrigue survives Prey on the Weak's subsequent supported-side choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+     "args": [
+      "owner:1131"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1585",
+     "zone": "support",
+     "as": "card"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "as": "cur",
+     "path": "$order.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cur}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "state.conflicts[cardInstanceId=${subject}].id"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].initiatedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${card}:${cid}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].commitments[instanceId=${card}]",
+     "partial": {
+      "sourceAbility": "psi",
+      "asAbility": "intrigue",
+      "halfContribution": true,
+      "sideSeat": "seat-narn"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$path": "state.conflicts[id=${cid}].commitments[instanceId=${card}]"
+      },
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ],
+     "as": "ctr"
+    },
+    {
+     "op": "expect",
+     "path": "$ctr",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "New stratified counterparts: sourced regression fixes > the same saved half-Psi permission still rejects a source reduced to zero before choosing its side",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+     "args": [
+      "owner:1131"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1585",
+     "zone": "support",
+     "as": "card"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "as": "cur",
+     "path": "$order.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cur}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "state.conflicts[cardInstanceId=${subject}].id"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].initiatedTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${card}:${cid}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "participation-side"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${card}.printedDelta.psi",
+     "value": -6
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].commitments",
+     "none": {
+      "instanceId": "${card}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "R2:p128:e5 Ulkesh discard scope > neutralized Ulkesh survives ordinary supporting cleanup",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:1061"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1061\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.pakmara-lurkers"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1061\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.definitionId",
+     "value": "owner:1573"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "discard-response"
+    }
+   ]
+  },
+  {
+   "name": "R2:p128:e5 Ulkesh discard scope > neutralized Ulkesh obeys explicit timed discard and permits Lurkers",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-destinations-five-fixtures#destinationSetup",
+     "args": [
+      "owner:1061"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1061\"].behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.pakmara-lurkers"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1061\"].coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.definitionId",
+     "value": "owner:1573"
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.discardOnDrawTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard-response"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard-response"
+    },
+    {
+     "op": "bind",
+     "as": "resp",
+     "path": "state.pending.options[id~=${target}].id"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${resp}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 3
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

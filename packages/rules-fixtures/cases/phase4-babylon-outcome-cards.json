@@ -1,0 +1,3876 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-babylon-outcome-cards.test.ts",
+  "tests": [
+    {
+      "name": "Babylon conflict-outcome full owner printings > Against the First Ones adds three only to outgoing fleet attacks on elder fleets",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ],
+          "as": "race-Shadow"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:42",
+          "zone": "agenda",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks",
+          "value": {}
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "attacker"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.attack-target-Shadow",
+          "from": "fixture.narn.cruiser",
+          "set": {
+            "printedRace": "Shadow",
+            "printedAbilities": {
+              "military": 20
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.attack-target-Shadow",
+          "zone": "support",
+          "as": "attackTarget"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attackTarget}.marks",
+          "value": {}
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${attackTarget}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${attacker}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${attackTarget}:${conflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attackTarget}.normalDamage",
+          "equals": {
+            "$add": [
+              "${before}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ],
+          "as": "race-Vorlon"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:42",
+          "zone": "agenda",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks",
+          "value": {}
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "attacker"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.attack-target-Vorlon",
+          "from": "fixture.narn.cruiser",
+          "set": {
+            "printedRace": "Vorlon",
+            "printedAbilities": {
+              "military": 20
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.attack-target-Vorlon",
+          "zone": "support",
+          "as": "attackTarget"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attackTarget}.marks",
+          "value": {}
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${attackTarget}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${attacker}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${attackTarget}:${conflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attackTarget}.normalDamage",
+          "equals": {
+            "$add": [
+              "${before}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ],
+          "as": "race-Human"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:42",
+          "zone": "agenda",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks",
+          "value": {}
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "attacker"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.attack-target-Human",
+          "from": "fixture.narn.cruiser",
+          "set": {
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 20
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.attack-target-Human",
+          "zone": "support",
+          "as": "attackTarget"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attackTarget}.marks",
+          "value": {}
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${attackTarget}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${attacker}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${attackTarget}:${conflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attackTarget}.normalDamage",
+          "equals": {
+            "$add": [
+              "${before}",
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Babylon conflict-outcome full owner printings > the declared First One reward survives source departure and snapshot reload",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:42",
+          "zone": "agenda",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.shadowWarHasBegun",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "entryGen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare-first-one:${subject}:${entryGen}:vorlon"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[elderTarget=vorlon].id"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].strengthAdjustments",
+          "value": [
+            {
+              "id": "win",
+              "sourceInstanceId": "${host}",
+              "amount": 1,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Babylon conflict-outcome full owner printings > a real member-target Military declaration pays the Superfleet cost before the next action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:62",
+          "zone": "support",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks",
+          "value": {}
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.military",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${card}].isaOverridePayment.amount",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Babylon conflict-outcome full owner printings > Rangers bypasses Superfleet's three-other-fleet sponsorship requirement",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:62",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks",
+          "value": {}
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "can"
+        },
+        {
+          "op": "expect",
+          "path": "$can",
+          "equals": false
+        },
+        {
+          "op": "find",
+          "definition": "owner:1505",
+          "as": "ranger"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${ranger}"
+            },
+            "support",
+            "seat-human",
+            "sponsor"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 12
+        }
+      ]
+    },
+    {
+      "name": "Babylon conflict-outcome full owner printings > a Superfleet can pay its last legal override and then discard without undoing the declaration",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:62",
+          "zone": "support",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks",
+          "value": {}
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.military",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 6
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${card}].isaOverridePayment.amount",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Babylon conflict-outcome full owner printings > owner:16 full command path and saved projection",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:16",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks",
+          "value": {}
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "agenda"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].behaviorId",
+          "value": "conflict.affirmation-of-power"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].support",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "length": 0
+        },
+        {
+          "op": "bind",
+          "as": "viewBefore",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${viewBefore}"
+        }
+      ]
+    },
+    {
+      "name": "Babylon conflict-outcome full owner printings > owner:42 full command path and saved projection",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:42",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks",
+          "value": {}
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "agenda"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.shadowWarHasBegun",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 8
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "entryGen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare-first-one:${subject}:${entryGen}:shadow"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[elderTarget=shadow].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].strengthAdjustments",
+          "value": [
+            {
+              "id": "firstone-win",
+              "sourceInstanceId": "${host}",
+              "amount": 1,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 51
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].cardInstanceId",
+          "equals": null
+        },
+        {
+          "op": "bind",
+          "as": "viewBefore",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${viewBefore}"
+        }
+      ]
+    },
+    {
+      "name": "Babylon conflict-outcome full owner printings > owner:62 full command path and saved projection",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:62",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks",
+          "value": {}
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.other-babylon-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "subtypes": [
+              "Babylon 5"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.other-babylon-fleet",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.other-babylon-fleet",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.other-babylon-fleet",
+          "zone": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 12
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:62"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "abil"
+        },
+        {
+          "op": "expect",
+          "path": "$abil",
+          "equals": 13
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].targetFactionSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.babylon5Influence"
+        },
+        {
+          "op": "invoke",
+          "method": "finalizeIsaDeclaration",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": {
+            "$add": [
+              "${before}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "finalizeIsaDeclaration",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": {
+            "$add": [
+              "${before}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "viewBefore",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${viewBefore}"
+        }
+      ]
+    },
+    {
+      "name": "Babylon conflict-outcome full owner printings > owner:63 full command path and saved projection",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:63",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks",
+          "value": {}
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "agenda"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.babylon5Influence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "babylon-transfer:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 49
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "viewBefore",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${viewBefore}"
+        }
+      ]
+    },
+    {
+      "name": "Babylon conflict-outcome full owner printings > owner:114 full command path and saved projection",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:114",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks",
+          "value": {}
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 6
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].behaviorId",
+          "value": "conflict.strange-bedfellows"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "tension-support:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].support",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.controllerSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "viewBefore",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${viewBefore}"
+        }
+      ]
+    },
+    {
+      "name": "Babylon conflict-outcome full owner printings > Against the First Ones chooses shadow and rewards only a successful generated conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:42",
+          "zone": "agenda",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.shadowWarHasBegun",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 6
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "entryGen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare-first-one:${subject}:${entryGen}:shadow"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[elderTarget=shadow].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].elderTarget",
+          "equals": "shadow"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].cardInstanceId",
+          "equals": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].strengthAdjustments",
+          "value": [
+            {
+              "id": "win",
+              "sourceInstanceId": "${host}",
+              "amount": 2,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 51
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 6
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 51
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[*conflictId=${conflict}&kind=shadowInfluence]",
+          "partial": [
+            {
+              "amount": -1,
+              "reversed": false
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[conflictId=${conflict}&kind=shadowInfluence]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Babylon conflict-outcome full owner printings > Against the First Ones chooses vorlon and rewards only a successful generated conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:42",
+          "zone": "agenda",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.shadowWarHasBegun",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 6
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "entryGen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare-first-one:${subject}:${entryGen}:vorlon"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[elderTarget=vorlon].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].elderTarget",
+          "equals": "vorlon"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].cardInstanceId",
+          "equals": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].strengthAdjustments",
+          "value": [
+            {
+              "id": "win",
+              "sourceInstanceId": "${host}",
+              "amount": 2,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 51
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 5
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 51
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[*conflictId=${conflict}&kind=vorlonInfluence]",
+          "partial": [
+            {
+              "amount": -1,
+              "reversed": false
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[conflictId=${conflict}&kind=vorlonInfluence]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 6
+        }
+      ]
+    },
+    {
+      "name": "Babylon conflict-outcome full owner printings > First One declaration requires historical war and zero faction elder marks, but no current war",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:42",
+          "zone": "agenda",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks",
+          "value": {}
+        },
+        {
+          "op": "invoke",
+          "method": "canDeclareAgainstFirstOnes",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "d1"
+        },
+        {
+          "op": "expect",
+          "path": "$d1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.shadowWarHasBegun",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "canDeclareAgainstFirstOnes",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "d2"
+        },
+        {
+          "op": "expect",
+          "path": "$d2",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "canDeclareAgainstFirstOnes",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "d3"
+        },
+        {
+          "op": "expect",
+          "path": "$d3",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "canDeclareAgainstFirstOnes",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "d4"
+        },
+        {
+          "op": "expect",
+          "path": "$d4",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Babylon conflict-outcome full owner printings > a failed First One conflict gives neither influence change and preserves the agenda",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:42",
+          "zone": "agenda",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.shadowWarHasBegun",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "entryGen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare-first-one:${subject}:${entryGen}:shadow"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[elderTarget=shadow].id"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].won",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 50
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "agenda"
+        }
+      ]
+    },
+    {
+      "name": "Babylon conflict-outcome full owner printings > Superfleet needs three other Babylon fleets while Rangers bypasses only admission",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:62",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks",
+          "value": {}
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.other-babylon-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "subtypes": [
+              "Babylon 5"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.other-babylon-fleet",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.other-babylon-fleet",
+          "zone": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.other-babylon-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "subtypes": [
+              "Babylon 5"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.other-babylon-fleet",
+          "zone": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Babylon conflict-outcome full owner printings > Superfleet's member-scaled Military follows live membership",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:62",
+          "zone": "support",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks",
+          "value": {}
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:62"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "abil1"
+        },
+        {
+          "op": "expect",
+          "path": "$abil1",
+          "equals": 13
+        },
+        {
+          "op": "set",
+          "path": "state.isa.members",
+          "value": [
+            "seat-human"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:62"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "abil2"
+        },
+        {
+          "op": "expect",
+          "path": "$abil2",
+          "equals": 10
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:62"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "abil3"
+        },
+        {
+          "op": "expect",
+          "path": "$abil3",
+          "equals": 7
+        }
+      ]
+    },
+    {
+      "name": "Babylon conflict-outcome full owner printings > Superfleet discards rather than transferring on member failure",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:62",
+          "zone": "support",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.isa.members",
+          "value": [
+            "seat-narn"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.ownerSeat",
+          "equals": "seat-human"
+        }
+      ]
+    },
+    {
+      "name": "Babylon conflict-outcome full owner printings > Superfleet discards rather than transferring on babylon failure",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:62",
+          "zone": "support",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 5
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.ownerSeat",
+          "equals": "seat-human"
+        }
+      ]
+    },
+    {
+      "name": "Babylon conflict-outcome full owner printings > does not charge for an ordinary legal Military declaration or override non-aggression",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:62",
+          "zone": "support",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks",
+          "value": {}
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.isa.members",
+          "value": [
+            "seat-human"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].targetFactionSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.babylon5Influence"
+        },
+        {
+          "op": "invoke",
+          "method": "finalizeIsaDeclaration",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].isaOverridePayment",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Babylon conflict-outcome full owner printings > rejects a prohibited Military declaration without a live permission source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:62",
+          "zone": "support",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks",
+          "value": {}
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].targetFactionSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "finalizeIsaDeclaration",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ],
+          "throws": "ISA"
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 8
+        }
+      ]
+    },
+    {
+      "name": "Babylon conflict-outcome full owner printings > pays exactly once across a saved declaration and never charges a second Superfleet",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:62",
+          "zone": "support",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks",
+          "value": {}
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:62",
+          "zone": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].targetFactionSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "finalizeIsaDeclaration",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ]
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "invoke",
+          "method": "finalizeIsaDeclaration",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].isaOverridePayment.amount",
+          "equals": 1
+        }
+      ]
+    }
+  ]
+}

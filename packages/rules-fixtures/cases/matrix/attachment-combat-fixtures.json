@@ -1,0 +1,1919 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/attachment-combat-fixtures.ts",
+  "templates": [
+    {
+      "id": "2a834e4bba312c43",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "attachment-combat-fixtures#attachmentSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "sara"
+        },
+        {
+          "op": "inject",
+          "definition": "owner:1276",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "saraTeep",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "saraTurn"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${saraTeep}.entryGeneration",
+          "as": "saraGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${saraTeep}.neutralized",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${saraTeep}.neutralizedAtTurn",
+          "value": "${saraTurn}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${saraTeep}.neutralizedAtGeneration",
+          "value": "${saraGeneration}"
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "saraRival"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedAbilities.diplomacy",
+          "as": "saraDiplomacy",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"owner:1276\"].printedAbilities.psi",
+          "as": "saraTeepPsi",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sara}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sara}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              4,
+              {
+                "$mul": [
+                  -1,
+                  "${saraDiplomacy}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sara}.printedDelta.leadership",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${saraRival}.printedDelta.diplomacy",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${saraRival}.printedDelta.leadership",
+          "value": 40
+        },
+        {
+          "op": "serial",
+          "as": "saraConflict"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${saraConflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${saraRival}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${sara}:${saraRival}:wave-conflict-${saraConflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${saraRival}.normalDamage",
+          "equals": {
+            "$add": [
+              4,
+              {
+                "$mul": [
+                  2,
+                  {
+                    "$min": [
+                      1,
+                      {
+                        "$max": [
+                          0,
+                          "${saraTeepPsi}"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "2a834e4bba312c43-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "attachment-combat-fixtures#attachmentSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "sara"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "saraTeep",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "saraTurn"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${saraTeep}.entryGeneration",
+          "as": "saraGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${saraTeep}.neutralized",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${saraTeep}.neutralizedAtTurn",
+          "value": "${saraTurn}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${saraTeep}.neutralizedAtGeneration",
+          "value": "${saraGeneration}"
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "saraRival"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedAbilities.diplomacy",
+          "as": "saraDiplomacy",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].printedAbilities.psi",
+          "as": "saraTeepPsi",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sara}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sara}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              4,
+              {
+                "$mul": [
+                  -1,
+                  "${saraDiplomacy}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sara}.printedDelta.leadership",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${saraRival}.printedDelta.diplomacy",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${saraRival}.printedDelta.leadership",
+          "value": 40
+        },
+        {
+          "op": "serial",
+          "as": "saraConflict"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${saraConflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${saraRival}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${sara}:${saraRival}:wave-conflict-${saraConflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${saraRival}.normalDamage",
+          "equals": {
+            "$add": [
+              4,
+              {
+                "$mul": [
+                  2,
+                  {
+                    "$min": [
+                      1,
+                      {
+                        "$max": [
+                          0,
+                          "${saraTeepPsi}"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "7310da59d951b202",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "attachment-combat-fixtures#attachmentSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "attachedEffect"
+        },
+        {
+          "op": "bind",
+          "path": "$host",
+          "as": "attachedHost"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${attachedHost}.definitionId",
+          "as": "attachedPrinting"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachedEffect}.attachedTo",
+          "equals": "${attachedHost}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${attachedHost}"
+            },
+            {
+              "$card": "${attachedPrinting}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "bookDiplomacyBefore"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${attachedHost}"
+            },
+            {
+              "$card": "${attachedPrinting}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "bookLeadershipBefore"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachedEffect}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${attachedHost}"
+            },
+            {
+              "$card": "${attachedPrinting}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "bookDiplomacyAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$bookDiplomacyAfter",
+          "equals": {
+            "$add": [
+              "${bookDiplomacyBefore}",
+              -2
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${attachedHost}"
+            },
+            {
+              "$card": "${attachedPrinting}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "bookLeadershipAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$bookLeadershipAfter",
+          "equals": {
+            "$add": [
+              "${bookLeadershipBefore}",
+              -1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "7310da59d951b202-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "attachment-combat-fixtures#attachmentSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "attachedEffect"
+        },
+        {
+          "op": "bind",
+          "path": "$host",
+          "as": "attachedHost"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${attachedHost}.definitionId",
+          "as": "attachedPrinting"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachedEffect}.attachedTo",
+          "equals": "${attachedHost}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${attachedHost}"
+            },
+            {
+              "$card": "${attachedPrinting}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "bookDiplomacyBefore"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${attachedHost}"
+            },
+            {
+              "$card": "${attachedPrinting}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "bookLeadershipBefore"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachedEffect}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${attachedHost}"
+            },
+            {
+              "$card": "${attachedPrinting}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "bookDiplomacyAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$bookDiplomacyAfter",
+          "equals": {
+            "$add": [
+              "${bookDiplomacyBefore}",
+              -2
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${attachedHost}"
+            },
+            {
+              "$card": "${attachedPrinting}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "bookLeadershipAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$bookLeadershipAfter",
+          "equals": {
+            "$add": [
+              "${bookLeadershipBefore}",
+              -1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "460679c95c964682",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "attachment-combat-fixtures#attachmentSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "attachedEffect"
+        },
+        {
+          "op": "bind",
+          "path": "$host",
+          "as": "attachedHost"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${attachedHost}.definitionId",
+          "as": "attachedPrinting"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachedEffect}.attachedTo",
+          "equals": "${attachedHost}"
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.human.cruiser",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "attachmentRival"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${attachedPrinting}\"].printedAbilities.military",
+          "as": "hostMilitary",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"fixture.human.cruiser\"].printedAbilities.military",
+          "as": "rivalMilitary",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachedHost}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachedHost}.printedDelta.military",
+          "value": {
+            "$add": [
+              4,
+              {
+                "$mul": [
+                  -1,
+                  "${hostMilitary}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachedHost}.printedDelta.leadership",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachmentRival}.printedDelta.military",
+          "value": {
+            "$add": [
+              6,
+              {
+                "$mul": [
+                  -1,
+                  "${rivalMilitary}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachmentRival}.printedDelta.leadership",
+          "value": 40
+        },
+        {
+          "op": "serial",
+          "as": "attachmentConflict"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${attachmentConflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${attachmentRival}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attachedHost}:${attachmentRival}:wave-conflict-${attachmentConflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachmentRival}.normalDamage",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachedHost}.normalDamage",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "id": "460679c95c964682-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "attachment-combat-fixtures#attachmentSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "attachedEffect"
+        },
+        {
+          "op": "bind",
+          "path": "$host",
+          "as": "attachedHost"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${attachedHost}.definitionId",
+          "as": "attachedPrinting"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachedEffect}.attachedTo",
+          "equals": "${attachedHost}"
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.human.cruiser",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "attachmentRival"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${attachedPrinting}\"].printedAbilities.military",
+          "as": "hostMilitary",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"fixture.human.cruiser\"].printedAbilities.military",
+          "as": "rivalMilitary",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachedHost}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachedHost}.printedDelta.military",
+          "value": {
+            "$add": [
+              4,
+              {
+                "$mul": [
+                  -1,
+                  "${hostMilitary}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachedHost}.printedDelta.leadership",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachmentRival}.printedDelta.military",
+          "value": {
+            "$add": [
+              6,
+              {
+                "$mul": [
+                  -1,
+                  "${rivalMilitary}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachmentRival}.printedDelta.leadership",
+          "value": 40
+        },
+        {
+          "op": "serial",
+          "as": "attachmentConflict"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${attachmentConflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${attachmentRival}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attachedHost}:${attachmentRival}:wave-conflict-${attachmentConflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachmentRival}.normalDamage",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachedHost}.normalDamage",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "id": "65c922243a4e9316",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "attachment-combat-fixtures#attachmentSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "rifle"
+        },
+        {
+          "op": "bind",
+          "path": "$host",
+          "as": "rifleHost"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${rifle}.attachedTo",
+          "equals": "${rifleHost}"
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "rifleRival"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].printedAbilities.diplomacy",
+          "as": "riflePrintedDiplomacy",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].printedMarks.strife",
+          "as": "riflePrintedStrife",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${rifleHost}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${rifleHost}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              4,
+              {
+                "$mul": [
+                  -1,
+                  "${riflePrintedDiplomacy}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${rifleHost}.printedDelta.leadership",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${rifleRival}.printedDelta.diplomacy",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${rifleRival}.printedDelta.leadership",
+          "value": 40
+        },
+        {
+          "op": "serial",
+          "as": "rifleConflict"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${rifleConflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${rifleRival}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${rifleHost}"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "rifleInitialAbility"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${rifleHost}:${rifleRival}:wave-conflict-${rifleConflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${rifleRival}.normalDamage",
+          "equals": {
+            "$add": [
+              "${rifleInitialAbility}",
+              3,
+              {
+                "$mul": [
+                  2,
+                  "${riflePrintedStrife}"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "66ca7b29c00720f1",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-91.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "definition": "${subject}",
+          "seat": "seat-narn",
+          "zone": "hand",
+          "as": "attachmentSource",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "attachmentHost",
+          "value": "inst-99"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachmentHost}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachmentHost}.faceDown",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "sponsor:${attachmentSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachmentSource}.attachedTo",
+          "equals": "${attachmentHost}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${attachmentHost}.definitionId",
+          "as": "hostDefinition"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "militaryBefore",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${attachmentHost}"
+            },
+            {
+              "$card": "${hostDefinition}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "return-enhancement:${attachmentSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachmentSource}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachmentSource}.attachedTo",
+          "equals": null
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "militaryAfter",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${attachmentHost}"
+            },
+            {
+              "$card": "${hostDefinition}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$militaryAfter",
+          "equals": {
+            "$add": [
+              "${militaryBefore}",
+              -1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "66ca7b29c00720f1-fleet",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-91.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "definition": "${subject}",
+          "seat": "seat-narn",
+          "zone": "hand",
+          "as": "attachmentSource",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "attachmentHost",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachmentHost}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachmentHost}.faceDown",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "sponsor:${attachmentSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachmentSource}.attachedTo",
+          "equals": "${attachmentHost}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${attachmentHost}.definitionId",
+          "as": "hostDefinition"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "militaryBefore",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${attachmentHost}"
+            },
+            {
+              "$card": "${hostDefinition}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "return-enhancement:${attachmentSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachmentSource}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachmentSource}.attachedTo",
+          "equals": null
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "militaryAfter",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${attachmentHost}"
+            },
+            {
+              "$card": "${hostDefinition}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$militaryAfter",
+          "equals": {
+            "$add": [
+              "${militaryBefore}",
+              -1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "d23dce18f7d3f804",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-91.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "definition": "${subject}",
+          "seat": "seat-narn",
+          "zone": "hand",
+          "as": "attachmentSource",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "attachmentHost",
+          "value": "inst-91"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachmentHost}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachmentHost}.faceDown",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "sponsor:${attachmentSource}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${attachmentHost}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachmentSource}.attachedTo",
+          "equals": "${attachmentHost}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${attachmentHost}.definitionId",
+          "as": "hostDefinition"
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "rifleRival"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${hostDefinition}\"].printedAbilities.diplomacy",
+          "as": "riflePrintedDiplomacy",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${hostDefinition}\"].printedMarks.strife",
+          "as": "riflePrintedStrife",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachmentHost}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachmentHost}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              4,
+              {
+                "$mul": [
+                  -1,
+                  "${riflePrintedDiplomacy}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachmentHost}.printedDelta.leadership",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${rifleRival}.printedDelta.diplomacy",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${rifleRival}.printedDelta.leadership",
+          "value": 40
+        },
+        {
+          "op": "serial",
+          "as": "rifleConflict"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${rifleConflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${rifleRival}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${attachmentHost}"
+            },
+            {
+              "$card": "${hostDefinition}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "rifleInitialAbility"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attachmentHost}:${rifleRival}:wave-conflict-${rifleConflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${rifleRival}.normalDamage",
+          "equals": {
+            "$add": [
+              "${rifleInitialAbility}",
+              3,
+              {
+                "$mul": [
+                  2,
+                  "${riflePrintedStrife}"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "2a834e4bba312c43",
+      "name": "enabled card: 'Sara' ('owner:1276') > layer mechanism — behavior:character.sara, flag:extraSevereOnNeutralization",
+      "args": {
+        "subject": "owner:1276"
+      }
+    },
+    {
+      "template": "2a834e4bba312c43-peer",
+      "name": "enabled card: 'Sara' ('owner:1276') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1276",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "2a834e4bba312c43-peer",
+      "name": "enabled card: 'Sara' ('owner:1276') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1276",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "2a834e4bba312c43-peer",
+      "name": "enabled card: 'Sara' ('owner:1276') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1276",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "2a834e4bba312c43-peer",
+      "name": "enabled card: 'Sara' ('owner:1276') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1276",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "2a834e4bba312c43-peer",
+      "name": "enabled card: 'Sara' ('owner:1276') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1276",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "7310da59d951b202",
+      "name": "enabled card: 'Book of G\\'Quan' ('owner:160') > layer mechanism — behavior:enhancement.book-of-gquan",
+      "args": {
+        "subject": "owner:160"
+      }
+    },
+    {
+      "template": "7310da59d951b202-peer",
+      "name": "enabled card: 'Book of G\\'Quan' ('owner:160') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:160",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "7310da59d951b202-peer",
+      "name": "enabled card: 'Book of G\\'Quan' ('owner:160') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:160",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "7310da59d951b202-peer",
+      "name": "enabled card: 'Book of G\\'Quan' ('owner:160') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:160",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "7310da59d951b202-peer",
+      "name": "enabled card: 'Book of G\\'Quan' ('owner:160') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:160",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "7310da59d951b202-peer",
+      "name": "enabled card: 'Book of G\\'Quan' ('owner:160') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:160",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "460679c95c964682",
+      "name": "enabled card: 'Energy Mines' ('owner:453') > layer mechanism — behavior:enhancement.energy-mines",
+      "args": {
+        "subject": "owner:453"
+      }
+    },
+    {
+      "template": "460679c95c964682-peer",
+      "name": "enabled card: 'Energy Mines' ('owner:453') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:453",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "460679c95c964682-peer",
+      "name": "enabled card: 'Energy Mines' ('owner:453') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:453",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "460679c95c964682-peer",
+      "name": "enabled card: 'Energy Mines' ('owner:453') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:453",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "460679c95c964682-peer",
+      "name": "enabled card: 'Energy Mines' ('owner:453') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:453",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "460679c95c964682-peer",
+      "name": "enabled card: 'Energy Mines' ('owner:453') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:453",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "65c922243a4e9316",
+      "name": "enabled card: 'PPG Rifle' ('owner:1059') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1059",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "65c922243a4e9316",
+      "name": "enabled card: 'PPG Rifle' ('owner:1059') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1059",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "65c922243a4e9316",
+      "name": "enabled card: 'PPG Rifle' ('owner:1059') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1059",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "65c922243a4e9316",
+      "name": "enabled card: 'PPG Rifle' ('owner:1059') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1059",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "65c922243a4e9316",
+      "name": "enabled card: 'PPG Rifle' ('owner:1059') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1059",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "66ca7b29c00720f1",
+      "name": "enabled card: 'Third Squadron' ('owner:1528') > layer mechanism — behavior:enhancement.third-squadron, flag:hostAbility",
+      "args": {
+        "subject": "owner:1528"
+      }
+    },
+    {
+      "template": "66ca7b29c00720f1-fleet",
+      "name": "enabled card: 'Third Squadron' ('owner:1528') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:1528",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "66ca7b29c00720f1-fleet",
+      "name": "enabled card: 'Third Squadron' ('owner:1528') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:1528",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "66ca7b29c00720f1-fleet",
+      "name": "enabled card: 'Third Squadron' ('owner:1528') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:1528",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "66ca7b29c00720f1-fleet",
+      "name": "enabled card: 'Third Squadron' ('owner:1528') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:1528",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "66ca7b29c00720f1-fleet",
+      "name": "enabled card: 'Third Squadron' ('owner:1528') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:1528",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "d23dce18f7d3f804",
+      "name": "enabled card: 'PPG Rifle' ('owner:1059') > layer mechanism — behavior:enhancement.ppg-rifle, flag:exclusiveWeapon",
+      "args": {
+        "subject": "owner:1059"
+      }
+    }
+  ]
+}

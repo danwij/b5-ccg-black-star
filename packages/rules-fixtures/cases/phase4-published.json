@@ -1,0 +1,1927 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-published.test.ts",
+  "tests": [
+    {
+      "name": "Phase 4 entry methods and errata cards > Day of the Dead returns from discard without sponsorship (return-to-play)",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "as": "diplomat"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${diplomat}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${diplomat}.faceDown",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "makeInstance",
+          "args": [
+            "seat-human",
+            "published.day-of-the-dead",
+            "hand"
+          ],
+          "as": "event"
+        },
+        {
+          "op": "bind",
+          "value": "${event.id}",
+          "as": "eventId"
+        },
+        {
+          "op": "push",
+          "path": "state.pending.options",
+          "value": {
+            "id": "play:${eventId}",
+            "label": "play:${eventId}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${eventId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${diplomat}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${diplomat}.lastEntryMethod",
+          "equals": "returnToPlay"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${diplomat}.temporaryUntilEndOfTurn",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.events",
+          "some": {
+            "summary": {
+              "$includes": "returns"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Phase 4 entry methods and errata cards > Dust requires a controlled character and grants Psi with createsPsi",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "ambassador"
+        },
+        {
+          "op": "invoke",
+          "method": "makeInstance",
+          "args": [
+            "seat-human",
+            "published.dust",
+            "hand"
+          ],
+          "as": "event"
+        },
+        {
+          "op": "bind",
+          "value": "${event.id}",
+          "as": "eventId"
+        },
+        {
+          "op": "push",
+          "path": "state.pending.options",
+          "value": {
+            "id": "play:${eventId}",
+            "label": "play:${eventId}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${eventId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ambassador}.dustNeutralizeAtEot",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ambassador}.continuous",
+          "some": {
+            "ability": "psi",
+            "amount": 6,
+            "createsPsi": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Phase 4 entry methods and errata cards > Dust rejects an opponent-controlled character",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "narnAmb"
+        },
+        {
+          "op": "invoke",
+          "method": "makeInstance",
+          "args": [
+            "seat-human",
+            "published.dust",
+            "hand"
+          ],
+          "as": "event"
+        },
+        {
+          "op": "bind",
+          "value": "${event.id}",
+          "as": "eventId"
+        },
+        {
+          "op": "push",
+          "path": "state.pending.options",
+          "value": {
+            "id": "play:${eventId}",
+            "label": "play:${eventId}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${eventId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=${narnAmb}]",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Phase 4 entry methods and errata cards > D03 Non-Aligned Agent pays printed Intrigue (not Diplomacy)",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "makeInstance",
+          "args": [
+            "seat-human",
+            "published.non-aligned-agent",
+            "hand"
+          ],
+          "as": "agent"
+        },
+        {
+          "op": "bind",
+          "value": "${agent.id}",
+          "as": "agentId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${agentId}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${agentId}.faceDown",
+          "value": false
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "patient"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${patient}.printedDelta.intrigue",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${patient}.severeDamage",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${patient}.neutralized",
+          "value": true
+        },
+        {
+          "op": "push",
+          "path": "state.pending.options",
+          "value": {
+            "id": "activate:${agentId}",
+            "label": "activate:${agentId}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "activate:${agentId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${agentId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${agentId}.printedDelta.intrigue",
+          "equals": -1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${patient}.severeDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${patient}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Phase 4 entry methods and errata cards > Consultants deploys by put-into-play, not sponsorship",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "makeInstance",
+          "args": [
+            "seat-human",
+            "published.consultants",
+            "hand"
+          ],
+          "as": "group"
+        },
+        {
+          "op": "bind",
+          "value": "${group.id}",
+          "as": "groupId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${groupId}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${groupId}.faceDown",
+          "value": false
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "as": "limited"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${limited}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${limited}.faceDown",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "push",
+          "path": "state.pending.options",
+          "value": {
+            "id": "consultants-store:${groupId}:${limited}",
+            "label": "consultants-store:${groupId}:${limited}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "consultants-store:${groupId}:${limited}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${limited}.zone",
+          "equals": "outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${groupId}.storedInstanceIds",
+          "contains": "${limited}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "consultants-deploy:${limited}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${limited}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${limited}.lastEntryMethod",
+          "equals": "consultants"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${limited}.suppressed",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${limited}.consultantDeployment.groupId",
+          "equals": "${groupId}"
+        },
+        {
+          "op": "invoke",
+          "method": "cannotDeclareAttack",
+          "args": [
+            {
+              "$ref": "state.instances.${limited}"
+            }
+          ],
+          "as": "noAttack"
+        },
+        {
+          "op": "expect",
+          "path": "$noAttack",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.events",
+          "some": {
+            "summary": {
+              "$includes": "not sponsorship"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Phase 4 entry methods and errata cards > Tualakh Vit'lokh zeros other printed abilities on put-into-play",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "makeInstance",
+          "args": [
+            "seat-human",
+            "published.tualakh-vitlokh",
+            "hand"
+          ],
+          "as": "tualakh"
+        },
+        {
+          "op": "bind",
+          "value": "${tualakh.id}",
+          "as": "tualakhId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${tualakhId}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${tualakhId}.faceDown",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "push",
+          "path": "state.pending.options",
+          "value": {
+            "id": "sponsor:${tualakhId}",
+            "label": "sponsor:${tualakhId}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sponsor:${tualakhId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${tualakhId}.lastEntryMethod",
+          "equals": "sponsor"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${tualakhId}.printedDelta.intrigue",
+          "equals": -2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${tualakhId}.printedDelta.leadership",
+          "equals": -2
+        }
+      ]
+    },
+    {
+      "name": "Phase 4 entry methods and errata cards > Destined to Be sets a selected aftermath filter without reclassifying the conflict",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "makeInstance",
+          "args": [
+            "seat-human",
+            "published.destined-to-be",
+            "hand"
+          ],
+          "as": "event"
+        },
+        {
+          "op": "bind",
+          "value": "${event.id}",
+          "as": "eventId"
+        },
+        {
+          "op": "push",
+          "path": "state.pending.options",
+          "value": {
+            "id": "play:${eventId}",
+            "label": "play:${eventId}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "revealedCardId": null,
+              "id": "conflict-destined",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${eventId}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "military:won"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=conflict-destined].type",
+          "equals": "diplomacy"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=conflict-destined].selectedFilter",
+          "equals": {
+            "type": "military",
+            "won": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Phase 4 mechanism audits > ID04/C34 replacement discards unauthorized attachments",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "as": "host"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.faceDown",
+          "value": false
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.aide",
+          "seat": "seat-human",
+          "as": "enhancement"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enhancement}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enhancement}.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.officer",
+          "seat": "seat-human",
+          "as": "spare"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${spare}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${spare}.faceDown",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "finishReplace",
+          "args": [
+            "seat-human",
+            "${host}",
+            "${spare}",
+            {
+              "free": false,
+              "transferMarks": false
+            }
+          ],
+          "throws": "not legal"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.c34-target",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Ko'Dath"
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.c34-replacement",
+          "from": "fixture.human.officer",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.natoth-strife"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.definitionId",
+          "value": "fixture.c34-target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${spare}.definitionId",
+          "value": "fixture.c34-replacement"
+        },
+        {
+          "op": "push",
+          "path": "state.pending.options",
+          "value": {
+            "id": "replace:${host}:${spare}",
+            "label": "replace:${host}:${spare}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "replace:${host}:${spare}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${spare}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enhancement}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enhancement}.attachedTo",
+          "equals": null
+        }
+      ]
+    },
+    {
+      "name": "Phase 4 mechanism audits > CON06/C32 canceled conflict does not authorize attacks",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.event.cancel",
+          "seat": "seat-human",
+          "as": "cancel"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${cancel}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${cancel}.faceDown",
+          "value": true
+        },
+        {
+          "op": "push",
+          "path": "state.pending.options",
+          "value": {
+            "id": "play:${cancel}",
+            "label": "play:${cancel}"
+          }
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "narnAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "revealedCardId": null,
+              "id": "conflict-cancel",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${narnAmb}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 1,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${cancel}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=conflict-cancel].status",
+          "equals": "canceled"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": {
+              "$matches": "^attack:.*conflict-cancel"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Phase 4 mechanism audits > C33 Unique use remains consumed after Day of the Dead resolves",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "makeInstance",
+          "args": [
+            "seat-human",
+            "published.day-of-the-dead",
+            "hand"
+          ],
+          "as": "unique"
+        },
+        {
+          "op": "bind",
+          "value": "${unique.id}",
+          "as": "uniqueId"
+        },
+        {
+          "op": "push",
+          "path": "state.pending.options",
+          "value": {
+            "id": "play:${uniqueId}",
+            "label": "play:${uniqueId}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${uniqueId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.usedUnique",
+          "contains": "published.day-of-the-dead"
+        },
+        {
+          "op": "expect",
+          "path": "state.operations",
+          "some": {
+            "kind": "uniqueUse",
+            "reversible": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Phase 4 newly enabled published seeds > Wastelands grants Conspiracy via activate and adds Conspiracy to attack damage",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "makeInstance",
+          "args": [
+            "seat-human",
+            "published.wastelands",
+            "hand"
+          ],
+          "as": "wastelands"
+        },
+        {
+          "op": "bind",
+          "value": "${wastelands.id}",
+          "as": "wastelandsId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${wastelandsId}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${wastelandsId}.faceDown",
+          "value": false
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "ambassador"
+        },
+        {
+          "op": "push",
+          "path": "state.pending.options",
+          "value": {
+            "id": "activate:${wastelandsId}",
+            "label": "activate:${wastelandsId}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "activate:${wastelandsId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ambassador}.marks.conspiracy",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${wastelandsId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 7
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "narnAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnAmb}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnAmb}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "revealedCardId": null,
+              "id": "conflict-wastelands",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${narnAmb}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 1,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.marks.conspiracy",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${narnAmb}.normalDamage",
+          "as": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${ambassador}:${narnAmb}:conflict-wastelands"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${narnAmb}.normalDamage",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${narnAmb}.neutralized",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Phase 4 newly enabled published seeds > Carrier Group transfers squadron enhancements when a co-participating fleet is neutralized",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "makeInstance",
+          "args": [
+            "seat-human",
+            "published.carrier-group",
+            "hand"
+          ],
+          "as": "carrier"
+        },
+        {
+          "op": "bind",
+          "value": "${carrier.id}",
+          "as": "carrierId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${carrierId}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${carrierId}.faceDown",
+          "value": false
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.cruiser",
+          "seat": "seat-human",
+          "as": "otherFleet"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherFleet}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherFleet}.faceDown",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "makeInstance",
+          "args": [
+            "seat-human",
+            "fixture.squadron.enhancement",
+            "hand"
+          ],
+          "as": "squadron"
+        },
+        {
+          "op": "bind",
+          "value": "${squadron.id}",
+          "as": "squadronId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${squadronId}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${squadronId}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${squadronId}.attachedTo",
+          "value": "${otherFleet}"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.cruiser",
+          "seat": "seat-narn",
+          "as": "narnFleet"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnFleet}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnFleet}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "revealedCardId": null,
+              "id": "conflict-carrier",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${carrierId}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                },
+                {
+                  "instanceId": "${otherFleet}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                },
+                {
+                  "instanceId": "${narnFleet}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "push",
+          "path": "state.pending.options",
+          "value": {
+            "id": "attack:${otherFleet}:${narnFleet}:conflict-carrier",
+            "label": "attack:${otherFleet}:${narnFleet}:conflict-carrier"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${otherFleet}:${narnFleet}:conflict-carrier"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${otherFleet}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "transfer-squadrons:${otherFleet}:${carrierId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${squadronId}.attachedTo",
+          "equals": "${carrierId}"
+        }
+      ]
+    },
+    {
+      "name": "Phase 4 newly enabled published seeds > Sheridan Reborn cannot be sponsored, gains Destiny to Diplomacy/Leadership, and Lorien replaces transferring marks and attachments",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "invoke",
+          "method": "makeInstance",
+          "args": [
+            "seat-human",
+            "published.sheridan-reborn",
+            "hand"
+          ],
+          "as": "reborn"
+        },
+        {
+          "op": "bind",
+          "value": "${reborn.id}",
+          "as": "rebornId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${rebornId}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${rebornId}.faceDown",
+          "value": true
+        },
+        {
+          "op": "push",
+          "path": "state.pending.options",
+          "value": {
+            "id": "sponsor:${rebornId}",
+            "label": "sponsor:${rebornId}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sponsor:${rebornId}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "find",
+          "definition": "published.sheridan-reborn",
+          "as": "rebornInHand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${rebornInHand}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "invoke",
+          "method": "makeInstance",
+          "args": [
+            "seat-human",
+            "fixture.john.sheridan",
+            "hand"
+          ],
+          "as": "john"
+        },
+        {
+          "op": "bind",
+          "value": "${john.id}",
+          "as": "johnId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${johnId}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${johnId}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${johnId}.marks",
+          "value": {
+            "destiny": 2,
+            "shadow": 1
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "value": "${johnId}"
+        },
+        {
+          "op": "invoke",
+          "method": "makeInstance",
+          "args": [
+            "seat-human",
+            "fixture.human.training",
+            "hand"
+          ],
+          "as": "attachment"
+        },
+        {
+          "op": "bind",
+          "value": "${attachment.id}",
+          "as": "attachmentId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachmentId}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachmentId}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachmentId}.attachedTo",
+          "value": "${johnId}"
+        },
+        {
+          "op": "invoke",
+          "method": "makeInstance",
+          "args": [
+            "seat-human",
+            "fixture.lorien",
+            "hand"
+          ],
+          "as": "lorien"
+        },
+        {
+          "op": "bind",
+          "value": "${lorien.id}",
+          "as": "lorienId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${lorienId}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${lorienId}.faceDown",
+          "value": false
+        },
+        {
+          "op": "push",
+          "path": "state.pending.options",
+          "value": {
+            "id": "activate:${lorienId}",
+            "label": "activate:${lorienId}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "activate:${lorienId}"
+        },
+        {
+          "op": "find",
+          "definition": "published.sheridan-reborn",
+          "as": "rebornAfter"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${johnId}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${rebornAfter}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "equals": "${rebornAfter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${rebornAfter}.marks.destiny",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${rebornAfter}.marks.shadow",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachmentId}.attachedTo",
+          "equals": "${rebornAfter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachmentId}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${rebornAfter}"
+            },
+            {
+              "$card": "published.sheridan-reborn"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "dipAbility"
+        },
+        {
+          "op": "expect",
+          "path": "$dipAbility",
+          "equals": 7
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${rebornAfter}"
+            },
+            {
+              "$card": "published.sheridan-reborn"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "leadAbility"
+        },
+        {
+          "op": "expect",
+          "path": "$leadAbility",
+          "equals": 6
+        }
+      ]
+    },
+    {
+      "name": "Phase 4 newly enabled published seeds > Sheridan Reborn rotate initiates an extra conflict paying 3 influence per prior action",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "makeInstance",
+          "args": [
+            "seat-human",
+            "published.sheridan-reborn",
+            "hand"
+          ],
+          "as": "reborn"
+        },
+        {
+          "op": "bind",
+          "value": "${reborn.id}",
+          "as": "rebornId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${rebornId}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${rebornId}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "value": "${rebornId}"
+        },
+        {
+          "op": "invoke",
+          "method": "makeInstance",
+          "args": [
+            "seat-human",
+            "fixture.conflict.diplomacy",
+            "hand"
+          ],
+          "as": "conflictCard"
+        },
+        {
+          "op": "bind",
+          "value": "${conflictCard.id}",
+          "as": "conflictCardId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${conflictCardId}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${conflictCardId}.faceDown",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.actionOrdinal.seat-human",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "beforeApplied"
+        },
+        {
+          "op": "push",
+          "path": "state.pending.options",
+          "value": {
+            "id": "activate:${rebornId}",
+            "label": "activate:${rebornId}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "activate:${rebornId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${rebornId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${beforeApplied}",
+              6
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${conflictCardId}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${conflictCardId}&status=initiated]",
+          "defined": true
+        }
+      ]
+    },
+    {
+      "name": "Phase 4 newly enabled published seeds > Not Meant to Be reverses a gain since last act, pays influence, keeps Unique, and gates search",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.sequence",
+          "as": "lastSeq"
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-human",
+          "value": "${lastSeq}"
+        },
+        {
+          "op": "serial",
+          "as": "gainSerial"
+        },
+        {
+          "op": "push",
+          "path": "state.operations",
+          "value": {
+            "id": "op-gain-${gainSerial}",
+            "kind": "gainInfluence",
+            "seatId": "seat-narn",
+            "amount": 2,
+            "reversible": true,
+            "reversed": false
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "as": "narnRating"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": {
+            "$add": [
+              "${narnRating}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "playSerial"
+        },
+        {
+          "op": "push",
+          "path": "state.eventPlays",
+          "value": {
+            "id": "event-play-${playSerial}",
+            "definitionId": "fixture.event.gain-one",
+            "playerSeat": "seat-narn",
+            "sequence": {
+              "$add": [
+                "${lastSeq}",
+                1
+              ]
+            },
+            "influencePaid": 3,
+            "marksRequired": 1,
+            "operationIds": [
+              "op-gain-${gainSerial}"
+            ],
+            "reversed": false
+          }
+        },
+        {
+          "op": "serial",
+          "as": "uniqueSerial"
+        },
+        {
+          "op": "push",
+          "path": "state.eventPlays",
+          "value": {
+            "id": "event-play-${uniqueSerial}",
+            "definitionId": "published.day-of-the-dead",
+            "playerSeat": "seat-narn",
+            "sequence": {
+              "$add": [
+                "${lastSeq}",
+                2
+              ]
+            },
+            "influencePaid": 7,
+            "marksRequired": 0,
+            "operationIds": [],
+            "reversed": false
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.usedUnique",
+          "value": "published.day-of-the-dead"
+        },
+        {
+          "op": "serial",
+          "as": "uniqueOpSerial"
+        },
+        {
+          "op": "push",
+          "path": "state.operations",
+          "value": {
+            "id": "op-unique-${uniqueOpSerial}",
+            "kind": "uniqueUse",
+            "seatId": "seat-narn",
+            "amount": 1,
+            "reversible": false,
+            "reversed": false,
+            "irreversibility": "Unique use remains after reversal."
+          }
+        },
+        {
+          "op": "serial",
+          "as": "searchSerial"
+        },
+        {
+          "op": "push",
+          "path": "state.eventPlays",
+          "value": {
+            "id": "event-play-${searchSerial}",
+            "definitionId": "fixture.event.search",
+            "playerSeat": "seat-narn",
+            "sequence": {
+              "$add": [
+                "${lastSeq}",
+                3
+              ]
+            },
+            "influencePaid": 0,
+            "marksRequired": 0,
+            "operationIds": [],
+            "irreversibleReason": "Search and shuffle are irreversible (REV01).",
+            "reversed": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "makeInstance",
+          "args": [
+            "seat-human",
+            "published.not-meant-to-be",
+            "hand"
+          ],
+          "as": "nmtb"
+        },
+        {
+          "op": "bind",
+          "value": "${nmtb.id}",
+          "as": "nmtbId"
+        },
+        {
+          "op": "push",
+          "path": "state.pending.options",
+          "value": {
+            "id": "play:${nmtbId}",
+            "label": "play:${nmtbId}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${nmtbId}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "event-play-${playSerial}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[id=event-play-${playSerial}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.usedUnique",
+          "contains": "published.day-of-the-dead"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[id=event-play-${searchSerial}].reversed",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "makeInstance",
+          "args": [
+            "seat-human",
+            "published.not-meant-to-be",
+            "hand"
+          ],
+          "as": "nmtb2"
+        },
+        {
+          "op": "bind",
+          "value": "${nmtb2.id}",
+          "as": "nmtb2Id"
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-human",
+          "value": "${lastSeq}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${nmtb2Id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[id=event-play-${uniqueSerial}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.usedUnique",
+          "contains": "published.day-of-the-dead"
+        }
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "Phase 4 published catalog pipeline > lists enabled Phase-4 seeds with fullPublishedPool after owner-pool mapping",
+      "reason": "builds no engine: reads the card-catalog coverage report and enablement flags only"
+    },
+    {
+      "name": "Phase 4 published catalog pipeline > rejects mismatched errata overlay names",
+      "reason": "builds no engine: checks the card-catalog errata overlay lookup only"
+    },
+    {
+      "name": "Phase 4 published catalog pipeline > enables only reviewed published seeds",
+      "reason": "builds no engine: checks card-catalog enablement flags only"
+    }
+  ]
+}

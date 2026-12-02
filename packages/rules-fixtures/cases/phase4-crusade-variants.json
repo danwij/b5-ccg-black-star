@@ -1,0 +1,3440 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-crusade-variants.test.ts",
+  "tests": [
+    {
+      "name": "A Crusade theme setup > owner:6 keeps a private 20-card Legacy subset and draws its top card",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "crusade-variants-fixtures#crusadeTable",
+          "args": [
+            "owner:6"
+          ]
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "inst-1",
+            "otherIds": [
+              "inst-3",
+              "inst-9",
+              "inst-59"
+            ],
+            "crusadeId": "inst-197",
+            "pileIds": [
+              "inst-199",
+              "inst-293",
+              "inst-295",
+              "inst-297",
+              "inst-299",
+              "inst-301",
+              "inst-303",
+              "inst-305",
+              "inst-307",
+              "inst-309",
+              "inst-311",
+              "inst-313",
+              "inst-315",
+              "inst-317",
+              "inst-319",
+              "inst-321",
+              "inst-323",
+              "inst-325",
+              "inst-327",
+              "inst-329"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human.length",
+          "equals": 20
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-199"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-293"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-295"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-297"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-299"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-301"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-303"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-305"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-307"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-309"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-311"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-313"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-315"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-317"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-319"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-321"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-323"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-325"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-327"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-329"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human.length",
+          "atLeast": 70
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.inst-291.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.inst-331.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.factions[seatId=seat-human].crusadePile",
+          "equals": 20
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.factions[seatId=seat-human].crusadePile",
+          "equals": 20
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.$json",
+          "notContains": "fixture.crusade-theme.legacy"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.$json",
+          "notContains": "fixture.crusade-theme.legacy"
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "inst-201",
+            "otherIds": [
+              "inst-203",
+              "inst-209",
+              "inst-215"
+            ]
+          }
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": true
+          }
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": true
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.crusadeHostId.seat-human",
+          "as": "hostId"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${hostId}",
+          "as": "host"
+        },
+        {
+          "op": "bind",
+          "path": "state.crusadeOrder.seat-human[0]",
+          "as": "top"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[id~=crusade-draw:]",
+          "as": "option"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${option.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hostId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${top}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "length": 19
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hostId}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${top}.zone",
+          "equals": "crusade"
+        },
+        {
+          "op": "set",
+          "path": "state.crusadeOrder.seat-human",
+          "value": []
+        },
+        {
+          "op": "push",
+          "path": "state.pending.options",
+          "value": {
+            "id": "crusade-draw:${hostId}",
+            "label": "empty"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "crusade-draw:${hostId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.status",
+          "notEquals": "finished"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hostId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "$host.controllerSeat",
+          "equals": "seat-human"
+        }
+      ]
+    },
+    {
+      "name": "A Crusade theme setup > owner:6 rejects a short pile, a 69-card remainder, the wrong keyword, a second theme, and an opening-hand use",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "crusade-variants-fixtures#crusadeTable",
+          "args": [
+            "owner:6"
+          ],
+          "as": "short"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "inst-1",
+            "otherIds": [
+              "inst-3",
+              "inst-9",
+              "inst-59"
+            ],
+            "crusadeId": "inst-197",
+            "pileIds": [
+              "inst-199",
+              "inst-293",
+              "inst-295",
+              "inst-297",
+              "inst-299",
+              "inst-301",
+              "inst-303",
+              "inst-305",
+              "inst-307",
+              "inst-309",
+              "inst-311",
+              "inst-313",
+              "inst-315",
+              "inst-317",
+              "inst-319",
+              "inst-321",
+              "inst-323",
+              "inst-325",
+              "inst-327"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "result.error.message",
+          "matches": "20"
+        },
+        {
+          "op": "expect",
+          "path": "state.openingsSelected.seat-human",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "crusade-variants-fixtures#crusadeTable",
+          "args": [
+            "owner:6",
+            20,
+            74
+          ],
+          "as": "crowded"
+        },
+        {
+          "op": "expect",
+          "path": "$eligibleIds.length",
+          "atLeast": 21
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "inst-1",
+            "otherIds": [
+              "inst-3",
+              "inst-7",
+              "inst-39"
+            ],
+            "crusadeId": "inst-145",
+            "pileIds": [
+              "inst-147",
+              "inst-241",
+              "inst-243",
+              "inst-245",
+              "inst-247",
+              "inst-249",
+              "inst-251",
+              "inst-253",
+              "inst-255",
+              "inst-257",
+              "inst-259",
+              "inst-261",
+              "inst-263",
+              "inst-265",
+              "inst-267",
+              "inst-269",
+              "inst-271",
+              "inst-273",
+              "inst-275",
+              "inst-277",
+              "inst-279"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "result.error.message",
+          "matches": "70"
+        },
+        {
+          "op": "base",
+          "fixture": "crusade-variants-fixtures#crusadeTable",
+          "args": [
+            "owner:6"
+          ],
+          "as": "wrong"
+        },
+        {
+          "op": "invoke",
+          "method": "makeInstance",
+          "args": [
+            "seat-human",
+            "fixture.crusade.asset",
+            "submitted"
+          ],
+          "as": "foreign"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "inst-1",
+            "otherIds": [
+              "inst-3",
+              "inst-9",
+              "inst-59"
+            ],
+            "crusadeId": "inst-197",
+            "pileIds": [
+              "${foreign.id}",
+              "inst-199",
+              "inst-293",
+              "inst-295",
+              "inst-297",
+              "inst-299",
+              "inst-301",
+              "inst-303",
+              "inst-305",
+              "inst-307",
+              "inst-309",
+              "inst-311",
+              "inst-313",
+              "inst-315",
+              "inst-317",
+              "inst-319",
+              "inst-321",
+              "inst-323",
+              "inst-325",
+              "inst-327"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "result.error.message",
+          "matches": "boldface"
+        },
+        {
+          "op": "base",
+          "fixture": "crusade-variants-fixtures#crusadeTable",
+          "args": [
+            "owner:6"
+          ],
+          "as": "paired"
+        },
+        {
+          "op": "invoke",
+          "method": "makeInstance",
+          "args": [
+            "seat-human",
+            "published.a-crusade",
+            "submitted"
+          ]
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "inst-1",
+            "otherIds": [
+              "inst-3",
+              "inst-9",
+              "inst-59"
+            ],
+            "crusadeId": "inst-197",
+            "pileIds": [
+              "inst-199",
+              "inst-293",
+              "inst-295",
+              "inst-297",
+              "inst-299",
+              "inst-301",
+              "inst-303",
+              "inst-305",
+              "inst-307",
+              "inst-309",
+              "inst-311",
+              "inst-313",
+              "inst-315",
+              "inst-317",
+              "inst-319",
+              "inst-321",
+              "inst-323",
+              "inst-325",
+              "inst-327",
+              "inst-329"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "result.error.message",
+          "matches": "only one A Crusade"
+        },
+        {
+          "op": "base",
+          "fixture": "crusade-variants-fixtures#crusadeTable",
+          "args": [
+            "owner:6"
+          ],
+          "as": "hand"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "inst-1",
+            "otherIds": [
+              "inst-197",
+              "inst-3",
+              "inst-9"
+            ],
+            "crusadeId": "inst-197",
+            "pileIds": [
+              "inst-199",
+              "inst-293",
+              "inst-295",
+              "inst-297",
+              "inst-299",
+              "inst-301",
+              "inst-303",
+              "inst-305",
+              "inst-307",
+              "inst-309",
+              "inst-311",
+              "inst-313",
+              "inst-315",
+              "inst-317",
+              "inst-319",
+              "inst-321",
+              "inst-323",
+              "inst-325",
+              "inst-327",
+              "inst-329"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "result.error.message",
+          "matches": "not one of the three opening-hand cards"
+        }
+      ]
+    },
+    {
+      "name": "A Crusade theme setup > owner:6 hides the subset choice, then refuses targeting, blanking, departure, neutralization, and a stale draw",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "crusade-variants-fixtures#crusadeTable",
+          "args": [
+            "owner:6"
+          ],
+          "as": "table"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "inst-1",
+            "otherIds": [
+              "inst-3",
+              "inst-9",
+              "inst-59"
+            ],
+            "crusadeId": "inst-197"
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "crusade-pile"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.min",
+          "equals": 20
+        },
+        {
+          "op": "save",
+          "name": "saved"
+        },
+        {
+          "op": "restart",
+          "as": "restarted"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options.length",
+          "atLeast": 20
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.$json",
+          "notContains": "fixture.crusade-theme.legacy"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "dec-4-341",
+            "optionIds": [
+              "inst-199",
+              "inst-293",
+              "inst-295",
+              "inst-297",
+              "inst-299",
+              "inst-301",
+              "inst-303",
+              "inst-305",
+              "inst-307",
+              "inst-309",
+              "inst-311",
+              "inst-313",
+              "inst-315",
+              "inst-317",
+              "inst-319",
+              "inst-321",
+              "inst-323",
+              "inst-325",
+              "inst-327",
+              "inst-329"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-199"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-293"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-295"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-297"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-299"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-301"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-303"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-305"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-307"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-309"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-311"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-313"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-315"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-317"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-319"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-321"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-323"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-325"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-327"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-329"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.factions[seatId=seat-human].crusadePile",
+          "equals": 20
+        },
+        {
+          "op": "base",
+          "fixture": "crusade-variants-fixtures#startCrusade",
+          "args": [
+            "owner:6"
+          ],
+          "as": "live"
+        },
+        {
+          "op": "bind",
+          "path": "state.crusadeHostId.seat-human",
+          "as": "hostId"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${hostId}",
+          "as": "host"
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${hostId}"
+            }
+          ],
+          "as": "sponsorable"
+        },
+        {
+          "op": "expect",
+          "path": "$sponsorable",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "targetsFor",
+          "args": [
+            "seat-narn",
+            "enhancement"
+          ],
+          "as": "enhTargets"
+        },
+        {
+          "op": "expect",
+          "path": "$enhTargets",
+          "none": {
+            "id": "${hostId}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "targetsFor",
+          "args": [
+            "seat-narn",
+            "any-in-play"
+          ],
+          "as": "anyTargets"
+        },
+        {
+          "op": "expect",
+          "path": "$anyTargets",
+          "none": {
+            "id": "${hostId}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "eventHostProtected",
+          "args": [
+            "seat-narn",
+            "${hostId}",
+            "event"
+          ],
+          "as": "protectedEvent"
+        },
+        {
+          "op": "expect",
+          "path": "$protectedEvent",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "makeInstance",
+          "args": [
+            "seat-narn",
+            "fixture.enhancement.alexander-combat",
+            "hand"
+          ],
+          "as": "enhCard",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "$enhCard"
+            },
+            {
+              "$ref": "state.instances.${hostId}"
+            }
+          ],
+          "as": "enhLegal"
+        },
+        {
+          "op": "expect",
+          "path": "$enhLegal",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "makeInstance",
+          "args": [
+            "seat-human",
+            "fixture.contingency.a",
+            "hand"
+          ],
+          "as": "contCard",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "$contCard"
+            }
+          ],
+          "as": "contBehavior",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "contingencyHosts",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "$contCard"
+            },
+            {
+              "$ref": "$contBehavior.contingency"
+            }
+          ],
+          "as": "contHosts"
+        },
+        {
+          "op": "expect",
+          "path": "$contHosts",
+          "none": {
+            "id": "${hostId}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathTargets",
+          "as": "aftermath",
+          "args": [
+            "seat-human",
+            {
+              "id": "theme-aftermath",
+              "initiatorSeat": "seat-human",
+              "commitments": [
+                {
+                  "instanceId": "${hostId}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy",
+                  "entryGeneration": {
+                    "$path": "state.instances.${hostId}.entryGeneration"
+                  }
+                }
+              ]
+            },
+            "any-participant",
+            null,
+            {
+              "participantTypes": [
+                "enhancement"
+              ],
+              "ops": []
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$aftermath",
+          "notContains": "${hostId}"
+        },
+        {
+          "op": "bind",
+          "path": "state.crusadeOrder.seat-human[0]",
+          "as": "top"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[id~=crusade-draw:]",
+          "as": "option"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hostId}.suppressed",
+          "value": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${option.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${top}.zone",
+          "equals": "crusade"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hostId}.rotated",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hostId}.suppressed",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hostId}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${option.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${top}.zone",
+          "equals": "crusade"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hostId}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hostId}.neutralized",
+          "value": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${option.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hostId}.rotated",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hostId}.neutralized",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "crusadeDraw",
+          "args": [
+            "seat-human",
+            "${hostId}",
+            "10"
+          ],
+          "throws": "not available"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${top}.zone",
+          "equals": "crusade"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hostId}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "A Crusade theme setup > owner:7 keeps a private 20-card Explorer subset and draws its top card",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "crusade-variants-fixtures#crusadeTable",
+          "args": [
+            "owner:7"
+          ]
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "inst-1",
+            "otherIds": [
+              "inst-3",
+              "inst-9",
+              "inst-59"
+            ],
+            "crusadeId": "inst-197",
+            "pileIds": [
+              "inst-199",
+              "inst-293",
+              "inst-295",
+              "inst-297",
+              "inst-299",
+              "inst-301",
+              "inst-303",
+              "inst-305",
+              "inst-307",
+              "inst-309",
+              "inst-311",
+              "inst-313",
+              "inst-315",
+              "inst-317",
+              "inst-319",
+              "inst-321",
+              "inst-323",
+              "inst-325",
+              "inst-327",
+              "inst-329"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human.length",
+          "equals": 20
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-199"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-293"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-295"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-297"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-299"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-301"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-303"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-305"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-307"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-309"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-311"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-313"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-315"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-317"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-319"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-321"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-323"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-325"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-327"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-329"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human.length",
+          "atLeast": 70
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.inst-291.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.inst-331.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.factions[seatId=seat-human].crusadePile",
+          "equals": 20
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.factions[seatId=seat-human].crusadePile",
+          "equals": 20
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.$json",
+          "notContains": "fixture.crusade-theme.explorer"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.$json",
+          "notContains": "fixture.crusade-theme.explorer"
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "inst-201",
+            "otherIds": [
+              "inst-203",
+              "inst-209",
+              "inst-215"
+            ]
+          }
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": true
+          }
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": true
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.crusadeHostId.seat-human",
+          "as": "hostId"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${hostId}",
+          "as": "host"
+        },
+        {
+          "op": "bind",
+          "path": "state.crusadeOrder.seat-human[0]",
+          "as": "top"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[id~=crusade-draw:]",
+          "as": "option"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${option.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hostId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${top}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "length": 19
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hostId}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${top}.zone",
+          "equals": "crusade"
+        },
+        {
+          "op": "set",
+          "path": "state.crusadeOrder.seat-human",
+          "value": []
+        },
+        {
+          "op": "push",
+          "path": "state.pending.options",
+          "value": {
+            "id": "crusade-draw:${hostId}",
+            "label": "empty"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "crusade-draw:${hostId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.status",
+          "notEquals": "finished"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hostId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "$host.controllerSeat",
+          "equals": "seat-human"
+        }
+      ]
+    },
+    {
+      "name": "A Crusade theme setup > owner:7 rejects a short pile, a 69-card remainder, the wrong keyword, a second theme, and an opening-hand use",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "crusade-variants-fixtures#crusadeTable",
+          "args": [
+            "owner:7"
+          ],
+          "as": "short"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "inst-1",
+            "otherIds": [
+              "inst-3",
+              "inst-9",
+              "inst-59"
+            ],
+            "crusadeId": "inst-197",
+            "pileIds": [
+              "inst-199",
+              "inst-293",
+              "inst-295",
+              "inst-297",
+              "inst-299",
+              "inst-301",
+              "inst-303",
+              "inst-305",
+              "inst-307",
+              "inst-309",
+              "inst-311",
+              "inst-313",
+              "inst-315",
+              "inst-317",
+              "inst-319",
+              "inst-321",
+              "inst-323",
+              "inst-325",
+              "inst-327"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "result.error.message",
+          "matches": "20"
+        },
+        {
+          "op": "expect",
+          "path": "state.openingsSelected.seat-human",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "crusade-variants-fixtures#crusadeTable",
+          "args": [
+            "owner:7",
+            20,
+            74
+          ],
+          "as": "crowded"
+        },
+        {
+          "op": "expect",
+          "path": "$eligibleIds.length",
+          "atLeast": 21
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "inst-1",
+            "otherIds": [
+              "inst-3",
+              "inst-7",
+              "inst-39"
+            ],
+            "crusadeId": "inst-145",
+            "pileIds": [
+              "inst-147",
+              "inst-241",
+              "inst-243",
+              "inst-245",
+              "inst-247",
+              "inst-249",
+              "inst-251",
+              "inst-253",
+              "inst-255",
+              "inst-257",
+              "inst-259",
+              "inst-261",
+              "inst-263",
+              "inst-265",
+              "inst-267",
+              "inst-269",
+              "inst-271",
+              "inst-273",
+              "inst-275",
+              "inst-277",
+              "inst-279"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "result.error.message",
+          "matches": "70"
+        },
+        {
+          "op": "base",
+          "fixture": "crusade-variants-fixtures#crusadeTable",
+          "args": [
+            "owner:7"
+          ],
+          "as": "wrong"
+        },
+        {
+          "op": "invoke",
+          "method": "makeInstance",
+          "args": [
+            "seat-human",
+            "fixture.crusade.asset",
+            "submitted"
+          ],
+          "as": "foreign"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "inst-1",
+            "otherIds": [
+              "inst-3",
+              "inst-9",
+              "inst-59"
+            ],
+            "crusadeId": "inst-197",
+            "pileIds": [
+              "${foreign.id}",
+              "inst-199",
+              "inst-293",
+              "inst-295",
+              "inst-297",
+              "inst-299",
+              "inst-301",
+              "inst-303",
+              "inst-305",
+              "inst-307",
+              "inst-309",
+              "inst-311",
+              "inst-313",
+              "inst-315",
+              "inst-317",
+              "inst-319",
+              "inst-321",
+              "inst-323",
+              "inst-325",
+              "inst-327"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "result.error.message",
+          "matches": "boldface"
+        },
+        {
+          "op": "base",
+          "fixture": "crusade-variants-fixtures#crusadeTable",
+          "args": [
+            "owner:7"
+          ],
+          "as": "paired"
+        },
+        {
+          "op": "invoke",
+          "method": "makeInstance",
+          "args": [
+            "seat-human",
+            "published.a-crusade",
+            "submitted"
+          ]
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "inst-1",
+            "otherIds": [
+              "inst-3",
+              "inst-9",
+              "inst-59"
+            ],
+            "crusadeId": "inst-197",
+            "pileIds": [
+              "inst-199",
+              "inst-293",
+              "inst-295",
+              "inst-297",
+              "inst-299",
+              "inst-301",
+              "inst-303",
+              "inst-305",
+              "inst-307",
+              "inst-309",
+              "inst-311",
+              "inst-313",
+              "inst-315",
+              "inst-317",
+              "inst-319",
+              "inst-321",
+              "inst-323",
+              "inst-325",
+              "inst-327",
+              "inst-329"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "result.error.message",
+          "matches": "only one A Crusade"
+        },
+        {
+          "op": "base",
+          "fixture": "crusade-variants-fixtures#crusadeTable",
+          "args": [
+            "owner:7"
+          ],
+          "as": "hand"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "inst-1",
+            "otherIds": [
+              "inst-197",
+              "inst-3",
+              "inst-9"
+            ],
+            "crusadeId": "inst-197",
+            "pileIds": [
+              "inst-199",
+              "inst-293",
+              "inst-295",
+              "inst-297",
+              "inst-299",
+              "inst-301",
+              "inst-303",
+              "inst-305",
+              "inst-307",
+              "inst-309",
+              "inst-311",
+              "inst-313",
+              "inst-315",
+              "inst-317",
+              "inst-319",
+              "inst-321",
+              "inst-323",
+              "inst-325",
+              "inst-327",
+              "inst-329"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "result.error.message",
+          "matches": "not one of the three opening-hand cards"
+        }
+      ]
+    },
+    {
+      "name": "A Crusade theme setup > owner:7 hides the subset choice, then refuses targeting, blanking, departure, neutralization, and a stale draw",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "crusade-variants-fixtures#crusadeTable",
+          "args": [
+            "owner:7"
+          ],
+          "as": "table"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "inst-1",
+            "otherIds": [
+              "inst-3",
+              "inst-9",
+              "inst-59"
+            ],
+            "crusadeId": "inst-197"
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "crusade-pile"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.min",
+          "equals": 20
+        },
+        {
+          "op": "save",
+          "name": "saved"
+        },
+        {
+          "op": "restart",
+          "as": "restarted"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options.length",
+          "atLeast": 20
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.$json",
+          "notContains": "fixture.crusade-theme.explorer"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "dec-4-341",
+            "optionIds": [
+              "inst-199",
+              "inst-293",
+              "inst-295",
+              "inst-297",
+              "inst-299",
+              "inst-301",
+              "inst-303",
+              "inst-305",
+              "inst-307",
+              "inst-309",
+              "inst-311",
+              "inst-313",
+              "inst-315",
+              "inst-317",
+              "inst-319",
+              "inst-321",
+              "inst-323",
+              "inst-325",
+              "inst-327",
+              "inst-329"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-199"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-293"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-295"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-297"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-299"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-301"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-303"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-305"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-307"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-309"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-311"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-313"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-315"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-317"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-319"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-321"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-323"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-325"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-327"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-329"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.factions[seatId=seat-human].crusadePile",
+          "equals": 20
+        },
+        {
+          "op": "base",
+          "fixture": "crusade-variants-fixtures#startCrusade",
+          "args": [
+            "owner:7"
+          ],
+          "as": "live"
+        },
+        {
+          "op": "bind",
+          "path": "state.crusadeHostId.seat-human",
+          "as": "hostId"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${hostId}",
+          "as": "host"
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${hostId}"
+            }
+          ],
+          "as": "sponsorable"
+        },
+        {
+          "op": "expect",
+          "path": "$sponsorable",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "targetsFor",
+          "args": [
+            "seat-narn",
+            "enhancement"
+          ],
+          "as": "enhTargets"
+        },
+        {
+          "op": "expect",
+          "path": "$enhTargets",
+          "none": {
+            "id": "${hostId}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "targetsFor",
+          "args": [
+            "seat-narn",
+            "any-in-play"
+          ],
+          "as": "anyTargets"
+        },
+        {
+          "op": "expect",
+          "path": "$anyTargets",
+          "none": {
+            "id": "${hostId}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "eventHostProtected",
+          "args": [
+            "seat-narn",
+            "${hostId}",
+            "event"
+          ],
+          "as": "protectedEvent"
+        },
+        {
+          "op": "expect",
+          "path": "$protectedEvent",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "makeInstance",
+          "args": [
+            "seat-narn",
+            "fixture.enhancement.alexander-combat",
+            "hand"
+          ],
+          "as": "enhCard",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "$enhCard"
+            },
+            {
+              "$ref": "state.instances.${hostId}"
+            }
+          ],
+          "as": "enhLegal"
+        },
+        {
+          "op": "expect",
+          "path": "$enhLegal",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "makeInstance",
+          "args": [
+            "seat-human",
+            "fixture.contingency.a",
+            "hand"
+          ],
+          "as": "contCard",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "$contCard"
+            }
+          ],
+          "as": "contBehavior",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "contingencyHosts",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "$contCard"
+            },
+            {
+              "$ref": "$contBehavior.contingency"
+            }
+          ],
+          "as": "contHosts"
+        },
+        {
+          "op": "expect",
+          "path": "$contHosts",
+          "none": {
+            "id": "${hostId}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathTargets",
+          "as": "aftermath",
+          "args": [
+            "seat-human",
+            {
+              "id": "theme-aftermath",
+              "initiatorSeat": "seat-human",
+              "commitments": [
+                {
+                  "instanceId": "${hostId}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy",
+                  "entryGeneration": {
+                    "$path": "state.instances.${hostId}.entryGeneration"
+                  }
+                }
+              ]
+            },
+            "any-participant",
+            null,
+            {
+              "participantTypes": [
+                "enhancement"
+              ],
+              "ops": []
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$aftermath",
+          "notContains": "${hostId}"
+        },
+        {
+          "op": "bind",
+          "path": "state.crusadeOrder.seat-human[0]",
+          "as": "top"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[id~=crusade-draw:]",
+          "as": "option"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hostId}.suppressed",
+          "value": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${option.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${top}.zone",
+          "equals": "crusade"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hostId}.rotated",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hostId}.suppressed",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hostId}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${option.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${top}.zone",
+          "equals": "crusade"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hostId}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hostId}.neutralized",
+          "value": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${option.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hostId}.rotated",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hostId}.neutralized",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "crusadeDraw",
+          "args": [
+            "seat-human",
+            "${hostId}",
+            "10"
+          ],
+          "throws": "not available"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${top}.zone",
+          "equals": "crusade"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hostId}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "A Crusade theme setup > owner:8 keeps a private 20-card Corporate subset and draws its top card",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "crusade-variants-fixtures#crusadeTable",
+          "args": [
+            "owner:8"
+          ]
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "inst-1",
+            "otherIds": [
+              "inst-3",
+              "inst-9",
+              "inst-59"
+            ],
+            "crusadeId": "inst-197",
+            "pileIds": [
+              "inst-199",
+              "inst-293",
+              "inst-295",
+              "inst-297",
+              "inst-299",
+              "inst-301",
+              "inst-303",
+              "inst-305",
+              "inst-307",
+              "inst-309",
+              "inst-311",
+              "inst-313",
+              "inst-315",
+              "inst-317",
+              "inst-319",
+              "inst-321",
+              "inst-323",
+              "inst-325",
+              "inst-327",
+              "inst-329"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human.length",
+          "equals": 20
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-199"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-293"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-295"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-297"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-299"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-301"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-303"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-305"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-307"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-309"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-311"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-313"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-315"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-317"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-319"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-321"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-323"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-325"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-327"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-329"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human.length",
+          "atLeast": 70
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.inst-291.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.inst-331.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.factions[seatId=seat-human].crusadePile",
+          "equals": 20
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.factions[seatId=seat-human].crusadePile",
+          "equals": 20
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.$json",
+          "notContains": "fixture.crusade-theme.corporate"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.$json",
+          "notContains": "fixture.crusade-theme.corporate"
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "inst-201",
+            "otherIds": [
+              "inst-203",
+              "inst-209",
+              "inst-215"
+            ]
+          }
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": true
+          }
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": true
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.crusadeHostId.seat-human",
+          "as": "hostId"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${hostId}",
+          "as": "host"
+        },
+        {
+          "op": "bind",
+          "path": "state.crusadeOrder.seat-human[0]",
+          "as": "top"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[id~=crusade-draw:]",
+          "as": "option"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${option.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hostId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${top}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "length": 19
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hostId}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${top}.zone",
+          "equals": "crusade"
+        },
+        {
+          "op": "set",
+          "path": "state.crusadeOrder.seat-human",
+          "value": []
+        },
+        {
+          "op": "push",
+          "path": "state.pending.options",
+          "value": {
+            "id": "crusade-draw:${hostId}",
+            "label": "empty"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "crusade-draw:${hostId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.status",
+          "notEquals": "finished"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hostId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "$host.controllerSeat",
+          "equals": "seat-human"
+        }
+      ]
+    },
+    {
+      "name": "A Crusade theme setup > owner:8 rejects a short pile, a 69-card remainder, the wrong keyword, a second theme, and an opening-hand use",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "crusade-variants-fixtures#crusadeTable",
+          "args": [
+            "owner:8"
+          ],
+          "as": "short"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "inst-1",
+            "otherIds": [
+              "inst-3",
+              "inst-9",
+              "inst-59"
+            ],
+            "crusadeId": "inst-197",
+            "pileIds": [
+              "inst-199",
+              "inst-293",
+              "inst-295",
+              "inst-297",
+              "inst-299",
+              "inst-301",
+              "inst-303",
+              "inst-305",
+              "inst-307",
+              "inst-309",
+              "inst-311",
+              "inst-313",
+              "inst-315",
+              "inst-317",
+              "inst-319",
+              "inst-321",
+              "inst-323",
+              "inst-325",
+              "inst-327"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "result.error.message",
+          "matches": "20"
+        },
+        {
+          "op": "expect",
+          "path": "state.openingsSelected.seat-human",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "crusade-variants-fixtures#crusadeTable",
+          "args": [
+            "owner:8",
+            20,
+            74
+          ],
+          "as": "crowded"
+        },
+        {
+          "op": "expect",
+          "path": "$eligibleIds.length",
+          "atLeast": 21
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "inst-1",
+            "otherIds": [
+              "inst-3",
+              "inst-7",
+              "inst-39"
+            ],
+            "crusadeId": "inst-145",
+            "pileIds": [
+              "inst-147",
+              "inst-241",
+              "inst-243",
+              "inst-245",
+              "inst-247",
+              "inst-249",
+              "inst-251",
+              "inst-253",
+              "inst-255",
+              "inst-257",
+              "inst-259",
+              "inst-261",
+              "inst-263",
+              "inst-265",
+              "inst-267",
+              "inst-269",
+              "inst-271",
+              "inst-273",
+              "inst-275",
+              "inst-277",
+              "inst-279"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "result.error.message",
+          "matches": "70"
+        },
+        {
+          "op": "base",
+          "fixture": "crusade-variants-fixtures#crusadeTable",
+          "args": [
+            "owner:8"
+          ],
+          "as": "wrong"
+        },
+        {
+          "op": "invoke",
+          "method": "makeInstance",
+          "args": [
+            "seat-human",
+            "fixture.crusade.asset",
+            "submitted"
+          ],
+          "as": "foreign"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "inst-1",
+            "otherIds": [
+              "inst-3",
+              "inst-9",
+              "inst-59"
+            ],
+            "crusadeId": "inst-197",
+            "pileIds": [
+              "${foreign.id}",
+              "inst-199",
+              "inst-293",
+              "inst-295",
+              "inst-297",
+              "inst-299",
+              "inst-301",
+              "inst-303",
+              "inst-305",
+              "inst-307",
+              "inst-309",
+              "inst-311",
+              "inst-313",
+              "inst-315",
+              "inst-317",
+              "inst-319",
+              "inst-321",
+              "inst-323",
+              "inst-325",
+              "inst-327"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "result.error.message",
+          "matches": "boldface"
+        },
+        {
+          "op": "base",
+          "fixture": "crusade-variants-fixtures#crusadeTable",
+          "args": [
+            "owner:8"
+          ],
+          "as": "paired"
+        },
+        {
+          "op": "invoke",
+          "method": "makeInstance",
+          "args": [
+            "seat-human",
+            "published.a-crusade",
+            "submitted"
+          ]
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "inst-1",
+            "otherIds": [
+              "inst-3",
+              "inst-9",
+              "inst-59"
+            ],
+            "crusadeId": "inst-197",
+            "pileIds": [
+              "inst-199",
+              "inst-293",
+              "inst-295",
+              "inst-297",
+              "inst-299",
+              "inst-301",
+              "inst-303",
+              "inst-305",
+              "inst-307",
+              "inst-309",
+              "inst-311",
+              "inst-313",
+              "inst-315",
+              "inst-317",
+              "inst-319",
+              "inst-321",
+              "inst-323",
+              "inst-325",
+              "inst-327",
+              "inst-329"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "result.error.message",
+          "matches": "only one A Crusade"
+        },
+        {
+          "op": "base",
+          "fixture": "crusade-variants-fixtures#crusadeTable",
+          "args": [
+            "owner:8"
+          ],
+          "as": "hand"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "inst-1",
+            "otherIds": [
+              "inst-197",
+              "inst-3",
+              "inst-9"
+            ],
+            "crusadeId": "inst-197",
+            "pileIds": [
+              "inst-199",
+              "inst-293",
+              "inst-295",
+              "inst-297",
+              "inst-299",
+              "inst-301",
+              "inst-303",
+              "inst-305",
+              "inst-307",
+              "inst-309",
+              "inst-311",
+              "inst-313",
+              "inst-315",
+              "inst-317",
+              "inst-319",
+              "inst-321",
+              "inst-323",
+              "inst-325",
+              "inst-327",
+              "inst-329"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "result.error.message",
+          "matches": "not one of the three opening-hand cards"
+        }
+      ]
+    },
+    {
+      "name": "A Crusade theme setup > owner:8 hides the subset choice, then refuses targeting, blanking, departure, neutralization, and a stale draw",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "crusade-variants-fixtures#crusadeTable",
+          "args": [
+            "owner:8"
+          ],
+          "as": "table"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "inst-1",
+            "otherIds": [
+              "inst-3",
+              "inst-9",
+              "inst-59"
+            ],
+            "crusadeId": "inst-197"
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "crusade-pile"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.min",
+          "equals": 20
+        },
+        {
+          "op": "save",
+          "name": "saved"
+        },
+        {
+          "op": "restart",
+          "as": "restarted"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options.length",
+          "atLeast": 20
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.$json",
+          "notContains": "fixture.crusade-theme.corporate"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "dec-4-341",
+            "optionIds": [
+              "inst-199",
+              "inst-293",
+              "inst-295",
+              "inst-297",
+              "inst-299",
+              "inst-301",
+              "inst-303",
+              "inst-305",
+              "inst-307",
+              "inst-309",
+              "inst-311",
+              "inst-313",
+              "inst-315",
+              "inst-317",
+              "inst-319",
+              "inst-321",
+              "inst-323",
+              "inst-325",
+              "inst-327",
+              "inst-329"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-199"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-293"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-295"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-297"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-299"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-301"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-303"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-305"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-307"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-309"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-311"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-313"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-315"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-317"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-319"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-321"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-323"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-325"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-327"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "contains": "inst-329"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.factions[seatId=seat-human].crusadePile",
+          "equals": 20
+        },
+        {
+          "op": "base",
+          "fixture": "crusade-variants-fixtures#startCrusade",
+          "args": [
+            "owner:8"
+          ],
+          "as": "live"
+        },
+        {
+          "op": "bind",
+          "path": "state.crusadeHostId.seat-human",
+          "as": "hostId"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${hostId}",
+          "as": "host"
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${hostId}"
+            }
+          ],
+          "as": "sponsorable"
+        },
+        {
+          "op": "expect",
+          "path": "$sponsorable",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "targetsFor",
+          "args": [
+            "seat-narn",
+            "enhancement"
+          ],
+          "as": "enhTargets"
+        },
+        {
+          "op": "expect",
+          "path": "$enhTargets",
+          "none": {
+            "id": "${hostId}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "targetsFor",
+          "args": [
+            "seat-narn",
+            "any-in-play"
+          ],
+          "as": "anyTargets"
+        },
+        {
+          "op": "expect",
+          "path": "$anyTargets",
+          "none": {
+            "id": "${hostId}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "eventHostProtected",
+          "args": [
+            "seat-narn",
+            "${hostId}",
+            "event"
+          ],
+          "as": "protectedEvent"
+        },
+        {
+          "op": "expect",
+          "path": "$protectedEvent",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "makeInstance",
+          "args": [
+            "seat-narn",
+            "fixture.enhancement.alexander-combat",
+            "hand"
+          ],
+          "as": "enhCard",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "$enhCard"
+            },
+            {
+              "$ref": "state.instances.${hostId}"
+            }
+          ],
+          "as": "enhLegal"
+        },
+        {
+          "op": "expect",
+          "path": "$enhLegal",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "makeInstance",
+          "args": [
+            "seat-human",
+            "fixture.contingency.a",
+            "hand"
+          ],
+          "as": "contCard",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "$contCard"
+            }
+          ],
+          "as": "contBehavior",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "contingencyHosts",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "$contCard"
+            },
+            {
+              "$ref": "$contBehavior.contingency"
+            }
+          ],
+          "as": "contHosts"
+        },
+        {
+          "op": "expect",
+          "path": "$contHosts",
+          "none": {
+            "id": "${hostId}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathTargets",
+          "as": "aftermath",
+          "args": [
+            "seat-human",
+            {
+              "id": "theme-aftermath",
+              "initiatorSeat": "seat-human",
+              "commitments": [
+                {
+                  "instanceId": "${hostId}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy",
+                  "entryGeneration": {
+                    "$path": "state.instances.${hostId}.entryGeneration"
+                  }
+                }
+              ]
+            },
+            "any-participant",
+            null,
+            {
+              "participantTypes": [
+                "enhancement"
+              ],
+              "ops": []
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$aftermath",
+          "notContains": "${hostId}"
+        },
+        {
+          "op": "bind",
+          "path": "state.crusadeOrder.seat-human[0]",
+          "as": "top"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[id~=crusade-draw:]",
+          "as": "option"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hostId}.suppressed",
+          "value": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${option.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${top}.zone",
+          "equals": "crusade"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hostId}.rotated",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hostId}.suppressed",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hostId}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${option.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${top}.zone",
+          "equals": "crusade"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hostId}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hostId}.neutralized",
+          "value": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${option.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hostId}.rotated",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hostId}.neutralized",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "crusadeDraw",
+          "args": [
+            "seat-human",
+            "${hostId}",
+            "10"
+          ],
+          "throws": "not available"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${top}.zone",
+          "equals": "crusade"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hostId}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "A Crusade theme setup > rejects two Crusade themes in one deck without rewriting identity keys",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "crusade-variants-fixtures#crusadeTable",
+          "args": [
+            "owner:6",
+            0
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.submittedDeckLists.seat-human",
+          "as": "mixed"
+        },
+        {
+          "op": "push",
+          "path": "$mixed.cards",
+          "value": {
+            "definitionId": "published.a-crusade",
+            "count": 1
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "validateDeck",
+          "args": [
+            "seat-human",
+            "${mixed}"
+          ],
+          "as": "validation"
+        },
+        {
+          "op": "expect",
+          "path": "$validation",
+          "matches": "only one A Crusade"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:6.identityKey",
+          "equals": "owner:6"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:7.identityKey",
+          "equals": "owner:7"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:8.identityKey",
+          "equals": "owner:8"
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

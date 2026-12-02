@@ -1,0 +1,3024 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-half-psi.test.ts",
+  "tests": [
+    {
+      "name": "Half-Psi opposition / Strategic Reassignment: R1 Used As / Participation; C17 > Hidden Hand grants half-Psi opposition on the matching conflict type",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "half-psi-fixtures#halfPsiSetup",
+          "args": [
+            {
+              "$card": "owner:635"
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "target"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].alternateOppositionAbilities",
+          "contains": "psi",
+          "default": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].halfAlternateOppositionAbilities",
+          "contains": "psi",
+          "default": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${teep}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].commitments[instanceId=${teep}].sourceAbility",
+          "equals": "psi"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].commitments[instanceId=${teep}].halfContribution",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${teep}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "psi"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].opposition",
+          "equals": {
+            "$ceilDiv": [
+              "${psi}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Half-Psi opposition / Strategic Reassignment: R1 Used As / Participation; C17 > Psionic Sabotage grants half-Psi opposition on the matching conflict type",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "half-psi-fixtures#halfPsiSetup",
+          "args": [
+            {
+              "$card": "owner:1158"
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "target"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].type",
+          "value": "military"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].alternateOppositionAbilities",
+          "contains": "psi",
+          "default": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].halfAlternateOppositionAbilities",
+          "contains": "psi",
+          "default": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${teep}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].commitments[instanceId=${teep}].sourceAbility",
+          "equals": "psi"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].commitments[instanceId=${teep}].halfContribution",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${teep}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "psi"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].opposition",
+          "equals": {
+            "$ceilDiv": [
+              "${psi}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Half-Psi opposition / Strategic Reassignment: R1 Used As / Participation; C17 > Say What They Want grants half-Psi opposition on the matching conflict type",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "half-psi-fixtures#halfPsiSetup",
+          "args": [
+            {
+              "$card": "owner:1278"
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "target"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].alternateOppositionAbilities",
+          "contains": "psi",
+          "default": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].halfAlternateOppositionAbilities",
+          "contains": "psi",
+          "default": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${teep}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].commitments[instanceId=${teep}].sourceAbility",
+          "equals": "psi"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].commitments[instanceId=${teep}].halfContribution",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${teep}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "psi"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].opposition",
+          "equals": {
+            "$ceilDiv": [
+              "${psi}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Half-Psi opposition / Strategic Reassignment: R1 Used As / Participation; C17 > Hidden Hand rejects a wrong conflict type",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "half-psi-fixtures#halfPsiSetup",
+          "args": [
+            {
+              "$card": "owner:635"
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "target"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Half-Psi opposition / Strategic Reassignment: R1 Used As / Participation; C17 > Psionic Sabotage rejects a wrong conflict type",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "half-psi-fixtures#halfPsiSetup",
+          "args": [
+            {
+              "$card": "owner:1158"
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "target"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Half-Psi opposition / Strategic Reassignment: R1 Used As / Participation; C17 > Say What They Want rejects a wrong conflict type",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "half-psi-fixtures#halfPsiSetup",
+          "args": [
+            {
+              "$card": "owner:1278"
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "target"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Half-Psi opposition / Strategic Reassignment: R1 Used As / Participation; C17 > Hidden Hand does not allow half-Psi support, only opposition",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "half-psi-fixtures#halfPsiSetup",
+          "args": [
+            {
+              "$card": "owner:635"
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "target"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].alternateOppositionAbilities",
+          "contains": "psi",
+          "default": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].halfAlternateOppositionAbilities",
+          "contains": "psi",
+          "default": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${teep}:wave-conflict-${cs}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${teep}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Half-Psi opposition / Strategic Reassignment: R1 Used As / Participation; C17 > Psionic Sabotage does not allow half-Psi support, only opposition",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "half-psi-fixtures#halfPsiSetup",
+          "args": [
+            {
+              "$card": "owner:1158"
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "target"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].type",
+          "value": "military"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].alternateOppositionAbilities",
+          "contains": "psi",
+          "default": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].halfAlternateOppositionAbilities",
+          "contains": "psi",
+          "default": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${teep}:wave-conflict-${cs}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${teep}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Half-Psi opposition / Strategic Reassignment: R1 Used As / Participation; C17 > Say What They Want does not allow half-Psi support, only opposition",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "half-psi-fixtures#halfPsiSetup",
+          "args": [
+            {
+              "$card": "owner:1278"
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "target"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].alternateOppositionAbilities",
+          "contains": "psi",
+          "default": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].halfAlternateOppositionAbilities",
+          "contains": "psi",
+          "default": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${teep}:wave-conflict-${cs}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${teep}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Half-Psi opposition / Strategic Reassignment: R1 Used As / Participation; C17 > Hidden Hand rounds half Psi up and keeps the committed ability for attacks",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "half-psi-fixtures#halfPsiSetup",
+          "args": [
+            {
+              "$card": "owner:635"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${teep}.printedDelta.psi",
+          "value": 5
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "target"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].alternateOppositionAbilities",
+          "contains": "psi",
+          "default": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].halfAlternateOppositionAbilities",
+          "contains": "psi",
+          "default": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${teep}:wave-conflict-${cs}"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${teep}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "psi"
+        },
+        {
+          "op": "expect",
+          "path": "$psi",
+          "equals": {
+            "$add": [
+              {
+                "$mul": [
+                  2,
+                  {
+                    "$floorDiv": [
+                      "${psi}",
+                      2
+                    ]
+                  }
+                ]
+              },
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].opposition",
+          "equals": {
+            "$ceilDiv": [
+              "${psi}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.psi",
+          "value": 20
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${target}:${teep}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "anyOf": [
+            {
+              "path": "state.instances.${teep}.normalDamage",
+              "greaterThan": 0
+            },
+            {
+              "path": "state.instances.${teep}.neutralized",
+              "equals": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Half-Psi opposition / Strategic Reassignment: R1 Used As / Participation; C17 > blanked Underground Telepath loses half-Psi Intrigue and cannot oppose without Intrigue",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "half-psi-fixtures#undergroundSetup"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "target"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${subject}:wave-conflict-${cs}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Half-Psi opposition / Strategic Reassignment: R1 Used As / Participation; C17 > Underground Telepath executes half-Psi as Intrigue through sponsorship",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "half-psi-fixtures#undergroundSetup"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "target"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${subject}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].commitments[instanceId=${subject}].sourceAbility",
+          "equals": "psi"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].commitments[instanceId=${subject}].asAbility",
+          "equals": "intrigue"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].commitments[instanceId=${subject}].halfContribution",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Half-Psi opposition / Strategic Reassignment: R1 Used As / Participation; C17 > Underground Telepath cannot use half Psi as Diplomacy",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "half-psi-fixtures#undergroundSetup"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.printedDelta.diplomacy",
+          "value": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "target"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${subject}:wave-conflict-${cs}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Half-Psi opposition / Strategic Reassignment: R1 Used As / Participation; C17 > Strategic Reassignment clears leadership without readying",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "half-psi-fixtures#strategicSetup"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.leaderOf",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.sustainLeadership",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Half-Psi opposition / Strategic Reassignment: R1 Used As / Participation; C17 > Strategic Reassignment rejects a character who is not leading",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "half-psi-fixtures#strategicSetup"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${leader}.leaderOf",
+          "value": null
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Half-Psi opposition / Strategic Reassignment: R1 Used As / Participation; C17 > Strategic Reassignment rejects another player's leader",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "half-psi-fixtures#strategicSetup"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${leader}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${leader}.ownerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Half-Psi opposition / Strategic Reassignment: R1 Used As / Participation; C17 > Strategic Reassignment removes leader commitments from an open conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "half-psi-fixtures#strategicSetup"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${fleet}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments",
+          "value": [
+            {
+              "instanceId": "${fleet}",
+              "seatId": "seat-human",
+              "sideSeat": "seat-human",
+              "role": "support",
+              "sourceAbility": "military",
+              "asAbility": "military"
+            },
+            {
+              "instanceId": "${leader}",
+              "seatId": "seat-human",
+              "sideSeat": "seat-human",
+              "role": "leader",
+              "sourceAbility": "leadership",
+              "asAbility": "leadership"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0]",
+          "as": "history"
+        },
+        {
+          "op": "set",
+          "path": "$history.id",
+          "value": "resolved-history"
+        },
+        {
+          "op": "set",
+          "path": "$history.status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "$history.won",
+          "value": true
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": "${history}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].commitments",
+          "none": {
+            "instanceId": "${leader}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].commitments",
+          "some": {
+            "instanceId": "${fleet}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=resolved-history].commitments",
+          "some": {
+            "instanceId": "${leader}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Half-Psi opposition / Strategic Reassignment: R1 Used As / Participation; C17 > Hidden Hand: Not Meant to Be removes permission and retains printed payment (R2 1999-07-30)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "half-psi-fixtures#halfPsiSetup",
+          "args": [
+            {
+              "$card": "owner:635"
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "target"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].alternateOppositionAbilities",
+          "contains": "psi",
+          "default": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].halfAlternateOppositionAbilities",
+          "contains": "psi",
+          "default": []
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paid"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversalr"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversalr}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].alternateOppositionAbilities",
+          "notContains": "psi",
+          "default": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].halfAlternateOppositionAbilities",
+          "notContains": "psi",
+          "default": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": "${paid}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${teep}:wave-conflict-${cs}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Half-Psi opposition / Strategic Reassignment: R1 Used As / Participation; C17 > Psionic Sabotage: Not Meant to Be removes permission and retains printed payment (R2 1999-07-30)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "half-psi-fixtures#halfPsiSetup",
+          "args": [
+            {
+              "$card": "owner:1158"
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "target"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].type",
+          "value": "military"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].alternateOppositionAbilities",
+          "contains": "psi",
+          "default": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].halfAlternateOppositionAbilities",
+          "contains": "psi",
+          "default": []
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paid"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversalr"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversalr}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].alternateOppositionAbilities",
+          "notContains": "psi",
+          "default": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].halfAlternateOppositionAbilities",
+          "notContains": "psi",
+          "default": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": "${paid}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${teep}:wave-conflict-${cs}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Half-Psi opposition / Strategic Reassignment: R1 Used As / Participation; C17 > Say What They Want: Not Meant to Be removes permission and retains printed payment (R2 1999-07-30)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "half-psi-fixtures#halfPsiSetup",
+          "args": [
+            {
+              "$card": "owner:1278"
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "target"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].alternateOppositionAbilities",
+          "contains": "psi",
+          "default": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].halfAlternateOppositionAbilities",
+          "contains": "psi",
+          "default": []
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paid"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversalr"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversalr}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].alternateOppositionAbilities",
+          "notContains": "psi",
+          "default": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].halfAlternateOppositionAbilities",
+          "notContains": "psi",
+          "default": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": "${paid}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${teep}:wave-conflict-${cs}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Half-Psi opposition / Strategic Reassignment: R1 Used As / Participation; C17 > reversing one of two grants preserves the other across snapshot restore",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "half-psi-fixtures#halfPsiSetup",
+          "args": [
+            {
+              "$card": "owner:635"
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "target"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].alternateOppositionAbilities",
+          "contains": "psi",
+          "default": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].halfAlternateOppositionAbilities",
+          "contains": "psi",
+          "default": []
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:635",
+          "zone": "hand",
+          "as": "extra"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${extra}"
+        },
+        {
+          "op": "save",
+          "name": "s1"
+        },
+        {
+          "op": "restore",
+          "name": "s1"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversala"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversala}"
+        },
+        {
+          "op": "bind",
+          "path": "state.eventPlays[definitionId=owner:635&!reversed].id",
+          "as": "eventPlaya"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${eventPlaya}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].halfAlternateOppositionAbilities",
+          "contains": "psi",
+          "default": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversalb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversalb}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].alternateOppositionAbilities",
+          "notContains": "psi",
+          "default": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].halfAlternateOppositionAbilities",
+          "notContains": "psi",
+          "default": []
+        }
+      ]
+    },
+    {
+      "name": "Half-Psi opposition / Strategic Reassignment: R1 Used As / Participation; C17 > reversal preserves a preexisting full-Psi opposition permission",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "half-psi-fixtures#halfPsiSetup",
+          "args": [
+            {
+              "$card": "owner:635"
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "target"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].alternateOppositionAbilities",
+          "value": [
+            "psi"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversalr"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversalr}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].alternateOppositionAbilities",
+          "contains": "psi",
+          "default": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].halfAlternateOppositionAbilities",
+          "notContains": "psi",
+          "default": []
+        }
+      ]
+    },
+    {
+      "name": "Half-Psi opposition / Strategic Reassignment: R1 Used As / Participation; C17 > Strategic Reassignment reversal restores leadership and open commitments, retaining rotation and cost",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "half-psi-fixtures#strategicSetup"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${fleet}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[0].commitments",
+          "value": {
+            "instanceId": "${leader}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "leader",
+            "sourceAbility": "leadership",
+            "asAbility": "leadership"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "save",
+          "name": "s1"
+        },
+        {
+          "op": "restore",
+          "name": "s1"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversalr"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversalr}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.leaderOf",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.sustainLeadership",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].commitments",
+          "some": {
+            "instanceId": "${leader}",
+            "role": "leader"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Half-Psi opposition / Strategic Reassignment: R1 Used As / Participation; C17 > Strategic Reassignment reversal cannot restore a departed/reentered leader",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "half-psi-fixtures#strategicSetup"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.leaderOf",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.sustainLeadership",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${leader}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${leader}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversalr"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversalr}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.leaderOf",
+          "equals": null
+        }
+      ]
+    },
+    {
+      "name": "Half-Psi opposition / Strategic Reassignment: R1 Used As / Participation; C17 > Strategic Reassignment reversal cannot restore a departed/reentered fleet",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "half-psi-fixtures#strategicSetup"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.leaderOf",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.sustainLeadership",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversalr"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversalr}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.leaderOf",
+          "equals": null
+        }
+      ]
+    },
+    {
+      "name": "Half-Psi opposition / Strategic Reassignment: R1 Used As / Participation; C17 > half-Psi opposition resumes from a serialized snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "half-psi-fixtures#halfPsiSetup",
+          "args": [
+            {
+              "$card": "owner:635"
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "target"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].alternateOppositionAbilities",
+          "contains": "psi",
+          "default": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].halfAlternateOppositionAbilities",
+          "contains": "psi",
+          "default": []
+        },
+        {
+          "op": "save",
+          "name": "s1"
+        },
+        {
+          "op": "restore",
+          "name": "s1"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${teep}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].commitments",
+          "some": {
+            "halfContribution": true
+          }
+        }
+      ]
+    }
+  ]
+}

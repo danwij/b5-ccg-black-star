@@ -1,0 +1,2850 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-inspection-conflicts.test.ts",
+  "tests": [
+    {
+      "name": "Inspection conflicts > puts one Deep Scan card on the bottom of the draw pile for each 10 of margin",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:327",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.deep-scan"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:482",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.exposed"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1006",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.no-surprises"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1103",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.plans-revealed"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1395",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.statement-of-position"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:327",
+          "zone": "hand",
+          "set": {
+            "faceDown": true
+          },
+          "as": "card"
+        },
+        {
+          "op": "invoke",
+          "method": "factionConflictTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${card}"
+                  }
+                ],
+                "path": "conflict.targetFaction"
+              }
+            },
+            {
+              "type": "psi",
+              "behaviorId": "conflict.deep-scan"
+            }
+          ],
+          "as": "legalHuman"
+        },
+        {
+          "op": "expect",
+          "path": "$legalHuman",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "humanIndex"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": {
+            "$max": [
+              0,
+              "${humanIndex}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${card}].targetFactionSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${card}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${card}].strengthAdjustments",
+          "value": [
+            {
+              "id": "inspection-margin-9",
+              "sourceInstanceId": "${card}",
+              "amount": 9,
+              "role": "support"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${card}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "notEquals": "hand-inspection"
+        },
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "again"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:327",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.deep-scan"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:482",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.exposed"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1006",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.no-surprises"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1103",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.plans-revealed"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1395",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.statement-of-position"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:327",
+          "zone": "hand",
+          "set": {
+            "faceDown": true
+          },
+          "as": "againCard"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "humanIndex"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": {
+            "$max": [
+              0,
+              "${humanIndex}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${againCard}"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${againCard}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${againCard}].strengthAdjustments",
+          "value": [
+            {
+              "id": "inspection-margin-10",
+              "sourceInstanceId": "${againCard}",
+              "amount": 10,
+              "role": "support"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${againCard}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "hand-inspection"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "done"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id",
+          "as": "shownList"
+        },
+        {
+          "op": "bind",
+          "path": "$shownList[0]",
+          "as": "shown"
+        },
+        {
+          "op": "expect",
+          "path": "$shown",
+          "defined": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${shown}"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${shown}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "invoke",
+          "method": "deck",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "$deck[-1].id",
+          "equals": "${shown}"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${shown}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Inspection conflicts > lets No Surprises review contingencies and discard one per 10, and rejects a faction with none",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:327",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.deep-scan"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:482",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.exposed"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1006",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.no-surprises"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1103",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.plans-revealed"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1395",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.statement-of-position"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1006",
+          "zone": "hand",
+          "set": {
+            "faceDown": true
+          },
+          "as": "card"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[*primaryType=contingency].$map:id",
+          "as": "contingencyIds"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "discard",
+          "each": "state.instances[*zone=support&definitionId in ${contingencyIds}].$map:id"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "discard",
+          "each": "state.instances[*zone=innerCircle&definitionId in ${contingencyIds}].$map:id"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-inspection-1",
+          "from": "fixture.contingency.a",
+          "set": {
+            "printingIds": [
+              "fixture-inspection-1"
+            ],
+            "identityKey": "fixture-inspection-1",
+            "identityClass": "multiple"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture-inspection-1",
+          "zone": "support",
+          "set": {
+            "faceDown": true
+          },
+          "as": "hidden"
+        },
+        {
+          "op": "invoke",
+          "method": "factionConflictTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${card}"
+                  }
+                ],
+                "path": "conflict.targetFaction"
+              }
+            },
+            {
+              "type": "psi",
+              "behaviorId": "conflict.no-surprises"
+            }
+          ],
+          "as": "legalHuman"
+        },
+        {
+          "op": "expect",
+          "path": "$legalHuman",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "factionConflictTargetLegal",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${card}"
+                  }
+                ],
+                "path": "conflict.targetFaction"
+              }
+            },
+            {
+              "type": "psi",
+              "behaviorId": "conflict.no-surprises"
+            }
+          ],
+          "as": "legalNarn"
+        },
+        {
+          "op": "expect",
+          "path": "$legalNarn",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "humanIndex"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": {
+            "$max": [
+              0,
+              "${humanIndex}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${card}].targetFactionSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${card}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${card}].strengthAdjustments",
+          "value": [
+            {
+              "id": "inspection-margin-10",
+              "sourceInstanceId": "${card}",
+              "amount": 10,
+              "role": "support"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${card}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "hand-inspection"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "done"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "done"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hidden}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "discarded"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:327",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.deep-scan"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:482",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.exposed"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1006",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.no-surprises"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1103",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.plans-revealed"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1395",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.statement-of-position"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1006",
+          "zone": "hand",
+          "set": {
+            "faceDown": true
+          },
+          "as": "card2"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[*primaryType=contingency].$map:id",
+          "as": "contingencyIds"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "discard",
+          "each": "state.instances[*zone=support&definitionId in ${contingencyIds}].$map:id"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "discard",
+          "each": "state.instances[*zone=innerCircle&definitionId in ${contingencyIds}].$map:id"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-inspection-2",
+          "from": "fixture.contingency.a",
+          "set": {
+            "printingIds": [
+              "fixture-inspection-2"
+            ],
+            "identityKey": "fixture-inspection-2",
+            "identityClass": "multiple"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture-inspection-2",
+          "zone": "support",
+          "set": {
+            "faceDown": true
+          },
+          "as": "contingency"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "humanIndex"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": {
+            "$max": [
+              0,
+              "${humanIndex}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${card2}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${card2}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${card2}].strengthAdjustments",
+          "value": [
+            {
+              "id": "inspection-margin-10",
+              "sourceInstanceId": "${card2}",
+              "amount": 10,
+              "role": "support"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${card2}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "hand-inspection"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "done"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${contingency}"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${contingency}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${contingency}.faceDown",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Inspection conflicts > reveals a hidden agenda for Plans Revealed and discards it only when the title is correct, including the owner's own agenda",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:327",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.deep-scan"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:482",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.exposed"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1006",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.no-surprises"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1103",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.plans-revealed"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1395",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.statement-of-position"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1103",
+          "zone": "hand",
+          "set": {
+            "faceDown": true
+          },
+          "as": "card"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-inspection-3",
+          "from": "owner:16",
+          "set": {
+            "printingIds": [
+              "fixture-inspection-3"
+            ],
+            "identityKey": "fixture-inspection-3",
+            "identityClass": "multiple"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture-inspection-3",
+          "zone": "agenda",
+          "set": {
+            "faceDown": true
+          },
+          "as": "mine"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-inspection-4",
+          "from": "owner:16",
+          "set": {
+            "printingIds": [
+              "fixture-inspection-4"
+            ],
+            "identityKey": "fixture-inspection-4",
+            "identityClass": "multiple"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture-inspection-4",
+          "zone": "agenda",
+          "set": {
+            "faceDown": true
+          },
+          "as": "theirs"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-inspection-5",
+          "from": "owner:16",
+          "set": {
+            "printingIds": [
+              "fixture-inspection-5"
+            ],
+            "identityKey": "fixture-inspection-5",
+            "identityClass": "multiple"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture-inspection-5",
+          "zone": "agenda",
+          "set": {
+            "faceDown": false
+          },
+          "as": "revealed"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "humanIndex"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": {
+            "$max": [
+              0,
+              "${humanIndex}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "agenda-target:${mine}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "agenda-target:${theirs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "notContains": "agenda-target:${revealed}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "agenda-target:${revealed}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "agenda-target:${theirs}"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${card}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${card}].strengthAdjustments",
+          "value": [
+            {
+              "id": "inspection-margin-1",
+              "sourceInstanceId": "${card}",
+              "amount": 1,
+              "role": "support"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${card}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "label": {
+              "$matches": "^(?!A Rising Power$)"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "owner:42"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${theirs}.zone",
+          "equals": "agenda"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${theirs}.faceDown",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "correct"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:327",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.deep-scan"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:482",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.exposed"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1006",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.no-surprises"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1103",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.plans-revealed"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1395",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.statement-of-position"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1103",
+          "zone": "hand",
+          "set": {
+            "faceDown": true
+          },
+          "as": "card2"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-inspection-6",
+          "from": "fixture.agenda.hidden-major",
+          "set": {
+            "printingIds": [
+              "fixture-inspection-6"
+            ],
+            "identityKey": "fixture-inspection-6",
+            "identityClass": "multiple"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture-inspection-6",
+          "zone": "agenda",
+          "set": {
+            "faceDown": true
+          },
+          "as": "major"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "humanIndex"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": {
+            "$max": [
+              0,
+              "${humanIndex}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${card2}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${card2}].targetCardId",
+          "equals": "${major}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${card2}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${card2}].strengthAdjustments",
+          "value": [
+            {
+              "id": "inspection-margin-1",
+              "sourceInstanceId": "${card2}",
+              "amount": 1,
+              "role": "support"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${card2}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "label": "Fixture Hidden Major"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "fixture-inspection-6"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${major}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Inspection conflicts > lets the agenda owner discard or accept Statement of Position, and blocks every replacement except a Major Agenda",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:327",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.deep-scan"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:482",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.exposed"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1006",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.no-surprises"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1103",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.plans-revealed"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1395",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.statement-of-position"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1395",
+          "zone": "hand",
+          "set": {
+            "faceDown": true
+          },
+          "as": "majorCard"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-inspection-7",
+          "from": "fixture.agenda.hidden-major",
+          "set": {
+            "printingIds": [
+              "fixture-inspection-7"
+            ],
+            "identityKey": "fixture-inspection-7",
+            "identityClass": "multiple"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture-inspection-7",
+          "zone": "agenda",
+          "set": {
+            "faceDown": false
+          },
+          "as": "major"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "humanIndex"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": {
+            "$max": [
+              0,
+              "${humanIndex}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${majorCard}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "result.error.message",
+          "matches": "agenda target"
+        },
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "table"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:327",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.deep-scan"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:482",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.exposed"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1006",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.no-surprises"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1103",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.plans-revealed"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1395",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.statement-of-position"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1395",
+          "zone": "hand",
+          "set": {
+            "faceDown": true
+          },
+          "as": "card"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-inspection-8",
+          "from": "owner:16",
+          "set": {
+            "printingIds": [
+              "fixture-inspection-8"
+            ],
+            "identityKey": "fixture-inspection-8",
+            "identityClass": "multiple"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture-inspection-8",
+          "zone": "agenda",
+          "set": {
+            "faceDown": false
+          },
+          "as": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "humanIndex"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": {
+            "$max": [
+              0,
+              "${humanIndex}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${card}].targetCardId",
+          "equals": "${agenda}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${card}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${card}].strengthAdjustments",
+          "value": [
+            {
+              "id": "inspection-margin-1",
+              "sourceInstanceId": "${card}",
+              "amount": 1,
+              "role": "support"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${card}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${agenda}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "locked"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:327",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.deep-scan"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:482",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.exposed"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1006",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.no-surprises"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1103",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.plans-revealed"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1395",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.statement-of-position"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1395",
+          "zone": "hand",
+          "set": {
+            "faceDown": true
+          },
+          "as": "lockedCard"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-inspection-9",
+          "from": "owner:16",
+          "set": {
+            "printingIds": [
+              "fixture-inspection-9"
+            ],
+            "identityKey": "fixture-inspection-9",
+            "identityClass": "multiple"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture-inspection-9",
+          "zone": "agenda",
+          "set": {
+            "faceDown": false
+          },
+          "as": "host"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "humanIndex"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": {
+            "$max": [
+              0,
+              "${humanIndex}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${lockedCard}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${lockedCard}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${lockedCard}].strengthAdjustments",
+          "value": [
+            {
+              "id": "inspection-margin-1",
+              "sourceInstanceId": "${lockedCard}",
+              "amount": 1,
+              "role": "support"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${lockedCard}]"
+            }
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "lock"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${lockedCard}.convertedCardType",
+          "equals": "aftermath"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${lockedCard}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-inspection-10",
+          "from": "owner:16",
+          "set": {
+            "printingIds": [
+              "fixture-inspection-10"
+            ],
+            "identityKey": "fixture-inspection-10",
+            "identityClass": "multiple"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture-inspection-10",
+          "zone": "agenda",
+          "set": {
+            "faceDown": false
+          },
+          "as": "ordinary"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ordinary}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ordinary}.faceDown",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-inspection-11",
+          "from": "fixture.agenda.hidden-major",
+          "set": {
+            "printingIds": [
+              "fixture-inspection-11"
+            ],
+            "identityKey": "fixture-inspection-11",
+            "identityClass": "multiple"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture-inspection-11",
+          "zone": "agenda",
+          "set": {
+            "faceDown": false
+          },
+          "as": "replacement"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${replacement}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${replacement}.faceDown",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "state.instances.${ordinary}"
+            }
+          ],
+          "as": "canOrdinary"
+        },
+        {
+          "op": "expect",
+          "path": "$canOrdinary",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "state.instances.${replacement}"
+            }
+          ],
+          "as": "canReplacement"
+        },
+        {
+          "op": "expect",
+          "path": "$canReplacement",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.zone",
+          "equals": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${lockedCard}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Inspection conflicts > discards Exposed's agenda, including a Major Agenda, at the end of the second following resolution unless that player won a conflict",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:327",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.deep-scan"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:482",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.exposed"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1006",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.no-surprises"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1103",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.plans-revealed"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1395",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.statement-of-position"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:482",
+          "zone": "hand",
+          "set": {
+            "faceDown": true
+          },
+          "as": "card"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-inspection-12",
+          "from": "fixture.agenda.hidden-major",
+          "set": {
+            "printingIds": [
+              "fixture-inspection-12"
+            ],
+            "identityKey": "fixture-inspection-12",
+            "identityClass": "multiple"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture-inspection-12",
+          "zone": "agenda",
+          "set": {
+            "faceDown": false
+          },
+          "as": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "humanIndex"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": {
+            "$max": [
+              0,
+              "${humanIndex}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${card}].targetFactionSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${card}].alternateOppositionAbilities",
+          "contains": "diplomacy"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${card}].alternateOppositionAbilities",
+          "contains": "intrigue"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${card}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${card}].strengthAdjustments",
+          "value": [
+            {
+              "id": "inspection-margin-1",
+              "sourceInstanceId": "${card}",
+              "amount": 1,
+              "role": "support"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${card}]"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "expect",
+          "path": "state.exposedDeadlines[seatId=seat-narn].dueTurn",
+          "equals": {
+            "$add": [
+              "${turn}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.exposedDeadlines[seatId=seat-narn]",
+          "as": "deadline"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": "${deadline.dueTurn}"
+        },
+        {
+          "op": "invoke",
+          "method": "applyExposedDeadlines",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${agenda}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "saved"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:327",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.deep-scan"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:482",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.exposed"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1006",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.no-surprises"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1103",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.plans-revealed"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1395",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.statement-of-position"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:482",
+          "zone": "hand",
+          "set": {
+            "faceDown": true
+          },
+          "as": "savedCard"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-inspection-13",
+          "from": "fixture.agenda.hidden-major",
+          "set": {
+            "printingIds": [
+              "fixture-inspection-13"
+            ],
+            "identityKey": "fixture-inspection-13",
+            "identityClass": "multiple"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture-inspection-13",
+          "zone": "agenda",
+          "set": {
+            "faceDown": false
+          },
+          "as": "kept"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "humanIndex"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": {
+            "$max": [
+              0,
+              "${humanIndex}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${savedCard}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${savedCard}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${savedCard}].strengthAdjustments",
+          "value": [
+            {
+              "id": "inspection-margin-1",
+              "sourceInstanceId": "${savedCard}",
+              "amount": 1,
+              "role": "support"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${savedCard}]"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.exposedDeadlines[seatId=seat-narn]",
+          "as": "due"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${due.startTurn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "applyConflictCardRewards",
+          "args": [
+            {
+              "id": "narn-win",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.military",
+              "status": "resolved",
+              "won": true,
+              "support": 1,
+              "opposition": 0,
+              "commitments": [],
+              "sides": {},
+              "multiSide": false
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": "${due.dueTurn}"
+        },
+        {
+          "op": "invoke",
+          "method": "applyExposedDeadlines",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${kept}.zone",
+          "equals": "agenda"
+        },
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "sameTurn"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:327",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.deep-scan"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:482",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.exposed"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1006",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.no-surprises"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1103",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.plans-revealed"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1395",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.statement-of-position"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:482",
+          "zone": "hand",
+          "set": {
+            "faceDown": true
+          },
+          "as": "sameCard"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-inspection-14",
+          "from": "fixture.agenda.hidden-major",
+          "set": {
+            "printingIds": [
+              "fixture-inspection-14"
+            ],
+            "identityKey": "fixture-inspection-14",
+            "identityClass": "multiple"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture-inspection-14",
+          "zone": "agenda",
+          "set": {
+            "faceDown": false
+          },
+          "as": "lost"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "humanIndex"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": {
+            "$max": [
+              0,
+              "${humanIndex}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${sameCard}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${sameCard}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${sameCard}].strengthAdjustments",
+          "value": [
+            {
+              "id": "inspection-margin-1",
+              "sourceInstanceId": "${sameCard}",
+              "amount": 1,
+              "role": "support"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${sameCard}]"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.exposedDeadlines[seatId=seat-narn]",
+          "as": "started"
+        },
+        {
+          "op": "invoke",
+          "method": "applyConflictCardRewards",
+          "args": [
+            {
+              "id": "same-turn-narn-win",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.military",
+              "status": "resolved",
+              "won": true,
+              "support": 1,
+              "opposition": 0,
+              "commitments": [],
+              "sides": {},
+              "multiSide": false
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": "${started.dueTurn}"
+        },
+        {
+          "op": "invoke",
+          "method": "applyExposedDeadlines",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${lost}.zone",
+          "equals": "discard"
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

@@ -1,0 +1,1364 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/sponsorship-round-fixtures.ts",
+  "templates": [
+    {
+      "id": "5d4062eac4b0f29c",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "subjectInstance"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paidBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subjectInstance}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subjectInstance}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${sponsor}\"].rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paidBefore}",
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "5d4062eac4b0f29c-lyta",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "subjectInstance"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paidBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subjectInstance}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subjectInstance}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${sponsor}\"].rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paidBefore}",
+              5
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "5d4062eac4b0f29c-lyta-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "subjectInstance"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paidBefore"
+        },
+        {
+          "op": "bind",
+          "as": "lytaPrices",
+          "value": {
+            "owner:896": 4,
+            "owner:1583": 3
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$lytaPrices.${peer}",
+          "as": "lytaPrice",
+          "default": 5
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subjectInstance}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subjectInstance}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${sponsor}\"].rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paidBefore}",
+              "${lytaPrice}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "5d4062eac4b0f29c-clark",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "subjectInstance"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "as": "unrestBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subjectInstance}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subjectInstance}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${sponsor}\"].rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": {
+            "$add": [
+              "${unrestBefore}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "dc1fa9848c428c44",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "blackOmega"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${blackOmega}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${blackOmega}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sponsor}.rotated",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.narn.cruiser",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "blackOmegaOpponent"
+        },
+        {
+          "op": "serial",
+          "as": "blackOmegaSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${blackOmegaSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${blackOmegaOpponent}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${blackOmega}:wave-conflict-${blackOmegaSerial}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].commitments[instanceId=${blackOmega}]",
+          "partial": {
+            "sourceAbility": "military",
+            "asAbility": "military",
+            "role": "support"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dc1fa9848c428c44-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "blackOmega"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${blackOmega}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${blackOmega}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sponsor}.rotated",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "blackOmegaOpponent"
+        },
+        {
+          "op": "serial",
+          "as": "blackOmegaSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${blackOmegaSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${blackOmegaOpponent}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${blackOmega}:wave-conflict-${blackOmegaSerial}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].commitments[instanceId=${blackOmega}]",
+          "partial": {
+            "sourceAbility": "military",
+            "asAbility": "military",
+            "role": "support"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c47111fa78df9003",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedRace",
+          "as": "fleetFactionRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${fleetFactionRace}"
+        },
+        {
+          "op": "inject",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "brakiriFleet"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${brakiriFleet}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${brakiriFleet}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.inst-1.rotated",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${brakiriFleet}.printedDelta.military",
+          "value": 30
+        },
+        {
+          "op": "bind",
+          "as": "attackerDefinition",
+          "value": "fixture.narn.cruiser"
+        },
+        {
+          "op": "inject",
+          "definition": "${attackerDefinition}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "actualAttacker",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${attackerDefinition}\"].printedAbilities.military",
+          "as": "printedMilitary",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${attackerDefinition}\"].printedMarks.strife",
+          "as": "printedStrife",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${actualAttacker}.printedDelta.military",
+          "value": {
+            "$add": [
+              2,
+              {
+                "$mul": [
+                  -1,
+                  "${printedMilitary}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "roundConflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${roundConflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${brakiriFleet}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "actualMilitary",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${actualAttacker}"
+            },
+            {
+              "$card": "${attackerDefinition}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${actualAttacker}:${brakiriFleet}:wave-conflict-${roundConflictSerial}"
+        },
+        {
+          "op": "bind",
+          "as": "expectedDamage",
+          "value": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${actualMilitary}",
+                  {
+                    "$mul": [
+                      2,
+                      "${printedStrife}"
+                    ]
+                  },
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${brakiriFleet}.normalDamage",
+          "equals": "${expectedDamage}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${brakiriFleet}.normalDamage",
+          "equals": {
+            "$add": [
+              "${expectedDamage}",
+              {
+                "$min": [
+                  1,
+                  "${expectedDamage}"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "c47111fa78df9003-fleet",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedRace",
+          "as": "fleetFactionRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${fleetFactionRace}"
+        },
+        {
+          "op": "inject",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "brakiriFleet"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${brakiriFleet}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${brakiriFleet}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.inst-1.rotated",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${brakiriFleet}.printedDelta.military",
+          "value": 30
+        },
+        {
+          "op": "bind",
+          "as": "attackerDefinition",
+          "value": "${peer}"
+        },
+        {
+          "op": "inject",
+          "definition": "${attackerDefinition}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "actualAttacker",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${attackerDefinition}\"].printedAbilities.military",
+          "as": "printedMilitary",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${attackerDefinition}\"].printedMarks.strife",
+          "as": "printedStrife",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${actualAttacker}.printedDelta.military",
+          "value": {
+            "$add": [
+              2,
+              {
+                "$mul": [
+                  -1,
+                  "${printedMilitary}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "roundConflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${roundConflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${brakiriFleet}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "actualMilitary",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${actualAttacker}"
+            },
+            {
+              "$card": "${attackerDefinition}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${actualAttacker}:${brakiriFleet}:wave-conflict-${roundConflictSerial}"
+        },
+        {
+          "op": "bind",
+          "as": "expectedDamage",
+          "value": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${actualMilitary}",
+                  {
+                    "$mul": [
+                      2,
+                      "${printedStrife}"
+                    ]
+                  },
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${brakiriFleet}.normalDamage",
+          "equals": "${expectedDamage}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${brakiriFleet}.normalDamage",
+          "equals": {
+            "$add": [
+              "${expectedDamage}",
+              {
+                "$min": [
+                  1,
+                  "${expectedDamage}"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "5d4062eac4b0f29c",
+      "name": "enabled card: 'Sarah' ('owner:1277') > layer mechanism — behavior:character.sarah, flag:cannotAttack, flag:sponsorDiscountOwnUnrestRace",
+      "args": {
+        "subject": "owner:1277"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c",
+      "name": "enabled card: 'Sarah' ('owner:1277') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1277"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c",
+      "name": "enabled card: 'Sarah' ('owner:1277') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1277"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c",
+      "name": "enabled card: 'Sarah' ('owner:1277') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1277"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c",
+      "name": "enabled card: 'Sarah' ('owner:1277') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1277"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c",
+      "name": "enabled card: 'Sarah' ('owner:1277') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1277"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c",
+      "name": "enabled card: 'Sarah' ('owner:1277') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:1277"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c",
+      "name": "enabled card: 'Sarah' ('owner:1277') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:1277"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c",
+      "name": "enabled card: 'Sarah' ('owner:1277') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:1277"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c",
+      "name": "enabled card: 'Sarah' ('owner:1277') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:1277"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c",
+      "name": "enabled card: 'Sarah' ('owner:1277') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:1277"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c-lyta",
+      "name": "enabled card: 'Lyta Alexander' ('owner:846') > layer mechanism — behavior:character.lyta-vorlon-discount, flag:sponsorDiscountPerFactionMark",
+      "args": {
+        "subject": "owner:846"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c-lyta-peer",
+      "name": "enabled card: 'Lyta Alexander' ('owner:846') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:846",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c-lyta-peer",
+      "name": "enabled card: 'Lyta Alexander' ('owner:846') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:846",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c-lyta-peer",
+      "name": "enabled card: 'Lyta Alexander' ('owner:846') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:846",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c-lyta-peer",
+      "name": "enabled card: 'Lyta Alexander' ('owner:846') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:846",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c-lyta-peer",
+      "name": "enabled card: 'Lyta Alexander' ('owner:846') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:846",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c-lyta-peer",
+      "name": "enabled card: 'Lyta Alexander' ('owner:846') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:846",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c-lyta-peer",
+      "name": "enabled card: 'Lyta Alexander' ('owner:846') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:846",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c-lyta-peer",
+      "name": "enabled card: 'Lyta Alexander' ('owner:846') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:846",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c-lyta-peer",
+      "name": "enabled card: 'Lyta Alexander' ('owner:846') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:846",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c-lyta-peer",
+      "name": "enabled card: 'Lyta Alexander' ('owner:846') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:846",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c-lyta-peer",
+      "name": "enabled card: 'Lyta Alexander' ('owner:846') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:846",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c-lyta-peer",
+      "name": "enabled card: 'Lyta Alexander' ('owner:846') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:846",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c-lyta-peer",
+      "name": "enabled card: 'Lyta Alexander' ('owner:846') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:846",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c-lyta-peer",
+      "name": "enabled card: 'Lyta Alexander' ('owner:846') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:846",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c-lyta-peer",
+      "name": "enabled card: 'Lyta Alexander' ('owner:846') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:846",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c-lyta-peer",
+      "name": "enabled card: 'Lyta Alexander' ('owner:846') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:846",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c-lyta-peer",
+      "name": "enabled card: 'Lyta Alexander' ('owner:846') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:846",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c-lyta-peer",
+      "name": "enabled card: 'Lyta Alexander' ('owner:846') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:846",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c-lyta-peer",
+      "name": "enabled card: 'Lyta Alexander' ('owner:846') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:846",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c-lyta-peer",
+      "name": "enabled card: 'Lyta Alexander' ('owner:846') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:846",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c-lyta-peer",
+      "name": "enabled card: 'Lyta Alexander' ('owner:846') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:846",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c-lyta-peer",
+      "name": "enabled card: 'Lyta Alexander' ('owner:846') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:846",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c-lyta-peer",
+      "name": "enabled card: 'Lyta Alexander' ('owner:846') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:846",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c-lyta-peer",
+      "name": "enabled card: 'Lyta Alexander' ('owner:846') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:846",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c-lyta-peer",
+      "name": "enabled card: 'Lyta Alexander' ('owner:846') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:846",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c-lyta-peer",
+      "name": "enabled card: 'Lyta Alexander' ('owner:846') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:846",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c-lyta-peer",
+      "name": "enabled card: 'Lyta Alexander' ('owner:846') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:846",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c-lyta-peer",
+      "name": "enabled card: 'Lyta Alexander' ('owner:846') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:846",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c-lyta-peer",
+      "name": "enabled card: 'Lyta Alexander' ('owner:846') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:846",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c-lyta-peer",
+      "name": "enabled card: 'Lyta Alexander' ('owner:846') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:846",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c-clark",
+      "name": "enabled card: 'William Morgan Clark' ('owner:1693') > layer mechanism — behavior:character.clark-unrest, flag:cannotPromote, op:adjustUnrest",
+      "args": {
+        "subject": "owner:1693"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c-clark",
+      "name": "enabled card: 'William Morgan Clark' ('owner:1693') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1693"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c-clark",
+      "name": "enabled card: 'William Morgan Clark' ('owner:1693') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1693"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c-clark",
+      "name": "enabled card: 'William Morgan Clark' ('owner:1693') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1693"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c-clark",
+      "name": "enabled card: 'William Morgan Clark' ('owner:1693') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1693"
+      }
+    },
+    {
+      "template": "5d4062eac4b0f29c-clark",
+      "name": "enabled card: 'William Morgan Clark' ('owner:1693') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1693"
+      }
+    },
+    {
+      "template": "dc1fa9848c428c44",
+      "name": "enabled card: 'Black Omega Fighters' ('owner:138') > layer mechanism — behavior:fleet.black-omega-fighters, flag:participationUsingMilitary",
+      "args": {
+        "subject": "owner:138"
+      }
+    },
+    {
+      "template": "dc1fa9848c428c44-peer",
+      "name": "enabled card: 'Black Omega Fighters' ('owner:138') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:138",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "dc1fa9848c428c44-peer",
+      "name": "enabled card: 'Black Omega Fighters' ('owner:138') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:138",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "dc1fa9848c428c44-peer",
+      "name": "enabled card: 'Black Omega Fighters' ('owner:138') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:138",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "dc1fa9848c428c44-peer",
+      "name": "enabled card: 'Black Omega Fighters' ('owner:138') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:138",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "dc1fa9848c428c44-peer",
+      "name": "enabled card: 'Black Omega Fighters' ('owner:138') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:138",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "c47111fa78df9003",
+      "name": "enabled card: 'Brakiri War Fleet' ('owner:167') > layer mechanism — behavior:fleet.brakiri-war, flag:fleetAttackDamageResist, flag:readyDamageIfDamaged",
+      "args": {
+        "subject": "owner:167"
+      }
+    },
+    {
+      "template": "c47111fa78df9003-fleet",
+      "name": "enabled card: 'Brakiri War Fleet' ('owner:167') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:167",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "c47111fa78df9003-fleet",
+      "name": "enabled card: 'Brakiri War Fleet' ('owner:167') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:167",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "c47111fa78df9003-fleet",
+      "name": "enabled card: 'Brakiri War Fleet' ('owner:167') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:167",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "c47111fa78df9003-fleet",
+      "name": "enabled card: 'Brakiri War Fleet' ('owner:167') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:167",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "c47111fa78df9003-fleet",
+      "name": "enabled card: 'Brakiri War Fleet' ('owner:167') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:167",
+        "peer": "owner:329"
+      }
+    }
+  ]
+}

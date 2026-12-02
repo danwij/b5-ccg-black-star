@@ -1,0 +1,2982 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/resolution-aftermath-fixtures.ts",
+  "templates": [
+    {
+      "id": "733bbb368ff7e84d",
+      "params": [
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1169",
+          "zone": "hand",
+          "as": "punditsCard",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "defineCard",
+          "from": "owner:58",
+          "id": "fixture.resolution-hold",
+          "set": {
+            "identityKey": "fixture.resolution-hold",
+            "name": "Fixture resolution hold"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.resolution-hold",
+          "zone": "hand",
+          "as": "holdCard",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": false,
+              "rewardThresholdMet": false,
+              "contested": null,
+              "support": 2,
+              "opposition": 7,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${conflictSerial}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "wave-conflict-${conflictSerial}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "serial",
+          "as": "mediaSerial0"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.media-${mediaSerial0}",
+          "set": {
+            "identityKey": "fixture.media-${mediaSerial0}",
+            "personalityKey": "fixture.media-${mediaSerial0}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${mediaSerial0}",
+          "zone": "support",
+          "as": "payer0",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "mediaSerial1"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.media-${mediaSerial1}",
+          "set": {
+            "identityKey": "fixture.media-${mediaSerial1}",
+            "personalityKey": "fixture.media-${mediaSerial1}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${mediaSerial1}",
+          "zone": "support",
+          "as": "payer1",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "mediaSerial2"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.media-${mediaSerial2}",
+          "set": {
+            "identityKey": "fixture.media-${mediaSerial2}",
+            "personalityKey": "fixture.media-${mediaSerial2}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${mediaSerial2}",
+          "zone": "support",
+          "as": "payer2",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "mediaSerial3"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.media-${mediaSerial3}",
+          "set": {
+            "identityKey": "fixture.media-${mediaSerial3}",
+            "personalityKey": "fixture.media-${mediaSerial3}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${mediaSerial3}",
+          "zone": "support",
+          "as": "payer3",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "sampledCard",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "resolutionAftermathPayers",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[0]"
+            },
+            "pundits"
+          ],
+          "as": "punditsPayers"
+        },
+        {
+          "op": "expect",
+          "path": "$punditsPayers",
+          "none": {
+            "id": "${sampledCard}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "turnOrder"
+        },
+        {
+          "op": "bind",
+          "path": "$turnOrder.$indexOf:seat-human",
+          "as": "humanCursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${humanCursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${punditsCard}"
+        },
+        {
+          "op": "restart",
+          "as": "paymentRestored"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${payer0}",
+            "${payer1}",
+            "${payer2}",
+            "${payer3}"
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "paymentRestored"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${payer0}",
+            "${payer1}",
+            "${payer2}",
+            "${payer3}"
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].aftermathOutcome.margin",
+          "equals": 10
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].won",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.$values[*definitionId^=fixture.media-].$map:rotated",
+          "equals": [
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "mainNarnView"
+        },
+        {
+          "op": "use",
+          "engine": "paymentRestored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${mainNarnView}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${punditsCard}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "mainHumanView"
+        },
+        {
+          "op": "restart",
+          "as": "finalRestored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${mainHumanView}"
+        }
+      ]
+    },
+    {
+      "id": "a85b00ff3b5ad7ac",
+      "params": [
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:58",
+          "zone": "hand",
+          "as": "aloneSource",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "defineCard",
+          "from": "owner:58",
+          "id": "fixture.resolution-hold",
+          "set": {
+            "identityKey": "fixture.resolution-hold",
+            "name": "Fixture resolution hold"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.resolution-hold",
+          "zone": "hand",
+          "as": "holdCard",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": true,
+              "rewardThresholdMet": true,
+              "contested": null,
+              "support": 12,
+              "opposition": 1,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${conflictSerial}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "wave-conflict-${conflictSerial}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "serial",
+          "as": "victimSerial"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.resolution-peer-${victimSerial}",
+          "set": {
+            "identityKey": "fixture.resolution-peer-${victimSerial}",
+            "personalityKey": "fixture.resolution-peer-${victimSerial}",
+            "primaryType": "character",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {},
+            "identityClass": "limited"
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.resolution-peer-${victimSerial}",
+          "seat": "seat-narn",
+          "zone": "innerCircle",
+          "as": "victim",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[0].commitments",
+          "value": {
+            "instanceId": "${victim}",
+            "entryGeneration": 1,
+            "seatId": "seat-narn",
+            "sideSeat": "seat-narn",
+            "role": "oppose",
+            "sourceAbility": "psi",
+            "asAbility": "psi"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "safeSerial"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.resolution-peer-${safeSerial}",
+          "set": {
+            "identityKey": "fixture.resolution-peer-${safeSerial}",
+            "personalityKey": "fixture.resolution-peer-${safeSerial}",
+            "primaryType": "character",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {},
+            "identityClass": "limited"
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.resolution-peer-${safeSerial}",
+          "seat": "seat-human",
+          "zone": "innerCircle",
+          "as": "safe",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[0].commitments",
+          "value": {
+            "instanceId": "${safe}",
+            "entryGeneration": 1,
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "psi",
+            "asAbility": "psi"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "aftermathOrder"
+        },
+        {
+          "op": "bind",
+          "path": "$aftermathOrder.$indexOf:seat-human",
+          "as": "aftermathCursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${aftermathCursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${aloneSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${victim}\"].normalDamage",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${safe}\"].normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [],
+          "as": "sample"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:58",
+          "zone": "hand",
+          "as": "aloneSource",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "defineCard",
+          "from": "owner:58",
+          "id": "fixture.resolution-hold",
+          "set": {
+            "identityKey": "fixture.resolution-hold",
+            "name": "Fixture resolution hold"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.resolution-hold",
+          "zone": "hand",
+          "as": "holdCard",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": true,
+              "rewardThresholdMet": true,
+              "contested": null,
+              "support": 12,
+              "opposition": 1,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${conflictSerial}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "wave-conflict-${conflictSerial}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "sampledCard",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "sampleOpposerSerial"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.resolution-peer-${sampleOpposerSerial}",
+          "set": {
+            "identityKey": "fixture.resolution-peer-${sampleOpposerSerial}",
+            "personalityKey": "fixture.resolution-peer-${sampleOpposerSerial}",
+            "primaryType": "character",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {},
+            "identityClass": "limited"
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.resolution-peer-${sampleOpposerSerial}",
+          "seat": "seat-narn",
+          "zone": "innerCircle",
+          "as": "sampleOpposer",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[0].commitments",
+          "value": {
+            "instanceId": "${sampleOpposer}",
+            "entryGeneration": 1,
+            "seatId": "seat-narn",
+            "sideSeat": "seat-narn",
+            "role": "oppose",
+            "sourceAbility": "psi",
+            "asAbility": "psi"
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[0].commitments",
+          "value": {
+            "instanceId": "${sampledCard}",
+            "entryGeneration": 1,
+            "seatId": "seat-narn",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "military",
+            "asAbility": "military"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "aftermathOrder"
+        },
+        {
+          "op": "bind",
+          "path": "$aftermathOrder.$indexOf:seat-human",
+          "as": "aftermathCursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${aftermathCursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${aloneSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${sampledCard}\"].normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${sampledCard}\"].severeDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${sampleOpposer}\"].normalDamage",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.operations",
+          "none": {
+            "kind": "damage",
+            "targetInstanceId": "${sampledCard}"
+          }
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*definitionId=owner:58&ownerSeat=seat-human][-1].id",
+          "as": "mainSource"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${mainSource}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "aloneHumanView"
+        },
+        {
+          "op": "restart",
+          "as": "finalRestored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${aloneHumanView}"
+        }
+      ]
+    },
+    {
+      "id": "69fe79160ba28898",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "${subject}",
+            true
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$source",
+          "as": "betterPlaceSource"
+        },
+        {
+          "op": "serial",
+          "as": "safeSerial"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.resolution-peer-${safeSerial}",
+          "set": {
+            "identityKey": "fixture.resolution-peer-${safeSerial}",
+            "personalityKey": "fixture.resolution-peer-${safeSerial}",
+            "primaryType": "character",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {},
+            "identityClass": "limited"
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.resolution-peer-${safeSerial}",
+          "seat": "seat-human",
+          "zone": "innerCircle",
+          "as": "safe",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[0].commitments",
+          "value": {
+            "instanceId": "${safe}",
+            "entryGeneration": 1,
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "psi",
+            "asAbility": "psi"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "priorInfluence"
+        },
+        {
+          "op": "scope",
+          "method": "withConflictBenefit",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "applyOps",
+              "args": [
+                "seat-human",
+                {
+                  "$ref": "state.instances.${betterPlaceSource}"
+                },
+                [
+                  {
+                    "op": "gainInfluence",
+                    "amount": 3
+                  }
+                ],
+                []
+              ]
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "aftermathOrder"
+        },
+        {
+          "op": "bind",
+          "path": "$aftermathOrder.$indexOf:seat-human",
+          "as": "aftermathCursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${aftermathCursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${betterPlaceSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${safe}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${priorInfluence}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].won",
+          "equals": true
+        },
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "${subject}",
+            true
+          ],
+          "as": "peerCase"
+        },
+        {
+          "op": "bind",
+          "path": "$source",
+          "as": "sampledAftermath"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "innerCircle",
+          "as": "sampledPayer",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${sampledPayer}.entryGeneration",
+          "as": "payerGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[0].commitments",
+          "value": {
+            "instanceId": "${sampledPayer}",
+            "entryGeneration": "${payerGeneration}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "psi",
+            "asAbility": "psi"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "resolutionAftermathPayers",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[0]"
+            },
+            "better-place"
+          ],
+          "as": "eligiblePayers"
+        },
+        {
+          "op": "expect",
+          "path": "$eligiblePayers",
+          "none": {
+            "id": "${sampledPayer}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${sampledAftermath}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "aftermathCanPlay"
+        },
+        {
+          "op": "expect",
+          "path": "$aftermathCanPlay",
+          "equals": false
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${betterPlaceSource}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "initialProjection"
+        },
+        {
+          "op": "restart",
+          "as": "betterPlaceRestart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${initialProjection}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "10c7f0025c8879d0",
+      "params": [],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1169",
+          "zone": "hand",
+          "as": "punditsCard",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "defineCard",
+          "from": "owner:58",
+          "id": "fixture.resolution-hold",
+          "set": {
+            "identityKey": "fixture.resolution-hold",
+            "name": "Fixture resolution hold"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.resolution-hold",
+          "zone": "hand",
+          "as": "holdCard",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": false,
+              "rewardThresholdMet": false,
+              "contested": null,
+              "support": 2,
+              "opposition": 7,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${conflictSerial}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "wave-conflict-${conflictSerial}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "serial",
+          "as": "mediaSerial0"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.media-${mediaSerial0}",
+          "set": {
+            "identityKey": "fixture.media-${mediaSerial0}",
+            "personalityKey": "fixture.media-${mediaSerial0}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${mediaSerial0}",
+          "zone": "support",
+          "as": "payer0",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "mediaSerial1"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.media-${mediaSerial1}",
+          "set": {
+            "identityKey": "fixture.media-${mediaSerial1}",
+            "personalityKey": "fixture.media-${mediaSerial1}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${mediaSerial1}",
+          "zone": "support",
+          "as": "payer1",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "mediaSerial2"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.media-${mediaSerial2}",
+          "set": {
+            "identityKey": "fixture.media-${mediaSerial2}",
+            "personalityKey": "fixture.media-${mediaSerial2}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${mediaSerial2}",
+          "zone": "support",
+          "as": "payer2",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "mediaSerial3"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.media-${mediaSerial3}",
+          "set": {
+            "identityKey": "fixture.media-${mediaSerial3}",
+            "personalityKey": "fixture.media-${mediaSerial3}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${mediaSerial3}",
+          "zone": "support",
+          "as": "payer3",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "turnOrder"
+        },
+        {
+          "op": "bind",
+          "path": "$turnOrder.$indexOf:seat-human",
+          "as": "humanCursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${humanCursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${punditsCard}"
+        },
+        {
+          "op": "restart",
+          "as": "paymentRestored"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${payer0}",
+            "${payer1}",
+            "${payer2}",
+            "${payer3}"
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "paymentRestored"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${payer0}",
+            "${payer1}",
+            "${payer2}",
+            "${payer3}"
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].aftermathOutcome.margin",
+          "equals": 10
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].won",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.$values[*definitionId^=fixture.media-].$map:rotated",
+          "equals": [
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "mainNarnView"
+        },
+        {
+          "op": "use",
+          "engine": "paymentRestored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${mainNarnView}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${punditsCard}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "mainHumanView"
+        },
+        {
+          "op": "restart",
+          "as": "finalRestored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${mainHumanView}"
+        }
+      ]
+    },
+    {
+      "id": "10c7f0025c8879d0-aftermath",
+      "params": [
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1169",
+          "zone": "hand",
+          "as": "punditsCard",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "defineCard",
+          "from": "owner:58",
+          "id": "fixture.resolution-hold",
+          "set": {
+            "identityKey": "fixture.resolution-hold",
+            "name": "Fixture resolution hold"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.resolution-hold",
+          "zone": "hand",
+          "as": "holdCard",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": false,
+              "rewardThresholdMet": false,
+              "contested": null,
+              "support": 2,
+              "opposition": 7,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${conflictSerial}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "wave-conflict-${conflictSerial}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "serial",
+          "as": "mediaSerial0"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.media-${mediaSerial0}",
+          "set": {
+            "identityKey": "fixture.media-${mediaSerial0}",
+            "personalityKey": "fixture.media-${mediaSerial0}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${mediaSerial0}",
+          "zone": "support",
+          "as": "payer0",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "mediaSerial1"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.media-${mediaSerial1}",
+          "set": {
+            "identityKey": "fixture.media-${mediaSerial1}",
+            "personalityKey": "fixture.media-${mediaSerial1}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${mediaSerial1}",
+          "zone": "support",
+          "as": "payer1",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "mediaSerial2"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.media-${mediaSerial2}",
+          "set": {
+            "identityKey": "fixture.media-${mediaSerial2}",
+            "personalityKey": "fixture.media-${mediaSerial2}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${mediaSerial2}",
+          "zone": "support",
+          "as": "payer2",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "mediaSerial3"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.media-${mediaSerial3}",
+          "set": {
+            "identityKey": "fixture.media-${mediaSerial3}",
+            "personalityKey": "fixture.media-${mediaSerial3}",
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.media-${mediaSerial3}",
+          "zone": "support",
+          "as": "payer3",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "hand",
+          "as": "sampledCard",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "turnOrder"
+        },
+        {
+          "op": "bind",
+          "path": "$turnOrder.$indexOf:seat-human",
+          "as": "humanCursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${humanCursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${punditsCard}"
+        },
+        {
+          "op": "restart",
+          "as": "paymentRestored"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${payer0}",
+            "${payer1}",
+            "${payer2}",
+            "${payer3}"
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "paymentRestored"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${payer0}",
+            "${payer1}",
+            "${payer2}",
+            "${payer3}"
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].aftermathOutcome.margin",
+          "equals": 10
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].won",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.$values[*definitionId^=fixture.media-].$map:rotated",
+          "equals": [
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "mainNarnView"
+        },
+        {
+          "op": "use",
+          "engine": "paymentRestored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${mainNarnView}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${punditsCard}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "mainHumanView"
+        },
+        {
+          "op": "restart",
+          "as": "finalRestored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${mainHumanView}"
+        }
+      ]
+    },
+    {
+      "id": "c67b762f9166bfb3",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "${subject}",
+            true
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$source",
+          "as": "betterPlaceSource"
+        },
+        {
+          "op": "serial",
+          "as": "safeSerial"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.resolution-peer-${safeSerial}",
+          "set": {
+            "identityKey": "fixture.resolution-peer-${safeSerial}",
+            "personalityKey": "fixture.resolution-peer-${safeSerial}",
+            "primaryType": "character",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {},
+            "identityClass": "limited"
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.resolution-peer-${safeSerial}",
+          "seat": "seat-human",
+          "zone": "innerCircle",
+          "as": "safe",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[0].commitments",
+          "value": {
+            "instanceId": "${safe}",
+            "entryGeneration": 1,
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "psi",
+            "asAbility": "psi"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "priorInfluence"
+        },
+        {
+          "op": "scope",
+          "method": "withConflictBenefit",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "applyOps",
+              "args": [
+                "seat-human",
+                {
+                  "$ref": "state.instances.${betterPlaceSource}"
+                },
+                [
+                  {
+                    "op": "gainInfluence",
+                    "amount": 3
+                  }
+                ],
+                []
+              ]
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "aftermathOrder"
+        },
+        {
+          "op": "bind",
+          "path": "$aftermathOrder.$indexOf:seat-human",
+          "as": "aftermathCursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${aftermathCursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${betterPlaceSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${safe}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${priorInfluence}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].won",
+          "equals": true
+        },
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "${subject}",
+            true
+          ],
+          "as": "peerCase"
+        },
+        {
+          "op": "bind",
+          "path": "$source",
+          "as": "sampledAftermath"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "innerCircle",
+          "as": "sampledPayer",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${sampledPayer}.entryGeneration",
+          "as": "payerGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[0].commitments",
+          "value": {
+            "instanceId": "${sampledPayer}",
+            "entryGeneration": "${payerGeneration}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "psi",
+            "asAbility": "psi"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "resolutionAftermathPayers",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[0]"
+            },
+            "better-place"
+          ],
+          "as": "eligiblePayers"
+        },
+        {
+          "op": "invoke",
+          "method": "isTeep",
+          "args": [
+            {
+              "$ref": "state.instances.${sampledPayer}"
+            }
+          ],
+          "as": "sampleTeep"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].identityClass",
+          "as": "sampleIdentity"
+        },
+        {
+          "op": "bind",
+          "as": "sampleQualification",
+          "value": [
+            {
+              "identity": "${sampleIdentity}",
+              "teep": "${sampleTeep}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "sampleOffered",
+          "value": {
+            "$in": [
+              "${sampledPayer}",
+              "${eligiblePayers.$map:id}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$sampleOffered",
+          "equals": {
+            "$in": [
+              true,
+              "${sampleQualification[*identity in limited,unique&teep].$map:teep}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "aftermathOrder"
+        },
+        {
+          "op": "bind",
+          "path": "$aftermathOrder.$indexOf:seat-human",
+          "as": "aftermathCursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${aftermathCursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${sampledAftermath}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sampledPayer}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${betterPlaceSource}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "initialProjection"
+        },
+        {
+          "op": "restart",
+          "as": "betterPlaceRestart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${initialProjection}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "3cab9f43dbc00cda",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-aftermath-fixtures#setupResolution",
+          "args": [
+            "${subject}",
+            true
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$source",
+          "as": "betterPlaceSource"
+        },
+        {
+          "op": "serial",
+          "as": "safeSerial"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.resolution-peer-${safeSerial}",
+          "set": {
+            "identityKey": "fixture.resolution-peer-${safeSerial}",
+            "personalityKey": "fixture.resolution-peer-${safeSerial}",
+            "primaryType": "character",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {},
+            "identityClass": "limited"
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.resolution-peer-${safeSerial}",
+          "seat": "seat-human",
+          "zone": "innerCircle",
+          "as": "safe",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[0].commitments",
+          "value": {
+            "instanceId": "${safe}",
+            "entryGeneration": 1,
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "psi",
+            "asAbility": "psi"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "priorInfluence"
+        },
+        {
+          "op": "scope",
+          "method": "withConflictBenefit",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "applyOps",
+              "args": [
+                "seat-human",
+                {
+                  "$ref": "state.instances.${betterPlaceSource}"
+                },
+                [
+                  {
+                    "op": "gainInfluence",
+                    "amount": 3
+                  }
+                ],
+                []
+              ]
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "aftermathOrder"
+        },
+        {
+          "op": "bind",
+          "path": "$aftermathOrder.$indexOf:seat-human",
+          "as": "aftermathCursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${aftermathCursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${betterPlaceSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${safe}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${priorInfluence}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].won",
+          "equals": true
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${betterPlaceSource}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "initialProjection"
+        },
+        {
+          "op": "restart",
+          "as": "betterPlaceRestart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${initialProjection}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "f84eb9c7ef2548ed",
+      "params": [],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:58",
+          "zone": "hand",
+          "as": "aloneSource",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "defineCard",
+          "from": "owner:58",
+          "id": "fixture.resolution-hold",
+          "set": {
+            "identityKey": "fixture.resolution-hold",
+            "name": "Fixture resolution hold"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.resolution-hold",
+          "zone": "hand",
+          "as": "holdCard",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": true,
+              "rewardThresholdMet": true,
+              "contested": null,
+              "support": 12,
+              "opposition": 1,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${conflictSerial}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "wave-conflict-${conflictSerial}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "serial",
+          "as": "victimSerial"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.resolution-peer-${victimSerial}",
+          "set": {
+            "identityKey": "fixture.resolution-peer-${victimSerial}",
+            "personalityKey": "fixture.resolution-peer-${victimSerial}",
+            "primaryType": "character",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {},
+            "identityClass": "limited"
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.resolution-peer-${victimSerial}",
+          "seat": "seat-narn",
+          "zone": "innerCircle",
+          "as": "victim",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[0].commitments",
+          "value": {
+            "instanceId": "${victim}",
+            "entryGeneration": 1,
+            "seatId": "seat-narn",
+            "sideSeat": "seat-narn",
+            "role": "oppose",
+            "sourceAbility": "psi",
+            "asAbility": "psi"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "safeSerial"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.resolution-peer-${safeSerial}",
+          "set": {
+            "identityKey": "fixture.resolution-peer-${safeSerial}",
+            "personalityKey": "fixture.resolution-peer-${safeSerial}",
+            "primaryType": "character",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {},
+            "identityClass": "limited"
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.resolution-peer-${safeSerial}",
+          "seat": "seat-human",
+          "zone": "innerCircle",
+          "as": "safe",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[0].commitments",
+          "value": {
+            "instanceId": "${safe}",
+            "entryGeneration": 1,
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "psi",
+            "asAbility": "psi"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "aftermathOrder"
+        },
+        {
+          "op": "bind",
+          "path": "$aftermathOrder.$indexOf:seat-human",
+          "as": "aftermathCursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${aftermathCursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${aloneSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${victim}\"].normalDamage",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${safe}\"].normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${aloneSource}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "aloneHumanView"
+        },
+        {
+          "op": "restart",
+          "as": "finalRestored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${aloneHumanView}"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "733bbb368ff7e84d",
+      "name": "enabled card: 'Pundits' ('owner:1169') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "733bbb368ff7e84d",
+      "name": "enabled card: 'Pundits' ('owner:1169') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "733bbb368ff7e84d",
+      "name": "enabled card: 'Pundits' ('owner:1169') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "733bbb368ff7e84d",
+      "name": "enabled card: 'Pundits' ('owner:1169') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "733bbb368ff7e84d",
+      "name": "enabled card: 'Pundits' ('owner:1169') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "733bbb368ff7e84d",
+      "name": "enabled card: 'Pundits' ('owner:1169') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "733bbb368ff7e84d",
+      "name": "enabled card: 'Pundits' ('owner:1169') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "733bbb368ff7e84d",
+      "name": "enabled card: 'Pundits' ('owner:1169') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "733bbb368ff7e84d",
+      "name": "enabled card: 'Pundits' ('owner:1169') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "733bbb368ff7e84d",
+      "name": "enabled card: 'Pundits' ('owner:1169') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "a85b00ff3b5ad7ac",
+      "name": "enabled card: 'All Alone In the Night' ('owner:58') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "a85b00ff3b5ad7ac",
+      "name": "enabled card: 'All Alone In the Night' ('owner:58') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "a85b00ff3b5ad7ac",
+      "name": "enabled card: 'All Alone In the Night' ('owner:58') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "a85b00ff3b5ad7ac",
+      "name": "enabled card: 'All Alone In the Night' ('owner:58') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "a85b00ff3b5ad7ac",
+      "name": "enabled card: 'All Alone In the Night' ('owner:58') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "a85b00ff3b5ad7ac",
+      "name": "enabled card: 'All Alone In the Night' ('owner:58') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "a85b00ff3b5ad7ac",
+      "name": "enabled card: 'All Alone In the Night' ('owner:58') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "a85b00ff3b5ad7ac",
+      "name": "enabled card: 'All Alone In the Night' ('owner:58') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "a85b00ff3b5ad7ac",
+      "name": "enabled card: 'All Alone In the Night' ('owner:58') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "a85b00ff3b5ad7ac",
+      "name": "enabled card: 'All Alone In the Night' ('owner:58') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "69fe79160ba28898",
+      "name": "enabled card: 'A Better Place' ('owner:2') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:2",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "69fe79160ba28898",
+      "name": "enabled card: 'A Better Place' ('owner:2') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:2",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "69fe79160ba28898",
+      "name": "enabled card: 'A Better Place' ('owner:2') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:2",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "69fe79160ba28898",
+      "name": "enabled card: 'A Better Place' ('owner:2') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:2",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "69fe79160ba28898",
+      "name": "enabled card: 'A Better Place' ('owner:2') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:2",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "69fe79160ba28898",
+      "name": "enabled card: 'A Better Place' ('owner:2') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:2",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "69fe79160ba28898",
+      "name": "enabled card: 'A Better Place' ('owner:2') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:2",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "69fe79160ba28898",
+      "name": "enabled card: 'A Better Place' ('owner:2') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:2",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "10c7f0025c8879d0",
+      "name": "enabled card: 'Pundits' ('owner:1169') > layer mechanism — behavior:aftermath.pundits",
+      "args": {}
+    },
+    {
+      "template": "10c7f0025c8879d0-aftermath",
+      "name": "enabled card: 'Pundits' ('owner:1169') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "10c7f0025c8879d0-aftermath",
+      "name": "enabled card: 'Pundits' ('owner:1169') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "10c7f0025c8879d0-aftermath",
+      "name": "enabled card: 'Pundits' ('owner:1169') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "10c7f0025c8879d0-aftermath",
+      "name": "enabled card: 'Pundits' ('owner:1169') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "10c7f0025c8879d0-aftermath",
+      "name": "enabled card: 'Pundits' ('owner:1169') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "c67b762f9166bfb3",
+      "name": "enabled card: 'A Better Place' ('owner:2') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:2",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "c67b762f9166bfb3",
+      "name": "enabled card: 'A Better Place' ('owner:2') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:2",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "3cab9f43dbc00cda",
+      "name": "enabled card: 'A Better Place' ('owner:2') > layer mechanism — behavior:aftermath.a-better-place",
+      "args": {
+        "subject": "owner:2"
+      }
+    },
+    {
+      "template": "f84eb9c7ef2548ed",
+      "name": "enabled card: 'All Alone In the Night' ('owner:58') > layer mechanism — behavior:aftermath.all-alone-in-the-night",
+      "args": {}
+    }
+  ]
+}

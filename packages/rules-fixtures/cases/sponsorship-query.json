@@ -1,0 +1,871 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/sponsorship-query.test.ts",
+  "tests": [
+    {
+      "name": "refreshes quotes after scope exit and speculative mutations, including exceptions",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "sponsor"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            }
+          ],
+          "as": "baseline"
+        },
+        {
+          "op": "invoke",
+          "method": "calculateSponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            }
+          ],
+          "as": "oracle0"
+        },
+        {
+          "op": "expect",
+          "path": "$baseline",
+          "equals": "${oracle0}"
+        },
+        {
+          "op": "expect",
+          "path": "$baseline",
+          "typeOf": "number"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "sponsorCost",
+              "args": [
+                {
+                  "$ref": "state.factions[seatId=seat-human]"
+                },
+                {
+                  "$card": "fixture.human.cruiser"
+                }
+              ],
+              "as": "r1"
+            },
+            {
+              "op": "invoke",
+              "method": "calculateSponsorCost",
+              "args": [
+                {
+                  "$ref": "state.factions[seatId=seat-human]"
+                },
+                {
+                  "$card": "fixture.human.cruiser"
+                }
+              ],
+              "as": "o1"
+            },
+            {
+              "op": "expect",
+              "path": "$r1",
+              "equals": "${o1}"
+            },
+            {
+              "op": "expect",
+              "path": "$r1",
+              "equals": "${baseline}"
+            },
+            {
+              "op": "scope",
+              "function": "stats.withoutProjectionStatCache",
+              "args": [
+                {
+                  "$ref": "state"
+                }
+              ],
+              "throws": "preview failed",
+              "steps": [
+                {
+                  "op": "set",
+                  "path": "state.factions[seatId=seat-human].bankedSponsorshipDiscount",
+                  "value": 1
+                },
+                {
+                  "op": "invoke",
+                  "method": "sponsorCost",
+                  "args": [
+                    {
+                      "$ref": "state.factions[seatId=seat-human]"
+                    },
+                    {
+                      "$card": "fixture.human.cruiser"
+                    }
+                  ],
+                  "as": "r2"
+                },
+                {
+                  "op": "invoke",
+                  "method": "calculateSponsorCost",
+                  "args": [
+                    {
+                      "$ref": "state.factions[seatId=seat-human]"
+                    },
+                    {
+                      "$card": "fixture.human.cruiser"
+                    }
+                  ],
+                  "as": "o2"
+                },
+                {
+                  "op": "expect",
+                  "path": "$r2",
+                  "equals": "${o2}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$r2",
+                  "equals": {
+                    "$add": [
+                      "${baseline}",
+                      -1
+                    ]
+                  }
+                },
+                {
+                  "op": "raise",
+                  "message": "preview failed"
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "sponsorCost",
+              "args": [
+                {
+                  "$ref": "state.factions[seatId=seat-human]"
+                },
+                {
+                  "$card": "fixture.human.cruiser"
+                }
+              ],
+              "as": "r3"
+            },
+            {
+              "op": "invoke",
+              "method": "calculateSponsorCost",
+              "args": [
+                {
+                  "$ref": "state.factions[seatId=seat-human]"
+                },
+                {
+                  "$card": "fixture.human.cruiser"
+                }
+              ],
+              "as": "o3"
+            },
+            {
+              "op": "expect",
+              "path": "$r3",
+              "equals": "${o3}"
+            },
+            {
+              "op": "expect",
+              "path": "$r3",
+              "equals": {
+                "$add": [
+                  "${baseline}",
+                  -1
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].bankedSponsorshipDiscount",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            }
+          ],
+          "as": "r4"
+        },
+        {
+          "op": "invoke",
+          "method": "calculateSponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            }
+          ],
+          "as": "o4"
+        },
+        {
+          "op": "expect",
+          "path": "$r4",
+          "equals": "${o4}"
+        },
+        {
+          "op": "expect",
+          "path": "$r4",
+          "equals": "${baseline}"
+        }
+      ]
+    },
+    {
+      "name": "replays the priced sponsor choice to identical state and recipient views",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "sponsor"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "sponsor-pick"
+        },
+        {
+          "op": "save",
+          "name": "before-choice"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}",
+          "commandId": "sponsor-quote-replay"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "settled"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vh1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vn1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vs1"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${vh1}",
+            "${vn1}",
+            "${vs1}"
+          ],
+          "as": "views"
+        },
+        {
+          "op": "restore",
+          "name": "before-choice"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}",
+          "commandId": "sponsor-quote-replay"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${settled}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vh2"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vn2"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vs2"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${vh2}",
+            "${vn2}",
+            "${vs2}"
+          ],
+          "as": "views2"
+        },
+        {
+          "op": "expect",
+          "path": "$views2",
+          "equals": "${views}"
+        }
+      ]
+    },
+    {
+      "name": "charges the current price instead of trusting the saved sponsor quote",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "sponsor"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].bankedSponsorshipDiscount",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "calculateSponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            {
+              "$path": "state.instances.${card}.sponsorshipHostId"
+            },
+            "${sponsor}"
+          ],
+          "as": "expected"
+        },
+        {
+          "op": "expect",
+          "path": "$expected",
+          "typeOf": "number"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "applied"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${applied}",
+              "${expected}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "rejects sponsorship when the offered price is no longer affordable",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "sponsor"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "after"
+        },
+        {
+          "op": "delete",
+          "path": "$before.receipts"
+        },
+        {
+          "op": "delete",
+          "path": "$after.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "reuses identical quotes but separates definition, faction, host, sponsor and assistant inputs",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "sponsor"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"fixture.human.cruiser\"]",
+          "as": "definition"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"fixture.human.cruiser\"]",
+          "as": "defCopy"
+        },
+        {
+          "op": "set",
+          "path": "$defCopy.printedCost",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "$defCopy.undefinedInfluenceCost",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${definition}",
+            "${defCopy}"
+          ],
+          "as": "definitions"
+        },
+        {
+          "op": "bind",
+          "value": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            }
+          ],
+          "as": "factions"
+        },
+        {
+          "op": "bind",
+          "value": [
+            {
+              "$undefined": true
+            },
+            "${sponsor}"
+          ],
+          "as": "hosts"
+        },
+        {
+          "op": "bind",
+          "value": [
+            {
+              "$undefined": true
+            },
+            "faction",
+            "${sponsor}"
+          ],
+          "as": "sources"
+        },
+        {
+          "op": "bind",
+          "value": [
+            0,
+            1
+          ],
+          "as": "discounts"
+        },
+        {
+          "op": "spy",
+          "method": "calculateSponsorCost",
+          "as": "calls"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "before"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "definition": "$definitions",
+                "faction": "$factions",
+                "host": "$hosts",
+                "source": "$sources",
+                "discount": "$discounts"
+              },
+              "steps": [
+                {
+                  "op": "invoke",
+                  "method": "sponsorCost",
+                  "args": [
+                    {
+                      "$ref": "$faction"
+                    },
+                    {
+                      "$ref": "$definition"
+                    },
+                    "${host}",
+                    "${source}",
+                    "${discount}"
+                  ],
+                  "as": "first"
+                },
+                {
+                  "op": "invoke",
+                  "method": "sponsorCost",
+                  "args": [
+                    {
+                      "$ref": "$faction"
+                    },
+                    {
+                      "$ref": "$definition"
+                    },
+                    "${host}",
+                    "${source}",
+                    "${discount}"
+                  ],
+                  "as": "second"
+                },
+                {
+                  "op": "expect",
+                  "path": "$second",
+                  "equals": "${first}"
+                },
+                {
+                  "op": "invoke",
+                  "method": "calculateSponsorCost",
+                  "args": [
+                    {
+                      "$ref": "$faction"
+                    },
+                    {
+                      "$ref": "$definition"
+                    },
+                    "${host}",
+                    "${source}",
+                    "${discount}"
+                  ],
+                  "original": true,
+                  "as": "oracle"
+                },
+                {
+                  "op": "expect",
+                  "path": "$first",
+                  "equals": "${oracle}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$calls",
+          "length": 48
+        },
+        {
+          "op": "unspy",
+          "method": "calculateSponsorCost"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "$defCopy"
+            }
+          ],
+          "as": "illegal"
+        },
+        {
+          "op": "expect",
+          "path": "$illegal",
+          "equals": "illegal"
+        }
+      ]
+    },
+    {
+      "name": "preserves complete action quotes against uncached pricing",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "sponsor"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "actual"
+        },
+        {
+          "op": "spy",
+          "method": "sponsorCost",
+          "redirect": "calculateSponsorCost",
+          "as": "bypassCalls"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "again"
+        },
+        {
+          "op": "expect",
+          "path": "$again",
+          "equals": "${actual}"
+        },
+        {
+          "op": "unspy",
+          "method": "sponsorCost"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

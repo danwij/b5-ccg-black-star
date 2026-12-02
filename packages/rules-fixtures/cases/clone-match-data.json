@@ -1,0 +1,59 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/clone-match-data.test.ts",
+  "tests": [
+    {
+      "name": "matches native cloning for match snapshots and recipient observations without sharing mutable state",
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "call", "function": "clone-match-data.cloneMatchData", "args": [{ "$ref": "state" }], "as": "stateClone" },
+        { "op": "bind", "as": "stateCopy", "path": "state" },
+        { "op": "expect", "path": "$stateClone", "equals": "${stateCopy}" },
+        { "op": "call", "function": "clone-match-data.cloneMatchData", "args": [{ "$path": "view.seat-human" }], "as": "viewClone" },
+        { "op": "bind", "as": "viewCopy", "path": "view.seat-human" },
+        { "op": "expect", "path": "$viewClone", "equals": "${viewCopy}" },
+        { "op": "call", "function": "clone-match-data.cloneMatchData", "args": [{ "$ref": "state" }], "as": "saved" },
+        { "op": "set", "path": "$saved.instances.inst-1.marks.destiny", "value": 37 },
+        { "op": "set", "path": "$saved.deckOrder.seat-human", "value": ["inst-25", "inst-81", "inst-55", "inst-79", "inst-9", "inst-69", "inst-31", "inst-87", "inst-11", "inst-71", "inst-83", "inst-39", "inst-33", "inst-67", "inst-41", "inst-49", "inst-47", "inst-27", "inst-85", "inst-45", "inst-21", "inst-89", "inst-75", "inst-65", "inst-35", "inst-17", "inst-73", "inst-43", "inst-51", "inst-63", "inst-29", "inst-77", "inst-57", "inst-15", "inst-53", "inst-5", "inst-13", "inst-59", "inst-19", "inst-23", "inst-61"] },
+        { "op": "set", "path": "$saved.factions[0].influenceRating", "value": 99 },
+        { "op": "expect", "path": "state.instances.inst-1.marks.destiny", "notEquals": 37 },
+        { "op": "expect", "path": "state.factions[0].influenceRating", "notEquals": 99 },
+        { "op": "invoke", "method": "snapshot", "args": [], "as": "snap" },
+        { "op": "bind", "as": "stateNow", "path": "state" },
+        { "op": "expect", "path": "$snap", "equals": "${stateNow}" }
+      ]
+    },
+    {
+      "name": "keeps rejected-command rollback and restore independent of the saved checkpoint",
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "save", "name": "checkpoint" },
+        { "op": "invoke", "method": "snapshot", "args": [], "as": "saved" },
+        { "op": "command", "actor": "seat-human", "kind": "submitChoice", "args": { "decisionId": "stale", "optionIds": ["pass"] }, "allowError": true },
+        { "op": "expect", "path": "result.ok", "equals": false },
+        { "op": "invoke", "method": "snapshot", "args": [], "as": "now" },
+        { "op": "set", "path": "$now.receipts", "value": "${saved.receipts}" },
+        { "op": "expect", "path": "$now", "equals": "${saved}" },
+        { "op": "restore", "name": "checkpoint" },
+        { "op": "bind", "as": "beforeRating", "path": "state.factions[0].influenceRating" },
+        { "op": "set", "path": "state.factions[0].influenceRating", "value": { "$add": ["${beforeRating}", 1] } },
+        { "op": "bind", "as": "savedRating", "path": "$saved.factions[0].influenceRating" },
+        { "op": "expect", "path": "state.factions[0].influenceRating", "notEquals": "${savedRating}" }
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "retains undefined, sparse arrays, unusual numbers, aliases and cycles",
+      "reason": "Never builds an engine: tests the cloneMatchData utility on JavaScript-only values (undefined fields, sparse arrays, -0, shared references, cycles), not engine behavior."
+    },
+    {
+      "name": "preserves own __proto__ keys without prototype pollution",
+      "reason": "Never builds an engine: tests the cloneMatchData utility on JavaScript-only values (an own __proto__ key and prototype identity), not engine behavior."
+    },
+    {
+      "name": "falls back for non-DTO values without breaking aliases across the graph",
+      "reason": "Never builds an engine: tests the cloneMatchData utility on JavaScript-only values (Map, Set, Date, typed arrays, a throwing callback), not engine behavior."
+    }
+  ]
+}

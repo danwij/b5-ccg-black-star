@@ -1,0 +1,1153 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/generated-conflict-cards.test.ts",
+  "tests": [
+    {
+      "name": "generated conflict display cards > fills Independence's location template from its enhanced location and retains it after departure and reload",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-completion-five-fixtures#setup",
+          "args": [
+            "owner:689"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "makeInstance",
+          "args": [
+            "seat-human",
+            "fixture.human.outpost",
+            "support"
+          ],
+          "as": "location"
+        },
+        {
+          "op": "bind",
+          "path": "$location.id",
+          "as": "loc"
+        },
+        {
+          "op": "invoke",
+          "method": "makeInstance",
+          "args": [
+            "seat-human",
+            "owner:120",
+            "support"
+          ],
+          "as": "unrelated"
+        },
+        {
+          "op": "bind",
+          "path": "$unrelated.id",
+          "as": "unrelatedId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.attachedTo",
+          "value": "${loc}"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "generateConflict",
+                "conflictType": "military"
+              }
+            ],
+            []
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[-1].id",
+          "as": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].targetLocationId",
+          "value": "${unrelatedId}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${conflict}].tokenCard.name",
+          "equals": "Subjugate Fixture Outpost"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.attachedTo",
+          "value": "${unrelatedId}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${conflict}].tokenCard.name",
+          "equals": "Subjugate Fixture Outpost"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${loc}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${conflict}].tokenCard.name",
+          "equals": "Subjugate Fixture Outpost"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:689.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "generated conflict display cards > handles a missing enhanced location without leaking a name or displaying a template placeholder",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-completion-five-fixtures#setup",
+          "args": [
+            "owner:689"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "generateConflict",
+                "conflictType": "military"
+              }
+            ],
+            []
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[-1].id",
+          "as": "conflict"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${conflict}].tokenCard.name",
+          "equals": "Subjugate the enhanced location"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${conflict}].tokenCard.name",
+          "notContains": "{location name}"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "generated conflict display cards > handles a hidden enhanced location without leaking a name or displaying a template placeholder",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-completion-five-fixtures#setup",
+          "args": [
+            "owner:689"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "makeInstance",
+          "args": [
+            "seat-human",
+            "fixture.human.outpost",
+            "support"
+          ],
+          "as": "location"
+        },
+        {
+          "op": "bind",
+          "path": "$location.id",
+          "as": "loc"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${loc}.faceDown",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.attachedTo",
+          "value": "${loc}"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "generateConflict",
+                "conflictType": "military"
+              }
+            ],
+            []
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[-1].id",
+          "as": "conflict"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${conflict}].tokenCard.name",
+          "equals": "Subjugate the enhanced location"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${conflict}].tokenCard.name",
+          "notContains": "{location name}"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "generated conflict display cards > uses the source definition's configured token name, including a custom name",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-completion-five-fixtures#setup",
+          "args": [
+            "owner:1508"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "pa"
+        },
+        {
+          "op": "serial",
+          "as": "pb"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.drakh-search-${pa}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.drakh-search-${pb}",
+            "personalityKey": null,
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedCost": 4,
+            "boldTraits": [],
+            "printedAbilities": {
+              "intrigue": 4,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.drakh-search-${pa}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "drakh-pawn-conflict:${subject}:1"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[behaviorId=conflict.secret-masters-pawn].id",
+          "as": "conflict"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1508",
+          "set": {
+            "conflictTokenName": "Custom token name"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${conflict}].tokenCard.name",
+          "equals": "Custom token name"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "generated conflict display cards > uses the approved original name for an implemented group source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-completion-five-fixtures#setup",
+          "args": [
+            "owner:890"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "generateConflict",
+                "conflictType": "diplomacy"
+              }
+            ],
+            []
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[-1].id",
+          "as": "conflict"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${conflict}].tokenCard.name",
+          "equals": "Media Circus"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "generated conflict display cards > describes an ordinary Secret Masters activation without creating a card instance",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-completion-five-fixtures#setup",
+          "args": [
+            "owner:1508"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "pa"
+        },
+        {
+          "op": "serial",
+          "as": "pb"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.drakh-search-${pa}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.drakh-search-${pb}",
+            "personalityKey": null,
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedCost": 4,
+            "boldTraits": [],
+            "printedAbilities": {
+              "intrigue": 4,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.drakh-search-${pa}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "drakh-pawn-conflict:${subject}:1"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[behaviorId=conflict.secret-masters-pawn].id",
+          "as": "conflict"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.conflicts[id=${conflict}].tokenCard.viewRef",
+          "as": "tok_seathuman"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${conflict}].tokenCard",
+          "partial": {
+            "name": "The Secret Masters",
+            "primaryType": "conflict",
+            "printedCost": null,
+            "conflictToken": {
+              "conflictId": "${conflict}",
+              "type": "Intrigue and Psi",
+              "participationAbilities": [
+                "intrigue",
+                "psi"
+              ],
+              "oppositionAbilities": [
+                "intrigue",
+                "psi"
+              ]
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${conflict}].tokenCard.text",
+          "contains": "Initiated by The Secret Masters."
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${conflict}].tokenCard.conflictToken.sourceDefinitionId",
+          "equals": "owner:1508"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${conflict}].tokenCard.text",
+          "contains": "Support: Intrigue or Psi."
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${conflict}].tokenCard.text",
+          "contains": "place a Pawn token"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${conflict}].tokenCard.text",
+          "contains": "Fixture Diplomat"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${conflict}].name",
+          "equals": "The Secret Masters"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards",
+          "none": {
+            "viewRef": "${tok_seathuman}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.hand",
+          "none": {
+            "viewRef": "${tok_seathuman}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${tok_seathuman}",
+          "absent": true
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn.conflicts[id=${conflict}].tokenCard.viewRef",
+          "as": "tok_seatnarn"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${conflict}].tokenCard",
+          "partial": {
+            "name": "The Secret Masters",
+            "primaryType": "conflict",
+            "printedCost": null,
+            "conflictToken": {
+              "conflictId": "${conflict}",
+              "type": "Intrigue and Psi",
+              "participationAbilities": [
+                "intrigue",
+                "psi"
+              ],
+              "oppositionAbilities": [
+                "intrigue",
+                "psi"
+              ]
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${conflict}].tokenCard.text",
+          "contains": "Initiated by The Secret Masters."
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${conflict}].tokenCard.conflictToken.sourceDefinitionId",
+          "equals": "owner:1508"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${conflict}].tokenCard.text",
+          "contains": "Support: Intrigue or Psi."
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${conflict}].tokenCard.text",
+          "contains": "place a Pawn token"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${conflict}].tokenCard.text",
+          "contains": "Fixture Diplomat"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${conflict}].name",
+          "equals": "The Secret Masters"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.cards",
+          "none": {
+            "viewRef": "${tok_seatnarn}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.hand",
+          "none": {
+            "viewRef": "${tok_seatnarn}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${tok_seatnarn}",
+          "absent": true
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator.conflicts[id=${conflict}].tokenCard.viewRef",
+          "as": "tok_spectator"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[id=${conflict}].tokenCard",
+          "partial": {
+            "name": "The Secret Masters",
+            "primaryType": "conflict",
+            "printedCost": null,
+            "conflictToken": {
+              "conflictId": "${conflict}",
+              "type": "Intrigue and Psi",
+              "participationAbilities": [
+                "intrigue",
+                "psi"
+              ],
+              "oppositionAbilities": [
+                "intrigue",
+                "psi"
+              ]
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[id=${conflict}].tokenCard.text",
+          "contains": "Initiated by The Secret Masters."
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[id=${conflict}].tokenCard.conflictToken.sourceDefinitionId",
+          "equals": "owner:1508"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[id=${conflict}].tokenCard.text",
+          "contains": "Support: Intrigue or Psi."
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[id=${conflict}].tokenCard.text",
+          "contains": "place a Pawn token"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[id=${conflict}].tokenCard.text",
+          "contains": "Fixture Diplomat"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.conflicts[id=${conflict}].name",
+          "equals": "The Secret Masters"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.cards",
+          "none": {
+            "viewRef": "${tok_spectator}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.hand",
+          "none": {
+            "viewRef": "${tok_spectator}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${tok_spectator}",
+          "absent": true
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.conflicts",
+          "as": "conflictsHuman"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "restart",
+          "state": "${before}",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts",
+          "equals": "${conflictsHuman}"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "generated conflict display cards > survives source departure, recovers older snapshots, and disappears at resolution without discarding a token",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-completion-five-fixtures#setup",
+          "args": [
+            "owner:1508"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "pa"
+        },
+        {
+          "op": "serial",
+          "as": "pb"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.drakh-search-${pa}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.drakh-search-${pb}",
+            "personalityKey": null,
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedCost": 4,
+            "boldTraits": [],
+            "printedAbilities": {
+              "intrigue": 4,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.drakh-search-${pa}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "drakh-pawn-conflict:${subject}:1"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[behaviorId=conflict.secret-masters-pawn].id",
+          "as": "conflict"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.conflicts[id=${conflict}].tokenCard.viewRef",
+          "as": "tokenRef"
+        },
+        {
+          "op": "delete",
+          "path": "state.conflicts[id=${conflict}].generatedSource"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${conflict}].tokenCard.text",
+          "contains": "The Secret Masters"
+        },
+        {
+          "op": "invoke",
+          "method": "conflictSource",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "src"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].generatedSource",
+          "value": "${src}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${conflict}].tokenCard.viewRef",
+          "equals": "${tokenRef}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].strengthAdjustments",
+          "value": [
+            {
+              "id": "token-win",
+              "sourceInstanceId": "${ambassador}",
+              "role": "support",
+              "sideSeat": "seat-human",
+              "amount": 10
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].status",
+          "equals": "resolved"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${conflict}].tokenCard",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*id=${tokenRef}]",
+          "length": 0
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "generated conflict display cards > also describes a character-generated conflict after its source leaves",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "additional-conflicts-five-fixtures#additionalSetup",
+          "args": [
+            "owner:754"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare-printed:${subject}:2"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[printedSource.id=${subject}].id",
+          "as": "conflict"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${conflict}].tokenCard",
+          "partial": {
+            "name": "Quest for a Card",
+            "conflictToken": {
+              "participationAbilities": [
+                "intrigue"
+              ]
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${conflict}].tokenCard.text",
+          "contains": "draw"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${conflict}].tokenCard.text",
+          "contains": "King Arthur"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].status",
+          "value": "canceled"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${conflict}].tokenCard",
+          "absent": true
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "generated conflict display cards > captures source provenance for the shared generated-conflict operation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-completion-five-fixtures#setup",
+          "args": [
+            "owner:1508"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "generateConflict",
+                "conflictType": "psi"
+              }
+            ],
+            []
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[-1].id",
+          "as": "conflict"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].generatedSource",
+          "equals": {
+            "definitionId": "owner:1508",
+            "public": true,
+            "entry": {
+              "id": "${subject}",
+              "generation": 1
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${conflict}].tokenCard.conflictToken.participationAbilities",
+          "equals": [
+            "psi"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${conflict}].tokenCard.text",
+          "contains": "The Secret Masters"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "generated conflict display cards > conceals unrevealed conflicts, private source identities and hidden targets",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-completion-five-fixtures#setup",
+          "args": [
+            "owner:1508"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "pa"
+        },
+        {
+          "op": "serial",
+          "as": "pb"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.drakh-search-${pa}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.drakh-search-${pb}",
+            "personalityKey": null,
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedCost": 4,
+            "boldTraits": [],
+            "printedAbilities": {
+              "intrigue": 4,
+              "psi": 6
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.drakh-search-${pa}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "drakh-pawn-conflict:${subject}:1"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[behaviorId=conflict.secret-masters-pawn].id",
+          "as": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].faceDown",
+          "value": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.conflicts[id=${conflict}].tokenCard",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${conflict}].tokenCard",
+          "defined": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].generatedSource.public",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.faceDown",
+          "value": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${conflict}].tokenCard.text",
+          "notContains": "The Secret Masters"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${conflict}].tokenCard.conflictToken.sourceDefinitionId",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${conflict}].tokenCard.text",
+          "notContains": "Fixture Diplomat"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "generated conflict display cards > does not duplicate an ordinary printed conflict card",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-completion-five-fixtures#setup",
+          "args": [
+            "owner:1702",
+            "hand"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "intrigue",
+            "psi"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts",
+          "some": {
+            "cardViewRef": {
+              "$matches": ".+"
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts.$json",
+          "notContains": "\"tokenCard\":"
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "outOfScope": []
+}

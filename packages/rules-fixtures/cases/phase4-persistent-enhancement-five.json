@@ -1,0 +1,2840 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-persistent-enhancement-five.test.ts",
+ "tests": [
+  {
+   "name": "Persistent enhancement five > owner:307 runs its complete policy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:307"
+     ],
+     "as": "first"
+    },
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:307"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:556",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "bind",
+     "as": "conflictId",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflictId}].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:890",
+     "zone": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=${other}].unrest",
+     "value": 5
+    },
+    {
+     "op": "bind",
+     "as": "otherAmb",
+     "path": "state.factions[seatId=${other}].ambassadorInstanceId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${otherAmb}.marks.conspiracy",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflictId}]"
+      }
+     ],
+     "as": "legal1"
+    },
+    {
+     "op": "expect",
+     "path": "$legal1",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=${other}].unrest",
+     "value": 4
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflictId}]"
+      }
+     ],
+     "as": "legal2"
+    },
+    {
+     "op": "expect",
+     "path": "$legal2",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "as": "vH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > owner:690 runs its complete policy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:690"
+     ],
+     "as": "first"
+    },
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:690"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileSourceAllowances",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${seat}].temporaryInfluence",
+     "equals": 3
+    },
+    {
+     "op": "call",
+     "function": "stats.applyInfluence",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=${seat}]"
+      },
+      2,
+      {
+       "ordinary": 0,
+       "temporary": 2
+      }
+     ],
+     "as": "ret"
+    },
+    {
+     "op": "expect",
+     "path": "$ret",
+     "equals": null
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileSourceAllowances",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${seat}].temporaryInfluence",
+     "equals": 1
+    },
+    {
+     "op": "bind",
+     "as": "vH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > owner:1218 runs its complete policy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:1218"
+     ],
+     "as": "first"
+    },
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:1218"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "bind",
+     "as": "conflictId",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "invoke",
+     "method": "loseRating",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=${other}]"
+      },
+      1,
+      3,
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${other}].buildInfluenceBans[0].turn",
+     "equals": {
+      "$add": [
+       "${turn}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "as": "vH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > owner:1627 runs its complete policy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:1627"
+     ],
+     "as": "first"
+    },
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:1627"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "conflictId",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "invoke",
+     "method": "applyConflictCardRewards",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflictId}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${other}].influenceRating",
+     "equals": 13
+    },
+    {
+     "op": "bind",
+     "as": "vH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > owner:1634 runs its complete policy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:1634"
+     ],
+     "as": "first"
+    },
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:1634"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hostDef",
+     "path": "state.instances.${host}.definitionId"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${hostDef}"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "psi"
+    },
+    {
+     "op": "expect",
+     "path": "$psi",
+     "equals": 15
+    },
+    {
+     "op": "bind",
+     "as": "vH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > Independent Support rounds up and recalculates without refreshing spent influence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:690"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=${seat}].influenceRating",
+     "value": 16
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileSourceAllowances",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${seat}].temporaryInfluence",
+     "equals": 4
+    },
+    {
+     "op": "call",
+     "function": "stats.applyInfluence",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=${seat}]"
+      },
+      3,
+      {
+       "ordinary": 0,
+       "temporary": 3
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=${seat}].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileSourceAllowances",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${seat}].temporaryInfluence",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=${seat}].influenceRating",
+     "value": 16
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileSourceAllowances",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${seat}].temporaryInfluence",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > Independent Support suspends and resumes only its unspent allowance",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:690"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileSourceAllowances",
+     "args": []
+    },
+    {
+     "op": "call",
+     "function": "stats.applyInfluence",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=${seat}]"
+      },
+      2,
+      {
+       "ordinary": 0,
+       "temporary": 2
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileSourceAllowances",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${seat}].temporaryInfluence",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileSourceAllowances",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${seat}].temporaryInfluence",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > Independent Support refunds spent allowance without exceeding its current cap",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:690"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileSourceAllowances",
+     "args": []
+    },
+    {
+     "op": "call",
+     "function": "stats.applyInfluence",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=${seat}]"
+      },
+      3,
+      {
+       "ordinary": 0,
+       "temporary": 3
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=${seat}].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileSourceAllowances",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "refundTemporaryInfluence",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=${seat}]"
+      },
+      2
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${seat}].temporaryInfluence",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "refundTemporaryInfluence",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=${seat}]"
+      },
+      1
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${seat}].temporaryInfluence",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > Independent Support follows the agenda controller with spent debt intact",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:690"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileSourceAllowances",
+     "args": []
+    },
+    {
+     "op": "call",
+     "function": "stats.applyInfluence",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=${seat}]"
+      },
+      2,
+      {
+       "ordinary": 0,
+       "temporary": 2
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "agendaId",
+     "path": "state.instances.${subject}.attachedTo"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${agendaId}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileSourceAllowances",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${seat}].temporaryInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${other}].temporaryInfluence",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > Independent Support cannot enhance another faction's agenda",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:690",
+      true
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "agenda",
+     "path": "state.instances[*zone=agenda][0].id"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${agenda}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementAttachmentLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.instances.${agenda}"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > Independent Support discards on a current vorlon mark",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:690"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileSourceAllowances",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.vorlon",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${seat}].temporaryInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > Independent Support discards on a current shadow mark",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:690"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileSourceAllowances",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.shadow",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${seat}].temporaryInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > Independent Support keeps a hidden agenda's identity out of public attachment logs",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:690",
+      true
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "as": "agendaName",
+     "path": "catalog.owner:91.name"
+    },
+    {
+     "op": "expect",
+     "path": "state.events[*type=public].$map:summary.$json",
+     "notContains": "${agendaName}"
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > Reeling records only actual conflict losses and never applications or floor-zero loss",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:1218"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "conflictId",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "invoke",
+     "method": "loseRating",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=${other}]"
+      },
+      1,
+      3,
+      null
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.applyInfluence",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=${other}]"
+      },
+      1
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=${other}].influenceRating",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "loseRating",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=${other}]"
+      },
+      1,
+      3,
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${other}].buildInfluenceBans",
+     "equals": [],
+     "default": []
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > Reeling bans next turn, persists after departure, and expires afterward",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:1218"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "bind",
+     "as": "conflictId",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=${seat}].influenceRating",
+     "value": 9
+    },
+    {
+     "op": "invoke",
+     "method": "loseRating",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=${seat}]"
+      },
+      1,
+      3,
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "canBuild",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=${seat}]"
+      }
+     ],
+     "as": "can1"
+    },
+    {
+     "op": "expect",
+     "path": "$can1",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "canBuild",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=${seat}]"
+      }
+     ],
+     "as": "can2"
+    },
+    {
+     "op": "expect",
+     "path": "$can2",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${seat}].buildInfluenceBans",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > Reeling is neither retroactive nor active while blanked",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:1218"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "conflictId",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "loseRating",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=${other}]"
+      },
+      1,
+      3,
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${other}].buildInfluenceBans",
+     "equals": [],
+     "default": []
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > Reeling recognizes the native uncontested war loss",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:1218"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "conflictId",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "invoke",
+     "method": "applyWarFactionReward",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflictId}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${other}].buildInfluenceBans",
+     "length": 1
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > Reeling recognizes reversal of a conflict influence gain",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:1218"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "conflictId",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "push",
+     "path": "state.operations",
+     "value": {
+      "id": "gain",
+      "kind": "gainInfluence",
+      "seatId": "seat-narn",
+      "amount": 1,
+      "conflictId": "${conflictId}",
+      "reversible": true,
+      "reversed": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "reverseGain",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=${other}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${other}].buildInfluenceBans",
+     "length": 1
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > Reeling recognizes actual printed conflict losses and transfers through native ops",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:1218"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "conflictId",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${host}"
+      },
+      [
+       {
+        "op": "transferInfluence",
+        "amount": 1
+       }
+      ],
+      []
+     ],
+     "flags": {
+      "conflictRewardContextId": "${conflictId}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${seat}].buildInfluenceBans",
+     "length": 1
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > Vital Interests loss is independent of war conflict loss",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:1627"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1218",
+     "zone": "support"
+    },
+    {
+     "op": "bind",
+     "as": "conflictId",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "invoke",
+     "method": "applyConflictCardRewards",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflictId}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${other}].influenceRating",
+     "equals": 13
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${other}].buildInfluenceBans",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "invoke",
+     "method": "applyConflictCardRewards",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflictId}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${other}].influenceRating",
+     "equals": 13
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > Vital Interests requires successful war (false)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:1627"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "conflictId",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflictId}].war",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflictId}].won",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "applyConflictCardRewards",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflictId}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${other}].influenceRating",
+     "equals": 14
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > Vital Interests requires successful war (true)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:1627"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "conflictId",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflictId}].war",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflictId}].won",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "applyConflictCardRewards",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflictId}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${other}].influenceRating",
+     "equals": 14
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > Vital Interests uses the defender recorded before location capture",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:1627"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "conflictId",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflictId}].targetFactionSeat",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflictId}].targetLocationId",
+     "value": "${host}"
+    },
+    {
+     "op": "invoke",
+     "method": "applyConflictCardRewards",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflictId}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${other}].influenceRating",
+     "equals": 13
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${seat}].influenceRating",
+     "equals": 15
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > Vital Interests offers real payment or discard at the end of Draw and restores the decision",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:1627"
+     ],
+     "as": "orig"
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "draw"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "promptEnhancementUpkeep",
+     "args": [],
+     "as": "prompted"
+    },
+    {
+     "op": "expect",
+     "path": "$prompted",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "as": "vH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "pay"
+    },
+    {
+     "op": "use",
+     "engine": "orig"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "pay"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${seat}].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.drawUpkeepTurn",
+     "equals": "${turn}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptEnhancementUpkeep",
+     "args": [],
+     "as": "again"
+    },
+    {
+     "op": "expect",
+     "path": "$again",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > Vital Interests permits declining upkeep with adequate resources",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:1627"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "draw"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "promptEnhancementUpkeep",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${seat}].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > Vital Interests rejects a stale upkeep source",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:1627"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "draw"
+    },
+    {
+     "op": "invoke",
+     "method": "promptEnhancementUpkeep",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "pay",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${seat}].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > Vital Interests discards when upkeep cannot be paid and ignores blanked text",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:1627"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "draw"
+    },
+    {
+     "op": "bind",
+     "as": "rating",
+     "path": "state.factions[seatId=${seat}].influenceRating"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=${seat}].appliedInfluence",
+     "value": "${rating}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptEnhancementUpkeep",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "equals": [
+      "discard"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:1627"
+     ],
+     "as": "blank"
+    },
+    {
+     "op": "bind",
+     "as": "conflictId",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "promptEnhancementUpkeep",
+     "args": [],
+     "as": "blankPrompt"
+    },
+    {
+     "op": "expect",
+     "path": "$blankPrompt",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "applyConflictCardRewards",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflictId}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${other}].influenceRating",
+     "equals": 14
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > Vorlon Enhancement requires four marks and positive current Psi",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:1634",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.vorlon",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=${seat}]"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "can"
+    },
+    {
+     "op": "expect",
+     "path": "$can",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.vorlon",
+     "value": 4
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.printedDelta.psi",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementAttachmentLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > Vorlon Enhancement accepts foreign qualifying hosts",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:1634",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementAttachmentLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > Vorlon Enhancement does not alter printed Psi and allows later modifiers and damage",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:1634"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hostDef",
+     "path": "state.instances.${host}.definitionId"
+    },
+    {
+     "op": "push",
+     "path": "state.instances.${host}.continuous",
+     "value": {
+      "sourceId": "${host}",
+      "ability": "psi",
+      "amount": 2,
+      "createsPsi": false,
+      "until": "permanent"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.normalDamage",
+     "value": 3
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${hostDef}"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "psi"
+    },
+    {
+     "op": "expect",
+     "path": "$psi",
+     "equals": 14
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.printedDelta.psi",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > Vorlon Enhancement continues when the earlier Psi grant disappears",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:1634"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hostDef",
+     "path": "state.instances.${host}.definitionId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.printedDelta.psi",
+     "value": 0
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${hostDef}"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "psi"
+    },
+    {
+     "op": "expect",
+     "path": "$psi",
+     "equals": 15
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > Vorlon Enhancement is source dependent, blankable, and does not lower higher Psi",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:1634"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hostDef",
+     "path": "state.instances.${host}.definitionId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.printedDelta.psi",
+     "value": 20
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${hostDef}"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "psi1"
+    },
+    {
+     "op": "expect",
+     "path": "$psi1",
+     "equals": 20
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.printedDelta.psi",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${hostDef}"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "psi2"
+    },
+    {
+     "op": "expect",
+     "path": "$psi2",
+     "equals": 1
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${hostDef}"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "psi3"
+    },
+    {
+     "op": "expect",
+     "path": "$psi3",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > owner:307 enters through a paid native sponsor command",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:307",
+      true
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${seat}].appliedInfluence",
+     "equals": "${definition.printedCost}"
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > owner:1218 enters through a paid native sponsor command",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:1218",
+      true
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${seat}].appliedInfluence",
+     "equals": "${definition.printedCost}"
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > owner:1627 enters through a paid native sponsor command",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:1627",
+      true
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${seat}].appliedInfluence",
+     "equals": "${definition.printedCost}"
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > owner:1634 enters through a paid native sponsor command",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:1634",
+      true
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${seat}].appliedInfluence",
+     "equals": "${definition.printedCost}"
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > Damaged from Within permits a real Lost aftermath on a Won conflict at unrest five",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+     "args": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:307",
+     "zone": "support",
+     "as": "global"
+    },
+    {
+     "op": "bind",
+     "as": "conflictId",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflictId}].won",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=${other}].unrest",
+     "value": 5
+    },
+    {
+     "op": "serial",
+     "as": "dec"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "settlement-${dec}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${payer}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${other}].unrest",
+     "equals": 5
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > Damaged from Within does not waive other aftermath requirements or reverse Won into Lost",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:307"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:556",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "bind",
+     "as": "conflictId",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflictId}].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=${other}].unrest",
+     "value": 5
+    },
+    {
+     "op": "bind",
+     "as": "otherAmb",
+     "path": "state.factions[seatId=${other}].ambassadorInstanceId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${otherAmb}.marks.conspiracy",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflictId}]"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflictId}].won",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "damagedAftermathOverride",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflictId}]"
+      },
+      {
+       "needsWon": true
+      }
+     ],
+     "as": "override"
+    },
+    {
+     "op": "expect",
+     "path": "$override",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > Damaged from Within revalidates source while a payer is being chosen",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+     "args": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:307",
+     "zone": "support",
+     "as": "global"
+    },
+    {
+     "op": "bind",
+     "as": "conflictId",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflictId}].won",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=${other}].unrest",
+     "value": 5
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:890",
+     "zone": "support"
+    },
+    {
+     "op": "serial",
+     "as": "dec"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "settlement-${dec}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${global}.suppressed",
+     "value": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${payer}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${payer}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > Damaged from Within revalidates unrest while a payer is being chosen",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+     "args": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:307",
+     "zone": "support",
+     "as": "global"
+    },
+    {
+     "op": "bind",
+     "as": "conflictId",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflictId}].won",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=${other}].unrest",
+     "value": 5
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:890",
+     "zone": "support"
+    },
+    {
+     "op": "serial",
+     "as": "dec"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "settlement-${dec}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=${other}].unrest",
+     "value": 4
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${payer}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${payer}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > Vorlon Enhancement absorbs Latent Telepath's created Psi but keeps Exercises of Mind's bonus",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:1634"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hostDef",
+     "path": "state.instances.${host}.definitionId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.printedDelta.psi",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "as": "latent",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.latent-telepath].id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${latent}",
+     "zone": "support",
+     "as": "attached"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${attached}.attachedTo",
+     "value": "${host}"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${hostDef}"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "psi1"
+    },
+    {
+     "op": "expect",
+     "path": "$psi1",
+     "equals": 15
+    },
+    {
+     "op": "push",
+     "path": "state.instances.${host}.continuous",
+     "value": {
+      "sourceId": "${host}",
+      "ability": "psi",
+      "amount": 2,
+      "createsPsi": false,
+      "until": "permanent",
+      "requiresExistingPsi": true
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${hostDef}"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "psi2"
+    },
+    {
+     "op": "expect",
+     "path": "$psi2",
+     "equals": 17
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${attached}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${hostDef}"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "psi3"
+    },
+    {
+     "op": "expect",
+     "path": "$psi3",
+     "equals": 17
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > Vorlon Enhancement absorbs a Dust creation grant while preserving its reversible source",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:1634"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hostDef",
+     "path": "state.instances.${host}.definitionId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.printedDelta.psi",
+     "value": 0
+    },
+    {
+     "op": "push",
+     "path": "state.instances.${host}.continuous",
+     "value": {
+      "sourceId": "${host}",
+      "ability": "psi",
+      "amount": 3,
+      "until": "permanent",
+      "createsPsi": true
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${hostDef}"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "psi1"
+    },
+    {
+     "op": "expect",
+     "path": "$psi1",
+     "equals": 15
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${hostDef}"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "psi2"
+    },
+    {
+     "op": "expect",
+     "path": "$psi2",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > Independent Support renews next turn and removes only unused source influence on departure",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:690"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileSourceAllowances",
+     "args": []
+    },
+    {
+     "op": "call",
+     "function": "stats.applyInfluence",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=${seat}]"
+      },
+      2,
+      {
+       "ordinary": 0,
+       "temporary": 2
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileSourceAllowances",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${seat}].temporaryInfluence",
+     "equals": 3
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileSourceAllowances",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${seat}].temporaryInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Persistent enhancement five > Independent Support waits for unblanking before its elder-mark discard",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "persistent-enhancement-five-fixtures#policyEnhancementSetup",
+     "args": [
+      "owner:690"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.shadow",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

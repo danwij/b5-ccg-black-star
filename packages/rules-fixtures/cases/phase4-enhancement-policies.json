@@ -1,0 +1,4876 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-enhancement-policies.test.ts",
+  "tests": [
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > owner:629 paid command path",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:629"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 5
+        },
+        {
+          "op": "invoke",
+          "method": "standardVictoryBlocked",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            }
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "expect",
+          "path": "$b1",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 4
+        },
+        {
+          "op": "invoke",
+          "method": "standardVictoryBlocked",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            }
+          ],
+          "as": "b2"
+        },
+        {
+          "op": "expect",
+          "path": "$b2",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > owner:461 paid command path",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:461"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.policy-opponent",
+          "from": "fixture.narn.ambassador",
+          "set": {
+            "identityKey": "fixture.policy-opponent",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 8,
+              "leadership": 8
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.policy-opponent",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "attackTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "sup"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "attackTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "tg"
+        },
+        {
+          "op": "expect",
+          "path": "$tg",
+          "none": {
+            "id": "${peer}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > owner:713 paid command path",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:713"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": true
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > owner:1237 paid command path",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:1237"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:461"
+            }
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "$cost",
+          "notEquals": "illegal"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:461"
+            }
+          ],
+          "as": "baseline"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "$baseline",
+          "notEquals": "illegal"
+        },
+        {
+          "op": "expect",
+          "path": "$cost",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${baseline}",
+                  -1
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > owner:1327 paid command path",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:1327"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.outpost"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "mil0"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.outpost"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "mil1"
+        },
+        {
+          "op": "expect",
+          "path": "$mil1",
+          "equals": {
+            "$add": [
+              "${mil0}",
+              10
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "shadow"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "factionMarkTotal",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "shadow"
+          ],
+          "as": "fmt"
+        },
+        {
+          "op": "expect",
+          "path": "$fmt",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > owner:629 unaffordable sponsorship is rejected",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:629"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > owner:461 unaffordable sponsorship is rejected",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:461"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > owner:713 unaffordable sponsorship is rejected",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:713"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > owner:1237 unaffordable sponsorship is rejected",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:1237"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > owner:1327 unaffordable sponsorship is rejected",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:1327"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > owner:629 serializes and replays the next action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:629"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 5
+        },
+        {
+          "op": "invoke",
+          "method": "standardVictoryBlocked",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            }
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "expect",
+          "path": "$b1",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 4
+        },
+        {
+          "op": "invoke",
+          "method": "standardVictoryBlocked",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            }
+          ],
+          "as": "b2"
+        },
+        {
+          "op": "expect",
+          "path": "$b2",
+          "equals": false
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "as": "first",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "as": "second",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > owner:461 serializes and replays the next action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:461"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.policy-opponent",
+          "from": "fixture.narn.ambassador",
+          "set": {
+            "identityKey": "fixture.policy-opponent",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 8,
+              "leadership": 8
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.policy-opponent",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "attackTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "sup"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "attackTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "tg"
+        },
+        {
+          "op": "expect",
+          "path": "$tg",
+          "none": {
+            "id": "${peer}"
+          }
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "as": "first",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "as": "second",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > owner:713 serializes and replays the next action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:713"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": true
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2",
+          "equals": false
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "as": "first",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "as": "second",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > owner:1237 serializes and replays the next action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:1237"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:461"
+            }
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "$cost",
+          "notEquals": "illegal"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:461"
+            }
+          ],
+          "as": "baseline"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "$baseline",
+          "notEquals": "illegal"
+        },
+        {
+          "op": "expect",
+          "path": "$cost",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${baseline}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "as": "first",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "as": "second",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > owner:1327 serializes and replays the next action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:1327"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.outpost"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "mil0"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.outpost"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "mil1"
+        },
+        {
+          "op": "expect",
+          "path": "$mil1",
+          "equals": {
+            "$add": [
+              "${mil0}",
+              10
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "shadow"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "factionMarkTotal",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "shadow"
+          ],
+          "as": "fmt"
+        },
+        {
+          "op": "expect",
+          "path": "$fmt",
+          "equals": 4
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "as": "first",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "as": "second",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > owner:461 rejects a wrong host type",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:461"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "wrong"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "bad-host",
+            "chooserSeat": "seat-human",
+            "kind": "attach-enhancement",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Host",
+            "publicPrompt": "Host",
+            "options": [
+              {
+                "id": "${wrong}",
+                "label": "Wrong host"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "attach-enhancement",
+              "instanceId": "${subject}"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${wrong}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": null
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > owner:713 rejects a wrong host type",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:713"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "wrong"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "bad-host",
+            "chooserSeat": "seat-human",
+            "kind": "attach-enhancement",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Host",
+            "publicPrompt": "Host",
+            "options": [
+              {
+                "id": "${wrong}",
+                "label": "Wrong host"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "attach-enhancement",
+              "instanceId": "${subject}"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${wrong}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": null
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > owner:1237 rejects a wrong host type",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:1237"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "wrong"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "bad-host",
+            "chooserSeat": "seat-human",
+            "kind": "attach-enhancement",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Host",
+            "publicPrompt": "Host",
+            "options": [
+              {
+                "id": "${wrong}",
+                "label": "Wrong host"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "attach-enhancement",
+              "instanceId": "${subject}"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${wrong}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": null
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > owner:1327 rejects a wrong host type",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:1327"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "wrong"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "bad-host",
+            "chooserSeat": "seat-human",
+            "kind": "attach-enhancement",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Host",
+            "publicPrompt": "Host",
+            "options": [
+              {
+                "id": "${wrong}",
+                "label": "Wrong host"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "attach-enhancement",
+              "instanceId": "${subject}"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${wrong}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": null
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > owner:461 forbids a second copy on the same host",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:461"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:461",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${copy}"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "x"
+        },
+        {
+          "op": "expect",
+          "path": "$x",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > owner:713 forbids a second copy on the same host",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:713"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:713",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${copy}"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "x"
+        },
+        {
+          "op": "expect",
+          "path": "$x",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > owner:1237 forbids a second copy on the same host",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:1237"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1237",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${copy}"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "x"
+        },
+        {
+          "op": "expect",
+          "path": "$x",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > owner:1327 forbids a second copy on the same host",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:1327"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1327",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${copy}"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "x"
+        },
+        {
+          "op": "expect",
+          "path": "$x",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > owner:461 leaves with its host and cannot affect a new entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:461"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "activeHostEnhancements",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "a"
+        },
+        {
+          "op": "expect",
+          "path": "$a",
+          "equals": []
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "support",
+            "seat-human",
+            "returnToPlay"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > owner:713 leaves with its host and cannot affect a new entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:713"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "activeHostEnhancements",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "a"
+        },
+        {
+          "op": "expect",
+          "path": "$a",
+          "equals": []
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "support",
+            "seat-human",
+            "returnToPlay"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > owner:1237 leaves with its host and cannot affect a new entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:1237"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "activeHostEnhancements",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "a"
+        },
+        {
+          "op": "expect",
+          "path": "$a",
+          "equals": []
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "support",
+            "seat-human",
+            "returnToPlay"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > owner:1327 leaves with its host and cannot affect a new entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:1327"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "activeHostEnhancements",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "a"
+        },
+        {
+          "op": "expect",
+          "path": "$a",
+          "equals": []
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "support",
+            "seat-human",
+            "returnToPlay"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > Held Back chooses another faction and follows current unrest without changing its eligibility flag",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:629"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 5
+        },
+        {
+          "op": "invoke",
+          "method": "standardVictoryBlocked",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            }
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "expect",
+          "path": "$b1",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "standardVictoryBlocked",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            }
+          ],
+          "as": "b2"
+        },
+        {
+          "op": "expect",
+          "path": "$b2",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].standardVictoryEligible",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "standardVictoryBlocked",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            }
+          ],
+          "as": "b3"
+        },
+        {
+          "op": "expect",
+          "path": "$b3",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > Held Back prevents the power and Babylon-5 Standard Victory routes (B5=false)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:629"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "checkVictory",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.status",
+          "equals": "playing"
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > Held Back prevents the power and Babylon-5 Standard Victory routes (B5=true)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:629"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 11
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 20
+        },
+        {
+          "op": "invoke",
+          "method": "checkVictory",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.status",
+          "equals": "playing"
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > Held Back permits Major-margin victory",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:629"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 25
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "invoke",
+          "method": "checkVictory",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.status",
+          "equals": "finished"
+        },
+        {
+          "op": "expect",
+          "path": "state.winners",
+          "some": {
+            "seatId": "seat-human",
+            "method": "major-margin"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > Held Back rejects a duplicate faction target and rechecks a saved faction selection",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:629"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:629",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "invoke",
+          "method": "legalFactionEnhancementTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${copy}"
+            }
+          ],
+          "as": "t"
+        },
+        {
+          "op": "expect",
+          "path": "$t",
+          "notContains": "seat-human"
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > Ethnocentric rejects an attack on a character loyal to the attacker's race, even before joining",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:461"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.policy-opponent",
+          "from": "fixture.narn.ambassador",
+          "set": {
+            "identityKey": "fixture.policy-opponent",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 8,
+              "leadership": 8
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.policy-opponent",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${host}:${peer}:wave-conflict-${cs}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > Ethnocentric allows other races and stops applying while blanked",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:461"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.policy-opponent",
+          "from": "fixture.narn.ambassador",
+          "set": {
+            "identityKey": "fixture.policy-opponent",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 8,
+              "leadership": 8
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.policy-opponent",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${host}:${peer}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "greaterThan": 0
+        },
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:461"
+          ],
+          "as": "t"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.policy-opponent",
+          "from": "fixture.narn.ambassador",
+          "set": {
+            "identityKey": "fixture.policy-opponent",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 8,
+              "leadership": 8
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.policy-opponent",
+          "zone": "support",
+          "as": "same"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${same}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "attackTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "tg"
+        },
+        {
+          "op": "expect",
+          "path": "$tg",
+          "some": {
+            "id": "${same}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > Invisibility needs a real Techno-mage sponsor and a Techno-mage host",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:713"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.suppressedBoldTraits",
+          "value": [
+            "Techno-mage."
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:713"
+          ],
+          "as": "t"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "wrong"
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.instances.${wrong}"
+            }
+          ],
+          "as": "x"
+        },
+        {
+          "op": "expect",
+          "path": "$x",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > Invisibility blocks the real attack command; a Psi participant can be attacked in a different conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:713"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.policy-opponent",
+          "from": "fixture.narn.ambassador",
+          "set": {
+            "identityKey": "fixture.policy-opponent",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 8,
+              "leadership": 8
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.policy-opponent",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${peer}:${host}:wave-conflict-${cs}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:713"
+          ],
+          "as": "t"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.policy-opponent",
+          "from": "fixture.narn.ambassador",
+          "set": {
+            "identityKey": "fixture.policy-opponent",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 8,
+              "leadership": 8
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.policy-opponent",
+          "zone": "support",
+          "as": "attacker"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "other-conflict",
+            "origin": "card",
+            "initiatorSeat": "seat-human",
+            "type": "diplomacy",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.psi",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": false,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": null,
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [
+              {
+                "instanceId": "${host}",
+                "seatId": "seat-human",
+                "sideSeat": "seat-human",
+                "role": "oppose",
+                "sourceAbility": "psi",
+                "asAbility": "psi"
+              }
+            ],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": []
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${host}:other-conflict"
+        },
+        {
+          "op": "expect",
+          "anyOf": [
+            {
+              "path": "state.instances.${host}.normalDamage",
+              "greaterThan": 0
+            },
+            {
+              "path": "state.instances.${host}.neutralized",
+              "equals": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > Invisibility protection ends when blank",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:713"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "x"
+        },
+        {
+          "op": "expect",
+          "path": "$x",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > Invisibility protection ends when gone",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:713"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "x"
+        },
+        {
+          "op": "expect",
+          "path": "$x",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > Research Stations give 1, 4, then 9 discount; an entering station cannot discount itself",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:1237"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.outpost",
+          "zone": "support",
+          "as": "loc2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1237",
+          "zone": "hand",
+          "as": "st2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "before2",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${st2}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before2}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "c461",
+          "path": "catalog[\"owner:461\"]"
+        },
+        {
+          "op": "set",
+          "path": "$c461.printedCost",
+          "value": 15
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "${c461}"
+          ],
+          "as": "sc2"
+        },
+        {
+          "op": "expect",
+          "path": "$sc2",
+          "equals": 11
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.outpost",
+          "zone": "support",
+          "as": "loc3"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1237",
+          "zone": "hand",
+          "as": "st3"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "before3",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${st3}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before3}",
+              0
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "c461",
+          "path": "catalog[\"owner:461\"]"
+        },
+        {
+          "op": "set",
+          "path": "$c461.printedCost",
+          "value": 15
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "${c461}"
+          ],
+          "as": "sc3"
+        },
+        {
+          "op": "expect",
+          "path": "$sc3",
+          "equals": 6
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > Research Station counts a blanked named card but only active text supplies its discount",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:1237"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1237",
+          "zone": "support",
+          "as": "station"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.outpost",
+          "zone": "support",
+          "as": "host2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${station}.attachedTo",
+          "value": "${host2}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${station}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:461"
+            }
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${station}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:461"
+            }
+          ],
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            }
+          ],
+          "as": "c3"
+        },
+        {
+          "op": "expect",
+          "path": "$c3",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > owner:1237 is discarded when its location is captured",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:1237"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "transferControl",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "seat-narn",
+            {
+              "asLocationCapture": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": null
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > owner:1327 is discarded when its location is captured",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:1327"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "transferControl",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "seat-narn",
+            {
+              "asLocationCapture": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": null
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "shadow"
+          ],
+          "as": "m"
+        },
+        {
+          "op": "expect",
+          "path": "$m",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > Shadow Base checks three existing marks and own location before allowing sponsorship",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:1327"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:1327"
+          ],
+          "as": "t"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "x"
+        },
+        {
+          "op": "expect",
+          "path": "$x",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > Shadow Base grants a live location mark and Military without rotating or changing printed abilities",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:1327"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.outpost"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "mil0"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "printed",
+          "path": "catalog[\"fixture.human.outpost\"].printedAbilities.military"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.outpost"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "mil1"
+        },
+        {
+          "op": "expect",
+          "path": "$mil1",
+          "equals": {
+            "$add": [
+              "${mil0}",
+              10
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"fixture.human.outpost\"].printedAbilities.military",
+          "equals": "${printed}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.outpost"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "mil2"
+        },
+        {
+          "op": "expect",
+          "path": "$mil2",
+          "equals": "${mil0}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "shadow"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "factionMarkTotal",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "shadow"
+          ],
+          "as": "fmt"
+        },
+        {
+          "op": "expect",
+          "path": "$fmt",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.outpost"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "mil3"
+        },
+        {
+          "op": "expect",
+          "path": "$mil3",
+          "equals": {
+            "$add": [
+              "${mil0}",
+              10
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > A saved location attachment cannot bind to a later host entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:1237"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.outpost",
+          "zone": "support",
+          "as": "extra"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "attach-enhancement"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "support",
+            "seat-human",
+            "returnToPlay"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > Held Back's faction choice survives a JSON snapshot and ends on source departure",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:629"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "enhance-faction"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.enhancedFactionSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 5
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "standardVictoryBlocked",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            }
+          ],
+          "as": "b"
+        },
+        {
+          "op": "expect",
+          "path": "$b",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > Invisibility loses its exception when the Psi conflict is canceled",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:713"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].status",
+          "value": "canceled"
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > Research Station uses the host controller for the beneficiary and controlled cards for the counted faction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:1237"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.outpost",
+          "zone": "support",
+          "as": "otherHost"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1237",
+          "zone": "support",
+          "as": "foreign"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${foreign}.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:461"
+            }
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${foreign}.attachedTo",
+          "value": "${otherHost}"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:461"
+            }
+          ],
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$card": "owner:461"
+            }
+          ],
+          "as": "c3"
+        },
+        {
+          "op": "expect",
+          "path": "$c3",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > Shadow Base keeps its bestowed faction mark on a neutralized location",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:1327"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "shadow"
+          ],
+          "as": "m"
+        },
+        {
+          "op": "expect",
+          "path": "$m",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "factionMarkTotal",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "shadow"
+          ],
+          "as": "f"
+        },
+        {
+          "op": "expect",
+          "path": "$f",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > Shadow Base loss immediately neutralizes an otherwise over-damaged location (discard)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:1327"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.outpost"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "mil0"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.normalDamage",
+          "value": {
+            "$add": [
+              "${mil0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.severeDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > Shadow Base loss immediately neutralizes an otherwise over-damaged location (Glitch)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:1327"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.outpost"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "mil0"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.normalDamage",
+          "value": {
+            "$add": [
+              "${mil0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:590",
+          "zone": "hand",
+          "as": "glitch"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${glitch}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.severeDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Enhancement policies / R1 attachments and dated Research Station ruling > Research Station treats a sampled future Research Station as a hand card, not an extra active source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "enhancement-policy-fixtures#policySetup",
+          "args": [
+            "owner:1237",
+            {
+              "$card": "owner:1237"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1237"
+            }
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "$cost",
+          "notEquals": "illegal"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1237"
+            }
+          ],
+          "as": "baseline"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "$baseline",
+          "notEquals": "illegal"
+        },
+        {
+          "op": "expect",
+          "path": "$cost",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${baseline}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sampled}.zone",
+          "equals": "hand"
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

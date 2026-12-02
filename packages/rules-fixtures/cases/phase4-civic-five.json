@@ -1,0 +1,6553 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-civic-five.test.ts",
+  "tests": [
+    {
+      "name": "owner:48 native command effects",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "civic-five-fixtures#civicSetup",
+          "args": [
+            "owner:48"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "[\"Human\",\"Narn\"]"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${member}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue:intrigue:full"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${member}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Human->Narn",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Narn->Human",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "owner:48 same-engine replay and views",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "civic-five-fixtures#civicSetup",
+          "args": [
+            "owner:48"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "beforeState",
+          "path": "state"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}",
+          "commandId": "civic-0"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "[\"Human\",\"Narn\"]",
+          "commandId": "civic-1"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${member}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true,
+          "commandId": "civic-2"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue:intrigue:full",
+          "commandId": "civic-3"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${member}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass",
+          "commandId": "civic-4"
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Human->Narn",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Narn->Human",
+          "equals": 5
+        },
+        {
+          "op": "bind",
+          "as": "afterState",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "afterH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "afterN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "notEquals": "${beforeState}"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}",
+          "commandId": "civic-0"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "[\"Human\",\"Narn\"]",
+          "commandId": "civic-1"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${member}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true,
+          "commandId": "civic-2"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue:intrigue:full",
+          "commandId": "civic-3"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${member}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass",
+          "commandId": "civic-4"
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Human->Narn",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Narn->Human",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${afterState}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${afterH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${afterN}"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${afterH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${afterN}"
+        }
+      ],
+      "notes": [
+        "Fixture-object check: the helper keeps the same engine object (restore() changes the engine in place), so there is no expectation for it."
+      ]
+    },
+    {
+      "name": "owner:357 native command effects",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "civic-five-fixtures#civicSetup",
+          "args": [
+            "owner:357"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${member}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${member}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].support",
+          "equals": 60
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.targeted.foreign-recruit",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "foreign-recruit",
+            "primaryType": "character",
+            "printedCost": 5,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "personalityKey": null,
+            "identityKey": "fixture.targeted.foreign-recruit",
+            "identityClass": "multiple",
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.targeted.foreign-recruit",
+          "zone": "hand",
+          "as": "recruit"
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "sponsor:${recruit}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-centauri",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${recruit}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              9
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "owner:357 same-engine replay and views",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "civic-five-fixtures#civicSetup",
+          "args": [
+            "owner:357"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "beforeState",
+          "path": "state"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}",
+          "commandId": "civic-0"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${member}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true,
+          "commandId": "civic-1"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${member}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass",
+          "commandId": "civic-2"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].support",
+          "equals": 60
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.targeted.foreign-recruit",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "foreign-recruit",
+            "primaryType": "character",
+            "printedCost": 5,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "personalityKey": null,
+            "identityKey": "fixture.targeted.foreign-recruit",
+            "identityClass": "multiple",
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.targeted.foreign-recruit",
+          "zone": "hand",
+          "as": "recruit"
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "sponsor:${recruit}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true,
+          "commandId": "civic-3"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "civic-4"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "civic-5"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-centauri",
+          "option": "decline",
+          "commandId": "civic-6"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${recruit}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              9
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "afterState",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "afterH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "afterN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "notEquals": "${beforeState}"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}",
+          "commandId": "civic-0"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${member}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true,
+          "commandId": "civic-1"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${member}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass",
+          "commandId": "civic-2"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].support",
+          "equals": 60
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.targeted.foreign-recruit",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "foreign-recruit",
+            "primaryType": "character",
+            "printedCost": 5,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "personalityKey": null,
+            "identityKey": "fixture.targeted.foreign-recruit",
+            "identityClass": "multiple",
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.targeted.foreign-recruit",
+          "zone": "hand",
+          "as": "recruit"
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "sponsor:${recruit}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true,
+          "commandId": "civic-3"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "civic-4"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "civic-5"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-centauri",
+          "option": "decline",
+          "commandId": "civic-6"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${recruit}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              9
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${afterState}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${afterH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${afterN}"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${afterH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${afterN}"
+        }
+      ],
+      "notes": [
+        "Fixture-object check: the helper keeps the same engine object (restore() changes the engine in place), so there is no expectation for it."
+      ]
+    },
+    {
+      "name": "owner:462 native command effects",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "civic-five-fixtures#civicSetup",
+          "args": [
+            "owner:462"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "[\"Narn\"]"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${member}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${member}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].support",
+          "equals": 32
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Narn->Centauri",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Centauri->Narn",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 24
+        }
+      ]
+    },
+    {
+      "name": "owner:462 same-engine replay and views",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "civic-five-fixtures#civicSetup",
+          "args": [
+            "owner:462"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "beforeState",
+          "path": "state"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}",
+          "commandId": "civic-0"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "[\"Narn\"]",
+          "commandId": "civic-1"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${member}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true,
+          "commandId": "civic-2"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${member}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].support",
+          "equals": 32
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass",
+          "commandId": "civic-3"
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Narn->Centauri",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Centauri->Narn",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 24
+        },
+        {
+          "op": "bind",
+          "as": "afterState",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "afterH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "afterN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "notEquals": "${beforeState}"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}",
+          "commandId": "civic-0"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "[\"Narn\"]",
+          "commandId": "civic-1"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${member}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true,
+          "commandId": "civic-2"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${member}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].support",
+          "equals": 32
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass",
+          "commandId": "civic-3"
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Narn->Centauri",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Centauri->Narn",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 24
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${afterState}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${afterH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${afterN}"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${afterH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${afterN}"
+        }
+      ],
+      "notes": [
+        "Fixture-object check: the helper keeps the same engine object (restore() changes the engine in place), so there is no expectation for it."
+      ]
+    },
+    {
+      "name": "owner:1139 native command effects",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "civic-five-fixtures#civicSetup",
+          "args": [
+            "owner:1139"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "[\"Narn\"]"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${member}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue:intrigue:full"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${member}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${victim}.severeDamage",
+          "equals": 4
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Human->Narn",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Centauri->Narn",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "owner:1139 same-engine replay and views",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "civic-five-fixtures#civicSetup",
+          "args": [
+            "owner:1139"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "beforeState",
+          "path": "state"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}",
+          "commandId": "civic-0"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "[\"Narn\"]",
+          "commandId": "civic-1"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${member}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true,
+          "commandId": "civic-2"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue:intrigue:full",
+          "commandId": "civic-3"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${member}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${victim}.severeDamage",
+          "equals": 4
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass",
+          "commandId": "civic-4"
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Human->Narn",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Centauri->Narn",
+          "equals": 4
+        },
+        {
+          "op": "bind",
+          "as": "afterState",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "afterH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "afterN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "notEquals": "${beforeState}"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}",
+          "commandId": "civic-0"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "[\"Narn\"]",
+          "commandId": "civic-1"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${member}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true,
+          "commandId": "civic-2"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue:intrigue:full",
+          "commandId": "civic-3"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${member}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${victim}.severeDamage",
+          "equals": 4
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass",
+          "commandId": "civic-4"
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Human->Narn",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Centauri->Narn",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${afterState}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${afterH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${afterN}"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${afterH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${afterN}"
+        }
+      ],
+      "notes": [
+        "Fixture-object check: the helper keeps the same engine object (restore() changes the engine in place), so there is no expectation for it."
+      ]
+    },
+    {
+      "name": "owner:1547 native command effects",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "civic-five-fixtures#civicSetup",
+          "args": [
+            "owner:1547"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${member}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${member}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${member}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Human->Narn",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Narn->Human",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 81
+        }
+      ]
+    },
+    {
+      "name": "owner:1547 same-engine replay and views",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "civic-five-fixtures#civicSetup",
+          "args": [
+            "owner:1547"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "beforeState",
+          "path": "state"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}",
+          "commandId": "civic-0"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${member}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true,
+          "commandId": "civic-1"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${member}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${member}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass",
+          "commandId": "civic-2"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Human->Narn",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Narn->Human",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 81
+        },
+        {
+          "op": "bind",
+          "as": "afterState",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "afterH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "afterN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "notEquals": "${beforeState}"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}",
+          "commandId": "civic-0"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${member}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true,
+          "commandId": "civic-1"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${member}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${member}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass",
+          "commandId": "civic-2"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Human->Narn",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Narn->Human",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 81
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${afterState}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${afterH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${afterN}"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${afterH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${afterN}"
+        }
+      ],
+      "notes": [
+        "Fixture-object check: the helper keeps the same engine object (restore() changes the engine in place), so there is no expectation for it."
+      ]
+    },
+    {
+      "name": "Agitation threshold 3/3 margin 10",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "civic-five-fixtures#civicSetup",
+          "args": [
+            "owner:48"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Narn->Human",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${member}.printedDelta.diplomacy",
+          "value": -20
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${member}.printedDelta.intrigue",
+          "value": -20
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "[\"Human\",\"Narn\"]"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${member}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue:intrigue:full"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${member}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.relations",
+          "none": {
+            "kind": "war"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Human->Narn",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Narn->Human",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Agitation threshold 4/2 margin 10",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "civic-five-fixtures#civicSetup",
+          "args": [
+            "owner:48"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Narn->Human",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${member}.printedDelta.diplomacy",
+          "value": -20
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${member}.printedDelta.intrigue",
+          "value": -20
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "[\"Human\",\"Narn\"]"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${member}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue:intrigue:full"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${member}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.relations[kind=war&parties~=seat-human&parties~=seat-narn]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Human->Narn",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Narn->Human",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "Agitation threshold 4/4 margin 1",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "civic-five-fixtures#civicSetup",
+          "args": [
+            "owner:48"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Narn->Human",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${member}.printedDelta.diplomacy",
+          "value": -29
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${member}.printedDelta.intrigue",
+          "value": -29
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "[\"Human\",\"Narn\"]"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${member}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue:intrigue:full"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${member}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.relations",
+          "none": {
+            "kind": "war"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Human->Narn",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Narn->Human",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Agitation threshold 5/5 margin 1",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "civic-five-fixtures#civicSetup",
+          "args": [
+            "owner:48"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Narn->Human",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${member}.printedDelta.diplomacy",
+          "value": -29
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${member}.printedDelta.intrigue",
+          "value": -29
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "[\"Human\",\"Narn\"]"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${member}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue:intrigue:full"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${member}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.relations[kind=war&parties~=seat-human&parties~=seat-narn]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Human->Narn",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Narn->Human",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Agitation cancels non-war states at mutual five even without overflow",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "civic-five-fixtures#civicSetup",
+          "args": [
+            "owner:48"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Narn->Human",
+          "value": 4
+        },
+        {
+          "op": "invoke",
+          "method": "addRelation",
+          "args": [
+            "non-aggression",
+            [
+              "seat-human",
+              "seat-narn"
+            ]
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${member}.printedDelta.diplomacy",
+          "value": -29
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${member}.printedDelta.intrigue",
+          "value": -29
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "[\"Human\",\"Narn\"]"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${member}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue:intrigue:full"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${member}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.relations",
+          "none": {
+            "kind": "non-aggression",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.relations",
+          "none": {
+            "kind": "war"
+          }
+        }
+      ]
+    },
+    {
+      "name": "R2:p6:e2 Agitation ISA responsibility, third-party=false",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "civic-five-fixtures#civicSetup",
+          "args": [
+            "owner:48"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.isa.exists",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.isa.members",
+          "value": [
+            "seat-human",
+            "seat-narn",
+            "seat-centauri"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Narn->Human",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${member}.printedDelta.diplomacy",
+          "value": -20
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${member}.printedDelta.intrigue",
+          "value": -20
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "[\"Human\",\"Narn\"]"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${member}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue:intrigue:full"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${member}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.isa.members",
+          "notContains": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.isa.members",
+          "contains": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.isa.members",
+          "contains": "seat-centauri"
+        }
+      ]
+    },
+    {
+      "name": "R2:p6:e2 Agitation ISA responsibility, third-party=true",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "civic-five-fixtures#civicSetup",
+          "args": [
+            "owner:48"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.isa.exists",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.isa.members",
+          "value": [
+            "seat-human",
+            "seat-narn",
+            "seat-centauri"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Narn",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Narn->Centauri",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${member}.printedDelta.diplomacy",
+          "value": -20
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${member}.printedDelta.intrigue",
+          "value": -20
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "[\"Centauri\",\"Narn\"]"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${member}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue:intrigue:full"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${member}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.isa.members",
+          "contains": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.isa.members",
+          "contains": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.isa.members",
+          "contains": "seat-centauri"
+        }
+      ]
+    },
+    {
+      "name": "R2:p6:e3 only the initiator receives Intrigue participation, while opponents can attack it with Intrigue",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "civic-five-fixtures#civicSetup",
+          "args": [
+            "owner:48"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${member}.printedDelta.diplomacy",
+          "value": -30
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "[\"Human\",\"Narn\"]"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${member}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${member}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments[instanceId=${member}].sourceAbility",
+          "equals": "intrigue"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments[instanceId=${member}].asAbility",
+          "equals": "intrigue"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "oppose:${victim}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true,
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.targeted.attacker",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "attacker",
+            "primaryType": "character",
+            "printedCost": 5,
+            "printedRace": "Neutral",
+            "printedAbilities": {
+              "intrigue": 8
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "personalityKey": null,
+            "identityKey": "fixture.targeted.attacker",
+            "identityClass": "multiple",
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.targeted.attacker",
+          "zone": "support",
+          "as": "attacker"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${member}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.attackHistory",
+          "some": {
+            "attackerId": "${attacker}",
+            "targetId": "${member}",
+            "completed": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "political target choice rejects changed source after restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "civic-five-fixtures#civicSetup",
+          "args": [
+            "owner:48"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "[\"Human\",\"Narn\"]",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "length": 0
+        }
+      ]
+    },
+    {
+      "name": "political target choice rejects changed turn after restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "civic-five-fixtures#civicSetup",
+          "args": [
+            "owner:48"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "[\"Human\",\"Narn\"]",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "length": 0
+        }
+      ]
+    },
+    {
+      "name": "political target choice rejects changed civil-war after restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "civic-five-fixtures#civicSetup",
+          "args": [
+            "owner:48"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "bind",
+          "as": "nf",
+          "path": "state.factions[1]"
+        },
+        {
+          "op": "push",
+          "path": "state.factions",
+          "value": "${nf}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[-1].seatId",
+          "value": "seat-narn-home"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[-1].factionId",
+          "value": "seat-narn-home"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[-1].race",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[-1].originalRace",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[-1].displayName",
+          "value": "seat-narn-home"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[-1].eliminated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[-1].forfeitCause",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[-1].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[-1].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "bind",
+          "as": "hp",
+          "path": "state.preferences.seat-human"
+        },
+        {
+          "op": "set",
+          "path": "$hp.autoDeclineOptional",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn-home",
+          "value": "${hp}"
+        },
+        {
+          "op": "push",
+          "path": "state.initiative",
+          "value": "seat-narn-home"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn-home",
+          "definition": "fixture.narn.ambassador",
+          "zone": "innerCircle",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.loyaltyRace",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[-1].ambassadorInstanceId",
+          "value": "${amb}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginCivilWar",
+          "args": [
+            "Narn"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "[\"Human\",\"Narn\"]",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "length": 0
+        }
+      ]
+    },
+    {
+      "name": "R1 civil war: Agitation modifies only the chosen Narn political endpoint",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "civic-five-fixtures#civicSetup",
+          "args": [
+            "owner:48"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "nf",
+          "path": "state.factions[1]"
+        },
+        {
+          "op": "push",
+          "path": "state.factions",
+          "value": "${nf}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[-1].seatId",
+          "value": "seat-narn-home"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[-1].factionId",
+          "value": "seat-narn-home"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[-1].race",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[-1].originalRace",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[-1].displayName",
+          "value": "seat-narn-home"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[-1].eliminated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[-1].forfeitCause",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[-1].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[-1].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "bind",
+          "as": "hp",
+          "path": "state.preferences.seat-human"
+        },
+        {
+          "op": "set",
+          "path": "$hp.autoDeclineOptional",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn-home",
+          "value": "${hp}"
+        },
+        {
+          "op": "push",
+          "path": "state.initiative",
+          "value": "seat-narn-home"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn-home",
+          "definition": "fixture.narn.ambassador",
+          "zone": "innerCircle",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.loyaltyRace",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[-1].ambassadorInstanceId",
+          "value": "${amb}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginCivilWar",
+          "args": [
+            "Narn"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.tensions.Human->seat-narn-home"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${member}.printedDelta.diplomacy",
+          "value": -29
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${member}.printedDelta.intrigue",
+          "value": -29
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "[\"Human\",\"narn-faction\"]"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${member}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue:intrigue:full"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${member}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Human->narn-faction",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Human->seat-narn-home",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "Destroy the Opposition checks unrest times five rather than a mere win, ability 7",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "civic-five-fixtures#civicSetup",
+          "args": [
+            "owner:357"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${member}.printedDelta.diplomacy",
+          "value": -23
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${member}.printedDelta.intrigue",
+          "value": -23
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${member}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${member}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Destroy the Opposition checks unrest times five rather than a mere win, ability 8",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "civic-five-fixtures#civicSetup",
+          "args": [
+            "owner:357"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${member}.printedDelta.diplomacy",
+          "value": -22
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${member}.printedDelta.intrigue",
+          "value": -22
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${member}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${member}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Destroy the Opposition applies its failure consequence and permanent discount",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "civic-five-fixtures#civicSetup",
+          "args": [
+            "owner:357"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].won",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules[kind=opposition-sponsor-discount].endTurn",
+          "equals": 9007199254740991
+        }
+      ]
+    },
+    {
+      "name": "Destroy the Opposition doubles loyal foreign participants but not the initiator's Neutral characters",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "civic-five-fixtures#civicSetup",
+          "args": [
+            "owner:357"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${member}.loyaltyRace",
+          "value": "Neutral"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${member}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${member}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.targeted.loyal-foreigner",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "loyal-foreigner",
+            "primaryType": "character",
+            "printedCost": 5,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "personalityKey": null,
+            "identityKey": "fixture.targeted.loyal-foreigner",
+            "identityClass": "multiple",
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.targeted.loyal-foreigner",
+          "zone": "support",
+          "as": "loyal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "support:${loyal}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${loyal}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].support",
+          "equals": 38
+        }
+      ]
+    },
+    {
+      "name": "R2:p38:e10 Euphrates tensions and ability bonus wait for resolution",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "civic-five-fixtures#civicSetup",
+          "args": [
+            "owner:462"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "[\"Narn\"]"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${member}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${member}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Narn->Centauri",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}].commitments[instanceId=${member}]"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ],
+          "as": "contrib"
+        },
+        {
+          "op": "expect",
+          "path": "$contrib",
+          "equals": 30
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].support",
+          "equals": 32
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Narn->Centauri",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Centauri->Narn",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "a canceled Euphrates Treaty changes no tension or rating",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "civic-five-fixtures#civicSetup",
+          "args": [
+            "owner:462"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "[\"Narn\"]"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].status",
+          "value": "canceled"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Narn->Centauri",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 20
+        }
+      ]
+    },
+    {
+      "name": "Euphrates Treaty failure rewards the other race and still lowers both tensions",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "civic-five-fixtures#civicSetup",
+          "args": [
+            "owner:462"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "[\"Narn\"]"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.targeted.opposition",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "opposition",
+            "primaryType": "character",
+            "printedCost": 5,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 12
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "personalityKey": null,
+            "identityKey": "fixture.targeted.opposition",
+            "identityClass": "multiple",
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.targeted.opposition",
+          "zone": "support",
+          "as": "opp"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "oppose:${opp}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${opp}",
+            "role": "oppose"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].won",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-centauri].influenceRating",
+          "equals": 22
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 20
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Narn->Centauri",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "R2:p38:e11 Euphrates may target the initiator and needs only one race in play",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "civic-five-fixtures#civicSetup",
+          "args": [
+            "owner:462"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-centauri].eliminated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${member}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${member}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].targetRace",
+          "equals": "Narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 84
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Narn->Centauri",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Euphrates chooses one civil-war counterpart with a serialized public continuation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "civic-five-fixtures#civicSetup",
+          "args": [
+            "owner:462"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "nf",
+          "path": "state.factions[1]"
+        },
+        {
+          "op": "push",
+          "path": "state.factions",
+          "value": "${nf}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[-1].seatId",
+          "value": "seat-centauri-home"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[-1].factionId",
+          "value": "seat-centauri-home"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[-1].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[-1].originalRace",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[-1].displayName",
+          "value": "seat-centauri-home"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[-1].eliminated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[-1].forfeitCause",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[-1].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[-1].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "bind",
+          "as": "hp",
+          "path": "state.preferences.seat-human"
+        },
+        {
+          "op": "set",
+          "path": "$hp.autoDeclineOptional",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-centauri-home",
+          "value": "${hp}"
+        },
+        {
+          "op": "push",
+          "path": "state.initiative",
+          "value": "seat-centauri-home"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-centauri-home",
+          "definition": "fixture.narn.ambassador",
+          "zone": "innerCircle",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.loyaltyRace",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[-1].ambassadorInstanceId",
+          "value": "${amb}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginCivilWar",
+          "args": [
+            "Centauri"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "[\"Narn\"]"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${member}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${member}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "civic-counterpart"
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Narn->seat-centauri",
+          "equals": 2,
+          "default": 2
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-centauri-home"
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Narn->seat-centauri-home",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Proof of Genocide starts war on overflow but not merely reaching five",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "civic-five-fixtures#civicSetup",
+          "args": [
+            "owner:1139"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "[\"Narn\"]"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${member}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue:intrigue:full"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${member}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.relations",
+          "none": {
+            "kind": "war"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Narn->Human",
+          "equals": 2
+        },
+        {
+          "op": "base",
+          "fixture": "civic-five-fixtures#civicSetup",
+          "args": [
+            "owner:1139"
+          ],
+          "as": "second"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "[\"Narn\"]"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${member}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue:intrigue:full"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${member}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.relations[kind=war&parties~=seat-human&parties~=seat-narn]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Narn->Human",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Proof of Genocide discards only active non-war states involving its political target",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "civic-five-fixtures#civicSetup",
+          "args": [
+            "owner:1139"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "addRelation",
+          "args": [
+            "free-trade",
+            [
+              "seat-human",
+              "seat-narn"
+            ]
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "addRelation",
+          "args": [
+            "neutrality",
+            [
+              "seat-human",
+              "seat-centauri"
+            ]
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "[\"Narn\"]"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${member}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue:intrigue:full"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${member}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.relations",
+          "none": {
+            "kind": "free-trade",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.relations",
+          "some": {
+            "kind": "neutrality",
+            "parties": [
+              "seat-human",
+              "seat-centauri"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${victim}.severeDamage",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "Proof of Genocide damages only neutralized loyal characters",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "civic-five-fixtures#civicSetup",
+          "args": [
+            "owner:1139"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.targeted.ready-narn",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "ready-narn",
+            "primaryType": "character",
+            "printedCost": 5,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 4
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "personalityKey": null,
+            "identityKey": "fixture.targeted.ready-narn",
+            "identityClass": "multiple",
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.targeted.ready-narn",
+          "zone": "support",
+          "as": "ready"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.targeted.neutralized-other",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "neutralized-other",
+            "primaryType": "character",
+            "printedCost": 5,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "personalityKey": null,
+            "identityKey": "fixture.targeted.neutralized-other",
+            "identityClass": "multiple",
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.targeted.neutralized-other",
+          "zone": "support",
+          "as": "neutralizedOther"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${neutralizedOther}.neutralized",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "[\"Narn\"]"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${member}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue:intrigue:full"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${member}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ready}.severeDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${neutralizedOther}.severeDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${victim}.severeDamage",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "Tomorrow's Children neutralizes Security Fleet using Military in a Diplomacy conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "civic-five-fixtures#civicSetup",
+          "args": [
+            "owner:1547",
+            {
+              "$card": "owner:1306"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${sample}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${sample}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments[instanceId=${sample}].asAbility",
+          "equals": "military"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sample}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "C17 Tomorrow's Children preserves Michael Garibaldi using Intrigue AS Diplomacy",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "civic-five-fixtures#civicSetup",
+          "args": [
+            "owner:1547",
+            {
+              "$card": "owner:900"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${sample}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${sample}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments[instanceId=${sample}].sourceAbility",
+          "equals": "intrigue"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments[instanceId=${sample}].asAbility",
+          "equals": "diplomacy"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sample}.neutralized",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Tomorrow's Children does not pay influence until every mutual tension and unrest reaches one",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "civic-five-fixtures#civicSetup",
+          "args": [
+            "owner:1547"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Human",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${member}:${conflict}",
+          "prefix": "targeted-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${member}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Centauri->Human",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 80
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

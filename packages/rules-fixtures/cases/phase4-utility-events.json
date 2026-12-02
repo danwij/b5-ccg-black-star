@@ -1,0 +1,3732 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-utility-events.test.ts",
+  "tests": [
+    {
+      "name": "Utility events: R1 Requirements / Marks / Discard; C20; REV > Carpe Diem executes its complete printed effect",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:203",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "firstSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "secondSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "discard",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "utility-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play",
+            "publicPrompt": "Play",
+            "options": [
+              {
+                "id": "play:${subject}",
+                "label": "Carpe Diem"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pendingDiscardRetrieval",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.cards",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.cards",
+          "none": {
+            "viewRef": "${target}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.events",
+          "some": {
+            "summary": {
+              "$includes": "reveals Fixture Windfall"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Utility events: R1 Requirements / Marks / Discard; C20; REV > Recalled to Service executes its complete printed effect",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1211",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "firstSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "secondSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.narn.diplomat",
+          "zone": "discard",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "utility-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play",
+            "publicPrompt": "Play",
+            "options": [
+              {
+                "id": "play:${subject}",
+                "label": "Recalled to Service"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pendingDiscardRetrieval",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.cards",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.cards",
+          "none": {
+            "viewRef": "${target}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.events",
+          "some": {
+            "summary": {
+              "$includes": "reveals Fixture Narn Diplomat"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Utility events: R1 Requirements / Marks / Discard; C20; REV > Light Shines executes its complete printed effect",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:805",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "firstSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "secondSource"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${firstSource}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${secondSource}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "utility-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play",
+            "publicPrompt": "Play",
+            "options": [
+              {
+                "id": "play:${subject}",
+                "label": "Light Shines"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${secondSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${firstSource}.marks.vorlon",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${secondSource}.marks.vorlon",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.marks.shadow",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "Utility events: R1 Requirements / Marks / Discard; C20; REV > Shadows Fall executes its complete printed effect",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1341",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "firstSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "secondSource"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${firstSource}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${secondSource}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.vorlon",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "utility-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play",
+            "publicPrompt": "Play",
+            "options": [
+              {
+                "id": "play:${subject}",
+                "label": "Shadows Fall"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${secondSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${firstSource}.marks.shadow",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${secondSource}.marks.shadow",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.marks.vorlon",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Utility events: R1 Requirements / Marks / Discard; C20; REV > The Greater Good executes its complete printed effect",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1489",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "firstSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "secondSource"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${firstSource}.marks.destiny",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${secondSource}.marks.destiny",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "utility-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play",
+            "publicPrompt": "Play",
+            "options": [
+              {
+                "id": "play:${subject}",
+                "label": "The Greater Good"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${secondSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${firstSource}.marks.destiny",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${secondSource}.marks.destiny",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "as": "b5",
+          "path": "state.babylon5Influence"
+        },
+        {
+          "op": "bind",
+          "as": "sh",
+          "path": "state.shadowInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "vo",
+          "path": "state.vorlonInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "trip",
+          "value": [
+            "${b5}",
+            "${sh}",
+            "${vo}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$trip",
+          "equals": [
+            5,
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Utility events: R1 Requirements / Marks / Discard; C20; REV > Light Shines cannot play without a controlled in-play mark to pay",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:805",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "firstSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "secondSource"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${firstSource}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${secondSource}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "utility-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play",
+            "publicPrompt": "Play",
+            "options": [
+              {
+                "id": "play:${subject}",
+                "label": "Light Shines"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${firstSource}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${secondSource}.marks",
+          "value": {}
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Utility events: R1 Requirements / Marks / Discard; C20; REV > Shadows Fall cannot play without a controlled in-play mark to pay",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1341",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "firstSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "secondSource"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${firstSource}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${secondSource}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.vorlon",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "utility-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play",
+            "publicPrompt": "Play",
+            "options": [
+              {
+                "id": "play:${subject}",
+                "label": "Shadows Fall"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${firstSource}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${secondSource}.marks",
+          "value": {}
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Utility events: R1 Requirements / Marks / Discard; C20; REV > The Greater Good cannot play without a controlled in-play mark to pay",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1489",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "firstSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "secondSource"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${firstSource}.marks.destiny",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${secondSource}.marks.destiny",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "utility-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play",
+            "publicPrompt": "Play",
+            "options": [
+              {
+                "id": "play:${subject}",
+                "label": "The Greater Good"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${firstSource}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${secondSource}.marks",
+          "value": {}
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Utility events: R1 Requirements / Marks / Discard; C20; REV > Light Shines obeys Ulkesh's prohibition on purging Vorlon marks",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:805",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "firstSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "secondSource"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${firstSource}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${secondSource}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "utility-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play",
+            "publicPrompt": "Play",
+            "options": [
+              {
+                "id": "play:${subject}",
+                "label": "Light Shines"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1573",
+          "zone": "support"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Utility events: R1 Requirements / Marks / Discard; C20; REV > neutralized cards may supply a purge cost; marks remain meaningful (C20)",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1341",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "firstSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "secondSource"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${firstSource}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${secondSource}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.vorlon",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "utility-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play",
+            "publicPrompt": "Play",
+            "options": [
+              {
+                "id": "play:${subject}",
+                "label": "Shadows Fall"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${secondSource}.neutralized",
+          "value": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${secondSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${secondSource}.marks.shadow",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${firstSource}.marks.shadow",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Utility events: R1 Requirements / Marks / Discard; C20; REV > The Greater Good floors elder influence at zero",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1489",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "firstSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "secondSource"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${firstSource}.marks.destiny",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${secondSource}.marks.destiny",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "utility-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play",
+            "publicPrompt": "Play",
+            "options": [
+              {
+                "id": "play:${subject}",
+                "label": "The Greater Good"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 0
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${secondSource}"
+        },
+        {
+          "op": "bind",
+          "as": "sh",
+          "path": "state.shadowInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "vo",
+          "path": "state.vorlonInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "elders",
+          "value": [
+            "${sh}",
+            "${vo}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$elders",
+          "equals": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Utility events: R1 Requirements / Marks / Discard; C20; REV > a character without the opposing mark is still a legal Light Shines target",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:805",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "firstSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "secondSource"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${firstSource}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${secondSource}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "utility-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play",
+            "publicPrompt": "Play",
+            "options": [
+              {
+                "id": "play:${subject}",
+                "label": "Light Shines"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.shadow",
+          "value": 0
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${secondSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.marks.shadow",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "Utility events: R1 Requirements / Marks / Discard; C20; REV > Carpe Diem rejects another player's discard",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:203",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "firstSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "secondSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "discard",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "utility-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play",
+            "publicPrompt": "Play",
+            "options": [
+              {
+                "id": "play:${subject}",
+                "label": "Carpe Diem"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.ownerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Utility events: R1 Requirements / Marks / Discard; C20; REV > Carpe Diem rejects a wrong-type card in your discard pile",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:203",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "firstSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "secondSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "discard",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "utility-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play",
+            "publicPrompt": "Play",
+            "options": [
+              {
+                "id": "play:${subject}",
+                "label": "Carpe Diem"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.definitionId",
+          "value": "fixture.human.cruiser"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Utility events: R1 Requirements / Marks / Discard; C20; REV > Recalled to Service rejects another player's discard",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1211",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "firstSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "secondSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.narn.diplomat",
+          "zone": "discard",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "utility-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play",
+            "publicPrompt": "Play",
+            "options": [
+              {
+                "id": "play:${subject}",
+                "label": "Recalled to Service"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.ownerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Utility events: R1 Requirements / Marks / Discard; C20; REV > Recalled to Service rejects a wrong-type card in your discard pile",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1211",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "firstSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "secondSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.narn.diplomat",
+          "zone": "discard",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "utility-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play",
+            "publicPrompt": "Play",
+            "options": [
+              {
+                "id": "play:${subject}",
+                "label": "Recalled to Service"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.definitionId",
+          "value": "fixture.human.cruiser"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Utility events: R1 Requirements / Marks / Discard; C20; REV > a departed target is rejected before paying the chosen mark or influence",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:805",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "firstSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "secondSource"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${firstSource}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${secondSource}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "utility-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play",
+            "publicPrompt": "Play",
+            "options": [
+              {
+                "id": "play:${subject}",
+                "label": "Light Shines"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.kind",
+          "equals": "event-mark-cost"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${secondSource}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${secondSource}.marks.vorlon",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Utility events: R1 Requirements / Marks / Discard; C20; REV > insufficient influence does not consume the chosen mark",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:805",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "firstSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "secondSource"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${firstSource}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${secondSource}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "utility-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play",
+            "publicPrompt": "Play",
+            "options": [
+              {
+                "id": "play:${subject}",
+                "label": "Light Shines"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 29
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${secondSource}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${secondSource}.marks.vorlon",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Utility events: R1 Requirements / Marks / Discard; C20; REV > mark source selection persists across snapshots and rechecks a departed source",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1489",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "firstSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "secondSource"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${firstSource}.marks.destiny",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${secondSource}.marks.destiny",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "utility-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play",
+            "publicPrompt": "Play",
+            "options": [
+              {
+                "id": "play:${subject}",
+                "label": "The Greater Good"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.kind",
+          "equals": "event-mark-cost"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${secondSource}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${secondSource}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${secondSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Utility events: R1 Requirements / Marks / Discard; C20; REV > Lost Opportunities retrieval reveal is optional: reveal=false",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1211",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "firstSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "secondSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.narn.diplomat",
+          "zone": "discard",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "utility-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play",
+            "publicPrompt": "Play",
+            "options": [
+              {
+                "id": "play:${subject}",
+                "label": "Recalled to Service"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${firstSource}.marks.doom",
+          "value": 1
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "host"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:833",
+          "zone": "support",
+          "as": "contingency"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${contingency}.faceDown",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${contingency}.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pendingDiscardRetrieval.cardId",
+          "equals": "${target}"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${contingency}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pendingDiscardRetrieval",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Utility events: R1 Requirements / Marks / Discard; C20; REV > Lost Opportunities retrieval reveal is optional: reveal=true",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1211",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "firstSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "secondSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.narn.diplomat",
+          "zone": "discard",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "utility-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play",
+            "publicPrompt": "Play",
+            "options": [
+              {
+                "id": "play:${subject}",
+                "label": "Recalled to Service"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${firstSource}.marks.doom",
+          "value": 1
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "host"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:833",
+          "zone": "support",
+          "as": "contingency"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${contingency}.faceDown",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${contingency}.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pendingDiscardRetrieval.cardId",
+          "equals": "${target}"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "reveal:${contingency}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${contingency}.faceDown",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.pendingDiscardRetrieval",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Utility events: R1 Requirements / Marks / Discard; C20; REV > Light Shines reverses actual mark and influence changes without refunding printed influence",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:805",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "firstSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "secondSource"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${firstSource}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${secondSource}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "utility-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play",
+            "publicPrompt": "Play",
+            "options": [
+              {
+                "id": "play:${subject}",
+                "label": "Light Shines"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${secondSource}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "reverse-utility",
+            "chooserSeat": "seat-narn",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Reverse",
+            "publicPrompt": "Reverse",
+            "options": [
+              {
+                "id": "play:${reversal}",
+                "label": "Reverse"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${secondSource}.marks.vorlon",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "as": "b5",
+          "path": "state.babylon5Influence"
+        },
+        {
+          "op": "bind",
+          "as": "sh",
+          "path": "state.shadowInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "vo",
+          "path": "state.vorlonInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "trip",
+          "value": [
+            "${b5}",
+            "${sh}",
+            "${vo}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$trip",
+          "equals": [
+            4,
+            2,
+            3
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.marks.shadow",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Utility events: R1 Requirements / Marks / Discard; C20; REV > Shadows Fall reverses actual mark and influence changes without refunding printed influence",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1341",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "firstSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "secondSource"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${firstSource}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${secondSource}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.vorlon",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "utility-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play",
+            "publicPrompt": "Play",
+            "options": [
+              {
+                "id": "play:${subject}",
+                "label": "Shadows Fall"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${secondSource}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "reverse-utility",
+            "chooserSeat": "seat-narn",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Reverse",
+            "publicPrompt": "Reverse",
+            "options": [
+              {
+                "id": "play:${reversal}",
+                "label": "Reverse"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${secondSource}.marks.shadow",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "as": "b5",
+          "path": "state.babylon5Influence"
+        },
+        {
+          "op": "bind",
+          "as": "sh",
+          "path": "state.shadowInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "vo",
+          "path": "state.vorlonInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "trip",
+          "value": [
+            "${b5}",
+            "${sh}",
+            "${vo}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$trip",
+          "equals": [
+            4,
+            2,
+            3
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.marks.vorlon",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Utility events: R1 Requirements / Marks / Discard; C20; REV > The Greater Good reverses actual mark and influence changes without refunding printed influence",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1489",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "firstSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "secondSource"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${firstSource}.marks.destiny",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${secondSource}.marks.destiny",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "utility-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play",
+            "publicPrompt": "Play",
+            "options": [
+              {
+                "id": "play:${subject}",
+                "label": "The Greater Good"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${secondSource}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "reverse-utility",
+            "chooserSeat": "seat-narn",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Reverse",
+            "publicPrompt": "Reverse",
+            "options": [
+              {
+                "id": "play:${reversal}",
+                "label": "Reverse"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${secondSource}.marks.destiny",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "as": "b5",
+          "path": "state.babylon5Influence"
+        },
+        {
+          "op": "bind",
+          "as": "sh",
+          "path": "state.shadowInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "vo",
+          "path": "state.vorlonInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "trip",
+          "value": [
+            "${b5}",
+            "${sh}",
+            "${vo}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$trip",
+          "equals": [
+            4,
+            2,
+            3
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Utility events: R1 Requirements / Marks / Discard; C20; REV > reversal restores only the elder influence actually removed at the zero floor",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1489",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "firstSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "secondSource"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${firstSource}.marks.destiny",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${secondSource}.marks.destiny",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "utility-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play",
+            "publicPrompt": "Play",
+            "options": [
+              {
+                "id": "play:${subject}",
+                "label": "The Greater Good"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 0
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${secondSource}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "reverse-utility",
+            "chooserSeat": "seat-narn",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Reverse",
+            "publicPrompt": "Reverse",
+            "options": [
+              {
+                "id": "play:${reversal}",
+                "label": "Reverse"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "bind",
+          "as": "b5",
+          "path": "state.babylon5Influence"
+        },
+        {
+          "op": "bind",
+          "as": "sh",
+          "path": "state.shadowInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "vo",
+          "path": "state.vorlonInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "trip",
+          "value": [
+            "${b5}",
+            "${sh}",
+            "${vo}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$trip",
+          "equals": [
+            4,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Utility events: R1 Requirements / Marks / Discard; C20; REV > reversing retrieval returns the known card from hand to discard",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:203",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "firstSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "secondSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "discard",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "utility-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play",
+            "publicPrompt": "Play",
+            "options": [
+              {
+                "id": "play:${subject}",
+                "label": "Carpe Diem"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "reverse-utility",
+            "chooserSeat": "seat-narn",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Reverse",
+            "publicPrompt": "Reverse",
+            "options": [
+              {
+                "id": "play:${reversal}",
+                "label": "Reverse"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.faceDown",
+          "equals": false
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

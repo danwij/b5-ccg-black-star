@@ -1,0 +1,4118 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-payment-events.test.ts",
+ "tests": [
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > owner:436 full command path",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:436"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > owner:544 full command path",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:544"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > owner:471 full command path",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:471"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "innerCircle"
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > owner:442 full command path",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:442"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "7"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "oppose"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].strengthAdjustments",
+     "partial": [
+      {
+       "role": "oppose",
+       "amount": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > owner:1357 full command path",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:1357"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "7"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].scheduledInfluence",
+     "partial": [
+      {
+       "turn": {
+        "$add": [
+         "${turn}",
+         1
+        ]
+       },
+       "amount": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > owner:436 deterministic next action after JSON snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:436"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "snapA"
+    },
+    {
+     "op": "delete",
+     "path": "$snapA.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "snapB"
+    },
+    {
+     "op": "delete",
+     "path": "$snapB.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$snapB",
+     "equals": "${snapA}"
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > owner:544 deterministic next action after JSON snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:544"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "snapA"
+    },
+    {
+     "op": "delete",
+     "path": "$snapA.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "snapB"
+    },
+    {
+     "op": "delete",
+     "path": "$snapB.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$snapB",
+     "equals": "${snapA}"
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > owner:471 deterministic next action after JSON snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:471"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "snapA"
+    },
+    {
+     "op": "delete",
+     "path": "$snapA.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "snapB"
+    },
+    {
+     "op": "delete",
+     "path": "$snapB.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$snapB",
+     "equals": "${snapA}"
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > owner:442 deterministic next action after JSON snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:442"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "7"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "oppose"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].strengthAdjustments",
+     "partial": [
+      {
+       "role": "oppose",
+       "amount": 3
+      }
+     ]
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "snapA"
+    },
+    {
+     "op": "delete",
+     "path": "$snapA.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "snapB"
+    },
+    {
+     "op": "delete",
+     "path": "$snapB.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$snapB",
+     "equals": "${snapA}"
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > owner:1357 deterministic next action after JSON snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:1357"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "7"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].scheduledInfluence",
+     "partial": [
+      {
+       "turn": {
+        "$add": [
+         "${turn}",
+         1
+        ]
+       },
+       "amount": 2
+      }
+     ]
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "snapA"
+    },
+    {
+     "op": "delete",
+     "path": "$snapA.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "snapB"
+    },
+    {
+     "op": "delete",
+     "path": "$snapB.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$snapB",
+     "equals": "${snapA}"
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > owner:436 real event reversal refunds effect-text influence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:436"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "invoke",
+     "method": "eventInfluenceCost",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "${target}"
+     ],
+     "as": "cost"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${cost}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-narn",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "rev"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${rev}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > owner:544 real event reversal refunds effect-text influence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:544"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "invoke",
+     "method": "eventInfluenceCost",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "${target}"
+     ],
+     "as": "cost"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${cost}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-narn",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "rev"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${rev}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > owner:471 real event reversal refunds effect-text influence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:471"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "invoke",
+     "method": "eventInfluenceCost",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "${target}"
+     ],
+     "as": "cost"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${cost}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-narn",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "rev"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${rev}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > owner:442 real event reversal refunds effect-text influence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:442"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "invoke",
+     "method": "eventInfluenceCost",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "${target}"
+     ],
+     "as": "cost"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "7"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "oppose"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 7
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-narn",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "rev"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${rev}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].strengthAdjustments",
+     "default": [],
+     "length": 0
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > owner:1357 real event reversal refunds effect-text influence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:1357"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "invoke",
+     "method": "eventInfluenceCost",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "${target}"
+     ],
+     "as": "cost"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "7"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 7
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-narn",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "rev"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${rev}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].scheduledInfluence",
+     "default": [],
+     "length": 0
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > owner:436 rejects absent cost and insufficient funds",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:436"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "tdef"
+    },
+    {
+     "op": "patchCard",
+     "id": "${tdef}",
+     "set": {
+      "printedCost": null
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "eventAdditionalTargetLegal",
+     "args": [
+      "seat-human",
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${subject}"
+         }
+        ],
+        "path": "event"
+       }
+      },
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    },
+    {
+     "op": "patchCard",
+     "id": "${tdef}",
+     "set": {
+      "printedCost": 100
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "eventPlayLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "pl"
+    },
+    {
+     "op": "expect",
+     "path": "$pl",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > owner:544 rejects absent cost and insufficient funds",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:544"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "tdef"
+    },
+    {
+     "op": "patchCard",
+     "id": "${tdef}",
+     "set": {
+      "printedCost": null
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "eventAdditionalTargetLegal",
+     "args": [
+      "seat-human",
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${subject}"
+         }
+        ],
+        "path": "event"
+       }
+      },
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    },
+    {
+     "op": "patchCard",
+     "id": "${tdef}",
+     "set": {
+      "printedCost": 100
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "eventPlayLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "pl"
+    },
+    {
+     "op": "expect",
+     "path": "$pl",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > owner:471 rejects absent cost and insufficient funds",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:471"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "tdef"
+    },
+    {
+     "op": "patchCard",
+     "id": "${tdef}",
+     "set": {
+      "printedCost": null
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "eventAdditionalTargetLegal",
+     "args": [
+      "seat-human",
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${subject}"
+         }
+        ],
+        "path": "event"
+       }
+      },
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    },
+    {
+     "op": "patchCard",
+     "id": "${tdef}",
+     "set": {
+      "printedCost": 100
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "eventPlayLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "pl"
+    },
+    {
+     "op": "expect",
+     "path": "$pl",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Eliminate Threats minimum four with target cost 0",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:436"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "tdef"
+    },
+    {
+     "op": "patchCard",
+     "id": "${tdef}",
+     "set": {
+      "printedCost": 0
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Eliminate Threats minimum four with target cost 1",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:436"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "tdef"
+    },
+    {
+     "op": "patchCard",
+     "id": "${tdef}",
+     "set": {
+      "printedCost": 1
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Eliminate Threats minimum four with target cost 2",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:436"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "tdef"
+    },
+    {
+     "op": "patchCard",
+     "id": "${tdef}",
+     "set": {
+      "printedCost": 2
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Eliminate Threats minimum four with target cost 3",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:436"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "tdef"
+    },
+    {
+     "op": "patchCard",
+     "id": "${tdef}",
+     "set": {
+      "printedCost": 3
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 6
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Eliminate Threats minimum four with target cost 7",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:436"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "tdef"
+    },
+    {
+     "op": "patchCard",
+     "id": "${tdef}",
+     "set": {
+      "printedCost": 7
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 14
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Forces Collide pays required Vorlon marks, not pictured marks",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:544"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "tdef"
+    },
+    {
+     "op": "patchCard",
+     "id": "${tdef}",
+     "set": {
+      "printedCost": 4,
+      "printedVorlonRequirement": 3,
+      "printedMarks": {
+       "vorlon": 1
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 7
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sponsor}.marks.shadow",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Forces Collide rejects fewer than three possessed Shadow marks",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:544"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "tdef"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1528",
+     "set": {
+      "printedCost": 4,
+      "printedVorlonRequirement": 3,
+      "printedMarks": {
+       "vorlon": 1
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks",
+     "value": {
+      "vorlon": 1
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks.shadow",
+     "value": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Expanded Network rejects race",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:471"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "tdef"
+    },
+    {
+     "op": "patchCard",
+     "id": "${tdef}",
+     "set": {
+      "printedRace": "Narn"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "eventAdditionalTargetLegal",
+     "args": [
+      "seat-human",
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${subject}"
+         }
+        ],
+        "path": "event"
+       }
+      },
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Expanded Network rejects controller",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:471"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "eventAdditionalTargetLegal",
+     "args": [
+      "seat-human",
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${subject}"
+         }
+        ],
+        "path": "event"
+       }
+      },
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Expanded Network rejects inner-circle",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:471"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "invoke",
+     "method": "eventAdditionalTargetLegal",
+     "args": [
+      "seat-human",
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${subject}"
+         }
+        ],
+        "path": "event"
+       }
+      },
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Expanded Network rejects no-mark",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:471"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks",
+     "value": {}
+    },
+    {
+     "op": "invoke",
+     "method": "eventAdditionalTargetLegal",
+     "args": [
+      "seat-human",
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${subject}"
+         }
+        ],
+        "path": "event"
+       }
+      },
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Expanded Network rejects cannot-promote",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:471"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.definitionId",
+     "value": "owner:456"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:456",
+     "set": {
+      "printedCost": null
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "eventAdditionalTargetLegal",
+     "args": [
+      "seat-human",
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${subject}"
+         }
+        ],
+        "path": "event"
+       }
+      },
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Expanded Network promotes rotated without rotating an Inner Circle sponsor",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:471"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sponsor}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Expanded Network promotes neutralized without rotating an Inner Circle sponsor",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:471"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 20
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sponsor}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Expanded Network ignores ordinary promotion racial/Inner Circle surcharges",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:471"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "other_n"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${other_n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${other_n}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${other_n}",
+     "zone": "support",
+     "as": "other"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${other}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "pc"
+    },
+    {
+     "op": "expect",
+     "path": "$pc",
+     "greaterThan": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Printed-cost target choice rechecks source",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:471"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "other_n"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${other_n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${other_n}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${other_n}",
+     "zone": "support",
+     "as": "other"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${other}.marks.conspiracy",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "target"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.entryGeneration",
+     "as": "eg"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.entryGeneration",
+     "value": {
+      "$add": [
+       "${eg}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Printed-cost target choice rechecks target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:471"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "other_n"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${other_n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${other_n}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${other_n}",
+     "zone": "support",
+     "as": "other"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${other}.marks.conspiracy",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks",
+     "value": {}
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Printed-cost target choice rechecks funds",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:471"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "other_n"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${other_n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${other_n}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${other_n}",
+     "zone": "support",
+     "as": "other"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${other}.marks.conspiracy",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 0
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Emergency Military Aid applies complete pairs from 0 influence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:442"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "0"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "oppose"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].strengthAdjustments.$sum:amount",
+     "equals": 0,
+     "default": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].commitments",
+     "none": {
+      "instanceId": "${subject}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Emergency Military Aid applies complete pairs from 1 influence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:442"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "oppose"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].strengthAdjustments.$sum:amount",
+     "equals": 0,
+     "default": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].commitments",
+     "none": {
+      "instanceId": "${subject}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Emergency Military Aid applies complete pairs from 2 influence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:442"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "oppose"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].strengthAdjustments.$sum:amount",
+     "equals": 1,
+     "default": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].commitments",
+     "none": {
+      "instanceId": "${subject}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Emergency Military Aid applies complete pairs from 5 influence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:442"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "5"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "oppose"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].strengthAdjustments.$sum:amount",
+     "equals": 2,
+     "default": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].commitments",
+     "none": {
+      "instanceId": "${subject}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Emergency Military Aid applies complete pairs from 7 influence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:442"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "7"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "oppose"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 7
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].strengthAdjustments.$sum:amount",
+     "equals": 3,
+     "default": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].commitments",
+     "none": {
+      "instanceId": "${subject}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Emergency Military Aid supports a chosen multisided faction",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:442"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].multiSide",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "6"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "support:seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].strengthAdjustments",
+     "partial": [
+      {
+       "role": "support",
+       "sideSeat": "seat-narn",
+       "amount": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Aid rejects canceled conflict",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:442"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].status",
+     "value": "canceled"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Aid rejects declared conflict",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:442"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].status",
+     "value": "declared"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > owner:442 serialized amount choice rejects wrong chooser and overpayment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:442"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "event-chosen-influence"
+    },
+    {
+     "op": "bind",
+     "path": "state.pending.decisionId",
+     "as": "dec"
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "command",
+     "actor": "seat-narn",
+     "kind": "submitChoice",
+     "args": {
+      "decisionId": "${dec}",
+      "optionIds": [
+       "7"
+      ]
+     },
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "999",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "7"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "oppose"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 7
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > owner:1357 serialized amount choice rejects wrong chooser and overpayment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:1357"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "event-chosen-influence"
+    },
+    {
+     "op": "bind",
+     "path": "state.pending.decisionId",
+     "as": "dec"
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "command",
+     "actor": "seat-narn",
+     "kind": "submitChoice",
+     "args": {
+      "decisionId": "${dec}",
+      "optionIds": [
+       "7"
+      ]
+     },
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "999",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "7"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 7
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Selected amount rechecks source before payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:1357"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.entryGeneration",
+     "as": "eg"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.entryGeneration",
+     "value": {
+      "$add": [
+       "${eg}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "7",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Selected amount rechecks funds before payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:1357"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 2
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "7",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Short Term Investment is next-turn-only, affects initiative and never power",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:1357"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 11
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "9"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "calculateInitiative",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.initiative[0]",
+     "equals": "seat-human"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "t0"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${t0}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 3
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "p2"
+    },
+    {
+     "op": "expect",
+     "path": "$p2",
+     "equals": "${before}"
+    },
+    {
+     "op": "invoke",
+     "method": "calculateInitiative",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.initiative[0]",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${t0}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Spent investment expires without consuming unrelated temporary influence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:1357"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "6"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "t0"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${t0}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "as": "rating"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": "${rating}"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "as": "temp"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "value": {
+      "$add": [
+       "${temp}",
+       4
+      ]
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.applyInfluence",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      1
+     ],
+     "as": "ai"
+    },
+    {
+     "op": "expect",
+     "path": "$ai",
+     "equals": null
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Reversing discard restores its original attachment and printed bonuses",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:436"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1528",
+     "set": {
+      "printedCost": 4,
+      "printedVorlonRequirement": 3,
+      "printedMarks": {
+       "vorlon": 1
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks",
+     "value": {
+      "vorlon": 1
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.attachedTo",
+     "as": "host"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-narn",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "rev"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${rev}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.attachedTo",
+     "equals": "${host}"
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Reversal cannot restore an enhancement to a departed host",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:436"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1528",
+     "set": {
+      "printedCost": 4,
+      "printedVorlonRequirement": 3,
+      "printedMarks": {
+       "vorlon": 1
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks",
+     "value": {
+      "vorlon": 1
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.attachedTo",
+     "as": "hostId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${hostId}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-narn",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "rev"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${rev}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Printed-cost target choices reject departed/re-entered instances",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:471"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "other_n"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${other_n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${other_n}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${other_n}",
+     "zone": "support",
+     "as": "other"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${other}.marks.conspiracy",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.entryGeneration",
+     "as": "eg"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.entryGeneration",
+     "value": {
+      "$add": [
+       "${eg}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Forces Collide cannot price Shadow Tech Upgrade / R2 30 July 1999",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:544"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1528",
+     "set": {
+      "printedCost": 4,
+      "printedVorlonRequirement": 3,
+      "printedMarks": {
+       "vorlon": 1
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks",
+     "value": {
+      "vorlon": 1
+     }
+    },
+    {
+     "op": "expect",
+     "path": "catalog[name=Shadow Tech Upgrade].undefinedInfluenceCost",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "catalog[name=Shadow Tech Upgrade].id",
+     "as": "defId"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${defId}",
+     "zone": "support",
+     "as": "tgt"
+    },
+    {
+     "op": "invoke",
+     "method": "eventAdditionalTargetLegal",
+     "args": [
+      "seat-human",
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${subject}"
+         }
+        ],
+        "path": "event"
+       }
+      },
+      {
+       "$ref": "state.instances.${tgt}"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Forces Collide cannot price Recalled / R2 30 July 1999",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:544"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1528",
+     "set": {
+      "printedCost": 4,
+      "printedVorlonRequirement": 3,
+      "printedMarks": {
+       "vorlon": 1
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks",
+     "value": {
+      "vorlon": 1
+     }
+    },
+    {
+     "op": "expect",
+     "path": "catalog[name=Recalled].undefinedInfluenceCost",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "catalog[name=Recalled].id",
+     "as": "defId"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${defId}",
+     "zone": "support",
+     "as": "tgt"
+    },
+    {
+     "op": "invoke",
+     "method": "eventAdditionalTargetLegal",
+     "args": [
+      "seat-human",
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${subject}"
+         }
+        ],
+        "path": "event"
+       }
+      },
+      {
+       "$ref": "state.instances.${tgt}"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Forces Collide cannot price Forced Impairment / R2 30 July 1999",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:544"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1528",
+     "set": {
+      "printedCost": 4,
+      "printedVorlonRequirement": 3,
+      "printedMarks": {
+       "vorlon": 1
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks",
+     "value": {
+      "vorlon": 1
+     }
+    },
+    {
+     "op": "expect",
+     "path": "catalog[name=Forced Impairment].undefinedInfluenceCost",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "catalog[name=Forced Impairment].id",
+     "as": "defId"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${defId}",
+     "zone": "support",
+     "as": "tgt"
+    },
+    {
+     "op": "invoke",
+     "method": "eventAdditionalTargetLegal",
+     "args": [
+      "seat-human",
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${subject}"
+         }
+        ],
+        "path": "event"
+       }
+      },
+      {
+       "$ref": "state.instances.${tgt}"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Promotion reversal changes the row without erasing later marks or rotation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:471"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks.destiny",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-narn",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "rev"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${rev}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.marks.destiny",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Aid applies Military strength even to a Diplomacy conflict without creating participation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:442"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[id=${cid}].commitments.$size",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "8"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "support:seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].support",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].commitments",
+     "length": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Aid side continuation rejects canceled conflicts and reduced funds",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:442"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "7"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].status",
+     "value": "canceled"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "oppose",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:442"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "7"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 1
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "oppose",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > A refunded investment payment retains its next-turn expiry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:1357"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "6"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "t0"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${t0}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "as": "rating"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": "${rating}"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "act"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:442",
+     "zone": "hand",
+     "as": "second"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${second}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "oppose"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${second}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-narn",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "rev"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${rev}"
+    },
+    {
+     "op": "bind",
+     "path": "state.eventPlays[definitionId=owner:442&!reversed].id",
+     "as": "play442"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${play442}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 2
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Investment's scheduled allowance is public while power stays unchanged",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:1357"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "7"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.factions[seatId=seat-human].scheduledInfluence",
+     "equals": [
+      {
+       "turn": {
+        "$add": [
+         "${turn}",
+         1
+        ]
+       },
+       "amount": 2
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.factions[seatId=seat-human].scheduledInfluence",
+     "equals": [
+      {
+       "turn": {
+        "$add": [
+         "${turn}",
+         1
+        ]
+       },
+       "amount": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Printed and selected event payments / R1 costs, R2 Expanded Network and Short Term Investment > Discard reversal preserves unrelated marks added after removal",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "payment-event-fixtures#paymentSetup",
+     "args": [
+      "owner:436"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1528",
+     "set": {
+      "printedCost": 4,
+      "printedVorlonRequirement": 3,
+      "printedMarks": {
+       "vorlon": 1
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks",
+     "value": {
+      "vorlon": 1
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks.doom",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-narn",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "rev"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${rev}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.marks.doom",
+     "equals": 2
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

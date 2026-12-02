@@ -1,0 +1,149 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/counterintelligence-target-choice.test.ts",
+  "tests": [
+    {
+      "name": "Counterintelligence automatically targets the only legal Intrigue conflict",
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:288", "zone": "support", "as": "source" },
+        { "op": "serial", "as": "conflictSerial" },
+        { "op": "bind", "path": "state.factions[seatId=seat-human].ambassadorInstanceId", "as": "ambassador" },
+        { "op": "bind", "path": "state.instances.${ambassador}.controllerSeat", "as": "controller" },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "intrigue-0", "origin": "card", "initiatorSeat": "seat-human", "type": "intrigue",
+              "cardInstanceId": null, "revealedCardId": null, "behaviorId": "conflict.intrigue", "faceDown": false,
+              "status": "initiated", "resolveFirst": false, "rewardMargin": null, "multiSide": false, "war": false,
+              "automaticOpposition": 0, "targetLocationId": null, "targetFactionSeat": null, "targetCardId": null,
+              "alternateParticipationAbilities": [], "participantHalfDamageSeats": [], "commitments": [],
+              "won": null, "rewardThresholdMet": null, "contested": null, "support": 0, "opposition": 0, "sides": {},
+              "declarationOrder": 0, "immediateAftermaths": [], "selectedFilter": null,
+              "locationsCapturedIds": [], "locationsNeutralizedIds": []
+            },
+            {
+              "id": "diplomacy", "origin": "card", "initiatorSeat": "seat-human", "type": "diplomacy",
+              "cardInstanceId": null, "revealedCardId": null, "behaviorId": "conflict.intrigue", "faceDown": false,
+              "status": "initiated", "resolveFirst": false, "rewardMargin": null, "multiSide": false, "war": false,
+              "automaticOpposition": 0, "targetLocationId": null, "targetFactionSeat": null, "targetCardId": null,
+              "alternateParticipationAbilities": [], "participantHalfDamageSeats": [], "commitments": [],
+              "won": null, "rewardThresholdMet": null, "contested": null, "support": 0, "opposition": 0, "sides": {},
+              "declarationOrder": 0, "immediateAftermaths": [], "selectedFilter": null,
+              "locationsCapturedIds": [], "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        { "op": "set", "path": "state.phase", "value": "action" },
+        { "op": "invoke", "method": "turnOrder", "args": [], "as": "order" },
+        { "op": "bind", "path": "$order.$indexOf:seat-human", "as": "cursor" },
+        { "op": "set", "path": "state.cursor", "value": "${cursor}" },
+        { "op": "invoke", "method": "promptAction", "args": [false] },
+        { "op": "choose", "actor": "seat-human", "option": "activate:${source}" },
+        { "op": "expect", "path": "state.instances.${source}.rotated", "equals": true },
+        { "op": "invoke", "method": "participantHalfDamageSeats", "args": [{ "$ref": "state.conflicts[0]" }], "as": "seats0" },
+        { "op": "expect", "path": "$seats0", "contains": "seat-human" },
+        { "op": "invoke", "method": "participantHalfDamageSeats", "args": [{ "$ref": "state.conflicts[1]" }], "as": "seats1" },
+        { "op": "expect", "path": "$seats1", "notContains": "seat-human" },
+        { "op": "expect", "path": "state.pending.kind", "notEquals": "target" }
+      ]
+    },
+    {
+      "name": "Counterintelligence asks when two Intrigue conflicts are legal",
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:288", "zone": "support", "as": "source" },
+        { "op": "serial", "as": "conflictSerial" },
+        { "op": "bind", "path": "state.factions[seatId=seat-human].ambassadorInstanceId", "as": "ambassador" },
+        { "op": "bind", "path": "state.instances.${ambassador}.controllerSeat", "as": "controller" },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "intrigue-0", "origin": "card", "initiatorSeat": "seat-human", "type": "intrigue",
+              "cardInstanceId": null, "revealedCardId": null, "behaviorId": "conflict.intrigue", "faceDown": false,
+              "status": "initiated", "resolveFirst": false, "rewardMargin": null, "multiSide": false, "war": false,
+              "automaticOpposition": 0, "targetLocationId": null, "targetFactionSeat": null, "targetCardId": null,
+              "alternateParticipationAbilities": [], "participantHalfDamageSeats": [], "commitments": [],
+              "won": null, "rewardThresholdMet": null, "contested": null, "support": 0, "opposition": 0, "sides": {},
+              "declarationOrder": 0, "immediateAftermaths": [], "selectedFilter": null,
+              "locationsCapturedIds": [], "locationsNeutralizedIds": []
+            },
+            {
+              "id": "intrigue-1", "origin": "card", "initiatorSeat": "seat-human", "type": "intrigue",
+              "cardInstanceId": null, "revealedCardId": null, "behaviorId": "conflict.intrigue", "faceDown": false,
+              "status": "initiated", "resolveFirst": false, "rewardMargin": null, "multiSide": false, "war": false,
+              "automaticOpposition": 0, "targetLocationId": null, "targetFactionSeat": null, "targetCardId": null,
+              "alternateParticipationAbilities": [], "participantHalfDamageSeats": [], "commitments": [],
+              "won": null, "rewardThresholdMet": null, "contested": null, "support": 0, "opposition": 0, "sides": {},
+              "declarationOrder": 0, "immediateAftermaths": [], "selectedFilter": null,
+              "locationsCapturedIds": [], "locationsNeutralizedIds": []
+            },
+            {
+              "id": "diplomacy", "origin": "card", "initiatorSeat": "seat-human", "type": "diplomacy",
+              "cardInstanceId": null, "revealedCardId": null, "behaviorId": "conflict.intrigue", "faceDown": false,
+              "status": "initiated", "resolveFirst": false, "rewardMargin": null, "multiSide": false, "war": false,
+              "automaticOpposition": 0, "targetLocationId": null, "targetFactionSeat": null, "targetCardId": null,
+              "alternateParticipationAbilities": [], "participantHalfDamageSeats": [], "commitments": [],
+              "won": null, "rewardThresholdMet": null, "contested": null, "support": 0, "opposition": 0, "sides": {},
+              "declarationOrder": 0, "immediateAftermaths": [], "selectedFilter": null,
+              "locationsCapturedIds": [], "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        { "op": "set", "path": "state.phase", "value": "action" },
+        { "op": "invoke", "method": "turnOrder", "args": [], "as": "order" },
+        { "op": "bind", "path": "$order.$indexOf:seat-human", "as": "cursor" },
+        { "op": "set", "path": "state.cursor", "value": "${cursor}" },
+        { "op": "invoke", "method": "promptAction", "args": [false] },
+        { "op": "choose", "actor": "seat-human", "option": "activate:${source}" },
+        { "op": "expect", "path": "state.pending.kind", "equals": "target" },
+        { "op": "expect", "path": "state.pending.options.$map:id", "length": 2 },
+        { "op": "expect", "path": "state.pending.options.$map:id", "contains": "intrigue-0" },
+        { "op": "expect", "path": "state.pending.options.$map:id", "contains": "intrigue-1" },
+        { "op": "choose", "actor": "seat-human", "option": "intrigue-1" },
+        { "op": "invoke", "method": "participantHalfDamageSeats", "args": [{ "$ref": "state.conflicts[0]" }], "as": "seats0" },
+        { "op": "expect", "path": "$seats0", "notContains": "seat-human" },
+        { "op": "invoke", "method": "participantHalfDamageSeats", "args": [{ "$ref": "state.conflicts[1]" }], "as": "seats1" },
+        { "op": "expect", "path": "$seats1", "contains": "seat-human" }
+      ]
+    },
+    {
+      "name": "Counterintelligence is unavailable without a legal Intrigue conflict",
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:288", "zone": "support", "as": "source" },
+        { "op": "serial", "as": "conflictSerial" },
+        { "op": "bind", "path": "state.factions[seatId=seat-human].ambassadorInstanceId", "as": "ambassador" },
+        { "op": "bind", "path": "state.instances.${ambassador}.controllerSeat", "as": "controller" },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "diplomacy", "origin": "card", "initiatorSeat": "seat-human", "type": "diplomacy",
+              "cardInstanceId": null, "revealedCardId": null, "behaviorId": "conflict.intrigue", "faceDown": false,
+              "status": "initiated", "resolveFirst": false, "rewardMargin": null, "multiSide": false, "war": false,
+              "automaticOpposition": 0, "targetLocationId": null, "targetFactionSeat": null, "targetCardId": null,
+              "alternateParticipationAbilities": [], "participantHalfDamageSeats": [], "commitments": [],
+              "won": null, "rewardThresholdMet": null, "contested": null, "support": 0, "opposition": 0, "sides": {},
+              "declarationOrder": 0, "immediateAftermaths": [], "selectedFilter": null,
+              "locationsCapturedIds": [], "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        { "op": "set", "path": "state.phase", "value": "action" },
+        { "op": "invoke", "method": "turnOrder", "args": [], "as": "order" },
+        { "op": "bind", "path": "$order.$indexOf:seat-human", "as": "cursor" },
+        { "op": "set", "path": "state.cursor", "value": "${cursor}" },
+        { "op": "invoke", "method": "promptAction", "args": [false] },
+        { "op": "expect", "path": "view.seat-human.legalActions", "defined": true },
+        { "op": "expect", "path": "view.seat-human.legalActions", "none": { "id": "activate:${source}" } }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

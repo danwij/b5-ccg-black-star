@@ -1,0 +1,2161 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/crusade-variants-fixtures.ts",
+  "templates": [
+    {
+      "id": "31a17fcbc24408d4",
+      "params": [
+        "subject",
+        "peer",
+        "interactionType"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "crusade-variants-fixtures#crusadeTable",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "${opening.ambassadorId}",
+            "otherIds": "${opening.otherIds}",
+            "crusadeId": "${opening.crusadeId}",
+            "pileIds": [
+              "${eligibleIds[0]}",
+              "${eligibleIds[1]}",
+              "${eligibleIds[2]}",
+              "${eligibleIds[3]}",
+              "${eligibleIds[4]}",
+              "${eligibleIds[5]}",
+              "${eligibleIds[6]}",
+              "${eligibleIds[7]}",
+              "${eligibleIds[8]}",
+              "${eligibleIds[9]}",
+              "${eligibleIds[10]}",
+              "${eligibleIds[11]}",
+              "${eligibleIds[12]}",
+              "${eligibleIds[13]}",
+              "${eligibleIds[14]}",
+              "${eligibleIds[15]}",
+              "${eligibleIds[16]}",
+              "${eligibleIds[17]}",
+              "${eligibleIds[18]}",
+              "${eligibleIds[19]}"
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.crusadeHostId.seat-human",
+          "as": "crusadeHost"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassador"
+        },
+        {
+          "op": "bind",
+          "path": "state.crusadeOrder.seat-human.length",
+          "as": "pileCount"
+        },
+        {
+          "op": "expect",
+          "path": "$pileCount",
+          "atLeast": 20
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human.length",
+          "atLeast": 70
+        },
+        {
+          "op": "invoke",
+          "method": "crusadeProtected",
+          "args": [
+            {
+              "$ref": "state.instances.${crusadeHost}"
+            }
+          ],
+          "as": "protected"
+        },
+        {
+          "op": "expect",
+          "path": "$protected",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "targetsFor",
+          "args": [
+            "seat-human",
+            "any-in-play"
+          ],
+          "as": "tableTargets"
+        },
+        {
+          "op": "expect",
+          "path": "$tableTargets",
+          "none": {
+            "id": "${crusadeHost}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "targetsFor",
+          "args": [
+            "seat-human",
+            "character"
+          ],
+          "as": "characterTargets"
+        },
+        {
+          "op": "expect",
+          "path": "$characterTargets",
+          "some": {
+            "id": "${ambassador}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.factions[seatId=seat-human].crusadePile",
+          "equals": "${pileCount}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.cards",
+          "none": {
+            "definitionId": "${assetId}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${crusadeHost}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "eventHostProtected",
+          "args": [
+            "seat-narn",
+            "${crusadeHost}",
+            "${interactionType}"
+          ],
+          "as": "eventProtected"
+        },
+        {
+          "op": "expect",
+          "path": "$eventProtected",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "anyInPlayConflictTargets",
+          "args": [
+            "seat-human",
+            {
+              "behaviorId": {
+                "$path": "catalog.${peer}.behaviorRefsByRuleset.published-original-v1"
+              }
+            }
+          ],
+          "as": "options"
+        },
+        {
+          "op": "expect",
+          "path": "$options[*id$=${crusadeHost}]",
+          "length": 0
+        }
+      ]
+    },
+    {
+      "id": "31a17fcbc24408d4-enhancement",
+      "params": [
+        "subject",
+        "peer",
+        "interactionType"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "crusade-variants-fixtures#crusadeTable",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "${opening.ambassadorId}",
+            "otherIds": "${opening.otherIds}",
+            "crusadeId": "${opening.crusadeId}",
+            "pileIds": [
+              "${eligibleIds[0]}",
+              "${eligibleIds[1]}",
+              "${eligibleIds[2]}",
+              "${eligibleIds[3]}",
+              "${eligibleIds[4]}",
+              "${eligibleIds[5]}",
+              "${eligibleIds[6]}",
+              "${eligibleIds[7]}",
+              "${eligibleIds[8]}",
+              "${eligibleIds[9]}",
+              "${eligibleIds[10]}",
+              "${eligibleIds[11]}",
+              "${eligibleIds[12]}",
+              "${eligibleIds[13]}",
+              "${eligibleIds[14]}",
+              "${eligibleIds[15]}",
+              "${eligibleIds[16]}",
+              "${eligibleIds[17]}",
+              "${eligibleIds[18]}",
+              "${eligibleIds[19]}"
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.crusadeHostId.seat-human",
+          "as": "crusadeHost"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassador"
+        },
+        {
+          "op": "bind",
+          "path": "state.crusadeOrder.seat-human.length",
+          "as": "pileCount"
+        },
+        {
+          "op": "expect",
+          "path": "$pileCount",
+          "atLeast": 20
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human.length",
+          "atLeast": 70
+        },
+        {
+          "op": "invoke",
+          "method": "crusadeProtected",
+          "args": [
+            {
+              "$ref": "state.instances.${crusadeHost}"
+            }
+          ],
+          "as": "protected"
+        },
+        {
+          "op": "expect",
+          "path": "$protected",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "targetsFor",
+          "args": [
+            "seat-human",
+            "any-in-play"
+          ],
+          "as": "tableTargets"
+        },
+        {
+          "op": "expect",
+          "path": "$tableTargets",
+          "none": {
+            "id": "${crusadeHost}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "targetsFor",
+          "args": [
+            "seat-human",
+            "character"
+          ],
+          "as": "characterTargets"
+        },
+        {
+          "op": "expect",
+          "path": "$characterTargets",
+          "some": {
+            "id": "${ambassador}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.factions[seatId=seat-human].crusadePile",
+          "equals": "${pileCount}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.cards",
+          "none": {
+            "definitionId": "${assetId}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${crusadeHost}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "eventHostProtected",
+          "args": [
+            "seat-narn",
+            "${crusadeHost}",
+            "${interactionType}"
+          ],
+          "as": "eventProtected"
+        },
+        {
+          "op": "expect",
+          "path": "$eventProtected",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "makeInstance",
+          "args": [
+            "seat-human",
+            "${peer}",
+            "hand"
+          ],
+          "as": "created"
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${created.id}"
+            },
+            {
+              "$ref": "state.instances.${crusadeHost}"
+            }
+          ],
+          "as": "attachmentLegal"
+        },
+        {
+          "op": "expect",
+          "path": "$attachmentLegal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "31a17fcbc24408d4-contingency",
+      "params": [
+        "subject",
+        "peer",
+        "interactionType"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "crusade-variants-fixtures#crusadeTable",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "${opening.ambassadorId}",
+            "otherIds": "${opening.otherIds}",
+            "crusadeId": "${opening.crusadeId}",
+            "pileIds": [
+              "${eligibleIds[0]}",
+              "${eligibleIds[1]}",
+              "${eligibleIds[2]}",
+              "${eligibleIds[3]}",
+              "${eligibleIds[4]}",
+              "${eligibleIds[5]}",
+              "${eligibleIds[6]}",
+              "${eligibleIds[7]}",
+              "${eligibleIds[8]}",
+              "${eligibleIds[9]}",
+              "${eligibleIds[10]}",
+              "${eligibleIds[11]}",
+              "${eligibleIds[12]}",
+              "${eligibleIds[13]}",
+              "${eligibleIds[14]}",
+              "${eligibleIds[15]}",
+              "${eligibleIds[16]}",
+              "${eligibleIds[17]}",
+              "${eligibleIds[18]}",
+              "${eligibleIds[19]}"
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.crusadeHostId.seat-human",
+          "as": "crusadeHost"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassador"
+        },
+        {
+          "op": "bind",
+          "path": "state.crusadeOrder.seat-human.length",
+          "as": "pileCount"
+        },
+        {
+          "op": "expect",
+          "path": "$pileCount",
+          "atLeast": 20
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human.length",
+          "atLeast": 70
+        },
+        {
+          "op": "invoke",
+          "method": "crusadeProtected",
+          "args": [
+            {
+              "$ref": "state.instances.${crusadeHost}"
+            }
+          ],
+          "as": "protected"
+        },
+        {
+          "op": "expect",
+          "path": "$protected",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "targetsFor",
+          "args": [
+            "seat-human",
+            "any-in-play"
+          ],
+          "as": "tableTargets"
+        },
+        {
+          "op": "expect",
+          "path": "$tableTargets",
+          "none": {
+            "id": "${crusadeHost}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "targetsFor",
+          "args": [
+            "seat-human",
+            "character"
+          ],
+          "as": "characterTargets"
+        },
+        {
+          "op": "expect",
+          "path": "$characterTargets",
+          "some": {
+            "id": "${ambassador}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.factions[seatId=seat-human].crusadePile",
+          "equals": "${pileCount}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.cards",
+          "none": {
+            "definitionId": "${assetId}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${crusadeHost}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "eventHostProtected",
+          "args": [
+            "seat-narn",
+            "${crusadeHost}",
+            "${interactionType}"
+          ],
+          "as": "eventProtected"
+        },
+        {
+          "op": "expect",
+          "path": "$eventProtected",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "makeInstance",
+          "args": [
+            "seat-human",
+            "${peer}",
+            "hand"
+          ],
+          "as": "created"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            {
+              "$path": "catalog.${peer}.behaviorRefsByRuleset.published-original-v1"
+            }
+          ],
+          "as": "peerBehavior"
+        },
+        {
+          "op": "invoke",
+          "method": "contingencyHosts",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${created.id}"
+            },
+            {
+              "$path": "$peerBehavior.contingency"
+            }
+          ],
+          "as": "hosts"
+        },
+        {
+          "op": "expect",
+          "path": "$hosts",
+          "none": {
+            "id": "${crusadeHost}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "31a17fcbc24408d4-aftermath",
+      "params": [
+        "subject",
+        "peer",
+        "interactionType"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "crusade-variants-fixtures#crusadeTable",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "${opening.ambassadorId}",
+            "otherIds": "${opening.otherIds}",
+            "crusadeId": "${opening.crusadeId}",
+            "pileIds": [
+              "${eligibleIds[0]}",
+              "${eligibleIds[1]}",
+              "${eligibleIds[2]}",
+              "${eligibleIds[3]}",
+              "${eligibleIds[4]}",
+              "${eligibleIds[5]}",
+              "${eligibleIds[6]}",
+              "${eligibleIds[7]}",
+              "${eligibleIds[8]}",
+              "${eligibleIds[9]}",
+              "${eligibleIds[10]}",
+              "${eligibleIds[11]}",
+              "${eligibleIds[12]}",
+              "${eligibleIds[13]}",
+              "${eligibleIds[14]}",
+              "${eligibleIds[15]}",
+              "${eligibleIds[16]}",
+              "${eligibleIds[17]}",
+              "${eligibleIds[18]}",
+              "${eligibleIds[19]}"
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.crusadeHostId.seat-human",
+          "as": "crusadeHost"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassador"
+        },
+        {
+          "op": "bind",
+          "path": "state.crusadeOrder.seat-human.length",
+          "as": "pileCount"
+        },
+        {
+          "op": "expect",
+          "path": "$pileCount",
+          "atLeast": 20
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human.length",
+          "atLeast": 70
+        },
+        {
+          "op": "invoke",
+          "method": "crusadeProtected",
+          "args": [
+            {
+              "$ref": "state.instances.${crusadeHost}"
+            }
+          ],
+          "as": "protected"
+        },
+        {
+          "op": "expect",
+          "path": "$protected",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "targetsFor",
+          "args": [
+            "seat-human",
+            "any-in-play"
+          ],
+          "as": "tableTargets"
+        },
+        {
+          "op": "expect",
+          "path": "$tableTargets",
+          "none": {
+            "id": "${crusadeHost}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "targetsFor",
+          "args": [
+            "seat-human",
+            "character"
+          ],
+          "as": "characterTargets"
+        },
+        {
+          "op": "expect",
+          "path": "$characterTargets",
+          "some": {
+            "id": "${ambassador}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.factions[seatId=seat-human].crusadePile",
+          "equals": "${pileCount}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.cards",
+          "none": {
+            "definitionId": "${assetId}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${crusadeHost}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "eventHostProtected",
+          "args": [
+            "seat-narn",
+            "${crusadeHost}",
+            "${interactionType}"
+          ],
+          "as": "eventProtected"
+        },
+        {
+          "op": "expect",
+          "path": "$eventProtected",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${crusadeHost}.entryGeneration",
+          "as": "entryGeneration"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathTargets",
+          "args": [
+            "seat-human",
+            {
+              "id": "crusade-aftermath",
+              "initiatorSeat": "seat-human",
+              "commitments": [
+                {
+                  "instanceId": "${crusadeHost}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy",
+                  "entryGeneration": "${entryGeneration}"
+                }
+              ]
+            },
+            "any-participant",
+            {
+              "$path": "state.missingValue"
+            },
+            {
+              "participantTypes": [
+                "enhancement"
+              ],
+              "ops": []
+            }
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "notContains": "${crusadeHost}"
+        }
+      ]
+    },
+    {
+      "id": "15e39f19d2605451",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "crusade-variants-fixtures#crusadeTable",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "${opening.ambassadorId}",
+            "otherIds": "${opening.otherIds}",
+            "crusadeId": "${opening.crusadeId}",
+            "pileIds": [
+              "${eligibleIds[0]}",
+              "${eligibleIds[1]}",
+              "${eligibleIds[2]}",
+              "${eligibleIds[3]}",
+              "${eligibleIds[4]}",
+              "${eligibleIds[5]}",
+              "${eligibleIds[6]}",
+              "${eligibleIds[7]}",
+              "${eligibleIds[8]}",
+              "${eligibleIds[9]}",
+              "${eligibleIds[10]}",
+              "${eligibleIds[11]}",
+              "${eligibleIds[12]}",
+              "${eligibleIds[13]}",
+              "${eligibleIds[14]}",
+              "${eligibleIds[15]}",
+              "${eligibleIds[16]}",
+              "${eligibleIds[17]}",
+              "${eligibleIds[18]}",
+              "${eligibleIds[19]}"
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.crusadeHostId.seat-human",
+          "as": "crusadeHost"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassador"
+        },
+        {
+          "op": "bind",
+          "path": "state.crusadeOrder.seat-human.length",
+          "as": "pileCount"
+        },
+        {
+          "op": "expect",
+          "path": "$pileCount",
+          "atLeast": 20
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human.length",
+          "atLeast": 70
+        },
+        {
+          "op": "invoke",
+          "method": "crusadeProtected",
+          "args": [
+            {
+              "$ref": "state.instances.${crusadeHost}"
+            }
+          ],
+          "as": "protected"
+        },
+        {
+          "op": "expect",
+          "path": "$protected",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "targetsFor",
+          "args": [
+            "seat-human",
+            "any-in-play"
+          ],
+          "as": "tableTargets"
+        },
+        {
+          "op": "expect",
+          "path": "$tableTargets",
+          "none": {
+            "id": "${crusadeHost}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "targetsFor",
+          "args": [
+            "seat-human",
+            "character"
+          ],
+          "as": "characterTargets"
+        },
+        {
+          "op": "expect",
+          "path": "$characterTargets",
+          "some": {
+            "id": "${ambassador}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.factions[seatId=seat-human].crusadePile",
+          "equals": "${pileCount}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.cards",
+          "none": {
+            "definitionId": "${assetId}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${crusadeHost}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "eventHostProtected",
+          "args": [
+            "seat-narn",
+            "${crusadeHost}",
+            "event"
+          ],
+          "as": "eventProtected"
+        },
+        {
+          "op": "expect",
+          "path": "$eventProtected",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "5290f2875d7c6093",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "crusade-variants-fixtures#startCrusade",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.crusadeHostId.seat-human",
+          "as": "crusadeHost"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassador"
+        },
+        {
+          "op": "bind",
+          "path": "state.crusadeOrder.seat-human.length",
+          "as": "pileCount"
+        },
+        {
+          "op": "expect",
+          "path": "$pileCount",
+          "atLeast": 20
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human.length",
+          "atLeast": 70
+        },
+        {
+          "op": "invoke",
+          "method": "crusadeProtected",
+          "args": [
+            {
+              "$ref": "state.instances.${crusadeHost}"
+            }
+          ],
+          "as": "protected"
+        },
+        {
+          "op": "expect",
+          "path": "$protected",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "targetsFor",
+          "args": [
+            "seat-human",
+            "any-in-play"
+          ],
+          "as": "tableTargets"
+        },
+        {
+          "op": "expect",
+          "path": "$tableTargets",
+          "none": {
+            "id": "${crusadeHost}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "targetsFor",
+          "args": [
+            "seat-human",
+            "character"
+          ],
+          "as": "characterTargets"
+        },
+        {
+          "op": "expect",
+          "path": "$characterTargets",
+          "some": {
+            "id": "${ambassador}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.factions[seatId=seat-human].crusadePile",
+          "equals": "${pileCount}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.cards",
+          "none": {
+            "definitionId": "${assetId}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${crusadeHost}.entryGeneration",
+          "as": "crusadeGeneration"
+        },
+        {
+          "op": "bind",
+          "value": "crusade-draw:${crusadeHost}:${crusadeGeneration}",
+          "as": "crusadeDraw"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "${crusadeDraw}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.crusadeOrder.seat-human",
+          "as": "originalPile"
+        },
+        {
+          "op": "save",
+          "name": "crusadeBeforeDraw"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${crusadeDraw}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${crusadeHost}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human.length",
+          "equals": {
+            "$add": [
+              "${pileCount}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "restore",
+          "name": "crusadeBeforeDraw"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${crusadeHost}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "equals": "${originalPile}"
+        }
+      ]
+    },
+    {
+      "id": "e6433a994239346b",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "crusade-variants-fixtures#startCrusade",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.crusadeHostId.seat-human",
+          "as": "crusadeHost"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassador"
+        },
+        {
+          "op": "bind",
+          "path": "state.crusadeOrder.seat-human.length",
+          "as": "pileCount"
+        },
+        {
+          "op": "expect",
+          "path": "$pileCount",
+          "atLeast": 20
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human.length",
+          "atLeast": 70
+        },
+        {
+          "op": "invoke",
+          "method": "crusadeProtected",
+          "args": [
+            {
+              "$ref": "state.instances.${crusadeHost}"
+            }
+          ],
+          "as": "protected"
+        },
+        {
+          "op": "expect",
+          "path": "$protected",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "targetsFor",
+          "args": [
+            "seat-human",
+            "any-in-play"
+          ],
+          "as": "tableTargets"
+        },
+        {
+          "op": "expect",
+          "path": "$tableTargets",
+          "none": {
+            "id": "${crusadeHost}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "targetsFor",
+          "args": [
+            "seat-human",
+            "character"
+          ],
+          "as": "characterTargets"
+        },
+        {
+          "op": "expect",
+          "path": "$characterTargets",
+          "some": {
+            "id": "${ambassador}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.factions[seatId=seat-human].crusadePile",
+          "equals": "${pileCount}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.cards",
+          "none": {
+            "definitionId": "${assetId}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${crusadeHost}.entryGeneration",
+          "as": "crusadeGeneration"
+        },
+        {
+          "op": "bind",
+          "value": "crusade-draw:${crusadeHost}:${crusadeGeneration}",
+          "as": "crusadeDraw"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "${crusadeDraw}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.crusadeOrder.seat-human",
+          "as": "originalPile"
+        },
+        {
+          "op": "save",
+          "name": "crusadeBeforeDraw"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${crusadeDraw}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${crusadeHost}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human.length",
+          "equals": {
+            "$add": [
+              "${pileCount}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "restore",
+          "name": "crusadeBeforeDraw"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${crusadeHost}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "equals": "${originalPile}"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "31a17fcbc24408d4",
+      "name": "enabled card: 'A Crusade...  ' ('owner:7') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:7",
+        "peer": "owner:1006",
+        "interactionType": "conflict"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4",
+      "name": "enabled card: 'A Crusade...  ' ('owner:7') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:7",
+        "peer": "owner:110",
+        "interactionType": "conflict"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4",
+      "name": "enabled card: 'A Crusade...  ' ('owner:7') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:7",
+        "peer": "owner:1265",
+        "interactionType": "conflict"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4",
+      "name": "enabled card: 'A Crusade...  ' ('owner:7') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:7",
+        "peer": "owner:1537",
+        "interactionType": "conflict"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4",
+      "name": "enabled card: 'A Crusade...  ' ('owner:7') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:7",
+        "peer": "owner:317",
+        "interactionType": "conflict"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4",
+      "name": "enabled card: 'A Crusade...   ' ('owner:8') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:8",
+        "peer": "owner:1006",
+        "interactionType": "conflict"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4",
+      "name": "enabled card: 'A Crusade...   ' ('owner:8') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:8",
+        "peer": "owner:110",
+        "interactionType": "conflict"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4",
+      "name": "enabled card: 'A Crusade...   ' ('owner:8') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:8",
+        "peer": "owner:1265",
+        "interactionType": "conflict"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4",
+      "name": "enabled card: 'A Crusade...   ' ('owner:8') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:8",
+        "peer": "owner:1537",
+        "interactionType": "conflict"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4",
+      "name": "enabled card: 'A Crusade...   ' ('owner:8') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:8",
+        "peer": "owner:317",
+        "interactionType": "conflict"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4",
+      "name": "enabled card: 'A Crusade... ' ('owner:6') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:6",
+        "peer": "owner:1006",
+        "interactionType": "conflict"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4",
+      "name": "enabled card: 'A Crusade... ' ('owner:6') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:6",
+        "peer": "owner:110",
+        "interactionType": "conflict"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4",
+      "name": "enabled card: 'A Crusade... ' ('owner:6') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:6",
+        "peer": "owner:1265",
+        "interactionType": "conflict"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4",
+      "name": "enabled card: 'A Crusade... ' ('owner:6') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:6",
+        "peer": "owner:1537",
+        "interactionType": "conflict"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4",
+      "name": "enabled card: 'A Crusade... ' ('owner:6') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:6",
+        "peer": "owner:317",
+        "interactionType": "conflict"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-enhancement",
+      "name": "enabled card: 'A Crusade...  ' ('owner:7') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:7",
+        "peer": "owner:1001",
+        "interactionType": "enhancement"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-enhancement",
+      "name": "enabled card: 'A Crusade...  ' ('owner:7') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:7",
+        "peer": "owner:1024",
+        "interactionType": "enhancement"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-enhancement",
+      "name": "enabled card: 'A Crusade...  ' ('owner:7') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:7",
+        "peer": "owner:1232",
+        "interactionType": "enhancement"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-enhancement",
+      "name": "enabled card: 'A Crusade...  ' ('owner:7') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:7",
+        "peer": "owner:1536",
+        "interactionType": "enhancement"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-enhancement",
+      "name": "enabled card: 'A Crusade...  ' ('owner:7') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:7",
+        "peer": "owner:315",
+        "interactionType": "enhancement"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-enhancement",
+      "name": "enabled card: 'A Crusade...   ' ('owner:8') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:8",
+        "peer": "owner:1001",
+        "interactionType": "enhancement"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-enhancement",
+      "name": "enabled card: 'A Crusade...   ' ('owner:8') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:8",
+        "peer": "owner:1024",
+        "interactionType": "enhancement"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-enhancement",
+      "name": "enabled card: 'A Crusade...   ' ('owner:8') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:8",
+        "peer": "owner:1232",
+        "interactionType": "enhancement"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-enhancement",
+      "name": "enabled card: 'A Crusade...   ' ('owner:8') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:8",
+        "peer": "owner:1536",
+        "interactionType": "enhancement"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-enhancement",
+      "name": "enabled card: 'A Crusade...   ' ('owner:8') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:8",
+        "peer": "owner:315",
+        "interactionType": "enhancement"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-enhancement",
+      "name": "enabled card: 'A Crusade... ' ('owner:6') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:6",
+        "peer": "owner:1001",
+        "interactionType": "enhancement"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-enhancement",
+      "name": "enabled card: 'A Crusade... ' ('owner:6') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:6",
+        "peer": "owner:1024",
+        "interactionType": "enhancement"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-enhancement",
+      "name": "enabled card: 'A Crusade... ' ('owner:6') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:6",
+        "peer": "owner:1232",
+        "interactionType": "enhancement"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-enhancement",
+      "name": "enabled card: 'A Crusade... ' ('owner:6') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:6",
+        "peer": "owner:1536",
+        "interactionType": "enhancement"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-enhancement",
+      "name": "enabled card: 'A Crusade... ' ('owner:6') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:6",
+        "peer": "owner:315",
+        "interactionType": "enhancement"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-contingency",
+      "name": "enabled card: 'A Crusade...  ' ('owner:7') > layer type-interaction × contingency (sample≤5; 5/60) > vs No One Returns",
+      "args": {
+        "subject": "owner:7",
+        "peer": "owner:1005",
+        "interactionType": "contingency"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-contingency",
+      "name": "enabled card: 'A Crusade...  ' ('owner:7') > layer type-interaction × contingency (sample≤5; 5/60) > vs Shady Dealings",
+      "args": {
+        "subject": "owner:7",
+        "peer": "owner:1343",
+        "interactionType": "contingency"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-contingency",
+      "name": "enabled card: 'A Crusade...  ' ('owner:7') > layer type-interaction × contingency (sample≤5; 5/60) > vs Unity",
+      "args": {
+        "subject": "owner:7",
+        "peer": "owner:1595",
+        "interactionType": "contingency"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-contingency",
+      "name": "enabled card: 'A Crusade...  ' ('owner:7') > layer type-interaction × contingency (sample≤5; 5/60) > vs Double-cross",
+      "args": {
+        "subject": "owner:7",
+        "peer": "owner:399",
+        "interactionType": "contingency"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-contingency",
+      "name": "enabled card: 'A Crusade...  ' ('owner:7') > layer type-interaction × contingency (sample≤5; 5/60) > vs Hard Lessons",
+      "args": {
+        "subject": "owner:7",
+        "peer": "owner:618",
+        "interactionType": "contingency"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-contingency",
+      "name": "enabled card: 'A Crusade...   ' ('owner:8') > layer type-interaction × contingency (sample≤5; 5/60) > vs No One Returns",
+      "args": {
+        "subject": "owner:8",
+        "peer": "owner:1005",
+        "interactionType": "contingency"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-contingency",
+      "name": "enabled card: 'A Crusade...   ' ('owner:8') > layer type-interaction × contingency (sample≤5; 5/60) > vs Shady Dealings",
+      "args": {
+        "subject": "owner:8",
+        "peer": "owner:1343",
+        "interactionType": "contingency"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-contingency",
+      "name": "enabled card: 'A Crusade...   ' ('owner:8') > layer type-interaction × contingency (sample≤5; 5/60) > vs Unity",
+      "args": {
+        "subject": "owner:8",
+        "peer": "owner:1595",
+        "interactionType": "contingency"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-contingency",
+      "name": "enabled card: 'A Crusade...   ' ('owner:8') > layer type-interaction × contingency (sample≤5; 5/60) > vs Double-cross",
+      "args": {
+        "subject": "owner:8",
+        "peer": "owner:399",
+        "interactionType": "contingency"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-contingency",
+      "name": "enabled card: 'A Crusade...   ' ('owner:8') > layer type-interaction × contingency (sample≤5; 5/60) > vs Hard Lessons",
+      "args": {
+        "subject": "owner:8",
+        "peer": "owner:618",
+        "interactionType": "contingency"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-contingency",
+      "name": "enabled card: 'A Crusade... ' ('owner:6') > layer type-interaction × contingency (sample≤5; 5/60) > vs No One Returns",
+      "args": {
+        "subject": "owner:6",
+        "peer": "owner:1005",
+        "interactionType": "contingency"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-contingency",
+      "name": "enabled card: 'A Crusade... ' ('owner:6') > layer type-interaction × contingency (sample≤5; 5/60) > vs Shady Dealings",
+      "args": {
+        "subject": "owner:6",
+        "peer": "owner:1343",
+        "interactionType": "contingency"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-contingency",
+      "name": "enabled card: 'A Crusade... ' ('owner:6') > layer type-interaction × contingency (sample≤5; 5/60) > vs Unity",
+      "args": {
+        "subject": "owner:6",
+        "peer": "owner:1595",
+        "interactionType": "contingency"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-contingency",
+      "name": "enabled card: 'A Crusade... ' ('owner:6') > layer type-interaction × contingency (sample≤5; 5/60) > vs Double-cross",
+      "args": {
+        "subject": "owner:6",
+        "peer": "owner:399",
+        "interactionType": "contingency"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-contingency",
+      "name": "enabled card: 'A Crusade... ' ('owner:6') > layer type-interaction × contingency (sample≤5; 5/60) > vs Hard Lessons",
+      "args": {
+        "subject": "owner:6",
+        "peer": "owner:618",
+        "interactionType": "contingency"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-aftermath",
+      "name": "enabled card: 'A Crusade...  ' ('owner:7') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:7",
+        "peer": "owner:1003",
+        "interactionType": "aftermath"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-aftermath",
+      "name": "enabled card: 'A Crusade...  ' ('owner:7') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:7",
+        "peer": "owner:1004",
+        "interactionType": "aftermath"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-aftermath",
+      "name": "enabled card: 'A Crusade...  ' ('owner:7') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:7",
+        "peer": "owner:1229",
+        "interactionType": "aftermath"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-aftermath",
+      "name": "enabled card: 'A Crusade...  ' ('owner:7') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:7",
+        "peer": "owner:1551",
+        "interactionType": "aftermath"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-aftermath",
+      "name": "enabled card: 'A Crusade...  ' ('owner:7') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:7",
+        "peer": "owner:247",
+        "interactionType": "aftermath"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-aftermath",
+      "name": "enabled card: 'A Crusade...   ' ('owner:8') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:8",
+        "peer": "owner:1003",
+        "interactionType": "aftermath"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-aftermath",
+      "name": "enabled card: 'A Crusade...   ' ('owner:8') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:8",
+        "peer": "owner:1004",
+        "interactionType": "aftermath"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-aftermath",
+      "name": "enabled card: 'A Crusade...   ' ('owner:8') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:8",
+        "peer": "owner:1229",
+        "interactionType": "aftermath"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-aftermath",
+      "name": "enabled card: 'A Crusade...   ' ('owner:8') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:8",
+        "peer": "owner:1551",
+        "interactionType": "aftermath"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-aftermath",
+      "name": "enabled card: 'A Crusade...   ' ('owner:8') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:8",
+        "peer": "owner:247",
+        "interactionType": "aftermath"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-aftermath",
+      "name": "enabled card: 'A Crusade... ' ('owner:6') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:6",
+        "peer": "owner:1003",
+        "interactionType": "aftermath"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-aftermath",
+      "name": "enabled card: 'A Crusade... ' ('owner:6') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:6",
+        "peer": "owner:1004",
+        "interactionType": "aftermath"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-aftermath",
+      "name": "enabled card: 'A Crusade... ' ('owner:6') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:6",
+        "peer": "owner:1229",
+        "interactionType": "aftermath"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-aftermath",
+      "name": "enabled card: 'A Crusade... ' ('owner:6') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:6",
+        "peer": "owner:1551",
+        "interactionType": "aftermath"
+      }
+    },
+    {
+      "template": "31a17fcbc24408d4-aftermath",
+      "name": "enabled card: 'A Crusade... ' ('owner:6') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:6",
+        "peer": "owner:247",
+        "interactionType": "aftermath"
+      }
+    },
+    {
+      "template": "15e39f19d2605451",
+      "name": "enabled card: 'A Crusade...  ' ('owner:7') > layer type-interaction × event (sample≤5; 5/353) > vs 50 Credits a Week",
+      "args": {
+        "subject": "owner:7"
+      }
+    },
+    {
+      "template": "15e39f19d2605451",
+      "name": "enabled card: 'A Crusade...  ' ('owner:7') > layer type-interaction × event (sample≤5; 5/353) > vs Play for Keeps",
+      "args": {
+        "subject": "owner:7"
+      }
+    },
+    {
+      "template": "15e39f19d2605451",
+      "name": "enabled card: 'A Crusade...  ' ('owner:7') > layer type-interaction × event (sample≤5; 5/353) > vs Search for Direction",
+      "args": {
+        "subject": "owner:7"
+      }
+    },
+    {
+      "template": "15e39f19d2605451",
+      "name": "enabled card: 'A Crusade...  ' ('owner:7') > layer type-interaction × event (sample≤5; 5/353) > vs Triple-cross",
+      "args": {
+        "subject": "owner:7"
+      }
+    },
+    {
+      "template": "15e39f19d2605451",
+      "name": "enabled card: 'A Crusade...  ' ('owner:7') > layer type-interaction × event (sample≤5; 5/353) > vs Contact with Vorlons",
+      "args": {
+        "subject": "owner:7"
+      }
+    },
+    {
+      "template": "15e39f19d2605451",
+      "name": "enabled card: 'A Crusade...   ' ('owner:8') > layer type-interaction × event (sample≤5; 5/353) > vs 50 Credits a Week",
+      "args": {
+        "subject": "owner:8"
+      }
+    },
+    {
+      "template": "15e39f19d2605451",
+      "name": "enabled card: 'A Crusade...   ' ('owner:8') > layer type-interaction × event (sample≤5; 5/353) > vs Play for Keeps",
+      "args": {
+        "subject": "owner:8"
+      }
+    },
+    {
+      "template": "15e39f19d2605451",
+      "name": "enabled card: 'A Crusade...   ' ('owner:8') > layer type-interaction × event (sample≤5; 5/353) > vs Search for Direction",
+      "args": {
+        "subject": "owner:8"
+      }
+    },
+    {
+      "template": "15e39f19d2605451",
+      "name": "enabled card: 'A Crusade...   ' ('owner:8') > layer type-interaction × event (sample≤5; 5/353) > vs Triple-cross",
+      "args": {
+        "subject": "owner:8"
+      }
+    },
+    {
+      "template": "15e39f19d2605451",
+      "name": "enabled card: 'A Crusade...   ' ('owner:8') > layer type-interaction × event (sample≤5; 5/353) > vs Contact with Vorlons",
+      "args": {
+        "subject": "owner:8"
+      }
+    },
+    {
+      "template": "15e39f19d2605451",
+      "name": "enabled card: 'A Crusade... ' ('owner:6') > layer type-interaction × event (sample≤5; 5/353) > vs 50 Credits a Week",
+      "args": {
+        "subject": "owner:6"
+      }
+    },
+    {
+      "template": "15e39f19d2605451",
+      "name": "enabled card: 'A Crusade... ' ('owner:6') > layer type-interaction × event (sample≤5; 5/353) > vs Play for Keeps",
+      "args": {
+        "subject": "owner:6"
+      }
+    },
+    {
+      "template": "15e39f19d2605451",
+      "name": "enabled card: 'A Crusade... ' ('owner:6') > layer type-interaction × event (sample≤5; 5/353) > vs Search for Direction",
+      "args": {
+        "subject": "owner:6"
+      }
+    },
+    {
+      "template": "15e39f19d2605451",
+      "name": "enabled card: 'A Crusade... ' ('owner:6') > layer type-interaction × event (sample≤5; 5/353) > vs Triple-cross",
+      "args": {
+        "subject": "owner:6"
+      }
+    },
+    {
+      "template": "15e39f19d2605451",
+      "name": "enabled card: 'A Crusade... ' ('owner:6') > layer type-interaction × event (sample≤5; 5/353) > vs Contact with Vorlons",
+      "args": {
+        "subject": "owner:6"
+      }
+    },
+    {
+      "template": "5290f2875d7c6093",
+      "name": "enabled card: 'A Crusade...  ' ('owner:7') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:7"
+      }
+    },
+    {
+      "template": "5290f2875d7c6093",
+      "name": "enabled card: 'A Crusade...  ' ('owner:7') > layer mechanism — behavior:enhancement.a-crusade-explorer, flag:crusadeSetup",
+      "args": {
+        "subject": "owner:7"
+      }
+    },
+    {
+      "template": "5290f2875d7c6093",
+      "name": "enabled card: 'A Crusade...   ' ('owner:8') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:8"
+      }
+    },
+    {
+      "template": "5290f2875d7c6093",
+      "name": "enabled card: 'A Crusade...   ' ('owner:8') > layer mechanism — behavior:enhancement.a-crusade-corporate, flag:crusadeSetup",
+      "args": {
+        "subject": "owner:8"
+      }
+    },
+    {
+      "template": "5290f2875d7c6093",
+      "name": "enabled card: 'A Crusade... ' ('owner:6') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:6"
+      }
+    },
+    {
+      "template": "5290f2875d7c6093",
+      "name": "enabled card: 'A Crusade... ' ('owner:6') > layer mechanism — behavior:enhancement.a-crusade-legacy, flag:crusadeSetup",
+      "args": {
+        "subject": "owner:6"
+      }
+    },
+    {
+      "template": "e6433a994239346b",
+      "name": "enabled card: 'A Crusade...  ' ('owner:7') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:7"
+      }
+    },
+    {
+      "template": "e6433a994239346b",
+      "name": "enabled card: 'A Crusade...   ' ('owner:8') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:8"
+      }
+    },
+    {
+      "template": "e6433a994239346b",
+      "name": "enabled card: 'A Crusade... ' ('owner:6') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:6"
+      }
+    }
+  ]
+}

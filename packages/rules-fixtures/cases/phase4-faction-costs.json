@@ -1,0 +1,4429 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-faction-costs.test.ts",
+  "tests": [
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > owner:404: full command path and live cost",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:404"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "cost-war",
+            "kind": "war",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks",
+          "value": {
+            "shadow": 2
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            }
+          ],
+          "as": "base"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            }
+          ],
+          "as": "actual"
+        },
+        {
+          "op": "expect",
+          "path": "$actual",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${base}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            }
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "expect",
+          "path": "$discarded",
+          "equals": "${base}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            }
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "$cost",
+          "typeOf": "number"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              "${cost}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > owner:404: rejects unaffordable purchase without rotation or payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:404"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "cost-war",
+            "kind": "war",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            }
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": {
+            "$add": [
+              "${cost}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sponsor}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > owner:404: source blanking/departure stop effect; rotation and neutralization do not blank text",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:404"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "cost-war",
+            "kind": "war",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks",
+          "value": {
+            "shadow": 2
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            }
+          ],
+          "as": "active"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            }
+          ],
+          "as": "rotatedCost"
+        },
+        {
+          "op": "expect",
+          "path": "$rotatedCost",
+          "equals": "${active}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            }
+          ],
+          "as": "blanked"
+        },
+        {
+          "op": "expect",
+          "path": "$blanked",
+          "notEquals": "${active}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            }
+          ],
+          "as": "departed"
+        },
+        {
+          "op": "expect",
+          "path": "$departed",
+          "equals": "${blanked}"
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > owner:404: snapshot preserves target and cost, and restores departed source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:404"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "cost-war",
+            "kind": "war",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.enhancedFactionSeat",
+          "equals": "seat-human"
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > owner:607: full command path and live cost",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:607"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "cost-war",
+            "kind": "war",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks",
+          "value": {
+            "shadow": 2
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1382"
+            }
+          ],
+          "as": "base"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1382"
+            }
+          ],
+          "as": "actual"
+        },
+        {
+          "op": "expect",
+          "path": "$actual",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${base}",
+                  3
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1382"
+            }
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "expect",
+          "path": "$discarded",
+          "equals": "${base}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1382",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1382"
+            }
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "$cost",
+          "typeOf": "number"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              "${cost}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > owner:607: rejects unaffordable purchase without rotation or payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:607"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "cost-war",
+            "kind": "war",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1382",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1382"
+            }
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": {
+            "$add": [
+              "${cost}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sponsor}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > owner:607: source blanking/departure stop effect; rotation and neutralization do not blank text",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:607"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "cost-war",
+            "kind": "war",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks",
+          "value": {
+            "shadow": 2
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1382"
+            }
+          ],
+          "as": "active"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1382"
+            }
+          ],
+          "as": "rotatedCost"
+        },
+        {
+          "op": "expect",
+          "path": "$rotatedCost",
+          "equals": "${active}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1382"
+            }
+          ],
+          "as": "blanked"
+        },
+        {
+          "op": "expect",
+          "path": "$blanked",
+          "notEquals": "${active}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1382"
+            }
+          ],
+          "as": "departed"
+        },
+        {
+          "op": "expect",
+          "path": "$departed",
+          "equals": "${blanked}"
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > owner:607: snapshot preserves target and cost, and restores departed source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:607"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "cost-war",
+            "kind": "war",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1382"
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1382"
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.enhancedFactionSeat",
+          "equals": "seat-human"
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > owner:838: full command path and live cost",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:838"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "cost-war",
+            "kind": "war",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks",
+          "value": {
+            "shadow": 2
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            }
+          ],
+          "as": "base"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            }
+          ],
+          "as": "actual"
+        },
+        {
+          "op": "expect",
+          "path": "$actual",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${base}",
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            }
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "expect",
+          "path": "$discarded",
+          "equals": "${base}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            }
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "$cost",
+          "typeOf": "number"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              "${cost}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > owner:838: rejects unaffordable purchase without rotation or payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:838"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "cost-war",
+            "kind": "war",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            }
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": {
+            "$add": [
+              "${cost}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sponsor}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > owner:838: source blanking/departure stop effect; rotation and neutralization do not blank text",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:838"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "cost-war",
+            "kind": "war",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks",
+          "value": {
+            "shadow": 2
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            }
+          ],
+          "as": "active"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            }
+          ],
+          "as": "rotatedCost"
+        },
+        {
+          "op": "expect",
+          "path": "$rotatedCost",
+          "equals": "${active}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            }
+          ],
+          "as": "blanked"
+        },
+        {
+          "op": "expect",
+          "path": "$blanked",
+          "notEquals": "${active}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            }
+          ],
+          "as": "departed"
+        },
+        {
+          "op": "expect",
+          "path": "$departed",
+          "equals": "${blanked}"
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > owner:838: snapshot preserves target and cost, and restores departed source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:838"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "cost-war",
+            "kind": "war",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.enhancedFactionSeat",
+          "equals": "seat-human"
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > owner:1576: full command path and live cost",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:1576"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "cost-war",
+            "kind": "war",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks",
+          "value": {
+            "shadow": 2
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            }
+          ],
+          "as": "base"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            }
+          ],
+          "as": "actual"
+        },
+        {
+          "op": "expect",
+          "path": "$actual",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${base}",
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            }
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "expect",
+          "path": "$discarded",
+          "equals": "${base}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            }
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "$cost",
+          "typeOf": "number"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              "${cost}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > owner:1576: rejects unaffordable purchase without rotation or payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:1576"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "cost-war",
+            "kind": "war",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            }
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": {
+            "$add": [
+              "${cost}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sponsor}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > owner:1576: source blanking/departure stop effect; rotation and neutralization do not blank text",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:1576"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "cost-war",
+            "kind": "war",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks",
+          "value": {
+            "shadow": 2
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            }
+          ],
+          "as": "active"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            }
+          ],
+          "as": "rotatedCost"
+        },
+        {
+          "op": "expect",
+          "path": "$rotatedCost",
+          "equals": "${active}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            }
+          ],
+          "as": "blanked"
+        },
+        {
+          "op": "expect",
+          "path": "$blanked",
+          "notEquals": "${active}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            }
+          ],
+          "as": "departed"
+        },
+        {
+          "op": "expect",
+          "path": "$departed",
+          "equals": "${blanked}"
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > owner:1576: snapshot preserves target and cost, and restores departed source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:1576"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "cost-war",
+            "kind": "war",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.enhancedFactionSeat",
+          "equals": "seat-human"
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > owner:1226: full command path and live cost",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:1226"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "cost-war",
+            "kind": "war",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks",
+          "value": {
+            "shadow": 2
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:937"
+            }
+          ],
+          "as": "base"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:937"
+            }
+          ],
+          "as": "actual"
+        },
+        {
+          "op": "expect",
+          "path": "$actual",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${base}",
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:937"
+            }
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "expect",
+          "path": "$discarded",
+          "equals": "${base}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:937",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:937"
+            }
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "$cost",
+          "typeOf": "number"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              "${cost}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > owner:1226: rejects unaffordable purchase without rotation or payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:1226"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "cost-war",
+            "kind": "war",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:937",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:937"
+            }
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": {
+            "$add": [
+              "${cost}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sponsor}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > owner:1226: source blanking/departure stop effect; rotation and neutralization do not blank text",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:1226"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "cost-war",
+            "kind": "war",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks",
+          "value": {
+            "shadow": 2
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:937"
+            }
+          ],
+          "as": "active"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:937"
+            }
+          ],
+          "as": "rotatedCost"
+        },
+        {
+          "op": "expect",
+          "path": "$rotatedCost",
+          "equals": "${active}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:937"
+            }
+          ],
+          "as": "blanked"
+        },
+        {
+          "op": "expect",
+          "path": "$blanked",
+          "notEquals": "${active}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:937"
+            }
+          ],
+          "as": "departed"
+        },
+        {
+          "op": "expect",
+          "path": "$departed",
+          "equals": "${blanked}"
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > owner:1226: snapshot preserves target and cost, and restores departed source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:1226"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "cost-war",
+            "kind": "war",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:937"
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:937"
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.enhancedFactionSeat",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > owner:404: target selection survives snapshot, rejects eliminated seat, can enhance an opponent",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:404",
+            "seat-narn",
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "enhance-faction"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].eliminated",
+          "value": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-narn",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.enhancedFactionSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 3
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "cost-war",
+            "kind": "war",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            }
+          ],
+          "as": "human"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            }
+          ],
+          "as": "suppressedHuman"
+        },
+        {
+          "op": "expect",
+          "path": "$suppressedHuman",
+          "equals": "${human}"
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > owner:404: no duplicate on same faction, different faction remains a legal choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:404"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:404",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${copy}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${copy}.enhancedFactionSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:404",
+          "zone": "hand",
+          "as": "third"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${third}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > owner:607: target selection survives snapshot, rejects eliminated seat, can enhance an opponent",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:607",
+            "seat-narn",
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "enhance-faction"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].eliminated",
+          "value": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-narn",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.enhancedFactionSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 3
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "cost-war",
+            "kind": "war",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1382"
+            }
+          ],
+          "as": "human"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1382"
+            }
+          ],
+          "as": "suppressedHuman"
+        },
+        {
+          "op": "expect",
+          "path": "$suppressedHuman",
+          "equals": "${human}"
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > owner:607: no duplicate on same faction, different faction remains a legal choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:607"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:607",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${copy}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${copy}.enhancedFactionSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:607",
+          "zone": "hand",
+          "as": "third"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${third}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > owner:838: target selection survives snapshot, rejects eliminated seat, can enhance an opponent",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:838",
+            "seat-narn",
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "enhance-faction"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].eliminated",
+          "value": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-narn",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.enhancedFactionSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 3
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "cost-war",
+            "kind": "war",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            }
+          ],
+          "as": "human"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            }
+          ],
+          "as": "suppressedHuman"
+        },
+        {
+          "op": "expect",
+          "path": "$suppressedHuman",
+          "equals": "${human}"
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > owner:838: no duplicate on same faction, different faction remains a legal choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:838"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:838",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${copy}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${copy}.enhancedFactionSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:838",
+          "zone": "hand",
+          "as": "third"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${third}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > owner:1576: target selection survives snapshot, rejects eliminated seat, can enhance an opponent",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:1576",
+            "seat-narn",
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "enhance-faction"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].eliminated",
+          "value": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-narn",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.enhancedFactionSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 3
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "cost-war",
+            "kind": "war",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            }
+          ],
+          "as": "human"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            }
+          ],
+          "as": "suppressedHuman"
+        },
+        {
+          "op": "expect",
+          "path": "$suppressedHuman",
+          "equals": "${human}"
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > owner:1576: no duplicate on same faction, different faction remains a legal choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:1576"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1576",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${copy}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${copy}.enhancedFactionSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1576",
+          "zone": "hand",
+          "as": "third"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${third}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > Reluctant Allies: global uniqueness includes blanked copy; another controller still pays its own marks",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:1226"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1226",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${copy}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$card": "owner:937"
+            }
+          ],
+          "as": "base"
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks",
+          "value": {
+            "vorlon": 3
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$card": "owner:937"
+            }
+          ],
+          "as": "marked"
+        },
+        {
+          "op": "expect",
+          "path": "$marked",
+          "equals": {
+            "$add": [
+              "${base}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:937"
+            }
+          ],
+          "as": "human"
+        },
+        {
+          "op": "expect",
+          "path": "$human",
+          "equals": 7
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > Reluctant Allies: printed marks count, purged printed marks and departed cards do not",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:1226"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1693",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.marks",
+          "value": {}
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:937"
+            }
+          ],
+          "as": "withPrinted"
+        },
+        {
+          "op": "expect",
+          "path": "$withPrinted",
+          "equals": 8
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.purgedPrintedMarks",
+          "value": {
+            "shadow": 1
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:937"
+            }
+          ],
+          "as": "purged"
+        },
+        {
+          "op": "expect",
+          "path": "$purged",
+          "equals": 7
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:937"
+            }
+          ],
+          "as": "marksTwo"
+        },
+        {
+          "op": "expect",
+          "path": "$marksTwo",
+          "equals": 9
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:937"
+            }
+          ],
+          "as": "departed"
+        },
+        {
+          "op": "expect",
+          "path": "$departed",
+          "equals": 7
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > Low Morale / Uncertain Followers: live threshold at 2 versus 3; only Uncertain Followers affects promotion",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:838"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            }
+          ],
+          "as": "lowowner838"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            }
+          ],
+          "as": "highowner838"
+        },
+        {
+          "op": "expect",
+          "path": "$highowner838",
+          "equals": {
+            "$add": [
+              "${lowowner838}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "charowner838"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${charowner838}"
+            }
+          ],
+          "as": "promotedowner838"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${charowner838}"
+            }
+          ],
+          "as": "promotedAfterowner838"
+        },
+        {
+          "op": "expect",
+          "path": "$promotedowner838",
+          "equals": "${promotedAfterowner838}"
+        },
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:1576"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            }
+          ],
+          "as": "lowowner1576"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            }
+          ],
+          "as": "highowner1576"
+        },
+        {
+          "op": "expect",
+          "path": "$highowner1576",
+          "equals": {
+            "$add": [
+              "${lowowner1576}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "charowner1576"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${charowner1576}"
+            }
+          ],
+          "as": "promotedowner1576"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${charowner1576}"
+            }
+          ],
+          "as": "promotedAfterowner1576"
+        },
+        {
+          "op": "expect",
+          "path": "$promotedowner1576",
+          "equals": {
+            "$add": [
+              "${promotedAfterowner1576}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > Uncertain Followers: actual promotion pays live surcharge and rejects stale affordability",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:1576"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "char"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${char}"
+            }
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${char}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${char}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              "${cost}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > Draft: at war only, Leadership cutoff 1/2, racial multiplier before discount, no promotion discount",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:404"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.narn.diplomat"
+            }
+          ],
+          "as": "base"
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "cost-war",
+            "kind": "war",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.narn.diplomat"
+            }
+          ],
+          "as": "atWar"
+        },
+        {
+          "op": "expect",
+          "path": "$atWar",
+          "equals": "${base}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "char"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${char}"
+            }
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${char}"
+            }
+          ],
+          "as": "afterSuppress"
+        },
+        {
+          "op": "expect",
+          "path": "$afterSuppress",
+          "equals": "${cost}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            }
+          ],
+          "as": "discounted"
+        },
+        {
+          "op": "set",
+          "path": "state.relations",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            }
+          ],
+          "as": "undiscounted"
+        },
+        {
+          "op": "expect",
+          "path": "$undiscounted",
+          "equals": {
+            "$add": [
+              "${discounted}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > Growing Skepticism: own-race groups only; changes with unrest instead of snapshotting",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:607"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1382"
+            }
+          ],
+          "as": "one"
+        },
+        {
+          "op": "expect",
+          "path": "$one",
+          "equals": 9
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 5
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1382"
+            }
+          ],
+          "as": "five"
+        },
+        {
+          "op": "expect",
+          "path": "$five",
+          "equals": 13
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:937"
+            }
+          ],
+          "as": "other"
+        },
+        {
+          "op": "expect",
+          "path": "$other",
+          "equals": 7
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > Draft: Leadership one gets no discount; two does, after foreign-race doubling",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:404"
+          ]
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "cost-war",
+            "kind": "war",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:840"
+            }
+          ],
+          "as": "one"
+        },
+        {
+          "op": "expect",
+          "path": "$one",
+          "equals": 4
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:661"
+            }
+          ],
+          "as": "two"
+        },
+        {
+          "op": "expect",
+          "path": "$two",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:215"
+            }
+          ],
+          "as": "foreign"
+        },
+        {
+          "op": "expect",
+          "path": "$foreign",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > Draft and Low Morale: opposing modifiers combine before zero floor, and do not refund previous costs",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:404"
+          ]
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "cost-war",
+            "kind": "war",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:838",
+          "zone": "support",
+          "as": "low"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${low}.enhancedFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            }
+          ],
+          "as": "withLow"
+        },
+        {
+          "op": "expect",
+          "path": "$withLow",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${low}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            }
+          ],
+          "as": "withoutLow"
+        },
+        {
+          "op": "expect",
+          "path": "$withoutLow",
+          "equals": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > Uncertain Followers: serialized sponsor selection rechecks unrest and affordability before payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:1576"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "innerDiplomat"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:661",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "sponsor-pick"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 4
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > Uncertain Followers: promotion selection rechecks the live unrest surcharge",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:1576"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "innerDiplomat"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "card"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${card}"
+            }
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": "${cost}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "sponsor-pick"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > Low Morale: temporary sponsorship discount offsets surcharge at payment, without altering base preview",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:838"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            }
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].sponsorDiscount",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              {
+                "$max": [
+                  0,
+                  {
+                    "$add": [
+                      "${cost}",
+                      -2
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > Faction target is independent of controller and visible in opponent observations",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:838",
+            "seat-narn"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$card": "fixture.narn.cruiser"
+            }
+          ],
+          "as": "active"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$card": "fixture.narn.cruiser"
+            }
+          ],
+          "as": "afterController"
+        },
+        {
+          "op": "expect",
+          "path": "$afterController",
+          "equals": "${active}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[viewRef=${subject}].enhancedFactionSeat",
+          "equals": "seat-narn"
+        }
+      ]
+    },
+    {
+      "name": "faction cost enhancements / R1 Enhancements, Fractions, Sponsoring and Promoting > War College and Uncertain Followers: combine all additive costs before the zero floor",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-cost-fixtures#costSetup",
+          "args": [
+            "owner:1576"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1651",
+          "zone": "support"
+        },
+        {
+          "op": "bind",
+          "as": "copy",
+          "path": "catalog.owner:661"
+        },
+        {
+          "op": "set",
+          "path": "$copy.printedCost",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "${copy}"
+          ],
+          "as": "withCopy"
+        },
+        {
+          "op": "expect",
+          "path": "$withCopy",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:661"
+            }
+          ],
+          "as": "plain"
+        },
+        {
+          "op": "expect",
+          "path": "$plain",
+          "equals": 2
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

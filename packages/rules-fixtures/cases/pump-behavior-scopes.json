@@ -1,0 +1,827 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/pump-behavior-scopes.test.ts",
+ "tests": [
+  {
+   "name": "pump read-only capability scopes > retains legacy whole-pool detection for concealed, neutralized and off-board aura sources",
+   "steps": [
+    {
+     "op": "base",
+     "base": "new/human-narn"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=location.border-world]",
+     "defined": true
+    },
+    {
+     "op": "bind",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=location.border-world].id",
+     "as": "border"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${border}",
+     "zone": "deck",
+     "set": {
+      "faceDown": true,
+      "neutralized": true
+     },
+     "as": "borderCard"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.hacker]",
+     "defined": true
+    },
+    {
+     "op": "bind",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.hacker].id",
+     "as": "hacker"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${hacker}",
+     "zone": "hand",
+     "set": {
+      "faceDown": true,
+      "neutralized": true
+     },
+     "as": "hackerCard"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=group.londos-wives]",
+     "defined": true
+    },
+    {
+     "op": "bind",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=group.londos-wives].id",
+     "as": "londos"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${londos}",
+     "zone": "discard",
+     "set": {
+      "faceDown": true,
+      "neutralized": true
+     },
+     "as": "londosCard"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=fleet.shadow-scouts]",
+     "defined": true
+    },
+    {
+     "op": "bind",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=fleet.shadow-scouts].id",
+     "as": "shadow"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${shadow}",
+     "zone": "removed",
+     "set": {
+      "faceDown": true,
+      "neutralized": true
+     },
+     "as": "shadowCard"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "pumpAbilityPresence",
+     "as": "flags"
+    },
+    {
+     "op": "expect",
+     "path": "$flags",
+     "equals": {
+      "hasLocationDefense": true,
+      "hasTargetedAbility": true,
+      "hasNewAura": true,
+      "hasReadyAura": true
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "pump read-only capability scopes > preserves the existing zone guard specifically for ready-character auras",
+   "steps": [
+    {
+     "op": "base",
+     "base": "new/human-narn"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=character.minister-virini]",
+     "defined": true
+    },
+    {
+     "op": "bind",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=character.minister-virini].id",
+     "as": "virini"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${virini}",
+     "zone": "hand",
+     "as": "source"
+    },
+    {
+     "op": "invoke",
+     "method": "pumpAbilityPresence",
+     "as": "f1"
+    },
+    {
+     "op": "expect",
+     "path": "$f1.hasReadyAura",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.zone",
+     "value": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "pumpAbilityPresence",
+     "as": "f2"
+    },
+    {
+     "op": "expect",
+     "path": "$f2.hasReadyAura",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "pumpAbilityPresence",
+     "as": "f3"
+    },
+    {
+     "op": "expect",
+     "path": "$f3.hasReadyAura",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "pump read-only capability scopes > keeps active-source discard effects and off-board cards distinct (neutralized=false)",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "hostId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${hostId}.marks.shadow",
+     "value": 1
+    },
+    {
+     "op": "expect",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=character.elric]",
+     "defined": true
+    },
+    {
+     "op": "bind",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=character.elric].id",
+     "as": "elricDef"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${elricDef}",
+     "zone": "support",
+     "set": {
+      "neutralized": false
+     },
+     "as": "active"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${elricDef}",
+     "zone": "hand",
+     "as": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.pulling-strings]",
+     "defined": true
+    },
+    {
+     "op": "bind",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.pulling-strings].id",
+     "as": "pullDef"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${pullDef}",
+     "zone": "support",
+     "set": {
+      "attachedTo": "${hostId}"
+     },
+     "as": "strings"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${hostId}.marks.destiny",
+     "value": 0
+    },
+    {
+     "op": "expect",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.pulling-strings]",
+     "defined": true
+    },
+    {
+     "op": "bind",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.pulling-strings].id",
+     "as": "pullDef2"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${pullDef2}",
+     "zone": "hand",
+     "set": {
+      "attachedTo": "${hostId}"
+     },
+     "as": "offboard"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${active}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${strings}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hand}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${offboard}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "mainSnap"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "restoredSnap"
+    },
+    {
+     "op": "expect",
+     "path": "$restoredSnap",
+     "equals": "${mainSnap}"
+    },
+    {
+     "op": "for",
+     "over": {
+      "seat": [
+       "seat-human",
+       "seat-narn",
+       "spectator"
+      ]
+     },
+     "steps": [
+      {
+       "op": "use",
+       "engine": "main"
+      },
+      {
+       "op": "bind",
+       "path": "view.${seat}",
+       "as": "mainView"
+      },
+      {
+       "op": "use",
+       "engine": "restored"
+      },
+      {
+       "op": "expect",
+       "path": "view.${seat}",
+       "equals": "${mainView}"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pump read-only capability scopes > keeps active-source discard effects and off-board cards distinct (neutralized=true)",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "hostId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${hostId}.marks.shadow",
+     "value": 1
+    },
+    {
+     "op": "expect",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=character.elric]",
+     "defined": true
+    },
+    {
+     "op": "bind",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=character.elric].id",
+     "as": "elricDef"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${elricDef}",
+     "zone": "support",
+     "set": {
+      "neutralized": true
+     },
+     "as": "active"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${elricDef}",
+     "zone": "hand",
+     "as": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.pulling-strings]",
+     "defined": true
+    },
+    {
+     "op": "bind",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.pulling-strings].id",
+     "as": "pullDef"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${pullDef}",
+     "zone": "support",
+     "set": {
+      "attachedTo": "${hostId}"
+     },
+     "as": "strings"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${hostId}.marks.destiny",
+     "value": 0
+    },
+    {
+     "op": "expect",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.pulling-strings]",
+     "defined": true
+    },
+    {
+     "op": "bind",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.pulling-strings].id",
+     "as": "pullDef2"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${pullDef2}",
+     "zone": "hand",
+     "set": {
+      "attachedTo": "${hostId}"
+     },
+     "as": "offboard"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${active}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${strings}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hand}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${offboard}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "mainSnap"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "restoredSnap"
+    },
+    {
+     "op": "expect",
+     "path": "$restoredSnap",
+     "equals": "${mainSnap}"
+    },
+    {
+     "op": "for",
+     "over": {
+      "seat": [
+       "seat-human",
+       "seat-narn",
+       "spectator"
+      ]
+     },
+     "steps": [
+      {
+       "op": "use",
+       "engine": "main"
+      },
+      {
+       "op": "bind",
+       "path": "view.${seat}",
+       "as": "mainView"
+      },
+      {
+       "op": "use",
+       "engine": "restored"
+      },
+      {
+       "op": "expect",
+       "path": "view.${seat}",
+       "equals": "${mainView}"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pump read-only capability scopes > re-evaluates converted printing behavior after a completed capability read",
+   "steps": [
+    {
+     "op": "base",
+     "base": "new/human-narn"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.hacker]",
+     "defined": true
+    },
+    {
+     "op": "bind",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.hacker].id",
+     "as": "hacker"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${hacker}",
+     "zone": "support",
+     "as": "source"
+    },
+    {
+     "op": "invoke",
+     "method": "pumpAbilityPresence",
+     "as": "f1"
+    },
+    {
+     "op": "expect",
+     "path": "$f1.hasTargetedAbility",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=fleet.shadow-scouts]",
+     "defined": true
+    },
+    {
+     "op": "bind",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=fleet.shadow-scouts].id",
+     "as": "shadow"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.definitionId",
+     "value": "${shadow}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.convertedCardType",
+     "value": "enhancement"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.convertedSubtypes",
+     "value": [
+      "Global"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${source}.entryGeneration",
+     "as": "generation"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.entryGeneration",
+     "value": {
+      "$add": [
+       "${generation}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "pumpAbilityPresence",
+     "as": "f2"
+    },
+    {
+     "op": "expect",
+     "path": "$f2.hasTargetedAbility",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "$f2.hasReadyAura",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "catalog.${shadow}.behaviorRefsByRuleset.published-original-v1",
+     "as": "shadowRef"
+    },
+    {
+     "op": "call",
+     "function": "card-behaviors.getBehavior",
+     "args": [
+      "${shadowRef}"
+     ],
+     "as": "beh"
+    },
+    {
+     "op": "expect",
+     "path": "$beh.fleet.readyFleetAura",
+     "defined": true
+    }
+   ]
+  },
+  {
+   "name": "pump read-only capability scopes > resolves each card once during the read and observes catalog replacement on the next read",
+   "steps": [
+    {
+     "op": "base",
+     "base": "new/human-narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "hand"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "hand"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "hand"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "hand"
+    },
+    {
+     "op": "spy",
+     "method": "calculateCardBehavior",
+     "as": "calls"
+    },
+    {
+     "op": "invoke",
+     "method": "pumpAbilityPresence",
+     "as": "f1"
+    },
+    {
+     "op": "expect",
+     "path": "$f1.hasTargetedAbility",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "$calls",
+     "length": 4
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.human.diplomat",
+     "merge": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.hacker"
+      }
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "pumpAbilityPresence",
+     "as": "f2"
+    },
+    {
+     "op": "expect",
+     "path": "$f2.hasTargetedAbility",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "$calls",
+     "length": 8
+    },
+    {
+     "op": "unspy",
+     "method": "calculateCardBehavior"
+    }
+   ]
+  },
+  {
+   "name": "pump read-only capability scopes > discards query caches after an exception without changing authoritative data",
+   "steps": [
+    {
+     "op": "base",
+     "base": "new/human-narn"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.hacker]",
+     "defined": true
+    },
+    {
+     "op": "bind",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.hacker].id",
+     "as": "hacker"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${hacker}",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "spy",
+     "method": "calculateCardBehavior",
+     "as": "calls",
+     "throwOnce": "interrupted query"
+    },
+    {
+     "op": "invoke",
+     "method": "pumpAbilityPresence",
+     "throws": "interrupted query"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    },
+    {
+     "op": "unspy",
+     "method": "calculateCardBehavior"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${card}.definitionId",
+     "value": "fixture.human.diplomat"
+    },
+    {
+     "op": "invoke",
+     "method": "pumpAbilityPresence",
+     "as": "f"
+    },
+    {
+     "op": "expect",
+     "path": "$f.hasTargetedAbility",
+     "equals": false
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

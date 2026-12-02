@@ -1,0 +1,870 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-character-policies-five.test.ts",
+  "tests": [
+    {
+      "name": "Character policies / R1 entry, participation and teep attacks; R2 Talia and William > owner:737 native entry and effect",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policies-five-fixtures#characterPolicySetup",
+          "args": [
+            "owner:737"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 9
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflictId}].type",
+          "value": "psi"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "option": "support:${subject}:${conflictId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.randomLog",
+          "length": 83
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:737"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "psi737"
+        },
+        {
+          "op": "expect",
+          "path": "$psi737",
+          "equals": 10
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 entry, participation and teep attacks; R2 Talia and William > owner:737 serialized native continuations",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policies-five-fixtures#characterPolicySetup",
+          "args": [
+            "owner:737"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 9
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflictId}].type",
+          "value": "psi"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "option": "support:${subject}:${conflictId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.randomLog",
+          "length": 83
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:737"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "psi737"
+        },
+        {
+          "op": "expect",
+          "path": "$psi737",
+          "equals": 10
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 entry, participation and teep attacks; R2 Talia and William > owner:743 native entry and effect",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policies-five-fixtures#characterPolicySetup",
+          "args": [
+            "owner:743"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "option": "replace:${priorId}:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "draw"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${priorId}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].ambassadorInstanceId",
+          "equals": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.hand",
+          "length": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "invoke",
+          "method": "assistantFor",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${own}"
+            }
+          ],
+          "as": "assist"
+        },
+        {
+          "op": "expect",
+          "path": "$assist",
+          "equals": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "option": "assist:${own}:abilities",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 entry, participation and teep attacks; R2 Talia and William > owner:743 serialized native continuations",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policies-five-fixtures#characterPolicySetup",
+          "args": [
+            "owner:743"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "option": "replace:${priorId}:${subject}"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "draw"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${priorId}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].ambassadorInstanceId",
+          "equals": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.hand",
+          "length": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "invoke",
+          "method": "assistantFor",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${own}"
+            }
+          ],
+          "as": "assist"
+        },
+        {
+          "op": "expect",
+          "path": "$assist",
+          "equals": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "option": "assist:${own}:abilities",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 entry, participation and teep attacks; R2 Talia and William > owner:749 native entry and effect",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policies-five-fixtures#characterPolicySetup",
+          "args": [
+            "owner:749"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.definitionId",
+          "as": "hostDef"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${hostDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "hostDip"
+        },
+        {
+          "op": "expect",
+          "path": "$hostDip",
+          "equals": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 entry, participation and teep attacks; R2 Talia and William > owner:749 serialized native continuations",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policies-five-fixtures#characterPolicySetup",
+          "args": [
+            "owner:749"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.definitionId",
+          "as": "hostDef"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${hostDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "hostDip"
+        },
+        {
+          "op": "expect",
+          "path": "$hostDip",
+          "equals": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 entry, participation and teep attacks; R2 Talia and William > owner:1448 native entry and effect",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policies-five-fixtures#characterPolicySetup",
+          "args": [
+            "owner:1448"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 6
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "instancePsiCorps",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "psiCorps"
+        },
+        {
+          "op": "expect",
+          "path": "$psiCorps",
+          "equals": true
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${conflictId}].commitments",
+          "value": {
+            "instanceId": "${target}",
+            "entryGeneration": 1,
+            "seatId": "seat-narn",
+            "sideSeat": "seat-narn",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "option": "attack:${subject}:${target}:${conflictId}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 entry, participation and teep attacks; R2 Talia and William > owner:1448 serialized native continuations",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policies-five-fixtures#characterPolicySetup",
+          "args": [
+            "owner:1448"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 6
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "instancePsiCorps",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "psiCorps"
+        },
+        {
+          "op": "expect",
+          "path": "$psiCorps",
+          "equals": true
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${conflictId}].commitments",
+          "value": {
+            "instanceId": "${target}",
+            "entryGeneration": 1,
+            "seatId": "seat-narn",
+            "sideSeat": "seat-narn",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "option": "attack:${subject}:${target}:${conflictId}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 entry, participation and teep attacks; R2 Talia and William > owner:1691 native entry and effect",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policies-five-fixtures#characterPolicySetup",
+          "args": [
+            "owner:1691"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 11
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].typedSponsorshipDiscounts[-1]",
+          "partial": {
+            "amount": 4,
+            "cardType": "enhancement",
+            "turn": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 entry, participation and teep attacks; R2 Talia and William > owner:1691 serialized native continuations",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policies-five-fixtures#characterPolicySetup",
+          "args": [
+            "owner:1691"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 11
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].typedSponsorshipDiscounts[-1]",
+          "partial": {
+            "amount": 4,
+            "cardType": "enhancement",
+            "turn": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 entry, participation and teep attacks; R2 Talia and William > Kevin cannot sponsor with a rotated Inner Circle member",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policies-five-fixtures#characterPolicySetup",
+          "args": [
+            "owner:749"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 entry, participation and teep attacks; R2 Talia and William > Juphar cannot enter through sponsorship",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policies-five-fixtures#characterPolicySetup",
+          "args": [
+            "owner:743"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

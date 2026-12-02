@@ -1,0 +1,138 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/copied-definition.test.ts",
+ "tests": [
+  {
+   "name": "entry-local copied definition consumers > keeps distinct copies of one physical printing and preserves Drone family identity",
+   "steps": [
+    { "op": "base", "base": "action/human-narn" },
+    { "op": "bind", "path": "catalog.owner:414", "as": "raw" },
+    { "op": "inject", "seat": "seat-human", "definition": "owner:414", "as": "droneA" },
+    { "op": "inject", "seat": "seat-human", "definition": "owner:414", "as": "droneB" },
+    { "op": "call", "function": "copied-definition.composeCopiedDefinition", "args": [{ "$card": "owner:414" }, { "$card": "fixture.human.cruiser" }, "drone"], "as": "defLeft" },
+    { "op": "set", "path": "state.instances.${droneA}.copiedCard", "value": { "generation": 1, "scope": "drone", "definition": "${defLeft}" } },
+    { "op": "call", "function": "copied-definition.composeCopiedDefinition", "args": [{ "$card": "owner:414" }, { "$card": "fixture.narn.cruiser" }, "drone"], "as": "defRight" },
+    { "op": "set", "path": "state.instances.${droneB}.copiedCard", "value": { "generation": 1, "scope": "drone", "definition": "${defRight}" } },
+
+    { "op": "invoke", "method": "def", "args": [{ "$ref": "state.instances.${droneA}" }], "as": "effA" },
+    { "op": "expect", "path": "$effA.printedCost", "equals": 3 },
+    { "op": "call", "function": "stats.effectivePrintedAbility", "args": [{ "$ref": "state.instances.${droneA}" }, { "$card": "owner:414" }, "military", { "$ref": "state" }, { "$catalog": true }], "as": "milA" },
+    { "op": "expect", "path": "$milA", "equals": 3 },
+    { "op": "expect", "path": "$effA.printedRace", "equals": "Drakh" },
+    { "op": "expect", "path": "$effA.name", "equals": "Drone Fleet" },
+    { "op": "expect", "path": "$effA.identityKey", "equals": "owner:414" },
+    { "op": "expect", "path": "state.instances.${droneA}.definitionId", "equals": "owner:414" },
+
+    { "op": "invoke", "method": "def", "args": [{ "$ref": "state.instances.${droneB}" }], "as": "effB" },
+    { "op": "expect", "path": "$effB.printedCost", "equals": 3 },
+    { "op": "call", "function": "stats.effectivePrintedAbility", "args": [{ "$ref": "state.instances.${droneB}" }, { "$card": "owner:414" }, "military", { "$ref": "state" }, { "$catalog": true }], "as": "milB" },
+    { "op": "expect", "path": "$milB", "equals": 4 },
+    { "op": "expect", "path": "$effB.printedRace", "equals": "Drakh" },
+    { "op": "expect", "path": "$effB.name", "equals": "Drone Fleet" },
+    { "op": "expect", "path": "$effB.identityKey", "equals": "owner:414" },
+    { "op": "expect", "path": "state.instances.${droneB}.definitionId", "equals": "owner:414" },
+
+    { "op": "expect", "path": "catalog.owner:414.printedText", "notEquals": "Race-restricted fleet." },
+
+    { "op": "bind", "path": "state.instances.${droneA}.entryGeneration", "as": "genA" },
+    { "op": "set", "path": "state.instances.${droneA}.entryGeneration", "value": { "$add": ["${genA}", 1] } },
+    { "op": "invoke", "method": "def", "args": [{ "$ref": "state.instances.${droneA}" }], "as": "effA2" },
+    { "op": "expect", "path": "$effA2", "equals": "${raw}" },
+
+    { "op": "invoke", "method": "def", "args": [{ "$ref": "state.instances.${droneB}" }], "as": "effB2" },
+    { "op": "expect", "path": "$effB2.printedAbilities.military", "equals": 4 }
+   ]
+  },
+  {
+   "name": "entry-local copied definition consumers > restores a complete copied agenda snapshot independently of donor departure",
+   "steps": [
+    { "op": "base", "base": "action/human-narn" },
+    { "op": "bind", "path": "catalog.owner:1675.imageRefs", "as": "irefs" },
+    { "op": "inject", "seat": "seat-narn", "definition": "fixture.agenda.generate", "zone": "agenda", "as": "source" },
+    { "op": "inject", "seat": "seat-human", "definition": "owner:1675", "zone": "agenda", "as": "copy" },
+    { "op": "call", "function": "copied-definition.composeCopiedDefinition", "args": [{ "$card": "owner:1675" }, { "$card": "fixture.agenda.generate" }, "all"], "as": "defCopy" },
+    { "op": "set", "path": "state.instances.${copy}.copiedCard", "value": { "generation": 1, "scope": "all", "definition": "${defCopy}", "source": { "id": "${source}", "generation": 1 } } },
+    { "op": "set", "path": "state.instances.${source}.zone", "value": "discard" },
+    { "op": "save", "name": "snapshot" },
+    { "op": "invoke", "method": "behavior", "args": [{ "$ref": "state.instances.${copy}" }], "as": "expected" },
+    { "op": "restore", "name": "snapshot" },
+    { "op": "invoke", "method": "def", "args": [{ "$ref": "state.instances.${copy}" }], "as": "defRestored" },
+    { "op": "expect", "path": "$defRestored.name", "equals": "Fixture Generating Agenda" },
+    { "op": "invoke", "method": "behavior", "args": [{ "$ref": "state.instances.${copy}" }], "as": "behRestored" },
+    { "op": "expect", "path": "$behRestored", "equals": "${expected}" },
+    { "op": "expect", "path": "state.instances.${copy}.definitionId", "equals": "owner:1675" },
+    { "op": "expect", "path": "state.instances.${copy}.copiedCard.definition.imageRefs", "equals": "${irefs}" }
+   ]
+  },
+  {
+   "name": "entry-local copied definition consumers > requires the granting entry/action and does not transfer Sebastian's named rotation cost",
+   "steps": [
+    { "op": "base", "base": "action/human-narn" },
+    { "op": "bind", "path": "catalog.owner:417", "as": "raw" },
+    { "op": "bind", "path": "catalog.owner:417.printedAbilities", "as": "rawAbilities" },
+    { "op": "bind", "path": "catalog.owner:417.boldTraits", "as": "rawBold" },
+    { "op": "inject", "seat": "seat-human", "definition": "owner:417", "as": "recipient" },
+    { "op": "inject", "seat": "seat-human", "definition": "owner:226", "as": "grant" },
+    { "op": "set", "path": "state.instances.${grant}.attachedTo", "value": "${recipient}" },
+    { "op": "set", "path": "state.instances.${grant}.rotated", "value": true },
+    { "op": "call", "function": "action-lifetime.beginCardAction", "args": [{ "$ref": "state" }, { "$ref": "state.instances.${recipient}" }, "changeling"], "as": "action" },
+    { "op": "call", "function": "action-lifetime.beginCardAction", "args": [{ "$ref": "state" }, { "$ref": "state.instances.${grant}" }, "activate"], "as": "grantingAction" },
+    { "op": "call", "function": "copied-definition.composeCopiedDefinition", "args": [{ "$card": "owner:417" }, { "$card": "owner:1285" }, "text"], "as": "defText" },
+    { "op": "set", "path": "state.instances.${recipient}.copiedCard", "value": { "generation": 1, "scope": "text", "definition": "${defText}", "grantingSource": { "id": "${grant}", "generation": 1 }, "actionId": "${action.id}", "grantingActionId": "${grantingAction.id}" } },
+
+    { "op": "invoke", "method": "def", "args": [{ "$ref": "state.instances.${recipient}" }], "as": "effR" },
+    { "op": "expect", "path": "$effR.printedText", "equals": "Requires 3 Vorlon Marks to sponsor.  Rotate Sebastian to initiate an additional Diplomacy conflict targeting a character. The conflict has automatic support equal to that character's Destiny Marks. If successful, purge one of that character's Destiny Marks. If it fails, discard Sebastian and the character gains a Vorlon Mark." },
+    { "op": "expect", "path": "$effR.printedAbilities", "equals": "${rawAbilities}" },
+    { "op": "expect", "path": "$effR.boldTraits", "equals": "${rawBold}" },
+    { "op": "invoke", "method": "behavior", "args": [{ "$ref": "state.instances.${recipient}" }], "as": "behR" },
+    { "op": "expect", "path": "$behR.character.additionalConflictSource", "absent": true },
+
+    { "op": "set", "path": "state.instances.${grant}.attachedTo", "value": null },
+    { "op": "invoke", "method": "def", "args": [{ "$ref": "state.instances.${recipient}" }], "as": "effR2" },
+    { "op": "expect", "path": "$effR2", "equals": "${raw}" },
+    { "op": "set", "path": "state.instances.${grant}.attachedTo", "value": "${recipient}" },
+
+    { "op": "set", "path": "state.sourceActions[id=${grantingAction.id}].canceled", "value": true },
+    { "op": "invoke", "method": "def", "args": [{ "$ref": "state.instances.${recipient}" }], "as": "effR3" },
+    { "op": "expect", "path": "$effR3", "equals": "${raw}" },
+    { "op": "set", "path": "state.sourceActions[id=${grantingAction.id}].canceled", "value": false },
+
+    { "op": "set", "path": "state.sourceActions[id=${action.id}].canceled", "value": true },
+    { "op": "call", "function": "copied-definition.effectiveCardDefinition", "args": [{ "$ref": "state" }, { "$ref": "state.instances.${recipient}" }, { "$catalog": true }], "as": "effR4" },
+    { "op": "expect", "path": "$effR4", "equals": "${raw}" },
+    { "op": "set", "path": "state.sourceActions[id=${action.id}].canceled", "value": false },
+
+    { "op": "set", "path": "state.instances.${grant}.neutralized", "value": true },
+    { "op": "invoke", "method": "def", "args": [{ "$ref": "state.instances.${recipient}" }], "as": "effR5" },
+    { "op": "expect", "path": "$effR5", "equals": "${raw}" },
+    { "op": "set", "path": "state.instances.${grant}.neutralized", "value": false },
+
+    { "op": "bind", "path": "state.instances.${grant}.entryGeneration", "as": "grantGen" },
+    { "op": "set", "path": "state.instances.${grant}.entryGeneration", "value": { "$add": ["${grantGen}", 1] } },
+    { "op": "invoke", "method": "def", "args": [{ "$ref": "state.instances.${recipient}" }], "as": "effR6" },
+    { "op": "expect", "path": "$effR6", "equals": "${raw}" }
+   ]
+  },
+  {
+   "name": "entry-local copied definition consumers > retains a copied racial agenda's historical power classification after its physical card leaves",
+   "steps": [
+    { "op": "base", "base": "action/human-narn" },
+    { "op": "inject", "seat": "seat-human", "definition": "owner:1675", "zone": "agenda", "as": "copy" },
+    { "op": "call", "function": "copied-definition.composeCopiedDefinition", "args": [{ "$card": "owner:1675" }, { "$card": "owner:557" }, "all"], "as": "defCopy" },
+    { "op": "set", "path": "state.instances.${copy}.copiedCard", "value": { "generation": 1, "scope": "all", "definition": "${defCopy}" } },
+    { "op": "set", "path": "state.factions[seatId=seat-human].powerBonus", "value": 1 },
+    { "op": "set", "path": "state.factions[seatId=seat-human].permanentAgendaPower", "value": [{ "definitionId": "owner:1675", "amount": 1, "sourceId": "${copy}", "sourceGeneration": 1, "printedRace": "Non-Aligned" }] },
+    { "op": "invoke", "method": "moveZone", "args": [{ "$ref": "state.instances.${copy}" }, "removed"] },
+    { "op": "set", "path": "state.tensions.Human->Narn", "value": 3 },
+    { "op": "set", "path": "state.tensions.Narn->Human", "value": 3 },
+    { "op": "call", "function": "stats.powerOf", "args": [{ "$ref": "state.factions[seatId=seat-human]" }, { "$ref": "state" }, { "$catalog": true }], "as": "before" },
+    { "op": "inject", "seat": "seat-human", "definition": "owner:287" },
+
+    { "op": "expect", "path": "catalog.owner:557.printedRace", "equals": "Non-Aligned" },
+    { "op": "expect", "path": "catalog.owner:1675.printedRace", "equals": null },
+    { "op": "call", "function": "stats.powerOf", "args": [{ "$ref": "state.factions[seatId=seat-human]" }, { "$ref": "state" }, { "$catalog": true }], "as": "after" },
+    { "op": "expect", "path": "$after", "equals": { "$add": ["${before}", -1] } }
+   ]
+  }
+ ]
+}

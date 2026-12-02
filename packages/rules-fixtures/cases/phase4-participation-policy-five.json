@@ -1,0 +1,3990 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-participation-policy-five.test.ts",
+  "tests": [
+    {
+      "name": "Participation policy five / R1 participation / R2 p58,p63,p64 > owner:60 whole text paid native play",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:60"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:60"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${character}.definitionId",
+          "as": "chrDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.definitionId",
+          "as": "fltDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${character}:${fleet}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${fleet}:${cid}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${character}"
+            },
+            {
+              "$card": "${chrDef}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ld"
+        },
+        {
+          "op": "expect",
+          "path": "$ld",
+          "equals": 5
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fltDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ml"
+        },
+        {
+          "op": "expect",
+          "path": "$ml",
+          "equals": 11
+        }
+      ]
+    },
+    {
+      "name": "Participation policy five / R1 participation / R2 p58,p63,p64 > owner:756 whole text paid native play",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:756"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:756"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${character}.definitionId",
+          "as": "chrDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.definitionId",
+          "as": "fltDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${fleet}:${cid}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fltDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ml"
+        },
+        {
+          "op": "expect",
+          "path": "$ml",
+          "equals": 8
+        }
+      ]
+    },
+    {
+      "name": "Participation policy five / R1 participation / R2 p58,p63,p64 > owner:797 whole text paid native play",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:797"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:797"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${character}.definitionId",
+          "as": "chrDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.definitionId",
+          "as": "fltDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${character}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${cid}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${character}:${cid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].commitments[instanceId=${character}].sourceAbility",
+          "equals": "diplomacy"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].commitments[instanceId=${character}].asAbility",
+          "equals": "diplomacy"
+        }
+      ]
+    },
+    {
+      "name": "Participation policy five / R1 participation / R2 p58,p63,p64 > owner:1017 whole text paid native play",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:1017"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:1017"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${character}.definitionId",
+          "as": "chrDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.definitionId",
+          "as": "fltDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${cid}]",
+          "as": "conf0"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": "${conf0}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[-1].id",
+          "value": "unrelated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[-1].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[-1].initiatorSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[-1].targetCardId",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[-1].targetLocationId",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[-1].commitments",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "canParticipate",
+          "args": [
+            {
+              "$ref": "state.instances.${enemy}"
+            },
+            {
+              "$ref": "state.conflicts[-1]"
+            },
+            "support"
+          ],
+          "as": "ok"
+        },
+        {
+          "op": "expect",
+          "path": "$ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Participation policy five / R1 participation / R2 p58,p63,p64 > owner:1020 whole text paid native play",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:1020"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:1020"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${character}.definitionId",
+          "as": "chrDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.definitionId",
+          "as": "fltDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}].commitments[instanceId=${character}]"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "c"
+        },
+        {
+          "op": "expect",
+          "path": "$c",
+          "equals": 8
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${character}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${character}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${character}.severeDamage",
+          "equals": 12
+        }
+      ]
+    },
+    {
+      "name": "Participation policy five / R1 participation / R2 p58,p63,p64 > owner:60 rejects insufficient influence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:60"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 80
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Participation policy five / R1 participation / R2 p58,p63,p64 > owner:756 rejects insufficient influence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:756"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 80
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Participation policy five / R1 participation / R2 p58,p63,p64 > owner:797 rejects insufficient influence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:797"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 80
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Participation policy five / R1 participation / R2 p58,p63,p64 > owner:1017 rejects insufficient influence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:1017"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 80
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Participation policy five / R1 participation / R2 p58,p63,p64 > owner:1020 rejects insufficient influence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:1020"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 80
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Participation policy five / R1 participation / R2 p58,p63,p64 > owner:60 settled snapshot and event reversal preserve printed payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:60"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${character}.definitionId",
+          "as": "chrDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.definitionId",
+          "as": "fltDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paid"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 80
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.participationPolicies",
+          "default": [],
+          "length": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        }
+      ]
+    },
+    {
+      "name": "Participation policy five / R1 participation / R2 p58,p63,p64 > owner:756 settled snapshot and event reversal preserve printed payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:756"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${character}.definitionId",
+          "as": "chrDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.definitionId",
+          "as": "fltDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paid"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 80
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.participationPolicies",
+          "default": [],
+          "length": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        }
+      ]
+    },
+    {
+      "name": "Participation policy five / R1 participation / R2 p58,p63,p64 > owner:797 settled snapshot and event reversal preserve printed payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:797"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${character}.definitionId",
+          "as": "chrDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.definitionId",
+          "as": "fltDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${character}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${cid}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paid"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 80
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.participationPolicies",
+          "default": [],
+          "length": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        }
+      ]
+    },
+    {
+      "name": "Participation policy five / R1 participation / R2 p58,p63,p64 > owner:1017 settled snapshot and event reversal preserve printed payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:1017"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${character}.definitionId",
+          "as": "chrDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.definitionId",
+          "as": "fltDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paid"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 80
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.participationPolicies",
+          "default": [],
+          "length": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        }
+      ]
+    },
+    {
+      "name": "Participation policy five / R1 participation / R2 p58,p63,p64 > owner:1020 settled snapshot and event reversal preserve printed payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:1020"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${character}.definitionId",
+          "as": "chrDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.definitionId",
+          "as": "fltDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paid"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 80
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.participationPolicies",
+          "default": [],
+          "length": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        }
+      ]
+    },
+    {
+      "name": "Participation policy five / R1 participation / R2 p58,p63,p64 > All or Nothing only targets your initiated Military conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:60"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${character}.definitionId",
+          "as": "chrDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.definitionId",
+          "as": "fltDef"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Participation policy five / R1 participation / R2 p58,p63,p64 > All or Nothing neutralizes only your participant fleets on a loss",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:60"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:60"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${character}.definitionId",
+          "as": "chrDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.definitionId",
+          "as": "fltDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${character}:${fleet}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${fleet}:${cid}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${character}"
+            },
+            {
+              "$card": "${chrDef}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ld"
+        },
+        {
+          "op": "expect",
+          "path": "$ld",
+          "equals": 5
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fltDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ml"
+        },
+        {
+          "op": "expect",
+          "path": "$ml",
+          "equals": 11
+        },
+        {
+          "op": "serial",
+          "as": "benchA"
+        },
+        {
+          "op": "serial",
+          "as": "benchB"
+        },
+        {
+          "op": "defineCard",
+          "id": "policy-peer-${benchA}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "policy-peer-${benchB}",
+            "primaryType": "fleet",
+            "printedRace": "Human",
+            "printedCost": 4,
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "military": 6
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "policy-peer-${benchA}",
+          "zone": "support",
+          "as": "bench"
+        },
+        {
+          "op": "serial",
+          "as": "enemyFleetA"
+        },
+        {
+          "op": "serial",
+          "as": "enemyFleetB"
+        },
+        {
+          "op": "defineCard",
+          "id": "policy-peer-${enemyFleetA}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "policy-peer-${enemyFleetB}",
+            "primaryType": "fleet",
+            "printedRace": "Narn",
+            "printedCost": 4,
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "military": 6
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "policy-peer-${enemyFleetA}",
+          "zone": "support",
+          "as": "enemyFleet"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].automaticOpposition",
+          "value": 100
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].won",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${bench}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enemyFleet}.neutralized",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Participation policy five / R1 participation / R2 p58,p63,p64 > Know Your Enemy counts race types dynamically, ignoring Neutral",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:756"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:756"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${character}.definitionId",
+          "as": "chrDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.definitionId",
+          "as": "fltDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${fleet}:${cid}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fltDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ml"
+        },
+        {
+          "op": "expect",
+          "path": "$ml",
+          "equals": 8
+        },
+        {
+          "op": "serial",
+          "as": "narnA"
+        },
+        {
+          "op": "serial",
+          "as": "narnB"
+        },
+        {
+          "op": "defineCard",
+          "id": "policy-peer-${narnA}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "policy-peer-${narnB}",
+            "primaryType": "fleet",
+            "printedRace": "Narn",
+            "printedCost": 4,
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "military": 6
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "policy-peer-${narnA}",
+          "zone": "support",
+          "as": "narn"
+        },
+        {
+          "op": "serial",
+          "as": "neutralA"
+        },
+        {
+          "op": "serial",
+          "as": "neutralB"
+        },
+        {
+          "op": "defineCard",
+          "id": "policy-peer-${neutralA}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "policy-peer-${neutralB}",
+            "primaryType": "fleet",
+            "printedRace": "Neutral",
+            "printedCost": 4,
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "military": 6
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "policy-peer-${neutralA}",
+          "zone": "support",
+          "as": "neutral"
+        },
+        {
+          "op": "serial",
+          "as": "thirdA"
+        },
+        {
+          "op": "serial",
+          "as": "thirdB"
+        },
+        {
+          "op": "defineCard",
+          "id": "policy-peer-${thirdA}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "policy-peer-${thirdB}",
+            "primaryType": "fleet",
+            "printedRace": "Non-Aligned",
+            "printedCost": 4,
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "military": 6
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "policy-peer-${thirdA}",
+          "zone": "support",
+          "as": "third"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "oppose:${narn}:${cid}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "oppose:${neutral}:${cid}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fltDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ml"
+        },
+        {
+          "op": "expect",
+          "path": "$ml",
+          "equals": 8
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "oppose:${third}:${cid}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fltDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ml2"
+        },
+        {
+          "op": "expect",
+          "path": "$ml2",
+          "equals": 6
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${narn}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fltDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ml3"
+        },
+        {
+          "op": "expect",
+          "path": "$ml3",
+          "equals": 8
+        }
+      ]
+    },
+    {
+      "name": "Participation policy five / R1 participation / R2 p58,p63,p64 > Level chooses a conflict at play and a unique highest at participation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:797"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${character}.definitionId",
+          "as": "chrDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.definitionId",
+          "as": "fltDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${character}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${character}.printedDelta.intrigue",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${character}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "contextualParticipationOptions",
+          "args": [
+            {
+              "$ref": "state.instances.${character}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            },
+            "support"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "length": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${character}.printedDelta.intrigue",
+          "value": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${character}:${cid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].commitments[instanceId=${character}].sourceAbility",
+          "equals": "intrigue"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${character}.printedDelta.intrigue",
+          "value": -3
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}].commitments[instanceId=${character}]"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "c"
+        },
+        {
+          "op": "expect",
+          "path": "$c",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Participation policy five / R1 participation / R2 p58,p63,p64 > Level grants no Leadership to lead a fleet",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:797"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${character}.definitionId",
+          "as": "chrDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.definitionId",
+          "as": "fltDef"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${character}.printedDelta.leadership",
+          "value": -3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${character}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${cid}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${character}:${fleet}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Participation policy five / R1 participation / R2 p58,p63,p64 > Level requires a conflict in play and rejects a different target generation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:797"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${character}.definitionId",
+          "as": "chrDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.definitionId",
+          "as": "fltDef"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Participation policy five / R1 participation / R2 p58,p63,p64 > Not in Vain does not help an attacker or a character neutralized on an older turn",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:1020"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${character}.definitionId",
+          "as": "chrDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.definitionId",
+          "as": "fltDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${character}.neutralizedAtTurn",
+          "value": {
+            "$add": [
+              "${turn}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Participation policy five / R1 participation / R2 p58,p63,p64 > Not in Vain affects resolution, not ordinary abilities or neutralization",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:1020"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${character}.definitionId",
+          "as": "chrDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.definitionId",
+          "as": "fltDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}].commitments[instanceId=${character}]"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "c0"
+        },
+        {
+          "op": "expect",
+          "path": "$c0",
+          "equals": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${character}"
+            },
+            {
+              "$card": "${chrDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "dip"
+        },
+        {
+          "op": "expect",
+          "path": "$dip",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}].commitments[instanceId=${character}]"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": 8
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${character}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${character}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}].commitments[instanceId=${character}]"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Participation policy five / R1 participation / R2 p58,p63,p64 > Not Our Concern retains its turn-long restriction after unrest decreases",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:1017"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${character}.definitionId",
+          "as": "chrDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.definitionId",
+          "as": "fltDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${cid}]",
+          "as": "conf0"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": "${conf0}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[-1].id",
+          "value": "not-targeted"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[-1].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[-1].targetCardId",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[-1].targetLocationId",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "participationTextAllows",
+          "args": [
+            {
+              "$ref": "state.instances.${enemy}"
+            },
+            {
+              "$ref": "state.conflicts[-1]"
+            }
+          ],
+          "as": "ok1"
+        },
+        {
+          "op": "expect",
+          "path": "$ok1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[-1].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "participationTextAllows",
+          "args": [
+            {
+              "$ref": "state.instances.${enemy}"
+            },
+            {
+              "$ref": "state.conflicts[-1]"
+            }
+          ],
+          "as": "ok2"
+        },
+        {
+          "op": "expect",
+          "path": "$ok2",
+          "equals": true
+        },
+        {
+          "op": "delete",
+          "path": "state.conflicts[-1]"
+        }
+      ]
+    },
+    {
+      "name": "Participation policy five / R1 participation / R2 p58,p63,p64 > Level pending conflict choice survives snapshot and rejects a replaced target",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:797"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${character}.definitionId",
+          "as": "chrDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.definitionId",
+          "as": "fltDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${cid}]",
+          "as": "base0"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": "${base0}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${character}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "event-target-conflict"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${character}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${character}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${cid}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${cid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.participationPolicies[0].targetId",
+          "equals": "${character}"
+        }
+      ]
+    },
+    {
+      "name": "Participation policy five / R1 participation / R2 p58,p63,p64 > Level permission expires and never transfers to a new entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:797"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${character}.definitionId",
+          "as": "chrDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.definitionId",
+          "as": "fltDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${character}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${character}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${cid}"
+        },
+        {
+          "op": "invoke",
+          "method": "canParticipate",
+          "args": [
+            {
+              "$ref": "state.instances.${character}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            },
+            "support"
+          ],
+          "as": "ok1"
+        },
+        {
+          "op": "expect",
+          "path": "$ok1",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${character}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "canParticipate",
+          "args": [
+            {
+              "$ref": "state.instances.${character}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            },
+            "support"
+          ],
+          "as": "ok2"
+        },
+        {
+          "op": "expect",
+          "path": "$ok2",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${character}.entryGeneration",
+          "value": "${gen}"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "canParticipate",
+          "args": [
+            {
+              "$ref": "state.instances.${character}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            },
+            "support"
+          ],
+          "as": "ok3"
+        },
+        {
+          "op": "expect",
+          "path": "$ok3",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Participation policy five / R1 participation / R2 p58,p63,p64 > Level retains Lennier's Intrigue-only-opposition restriction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:797"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${character}.definitionId",
+          "as": "chrDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.definitionId",
+          "as": "fltDef"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[name=Lennier&behaviorRefsByRuleset.published-original-v1=character.lennier]",
+          "defined": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:792",
+          "zone": "support",
+          "as": "lennier"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${lennier}.printedDelta.intrigue",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].type",
+          "value": "intrigue"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${lennier}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${cid}"
+        },
+        {
+          "op": "invoke",
+          "method": "canParticipate",
+          "args": [
+            {
+              "$ref": "state.instances.${lennier}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            },
+            "support"
+          ],
+          "as": "ok1"
+        },
+        {
+          "op": "expect",
+          "path": "$ok1",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "canParticipate",
+          "args": [
+            {
+              "$ref": "state.instances.${lennier}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            },
+            "oppose"
+          ],
+          "as": "ok2"
+        },
+        {
+          "op": "expect",
+          "path": "$ok2",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Participation policy five / R1 participation / R2 p58,p63,p64 > Level retains With an Iron Fist's fleet-only restriction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:797"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${character}.definitionId",
+          "as": "chrDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.definitionId",
+          "as": "fltDef"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].behaviorId",
+          "value": "conflict.with-an-iron-fist"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${character}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${cid}"
+        },
+        {
+          "op": "invoke",
+          "method": "canParticipate",
+          "args": [
+            {
+              "$ref": "state.instances.${character}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            },
+            "support"
+          ],
+          "as": "ok"
+        },
+        {
+          "op": "expect",
+          "path": "$ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Participation policy five / R1 participation / R2 p58,p63,p64 > All or Nothing has no neutralization penalty on a win",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:60"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:60"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${character}.definitionId",
+          "as": "chrDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.definitionId",
+          "as": "fltDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${character}:${fleet}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${fleet}:${cid}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${character}"
+            },
+            {
+              "$card": "${chrDef}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ld"
+        },
+        {
+          "op": "expect",
+          "path": "$ld",
+          "equals": 5
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fltDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ml"
+        },
+        {
+          "op": "expect",
+          "path": "$ml",
+          "equals": 11
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].automaticOpposition",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Participation policy five / R1 participation / R2 p58,p63,p64 > All or Nothing reversal removes the future loss penalty",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:60"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:60"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${character}.definitionId",
+          "as": "chrDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.definitionId",
+          "as": "fltDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${character}:${fleet}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${fleet}:${cid}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${character}"
+            },
+            {
+              "$card": "${chrDef}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ld"
+        },
+        {
+          "op": "expect",
+          "path": "$ld",
+          "equals": 5
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fltDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ml"
+        },
+        {
+          "op": "expect",
+          "path": "$ml",
+          "equals": 11
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 80
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].automaticOpposition",
+          "value": 100
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${character}"
+            },
+            {
+              "$card": "${chrDef}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ld"
+        },
+        {
+          "op": "expect",
+          "path": "$ld",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Participation policy five / R1 participation / R2 p58,p63,p64 > All or Nothing delayed loss is a reversible event effect",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:60"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:60"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${character}.definitionId",
+          "as": "chrDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.definitionId",
+          "as": "fltDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${character}:${fleet}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${fleet}:${cid}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${character}"
+            },
+            {
+              "$card": "${chrDef}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ld"
+        },
+        {
+          "op": "expect",
+          "path": "$ld",
+          "equals": 5
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fltDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ml"
+        },
+        {
+          "op": "expect",
+          "path": "$ml",
+          "equals": 11
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].automaticOpposition",
+          "value": 100
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 80
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Participation policy five / R1 participation / R2 p58,p63,p64 > Know Your Enemy counts Non-Aligned once despite different species",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:756"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:756"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${character}.definitionId",
+          "as": "chrDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.definitionId",
+          "as": "fltDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${fleet}:${cid}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fltDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ml"
+        },
+        {
+          "op": "expect",
+          "path": "$ml",
+          "equals": 8
+        },
+        {
+          "op": "serial",
+          "as": "aA"
+        },
+        {
+          "op": "serial",
+          "as": "aB"
+        },
+        {
+          "op": "defineCard",
+          "id": "policy-peer-${aA}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "policy-peer-${aB}",
+            "primaryType": "fleet",
+            "printedRace": "Non-Aligned",
+            "printedCost": 4,
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "military": 6
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "policy-peer-${aA}",
+          "zone": "support",
+          "as": "a"
+        },
+        {
+          "op": "serial",
+          "as": "bA"
+        },
+        {
+          "op": "serial",
+          "as": "bB"
+        },
+        {
+          "op": "defineCard",
+          "id": "policy-peer-${bA}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "policy-peer-${bB}",
+            "primaryType": "fleet",
+            "printedRace": "Non-Aligned",
+            "printedCost": 4,
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "military": 6
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "policy-peer-${bA}",
+          "zone": "support",
+          "as": "b"
+        },
+        {
+          "op": "patchCard",
+          "id": "policy-peer-${aA}",
+          "set": {
+            "species": [
+              "Drazi"
+            ]
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "policy-peer-${bA}",
+          "set": {
+            "species": [
+              "Brakiri"
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "oppose:${a}:${cid}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "oppose:${b}:${cid}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fltDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ml"
+        },
+        {
+          "op": "expect",
+          "path": "$ml",
+          "equals": 8
+        }
+      ]
+    },
+    {
+      "name": "Participation policy five / R1 participation / R2 p58,p63,p64 > Know Your Enemy still counts a neutralized fleet which remains a participant",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:756"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:756"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${character}.definitionId",
+          "as": "chrDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.definitionId",
+          "as": "fltDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${fleet}:${cid}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fltDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ml"
+        },
+        {
+          "op": "expect",
+          "path": "$ml",
+          "equals": 8
+        },
+        {
+          "op": "serial",
+          "as": "aA"
+        },
+        {
+          "op": "serial",
+          "as": "aB"
+        },
+        {
+          "op": "defineCard",
+          "id": "policy-peer-${aA}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "policy-peer-${aB}",
+            "primaryType": "fleet",
+            "printedRace": "Narn",
+            "printedCost": 4,
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "military": 6
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "policy-peer-${aA}",
+          "zone": "support",
+          "as": "a"
+        },
+        {
+          "op": "serial",
+          "as": "bA"
+        },
+        {
+          "op": "serial",
+          "as": "bB"
+        },
+        {
+          "op": "defineCard",
+          "id": "policy-peer-${bA}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "policy-peer-${bB}",
+            "primaryType": "fleet",
+            "printedRace": "Minbari",
+            "printedCost": 4,
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "military": 6
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "policy-peer-${bA}",
+          "zone": "support",
+          "as": "b"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "oppose:${a}:${cid}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "oppose:${b}:${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${b}.normalDamage",
+          "value": 6
+        },
+        {
+          "op": "invoke",
+          "method": "checkNeutralization",
+          "args": [
+            {
+              "$ref": "state.instances.${b}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${b}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fltDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ml"
+        },
+        {
+          "op": "expect",
+          "path": "$ml",
+          "equals": 6
+        }
+      ]
+    },
+    {
+      "name": "Participation policy five / R1 participation / R2 p58,p63,p64 > Not Our Concern rejects unrest below three at the final choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:1017"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${character}.definitionId",
+          "as": "chrDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.definitionId",
+          "as": "fltDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "otherAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 2
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${otherAmb}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Participation policy five / R1 participation / R2 p58,p63,p64 > Not Our Concern permits conflicts targeting cards in that faction and expires",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:1017"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${character}.definitionId",
+          "as": "chrDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.definitionId",
+          "as": "fltDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${enemy}.entryGeneration",
+          "as": "enGen"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${character}.entryGeneration",
+          "as": "chGen"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${cid}]",
+          "as": "conf0"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": "${conf0}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[-1].id",
+          "value": "card-target"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[-1].targetFactionSeat",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[-1].targetCardId",
+          "value": "${enemy}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[-1].targetCardGeneration",
+          "value": "${enGen}"
+        },
+        {
+          "op": "invoke",
+          "method": "participationTextAllows",
+          "args": [
+            {
+              "$ref": "state.instances.${enemy}"
+            },
+            {
+              "$ref": "state.conflicts[-1]"
+            }
+          ],
+          "as": "ok1"
+        },
+        {
+          "op": "expect",
+          "path": "$ok1",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[-1].targetCardId",
+          "value": "${character}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[-1].targetCardGeneration",
+          "value": "${chGen}"
+        },
+        {
+          "op": "invoke",
+          "method": "participationTextAllows",
+          "args": [
+            {
+              "$ref": "state.instances.${enemy}"
+            },
+            {
+              "$ref": "state.conflicts[-1]"
+            }
+          ],
+          "as": "ok2"
+        },
+        {
+          "op": "expect",
+          "path": "$ok2",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "participationTextAllows",
+          "args": [
+            {
+              "$ref": "state.instances.${enemy}"
+            },
+            {
+              "$ref": "state.conflicts[-1]"
+            }
+          ],
+          "as": "ok3"
+        },
+        {
+          "op": "expect",
+          "path": "$ok3",
+          "equals": true
+        },
+        {
+          "op": "delete",
+          "path": "state.conflicts[-1]"
+        }
+      ]
+    },
+    {
+      "name": "Participation policy five / R1 participation / R2 p58,p63,p64 > Not Our Concern restricts a leader accompanying a participating fleet",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:1017"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${character}.definitionId",
+          "as": "chrDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.definitionId",
+          "as": "fltDef"
+        },
+        {
+          "op": "serial",
+          "as": "ldrA"
+        },
+        {
+          "op": "serial",
+          "as": "ldrB"
+        },
+        {
+          "op": "defineCard",
+          "id": "policy-peer-${ldrA}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "policy-peer-${ldrB}",
+            "primaryType": "fleet",
+            "printedRace": "Narn",
+            "printedCost": 4,
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "military": 6
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "policy-peer-${ldrA}",
+          "zone": "support",
+          "as": "ldr"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "lead:${enemy}:${ldr}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${cid}]",
+          "as": "conf0"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": "${conf0}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[-1].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[-1].targetCardId",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[-1].targetLocationId",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "canParticipate",
+          "args": [
+            {
+              "$ref": "state.instances.${ldr}"
+            },
+            {
+              "$ref": "state.conflicts[-1]"
+            },
+            "support"
+          ],
+          "as": "ok"
+        },
+        {
+          "op": "expect",
+          "path": "$ok",
+          "equals": false
+        },
+        {
+          "op": "delete",
+          "path": "state.conflicts[-1]"
+        }
+      ]
+    },
+    {
+      "name": "Participation policy five / R1 participation / R2 p58,p63,p64 > Not in Vain remains effective after the event leaves and ignores further normal damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:1020"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${character}.definitionId",
+          "as": "chrDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.definitionId",
+          "as": "fltDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${character}.normalDamage",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}].commitments[instanceId=${character}]"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": 8
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${character}.normalDamage",
+          "equals": 5
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${character}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}].commitments[instanceId=${character}]"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Participation policy five / R1 participation / R2 p58,p63,p64 > Level applies Sandra Hiroshi's self-target discount before affordability",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-policy-five-fixtures#participantSetup",
+          "args": [
+            "owner:797"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${character}.definitionId",
+          "as": "chrDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.definitionId",
+          "as": "fltDef"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1275",
+          "zone": "support",
+          "as": "sandra"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 80
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${cid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.participationPolicies[targetId=${sandra}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 80
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

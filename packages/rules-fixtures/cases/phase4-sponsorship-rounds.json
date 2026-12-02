@@ -1,0 +1,2674 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-sponsorship-rounds.test.ts",
+  "tests": [
+    {
+      "name": "Sponsorship and round hooks: published-original-v1 / R1 costs, Ready, C24 > owner:846 executes sponsorship and complete printed behavior",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "owner:846"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "unrest",
+          "path": "state.factions[seatId=seat-human].unrest"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sponsor}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              5
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sponsorship and round hooks: published-original-v1 / R1 costs, Ready, C24 > owner:1277 executes sponsorship and complete printed behavior",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "owner:1277"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "unrest",
+          "path": "state.factions[seatId=seat-human].unrest"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sponsor}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sponsorship and round hooks: published-original-v1 / R1 costs, Ready, C24 > owner:1693 executes sponsorship and complete printed behavior",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "owner:1693"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "unrest",
+          "path": "state.factions[seatId=seat-human].unrest"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sponsor}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": {
+            "$add": [
+              "${unrest}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sponsorship and round hooks: published-original-v1 / R1 costs, Ready, C24 > owner:167 executes sponsorship and complete printed behavior",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "owner:167"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "unrest",
+          "path": "state.factions[seatId=seat-human].unrest"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sponsor}.rotated",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.printedDelta.military",
+          "value": 30
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "attacker"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.marks",
+          "value": {}
+        },
+        {
+          "op": "bind",
+          "as": "pm",
+          "path": "catalog[\"fixture.narn.cruiser\"].printedAbilities.military",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.printedDelta.military",
+          "value": {
+            "$add": [
+              2,
+              {
+                "$mul": [
+                  -1,
+                  "${pm}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${subject}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "value": "wave-conflict-${cs}"
+        },
+        {
+          "op": "bind",
+          "as": "strife",
+          "path": "catalog[\"fixture.narn.cruiser\"].printedMarks.strife",
+          "default": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${attacker}"
+            },
+            {
+              "$card": "fixture.narn.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ability"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${subject}:${conflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  {
+                    "$add": [
+                      "${ability}",
+                      {
+                        "$mul": [
+                          2,
+                          "${strife}"
+                        ]
+                      }
+                    ]
+                  },
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": {
+            "$add": [
+              {
+                "$max": [
+                  0,
+                  {
+                    "$add": [
+                      {
+                        "$add": [
+                          "${ability}",
+                          {
+                            "$mul": [
+                              2,
+                              "${strife}"
+                            ]
+                          }
+                        ]
+                      },
+                      -1
+                    ]
+                  }
+                ]
+              },
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sponsorship and round hooks: published-original-v1 / R1 costs, Ready, C24 > owner:138 executes sponsorship and complete printed behavior",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "owner:138"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "unrest",
+          "path": "state.factions[seatId=seat-human].unrest"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sponsor}.rotated",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "value": "wave-conflict-${cs}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:${conflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments[instanceId=${subject}]",
+          "partial": {
+            "sourceAbility": "military",
+            "asAbility": "military",
+            "role": "support"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sponsorship and round hooks: published-original-v1 / R1 costs, Ready, C24 > owner:846 rejects sponsorship without a ready Inner Circle sponsor",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "owner:846"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Sponsorship and round hooks: published-original-v1 / R1 costs, Ready, C24 > owner:1277 rejects sponsorship without a ready Inner Circle sponsor",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "owner:1277"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Sponsorship and round hooks: published-original-v1 / R1 costs, Ready, C24 > owner:1693 rejects sponsorship without a ready Inner Circle sponsor",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "owner:1693"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Sponsorship and round hooks: published-original-v1 / R1 costs, Ready, C24 > owner:167 rejects sponsorship without a ready Inner Circle sponsor",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "owner:167"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Sponsorship and round hooks: published-original-v1 / R1 costs, Ready, C24 > owner:138 rejects sponsorship without a ready Inner Circle sponsor",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "owner:138"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Sponsorship and round hooks: published-original-v1 / R1 costs, Ready, C24 > Black Omega Fighters requires a Conspiracy Mark for non-Corps sponsorship",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "owner:138"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.marks.conspiracy",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sponsor}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "owner:138"
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Sponsorship and round hooks: published-original-v1 / R1 costs, Ready, C24 > Lyta counts owned in-play marks once, including neutralized hosts, and ignores enemy/offboard marks",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "owner:846"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.marks.vorlon",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:69",
+          "zone": "support",
+          "as": "marked"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${marked}.marks",
+          "value": {
+            "vorlon": 2
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${marked}.neutralized",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "hand"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hand}.marks.vorlon",
+          "value": 20
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "enemy"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.marks.vorlon",
+          "value": 20
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 6
+        }
+      ]
+    },
+    {
+      "name": "Sponsorship and round hooks: published-original-v1 / R1 costs, Ready, C24 > Lyta re-evaluates a disappearing mark source before payment: discard",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "owner:846"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.marks.vorlon",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "peer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.marks.vorlon",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "sponsor-pick"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 8
+        }
+      ]
+    },
+    {
+      "name": "Sponsorship and round hooks: published-original-v1 / R1 costs, Ready, C24 > Lyta re-evaluates a disappearing mark source before payment: hand",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "owner:846"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.marks.vorlon",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "peer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.marks.vorlon",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "sponsor-pick"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 8
+        }
+      ]
+    },
+    {
+      "name": "Sponsorship and round hooks: published-original-v1 / R1 costs, Ready, C24 > Lyta re-evaluates a disappearing mark source before payment: transfer",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "owner:846"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.marks.vorlon",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "peer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.marks.vorlon",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "sponsor-pick"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 8
+        }
+      ]
+    },
+    {
+      "name": "Sponsorship and round hooks: published-original-v1 / R1 costs, Ready, C24 > Lyta can cost zero but still rotates a sponsor; the discount is not a promotion discount",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "owner:846"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.marks.vorlon",
+          "value": 20
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sponsor}.rotated",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 9
+        }
+      ]
+    },
+    {
+      "name": "Sponsorship and round hooks: published-original-v1 / R1 costs, Ready, C24 > insufficient influence after a mark source leaves fails before spending or rotation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "owner:846"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 5
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "extra"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.marks.vorlon",
+          "value": 0
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${extra}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${extra}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Sponsorship and round hooks: published-original-v1 / R1 costs, Ready, C24 > Sarah uses Human unrest at payment and cannot attack while her text is active",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "owner:1277"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 5
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "value": "wave-conflict-${cs}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${target}:${conflict}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${target}:${conflict}"
+        }
+      ]
+    },
+    {
+      "name": "Sponsorship and round hooks: published-original-v1 / R1 costs, Ready, C24 > R2 1999-08-30 Sarah uses the sponsoring Human faction's unrest, not another Human faction's",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "owner:1277"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Human"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 5
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Sponsorship and round hooks: published-original-v1 / R1 costs, Ready, C24 > Sarah's sponsorship discount does not apply to promotion",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "owner:1277"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              8
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sponsorship and round hooks: published-original-v1 / R1 costs, Ready, C24 > Clark increases each active Human faction's unrest and cannot be promoted",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "owner:1693"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Human"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 5
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "equals": 5
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "innerCircle"
+        }
+      ]
+    },
+    {
+      "name": "Sponsorship and round hooks: published-original-v1 / R1 costs, Ready, C24 > Clark does not repeat his sponsorship trigger on put-into-play or after source departure",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "owner:1693"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "support",
+            "seat-human",
+            "putIntoPlay"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Sponsorship and round hooks: published-original-v1 / R1 costs, Ready, C24 > Brakiri War Fleet suffers beginning-of-Ready damage before Ready healing",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "owner:167"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.normalDamage",
+          "value": 4
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "leader"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${leader}.leaderOf",
+          "value": "${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.severeDamage",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralizedAtTurn",
+          "equals": "${turn}"
+        }
+      ]
+    },
+    {
+      "name": "Sponsorship and round hooks: published-original-v1 / R1 costs, Ready, C24 > Brakiri War Fleet does not take Ready damage when undamaged",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "owner:167"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.normalDamage",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Sponsorship and round hooks: published-original-v1 / R1 costs, Ready, C24 > Brakiri War Fleet does not take Ready damage when blanked",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "owner:167"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Sponsorship and round hooks: published-original-v1 / R1 costs, Ready, C24 > Brakiri War Fleet does not take Ready damage when discarded",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "owner:167"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Sponsorship and round hooks: published-original-v1 / R1 costs, Ready, C24 > Brakiri War Fleet does not take Ready damage when neutralized",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "owner:167"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.normalDamage",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.severeDamage",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.severeDamage",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Sponsorship and round hooks: published-original-v1 / R1 costs, Ready, C24 > Brakiri War Fleet's one-point resistance composes with half damage and Strife",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "owner:167"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "attacker"
+        },
+        {
+          "op": "bind",
+          "as": "pm",
+          "path": "catalog[\"fixture.narn.cruiser\"].printedAbilities.military",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.printedDelta.military",
+          "value": {
+            "$add": [
+              2,
+              {
+                "$mul": [
+                  -1,
+                  "${pm}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.marks.strife",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.halfDamageWhenAttackedUntilEot",
+          "value": true
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${subject}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "value": "wave-conflict-${cs}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${subject}:${conflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Sponsorship and round hooks: published-original-v1 / R1 costs, Ready, C24 > Brakiri War Fleet also reduces return damage when attacking, without reducing its own damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "owner:167"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "bind",
+          "as": "pm",
+          "path": "catalog[\"fixture.narn.cruiser\"].printedAbilities.military",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.military",
+          "value": {
+            "$add": [
+              4,
+              {
+                "$mul": [
+                  -1,
+                  "${pm}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.leadership",
+          "value": 20
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "value": "wave-conflict-${cs}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${target}:${conflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Sponsorship and round hooks: published-original-v1 / R1 costs, Ready, C24 > blanking Brakiri War Fleet removes its attack resistance",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "owner:167"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "attacker"
+        },
+        {
+          "op": "bind",
+          "as": "pm",
+          "path": "catalog[\"fixture.narn.cruiser\"].printedAbilities.military",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.printedDelta.military",
+          "value": {
+            "$add": [
+              2,
+              {
+                "$mul": [
+                  -1,
+                  "${pm}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${subject}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "value": "wave-conflict-${cs}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${subject}:${conflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Sponsorship and round hooks: published-original-v1 / R1 costs, Ready, C24 > Black Omega Fighters return Military damage in an Intrigue conflict, not nonexistent Intrigue",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "owner:138"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "attacker"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.printedDelta.military",
+          "value": 20
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${attacker}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "value": "wave-conflict-${cs}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:${conflict}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${subject}:${conflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.normalDamage",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Sponsorship and round hooks: published-original-v1 / R1 costs, Ready, C24 > Black Omega Fighters use Military to support Intrigue and supply live strength",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "owner:138"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "value": "wave-conflict-${cs}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:${conflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments[instanceId=${subject}]",
+          "partial": {
+            "sourceAbility": "military",
+            "asAbility": "military"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].support",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Sponsorship and round hooks: published-original-v1 / R1 costs, Ready, C24 > Black Omega Fighters use Military to oppose Intrigue and supply live strength",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "owner:138"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "value": "wave-conflict-${cs}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${subject}:${conflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments[instanceId=${subject}]",
+          "partial": {
+            "sourceAbility": "military",
+            "asAbility": "military"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].opposition",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Sponsorship and round hooks: published-original-v1 / R1 costs, Ready, C24 > Black Omega Fighters reject unsupported participation: psi",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "owner:138"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "value": "wave-conflict-${cs}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:${conflict}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Sponsorship and round hooks: published-original-v1 / R1 costs, Ready, C24 > Black Omega Fighters reject unsupported participation: diplomacy",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "owner:138"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "value": "wave-conflict-${cs}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].type",
+          "value": "diplomacy"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:${conflict}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Sponsorship and round hooks: published-original-v1 / R1 costs, Ready, C24 > Black Omega Fighters reject unsupported participation: blanked",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "owner:138"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "value": "wave-conflict-${cs}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:${conflict}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Sponsorship and round hooks: published-original-v1 / R1 costs, Ready, C24 > pending sponsorship resumes from a snapshot with dynamic cost and identical paid influence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsorship-round-fixtures#roundSetup",
+          "args": [
+            "owner:846"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "peer"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "invoke",
+          "method": "restore",
+          "args": [
+            {
+              "$jsonCopy": "$snap"
+            }
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

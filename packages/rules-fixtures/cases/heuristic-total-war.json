@@ -1,0 +1,3424 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/heuristic-total-war.test.ts",
+ "tests": [
+  {
+   "name": "Total War native agenda comparison > uses contested native actor income and target loss, matching a real sponsored agenda",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+     "path": "state.instances.${item}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "ambassador",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1550",
+     "zone": "hand",
+     "as": "source",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "agent",
+     "create": "h",
+     "kind": "heuristic"
+    },
+    {
+     "op": "defineCard",
+     "id": "asset-income",
+     "from": "fixture.conflict.military",
+     "set": {
+      "identityKey": "asset-income",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.military"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "asset-income",
+     "zone": "support",
+     "as": "card",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "total-war-opposer",
+     "from": "fixture.narn.cruiser",
+     "set": {
+      "identityKey": "total-war-opposer",
+      "printedAbilities": {
+       "military": 1
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "total-war-opposer",
+     "zone": "support",
+     "as": "opposer",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "opposerGeneration",
+     "path": "state.instances.${opposer}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${opposer}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": "${card}",
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": true,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${opposer}",
+         "entryGeneration": "${opposerGeneration}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "strengthAdjustments": [
+        {
+         "id": "asset-margin",
+         "sourceInstanceId": "${card}",
+         "role": "support",
+         "sideSeat": "seat-human",
+         "amount": 20
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "assetOpportunityPreviews",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "q"
+    },
+    {
+     "op": "expect",
+     "path": "$q.length",
+     "greaterThan": 0
+    },
+    {
+     "op": "expect",
+     "path": "$q",
+     "every": {
+      "kind": "total-war"
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "conflict"
+    },
+    {
+     "op": "expect",
+     "path": "$q[0].after[id=${conflict}].rating[seatId=seat-human].after",
+     "equals": 16
+    },
+    {
+     "op": "expect",
+     "path": "$q[0].after[id=${conflict}].rating[seatId=seat-narn].after",
+     "equals": 18
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "path": "$order.$indexOf:seat-human",
+     "as": "humanCursor"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${humanCursor}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "view"
+    },
+    {
+     "op": "agent",
+     "rank": "h",
+     "observation": "$view",
+     "as": "ranked"
+    },
+    {
+     "op": "expect",
+     "path": "$ranked[id=sponsor:${source}].score",
+     "greaterThan": 0
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      {
+       "$invoke": {
+        "method": "def",
+        "args": [
+         {
+          "$ref": "state.instances.${ambassador}"
+         }
+        ]
+       }
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "abilityBefore"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "path": "$order.$indexOf:seat-human",
+     "as": "humanCursor"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${humanCursor}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      {
+       "$invoke": {
+        "method": "def",
+        "args": [
+         {
+          "$ref": "state.instances.${ambassador}"
+         }
+        ]
+       }
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "abilityAfter"
+    },
+    {
+     "op": "expect",
+     "path": "$abilityAfter",
+     "equals": {
+      "$max": [
+       0,
+       {
+        "$add": [
+         "${abilityBefore}",
+         -2
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      "doom"
+     ],
+     "as": "doomMarks"
+    },
+    {
+     "op": "expect",
+     "path": "$doomMarks",
+     "equals": 1
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].won",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].contested",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].support",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].opposition",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "applyWarAgendaRewards",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 16
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 18
+    }
+   ]
+  },
+  {
+   "name": "Total War native agenda comparison > declines an inert agenda with no useful war rather than granting an establishment bonus",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+     "path": "state.instances.${item}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "ambassador",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1550",
+     "zone": "hand",
+     "as": "source",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "agent",
+     "create": "h",
+     "kind": "heuristic"
+    },
+    {
+     "op": "invoke",
+     "method": "assetOpportunityPreviews",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "q"
+    },
+    {
+     "op": "expect",
+     "path": "$q.length",
+     "greaterThan": 0
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "path": "$order.$indexOf:seat-human",
+     "as": "humanCursor"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${humanCursor}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "view"
+    },
+    {
+     "op": "agent",
+     "rank": "h",
+     "observation": "$view",
+     "as": "ranked"
+    },
+    {
+     "op": "expect",
+     "path": "$ranked[id=sponsor:${source}].score",
+     "lessThan": 0
+    }
+   ]
+  },
+  {
+   "name": "Total War native agenda comparison > does not assume an uncontested war earns Total War income",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+     "path": "state.instances.${item}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "ambassador",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1550",
+     "zone": "hand",
+     "as": "source",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "asset-income",
+     "from": "fixture.conflict.military",
+     "set": {
+      "identityKey": "asset-income",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.military"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "asset-income",
+     "zone": "support",
+     "as": "card",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "total-war-opposer",
+     "from": "fixture.narn.cruiser",
+     "set": {
+      "identityKey": "total-war-opposer",
+      "printedAbilities": {
+       "military": 1
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "total-war-opposer",
+     "zone": "support",
+     "as": "opposer",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "opposerGeneration",
+     "path": "state.instances.${opposer}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${opposer}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": "${card}",
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": true,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "strengthAdjustments": [
+        {
+         "id": "asset-margin",
+         "sourceInstanceId": "${card}",
+         "role": "support",
+         "sideSeat": "seat-human",
+         "amount": 20
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${opposer}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "agent",
+     "create": "h",
+     "kind": "heuristic"
+    },
+    {
+     "op": "invoke",
+     "method": "assetOpportunityPreviews",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "q"
+    },
+    {
+     "op": "expect",
+     "path": "$q",
+     "every": {
+      "after": {
+       "$every": {
+        "rating": {
+         "$every": {
+          "after": {
+           "$eqField": "before"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "path": "$order.$indexOf:seat-human",
+     "as": "humanCursor"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${humanCursor}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "view"
+    },
+    {
+     "op": "agent",
+     "rank": "h",
+     "observation": "$view",
+     "as": "ranked"
+    },
+    {
+     "op": "expect",
+     "path": "$ranked[id=sponsor:${source}].score",
+     "lessThan": 0
+    }
+   ]
+  },
+  {
+   "name": "Total War native agenda comparison > conditions an optional contest on a visible legal opponent",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+     "path": "state.instances.${item}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "ambassador",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1550",
+     "zone": "hand",
+     "as": "source",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "asset-income",
+     "from": "fixture.conflict.military",
+     "set": {
+      "identityKey": "asset-income",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.military"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "asset-income",
+     "zone": "support",
+     "as": "card",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "total-war-opposer",
+     "from": "fixture.narn.cruiser",
+     "set": {
+      "identityKey": "total-war-opposer",
+      "printedAbilities": {
+       "military": 1
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "total-war-opposer",
+     "zone": "support",
+     "as": "opposer",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "opposerGeneration",
+     "path": "state.instances.${opposer}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": "${card}",
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": true,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "strengthAdjustments": [
+        {
+         "id": "asset-margin",
+         "sourceInstanceId": "${card}",
+         "role": "support",
+         "sideSeat": "seat-human",
+         "amount": 20
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "assetOpportunityPreviews",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "q"
+    },
+    {
+     "op": "bind",
+     "as": "conflict",
+     "path": "state.conflicts[0].id"
+    },
+    {
+     "op": "expect",
+     "path": "$q[0]",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "$q[0].after[id=${conflict}]",
+     "defined": true
+    },
+    {
+     "op": "bind",
+     "as": "ratingBefore",
+     "path": "$q[0].after[id=${conflict}].rating.$map:before"
+    },
+    {
+     "op": "expect",
+     "path": "$q[0].after[id=${conflict}].rating.$map:after",
+     "equals": "${ratingBefore}"
+    },
+    {
+     "op": "expect",
+     "path": "$q[0].after[id=${conflict}].contested",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "$q[0].after[id=${conflict}].contested.probability",
+     "equals": 0.5
+    },
+    {
+     "op": "expect",
+     "path": "$q[0].after[id=${conflict}].contested.rating[seatId=seat-human]",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "$q[0].after[id=${conflict}].contested.rating[seatId=seat-human].after",
+     "equals": 16
+    }
+   ]
+  },
+  {
+   "name": "Total War native agenda comparison > recognizes the target influence-loss floor",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+     "path": "state.instances.${item}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "ambassador",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1550",
+     "zone": "hand",
+     "as": "source",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "asset-income",
+     "from": "fixture.conflict.military",
+     "set": {
+      "identityKey": "asset-income",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.military"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "asset-income",
+     "zone": "support",
+     "as": "card",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "total-war-opposer",
+     "from": "fixture.narn.cruiser",
+     "set": {
+      "identityKey": "total-war-opposer",
+      "printedAbilities": {
+       "military": 1
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "total-war-opposer",
+     "zone": "support",
+     "as": "opposer",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "opposerGeneration",
+     "path": "state.instances.${opposer}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${opposer}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": "${card}",
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": true,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${opposer}",
+         "entryGeneration": "${opposerGeneration}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "strengthAdjustments": [
+        {
+         "id": "asset-margin",
+         "sourceInstanceId": "${card}",
+         "role": "support",
+         "sideSeat": "seat-human",
+         "amount": 20
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "assetOpportunityPreviews",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "q"
+    },
+    {
+     "op": "expect",
+     "path": "$q",
+     "every": {
+      "after": {
+       "$every": {
+        "rating": {
+         "$some": {
+          "seatId": "seat-narn",
+          "after": 3
+         }
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Total War native agenda comparison > prices losing A Rising Power rather than automatically preferring a war agenda",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+     "path": "state.instances.${item}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "ambassador",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1550",
+     "zone": "hand",
+     "as": "source",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:16",
+     "zone": "agenda",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.printedDelta.diplomacy",
+     "value": 60
+    },
+    {
+     "op": "defineCard",
+     "id": "asset-income",
+     "from": "fixture.conflict.military",
+     "set": {
+      "identityKey": "asset-income",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.military"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "asset-income",
+     "zone": "support",
+     "as": "card",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "total-war-opposer",
+     "from": "fixture.narn.cruiser",
+     "set": {
+      "identityKey": "total-war-opposer",
+      "printedAbilities": {
+       "military": 1
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "total-war-opposer",
+     "zone": "support",
+     "as": "opposer",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "opposerGeneration",
+     "path": "state.instances.${opposer}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${opposer}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": "${card}",
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": true,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${opposer}",
+         "entryGeneration": "${opposerGeneration}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "strengthAdjustments": [
+        {
+         "id": "asset-margin",
+         "sourceInstanceId": "${card}",
+         "role": "support",
+         "sideSeat": "seat-human",
+         "amount": 20
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "op": "agent",
+     "create": "h",
+     "kind": "heuristic"
+    },
+    {
+     "op": "invoke",
+     "method": "assetOpportunityPreviews",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "q"
+    },
+    {
+     "op": "expect",
+     "path": "$q.length",
+     "greaterThan": 0
+    },
+    {
+     "op": "expect",
+     "path": "$q",
+     "every": {
+      "power": {
+       "$some": {
+        "seatId": "seat-human",
+        "after": {
+         "$ltField": "before"
+        }
+       }
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "path": "$order.$indexOf:seat-human",
+     "as": "humanCursor"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${humanCursor}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "view"
+    },
+    {
+     "op": "agent",
+     "rank": "h",
+     "observation": "$view",
+     "as": "ranked"
+    },
+    {
+     "op": "expect",
+     "path": "$ranked[id=sponsor:${source}].score",
+     "lessThan": 0
+    }
+   ]
+  },
+  {
+   "name": "Total War native agenda comparison > compares supported incumbent Warriors Council through native replacement",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+     "path": "state.instances.${item}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "ambassador",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1550",
+     "zone": "hand",
+     "as": "source",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1665",
+     "zone": "agenda",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "asset-income",
+     "from": "fixture.conflict.military",
+     "set": {
+      "identityKey": "asset-income",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.military"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "asset-income",
+     "zone": "support",
+     "as": "card",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "total-war-opposer",
+     "from": "fixture.narn.cruiser",
+     "set": {
+      "identityKey": "total-war-opposer",
+      "printedAbilities": {
+       "military": 1
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "total-war-opposer",
+     "zone": "support",
+     "as": "opposer",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "opposerGeneration",
+     "path": "state.instances.${opposer}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${opposer}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": "${card}",
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": true,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${opposer}",
+         "entryGeneration": "${opposerGeneration}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "strengthAdjustments": [
+        {
+         "id": "asset-margin",
+         "sourceInstanceId": "${card}",
+         "role": "support",
+         "sideSeat": "seat-human",
+         "amount": 20
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "assetOpportunityPreviews",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "q"
+    },
+    {
+     "op": "expect",
+     "path": "$q.length",
+     "greaterThan": 0
+    }
+   ]
+  },
+  {
+   "name": "Total War native agenda comparison > compares supported incumbent The Path to Peace through native replacement",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+     "path": "state.instances.${item}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "ambassador",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1550",
+     "zone": "hand",
+     "as": "source",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1502",
+     "zone": "agenda",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "asset-income",
+     "from": "fixture.conflict.military",
+     "set": {
+      "identityKey": "asset-income",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.military"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "asset-income",
+     "zone": "support",
+     "as": "card",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "total-war-opposer",
+     "from": "fixture.narn.cruiser",
+     "set": {
+      "identityKey": "total-war-opposer",
+      "printedAbilities": {
+       "military": 1
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "total-war-opposer",
+     "zone": "support",
+     "as": "opposer",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "opposerGeneration",
+     "path": "state.instances.${opposer}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${opposer}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": "${card}",
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": true,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${opposer}",
+         "entryGeneration": "${opposerGeneration}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "strengthAdjustments": [
+        {
+         "id": "asset-margin",
+         "sourceInstanceId": "${card}",
+         "role": "support",
+         "sideSeat": "seat-human",
+         "amount": 20
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "assetOpportunityPreviews",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "q"
+    },
+    {
+     "op": "expect",
+     "path": "$q.length",
+     "greaterThan": 0
+    }
+   ]
+  },
+  {
+   "name": "Total War native agenda comparison > compares supported incumbent Courtly Intrigue through native replacement",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+     "path": "state.instances.${item}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "ambassador",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1550",
+     "zone": "hand",
+     "as": "source",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:291",
+     "zone": "agenda",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "asset-income",
+     "from": "fixture.conflict.military",
+     "set": {
+      "identityKey": "asset-income",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.military"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "asset-income",
+     "zone": "support",
+     "as": "card",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "total-war-opposer",
+     "from": "fixture.narn.cruiser",
+     "set": {
+      "identityKey": "total-war-opposer",
+      "printedAbilities": {
+       "military": 1
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "total-war-opposer",
+     "zone": "support",
+     "as": "opposer",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "opposerGeneration",
+     "path": "state.instances.${opposer}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${opposer}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": "${card}",
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": true,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${opposer}",
+         "entryGeneration": "${opposerGeneration}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "strengthAdjustments": [
+        {
+         "id": "asset-margin",
+         "sourceInstanceId": "${card}",
+         "role": "support",
+         "sideSeat": "seat-human",
+         "amount": 20
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "assetOpportunityPreviews",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "q"
+    },
+    {
+     "op": "expect",
+     "path": "$q.length",
+     "greaterThan": 0
+    }
+   ]
+  },
+  {
+   "name": "Total War native agenda comparison > compares supported incumbent The Conspiracy Deepens through native replacement",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+     "path": "state.instances.${item}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "ambassador",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1550",
+     "zone": "hand",
+     "as": "source",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1479",
+     "zone": "agenda",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "asset-income",
+     "from": "fixture.conflict.military",
+     "set": {
+      "identityKey": "asset-income",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.military"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "asset-income",
+     "zone": "support",
+     "as": "card",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "total-war-opposer",
+     "from": "fixture.narn.cruiser",
+     "set": {
+      "identityKey": "total-war-opposer",
+      "printedAbilities": {
+       "military": 1
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "total-war-opposer",
+     "zone": "support",
+     "as": "opposer",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "opposerGeneration",
+     "path": "state.instances.${opposer}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${opposer}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": "${card}",
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": true,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${opposer}",
+         "entryGeneration": "${opposerGeneration}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "strengthAdjustments": [
+        {
+         "id": "asset-margin",
+         "sourceInstanceId": "${card}",
+         "role": "support",
+         "sideSeat": "seat-human",
+         "amount": 20
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "assetOpportunityPreviews",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "q"
+    },
+    {
+     "op": "expect",
+     "path": "$q.length",
+     "greaterThan": 0
+    }
+   ]
+  },
+  {
+   "name": "Total War native agenda comparison > compares supported incumbent War Footing through native replacement",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+     "path": "state.instances.${item}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "ambassador",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1550",
+     "zone": "hand",
+     "as": "source",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1654",
+     "zone": "agenda",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "asset-income",
+     "from": "fixture.conflict.military",
+     "set": {
+      "identityKey": "asset-income",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.military"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "asset-income",
+     "zone": "support",
+     "as": "card",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "total-war-opposer",
+     "from": "fixture.narn.cruiser",
+     "set": {
+      "identityKey": "total-war-opposer",
+      "printedAbilities": {
+       "military": 1
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "total-war-opposer",
+     "zone": "support",
+     "as": "opposer",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "opposerGeneration",
+     "path": "state.instances.${opposer}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${opposer}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": "${card}",
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": true,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${opposer}",
+         "entryGeneration": "${opposerGeneration}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "strengthAdjustments": [
+        {
+         "id": "asset-margin",
+         "sourceInstanceId": "${card}",
+         "role": "support",
+         "sideSeat": "seat-human",
+         "amount": 20
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "assetOpportunityPreviews",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "q"
+    },
+    {
+     "op": "expect",
+     "path": "$q.length",
+     "greaterThan": 0
+    }
+   ]
+  },
+  {
+   "name": "Total War native agenda comparison > preserves an unsupported incumbent and reports an unmodeled comparison",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+     "path": "state.instances.${item}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "ambassador",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1550",
+     "zone": "hand",
+     "as": "source",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1496",
+     "zone": "agenda",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "asset-income",
+     "from": "fixture.conflict.military",
+     "set": {
+      "identityKey": "asset-income",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.military"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "asset-income",
+     "zone": "support",
+     "as": "card",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "total-war-opposer",
+     "from": "fixture.narn.cruiser",
+     "set": {
+      "identityKey": "total-war-opposer",
+      "printedAbilities": {
+       "military": 1
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "total-war-opposer",
+     "zone": "support",
+     "as": "opposer",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "opposerGeneration",
+     "path": "state.instances.${opposer}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${opposer}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": "${card}",
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": true,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${opposer}",
+         "entryGeneration": "${opposerGeneration}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "strengthAdjustments": [
+        {
+         "id": "asset-margin",
+         "sourceInstanceId": "${card}",
+         "role": "support",
+         "sideSeat": "seat-human",
+         "amount": 20
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "op": "agent",
+     "create": "h",
+     "kind": "heuristic"
+    },
+    {
+     "op": "invoke",
+     "method": "assetOpportunityPreviews",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "unsupported"
+    },
+    {
+     "op": "expect",
+     "path": "$unsupported",
+     "typeOf": "undefined"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "path": "$order.$indexOf:seat-human",
+     "as": "humanCursor"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${humanCursor}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "view"
+    },
+    {
+     "op": "agent",
+     "rank": "h",
+     "observation": "$view",
+     "as": "ranked"
+    },
+    {
+     "op": "expect",
+     "path": "$ranked[id=sponsor:${source}].coverage",
+     "equals": "unmodeled"
+    }
+   ]
+  },
+  {
+   "name": "Total War native agenda comparison > does not inherit War Footing's additional Limited fleet capacity",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+     "path": "state.instances.${item}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "ambassador",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1550",
+     "zone": "hand",
+     "as": "source",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "tw-limited-fleet",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "tw-limited-fleet",
+      "identityClass": "limited",
+      "printedCost": 5,
+      "printedRace": "Human",
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "tw-limited-fleet",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "tw-limited-fleet",
+     "zone": "hand",
+     "as": "held",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "asset-income",
+     "from": "fixture.conflict.military",
+     "set": {
+      "identityKey": "asset-income",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.military"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "asset-income",
+     "zone": "support",
+     "as": "card",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "total-war-opposer",
+     "from": "fixture.narn.cruiser",
+     "set": {
+      "identityKey": "total-war-opposer",
+      "printedAbilities": {
+       "military": 1
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "total-war-opposer",
+     "zone": "support",
+     "as": "opposer",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "opposerGeneration",
+     "path": "state.instances.${opposer}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${opposer}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": "${card}",
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": true,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${opposer}",
+         "entryGeneration": "${opposerGeneration}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "strengthAdjustments": [
+        {
+         "id": "asset-margin",
+         "sourceInstanceId": "${card}",
+         "role": "support",
+         "sideSeat": "seat-human",
+         "amount": 20
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "assetOpportunityPreviews",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "q"
+    },
+    {
+     "op": "expect",
+     "path": "$q",
+     "every": {
+      "recruits": {
+       "$none": {
+        "cardRef": "${held}",
+        "afterCost": {
+         "$absent": false
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Total War native agenda comparison > keeps state/RNG isolated and is stable after restart and hidden-state changes",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+     "path": "state.instances.${item}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "ambassador",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1550",
+     "zone": "hand",
+     "as": "source",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "asset-income",
+     "from": "fixture.conflict.military",
+     "set": {
+      "identityKey": "asset-income",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.military"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "asset-income",
+     "zone": "support",
+     "as": "card",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "total-war-opposer",
+     "from": "fixture.narn.cruiser",
+     "set": {
+      "identityKey": "total-war-opposer",
+      "printedAbilities": {
+       "military": 1
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "total-war-opposer",
+     "zone": "support",
+     "as": "opposer",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "opposerGeneration",
+     "path": "state.instances.${opposer}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${opposer}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": "${card}",
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": true,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${opposer}",
+         "entryGeneration": "${opposerGeneration}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "strengthAdjustments": [
+        {
+         "id": "asset-margin",
+         "sourceInstanceId": "${card}",
+         "role": "support",
+         "sideSeat": "seat-human",
+         "amount": 20
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "assetOpportunityPreviews",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "q"
+    },
+    {
+     "op": "restart",
+     "as": "restarted"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "snapshotAfterRestart"
+    },
+    {
+     "op": "expect",
+     "path": "$snapshotAfterRestart",
+     "equals": "${before}"
+    },
+    {
+     "op": "use",
+     "engine": "restarted"
+    },
+    {
+     "op": "invoke",
+     "method": "assetOpportunityPreviews",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "qRestarted"
+    },
+    {
+     "op": "expect",
+     "path": "$qRestarted",
+     "equals": "${q}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "set",
+     "each": "state.instances[*ownerSeat=seat-narn&zone=hand||ownerSeat=seat-narn&zone=deck].$map:id",
+     "path": "state.instances.${item}.definitionId",
+     "value": "owner:1336"
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.seat-human",
+     "value": [
+      "inst-25",
+      "inst-81",
+      "inst-55",
+      "inst-79",
+      "inst-9",
+      "inst-69",
+      "inst-31",
+      "inst-87",
+      "inst-11",
+      "inst-71",
+      "inst-83",
+      "inst-39",
+      "inst-33",
+      "inst-67",
+      "inst-41",
+      "inst-49",
+      "inst-47",
+      "inst-27",
+      "inst-85",
+      "inst-45",
+      "inst-21",
+      "inst-89",
+      "inst-75",
+      "inst-65",
+      "inst-35",
+      "inst-17",
+      "inst-73",
+      "inst-43",
+      "inst-51",
+      "inst-63",
+      "inst-29",
+      "inst-77",
+      "inst-57",
+      "inst-15",
+      "inst-53",
+      "inst-5",
+      "inst-13",
+      "inst-59",
+      "inst-19",
+      "inst-23",
+      "inst-61"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "assetOpportunityPreviews",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "qMutated"
+    },
+    {
+     "op": "expect",
+     "path": "$qMutated",
+     "equals": "${q}"
+    }
+   ]
+  },
+  {
+   "name": "Total War native agenda comparison > keeps forecasts chooser-only and withholds concealed-table comparisons",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 15
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+     "path": "state.instances.${item}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "ambassador",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1550",
+     "zone": "hand",
+     "as": "source",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "asset-income",
+     "from": "fixture.conflict.military",
+     "set": {
+      "identityKey": "asset-income",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.military"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "asset-income",
+     "zone": "support",
+     "as": "card",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "total-war-opposer",
+     "from": "fixture.narn.cruiser",
+     "set": {
+      "identityKey": "total-war-opposer",
+      "printedAbilities": {
+       "military": 1
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "total-war-opposer",
+     "zone": "support",
+     "as": "opposer",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "as": "opposerGeneration",
+     "path": "state.instances.${opposer}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${opposer}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": "${card}",
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": true,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${opposer}",
+         "entryGeneration": "${opposerGeneration}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "strengthAdjustments": [
+        {
+         "id": "asset-margin",
+         "sourceInstanceId": "${card}",
+         "role": "support",
+         "sideSeat": "seat-human",
+         "amount": 20
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "as": "humanCursor",
+     "path": "$order.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${humanCursor}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.pending",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.pending.decision",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.pending.decision.options[id=sponsor:${source}]",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.pending.decision.options[id=sponsor:${source}].assetOpportunity.length",
+     "greaterThan": 0
+    },
+    {
+     "op": "for",
+     "over": {
+      "seat": [
+       "seat-narn",
+       "spectator"
+      ]
+     },
+     "steps": [
+      {
+       "op": "expect",
+       "path": "view.${seat}.pending",
+       "defined": true
+      },
+      {
+       "op": "expect",
+       "path": "view.${seat}.pending.decision.options",
+       "defined": true
+      },
+      {
+       "op": "bind",
+       "as": "optionCount",
+       "path": "view.${seat}.pending.decision.options.$size"
+      },
+      {
+       "op": "expect",
+       "path": "view.${seat}.pending.decision.options[*!assetOpportunity].length",
+       "equals": "${optionCount}"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.faceDown",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "assetOpportunityPreviews",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "hidden"
+    },
+    {
+     "op": "expect",
+     "path": "$hidden",
+     "typeOf": "undefined"
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

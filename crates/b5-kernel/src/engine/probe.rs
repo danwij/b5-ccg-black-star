@@ -130,6 +130,7 @@ pub const METHODS: &[&str] = &[
     "freeDrawCounts",
     "hasActivePreeminence",
     "healAnswer",
+    "heuristicRank",
     "highestBid",
     "homeworldAnswer",
     "homeworldReplacementLegal",
@@ -182,6 +183,8 @@ pub const METHODS: &[&str] = &[
     "politicalRace",
     "politicsMaximumUnrest",
     "politicsReconcile",
+    "project",
+    "projectEvents",
     "promoteAnswer",
     "promotionCost",
     "promotionPermission",
@@ -485,6 +488,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
                 copy.probe_activation_answer(seat, &id, pick, stale)
             })
         }
+        "actionOptionBanned" => json(engine.action_option_banned(arguments.text(0)?)?),
         "actionOptionsReadied" => {
             let seat = arguments.text(0)?;
             mutate(engine, |copy| copy.probe_readied_options(seat))
@@ -1075,6 +1079,21 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue,
         }
         "ongoingKind" => json(engine.ongoing_kind(arguments.card(0)?)?),
         "effectiveBabylonInfluence" => json(engine.effective_babylon_influence()?),
+        "project" => Ok(engine.project(arguments.text(0)?)?),
+        // The heuristic computer player's ranking for the seat that must answer.
+        "heuristicRank" => {
+            let input = crate::agent::AgentInput::new(engine.project(arguments.text(0)?)?);
+            let agent = crate::agent::heuristic::HeuristicAgent::new(engine.content.clone());
+            match agent.rank(&input) {
+                Ok(ranked) => Ok(Value::Array(ranked.iter().map(|option| option.to_json()).collect())),
+                Err(crate::agent::AgentError::Engine(error)) => Err(error.into()),
+                Err(crate::agent::AgentError::Rejected(message)) => Err(EngineError::Rejected(message).into()),
+            }
+        }
+        "projectEvents" => {
+            let recipient: Option<String> = arguments.parsed(0)?;
+            Ok(engine.project_events(recipient.as_deref())?)
+        }
         "loyalTo" => {
             let race: Option<String> = arguments.parsed(1)?;
             json(engine.loyal_to(arguments.card(0)?, race.as_deref())?)

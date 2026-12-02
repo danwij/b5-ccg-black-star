@@ -60,7 +60,7 @@ impl Engine {
 
     // ts: Engine.cardQuestionSourceId
     /// Source fields describe the effect, while target/selection fields never do.
-    fn card_question_source_id(&self, resume: &serde_json::Map<String, Value>) -> Option<String> {
+    pub(crate) fn card_question_source_id(&self, resume: &serde_json::Map<String, Value>) -> Option<String> {
         let field = |value: Option<&Value>, key: &str| -> Option<Value> {
             value.and_then(|value| value.get(key)).cloned()
         };

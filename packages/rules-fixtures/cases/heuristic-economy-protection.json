@@ -1,0 +1,4849 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/heuristic-economy-protection.test.ts",
+  "tests": [
+    {
+      "name": "native Counterintelligence and Quadrant 14 scoring > excludes diplomatic conflicts",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "ambassador",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:288",
+          "zone": "support",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "protected-person",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "protected-person",
+            "personalityKey": "protected-person",
+            "printedAbilities": {
+              "intrigue": 6
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "protected-person",
+          "zone": "support",
+          "as": "victim",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${victim}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${victim}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "defineCard",
+          "id": "intrigue-attacker",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "intrigue-attacker",
+            "personalityKey": "intrigue-attacker",
+            "printedAbilities": {
+              "intrigue": 5
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "intrigue-attacker",
+          "zone": "support",
+          "as": "enemy",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${victim}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[0].role",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].type",
+          "value": "diplomacy"
+        },
+        {
+          "op": "invoke",
+          "method": "economyProtectionPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "native Counterintelligence and Quadrant 14 scoring > executes the same native token and fleet cost, consuming all tokens",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "ambassador",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1177",
+          "zone": "support",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "useful-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "useful-fleet",
+            "printedCost": 5,
+            "printedAbilities": {
+              "military": 12
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "useful-fleet",
+          "zone": "hand",
+          "as": "held",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "pressure-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "pressure-fleet",
+            "printedAbilities": {
+              "military": 20
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "pressure-fleet",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursorIdx",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "observation"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "activate:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.constructionTokens",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$invoke": {
+                "method": "def",
+                "args": [
+                  {
+                    "$ref": "state.instances.${held}"
+                  }
+                ]
+              }
+            }
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "$cost",
+          "equals": 3
+        },
+        {
+          "op": "bind",
+          "as": "ambassadorId",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "invoke",
+          "method": "finishSponsor",
+          "args": [
+            "seat-human",
+            "${held}",
+            "${ambassadorId}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.constructionTokens",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${held}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "native Counterintelligence and Quadrant 14 scoring > keeps Counterintelligence forecasts deterministic, isolated and private",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "ambassador",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:288",
+          "zone": "support",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "protected-person",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "protected-person",
+            "personalityKey": "protected-person",
+            "printedAbilities": {
+              "intrigue": 6
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "protected-person",
+          "zone": "support",
+          "as": "victim",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${victim}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${victim}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "defineCard",
+          "id": "intrigue-attacker",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "intrigue-attacker",
+            "personalityKey": "intrigue-attacker",
+            "printedAbilities": {
+              "intrigue": 5
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "intrigue-attacker",
+          "zone": "support",
+          "as": "enemy",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${victim}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[0].role",
+          "value": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snapshot"
+        },
+        {
+          "op": "invoke",
+          "method": "economyProtectionPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q.length",
+          "greaterThan": 0
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snapshotAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$snapshotAfter",
+          "equals": "${snapshot}"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "invoke",
+          "method": "economyProtectionPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "copyQ"
+        },
+        {
+          "op": "expect",
+          "path": "$copyQ",
+          "equals": "${q}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursorIdx",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "observation"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-narn",
+              "spectator"
+            ]
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "view.${seat}.pending.decision.options",
+              "defined": true
+            },
+            {
+              "op": "bind",
+              "as": "n",
+              "path": "view.${seat}.pending.decision.options.$size"
+            },
+            {
+              "op": "expect",
+              "path": "view.${seat}.pending.decision.options[*!economyProtection]",
+              "length": "${n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "native Counterintelligence and Quadrant 14 scoring > keeps Quadrant 14 forecasts deterministic, isolated and private",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "ambassador",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1177",
+          "zone": "support",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "useful-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "useful-fleet",
+            "printedCost": 5,
+            "printedAbilities": {
+              "military": 12
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "useful-fleet",
+          "zone": "hand",
+          "as": "held",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "pressure-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "pressure-fleet",
+            "printedAbilities": {
+              "military": 20
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "pressure-fleet",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snapshot"
+        },
+        {
+          "op": "invoke",
+          "method": "economyProtectionPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q.length",
+          "greaterThan": 0
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snapshotAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$snapshotAfter",
+          "equals": "${snapshot}"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "invoke",
+          "method": "economyProtectionPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "copyQ"
+        },
+        {
+          "op": "expect",
+          "path": "$copyQ",
+          "equals": "${q}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursorIdx",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "observation"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-narn",
+              "spectator"
+            ]
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "view.${seat}.pending.decision.options",
+              "defined": true
+            },
+            {
+              "op": "bind",
+              "as": "n",
+              "path": "view.${seat}.pending.decision.options.$size"
+            },
+            {
+              "op": "expect",
+              "path": "view.${seat}.pending.decision.options[*!economyProtection]",
+              "length": "${n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "native Counterintelligence and Quadrant 14 scoring > does not inspect opponent hands or actual draw order",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "ambassador",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1177",
+          "zone": "support",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "useful-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "useful-fleet",
+            "printedCost": 5,
+            "printedAbilities": {
+              "military": 12
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "useful-fleet",
+          "zone": "hand",
+          "as": "held",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "pressure-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "pressure-fleet",
+            "printedAbilities": {
+              "military": 20
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "pressure-fleet",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "economyProtectionPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand||ownerSeat=seat-narn&zone=deck].$map:id",
+          "path": "state.instances.${item}.definitionId",
+          "value": "owner:1336"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "inst-25",
+            "inst-81",
+            "inst-55",
+            "inst-79",
+            "inst-9",
+            "inst-69",
+            "inst-31",
+            "inst-87",
+            "inst-11",
+            "inst-71",
+            "inst-83",
+            "inst-39",
+            "inst-33",
+            "inst-67",
+            "inst-41",
+            "inst-49",
+            "inst-47",
+            "inst-27",
+            "inst-85",
+            "inst-45",
+            "inst-21",
+            "inst-89",
+            "inst-75",
+            "inst-65",
+            "inst-35",
+            "inst-17",
+            "inst-73",
+            "inst-43",
+            "inst-51",
+            "inst-63",
+            "inst-29",
+            "inst-77",
+            "inst-57",
+            "inst-15",
+            "inst-53",
+            "inst-5",
+            "inst-13",
+            "inst-59",
+            "inst-19",
+            "inst-23",
+            "inst-61"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "economyProtectionPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "q2"
+        },
+        {
+          "op": "expect",
+          "path": "$q2",
+          "equals": "${q}"
+        }
+      ]
+    },
+    {
+      "name": "native Counterintelligence and Quadrant 14 scoring > refreshes native recruitment prices after construction, blanking and departure",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "ambassador",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1177",
+          "zone": "support",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "useful-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "useful-fleet",
+            "printedCost": 5,
+            "printedAbilities": {
+              "military": 12
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "useful-fleet",
+          "zone": "hand",
+          "as": "held",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "pressure-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "pressure-fleet",
+            "printedAbilities": {
+              "military": 20
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "pressure-fleet",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "planningRecruitments",
+          "args": [
+            "seat-human",
+            [
+              "fleet"
+            ]
+          ],
+          "as": "recs"
+        },
+        {
+          "op": "expect",
+          "path": "$recs[card.viewRef=${held}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$recs[card.viewRef=${held}].cost",
+          "equals": 5
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.constructionTokens",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "planningRecruitments",
+          "args": [
+            "seat-human",
+            [
+              "fleet"
+            ]
+          ],
+          "as": "recs"
+        },
+        {
+          "op": "expect",
+          "path": "$recs[card.viewRef=${held}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$recs[card.viewRef=${held}].cost",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "planningRecruitments",
+          "args": [
+            "seat-human",
+            [
+              "fleet"
+            ]
+          ],
+          "as": "recs"
+        },
+        {
+          "op": "expect",
+          "path": "$recs[card.viewRef=${held}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$recs[card.viewRef=${held}].cost",
+          "equals": 5
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "planningRecruitments",
+          "args": [
+            "seat-human",
+            [
+              "fleet"
+            ]
+          ],
+          "as": "recs"
+        },
+        {
+          "op": "expect",
+          "path": "$recs[card.viewRef=${held}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$recs[card.viewRef=${held}].cost",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "planningRecruitments",
+          "args": [
+            "seat-human",
+            [
+              "fleet"
+            ]
+          ],
+          "as": "recs"
+        },
+        {
+          "op": "expect",
+          "path": "$recs[card.viewRef=${held}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$recs[card.viewRef=${held}].cost",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "native Counterintelligence and Quadrant 14 scoring > refreshes recruitment affordability after sponsor rotation and budget changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "ambassador",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1177",
+          "zone": "support",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "useful-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "useful-fleet",
+            "printedCost": 5,
+            "printedAbilities": {
+              "military": 12
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "useful-fleet",
+          "zone": "hand",
+          "as": "held",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "pressure-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "pressure-fleet",
+            "printedAbilities": {
+              "military": 20
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "pressure-fleet",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "ambassadorId",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "invoke",
+          "method": "planningRecruitments",
+          "args": [
+            "seat-human",
+            [
+              "fleet"
+            ]
+          ],
+          "as": "recs"
+        },
+        {
+          "op": "expect",
+          "path": "$recs[card.viewRef=${held}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$recs[card.viewRef=${held}].cost",
+          "equals": 5
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassadorId}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "planningRecruitments",
+          "args": [
+            "seat-human",
+            [
+              "fleet"
+            ]
+          ],
+          "as": "recs"
+        },
+        {
+          "op": "expect",
+          "path": "$recs[card.viewRef=${held}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$recs[card.viewRef=${held}].cost",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassadorId}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "planningRecruitments",
+          "args": [
+            "seat-human",
+            [
+              "fleet"
+            ]
+          ],
+          "as": "recs"
+        },
+        {
+          "op": "expect",
+          "path": "$recs[card.viewRef=${held}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$recs[card.viewRef=${held}].cost",
+          "equals": 5
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 14
+        },
+        {
+          "op": "invoke",
+          "method": "planningRecruitments",
+          "args": [
+            "seat-human",
+            [
+              "fleet"
+            ]
+          ],
+          "as": "recs"
+        },
+        {
+          "op": "expect",
+          "path": "$recs[card.viewRef=${held}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$recs[card.viewRef=${held}].cost",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "planningRecruitments",
+          "args": [
+            "seat-human",
+            [
+              "fleet"
+            ]
+          ],
+          "as": "recs"
+        },
+        {
+          "op": "expect",
+          "path": "$recs[card.viewRef=${held}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$recs[card.viewRef=${held}].cost",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "native Counterintelligence and Quadrant 14 scoring > does not retain hypothetical cards or their derived values between queries",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "ambassador",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1177",
+          "zone": "support",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "useful-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "useful-fleet",
+            "printedCost": 5,
+            "printedAbilities": {
+              "military": 12
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "useful-fleet",
+          "zone": "hand",
+          "as": "held",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "pressure-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "pressure-fleet",
+            "printedAbilities": {
+              "military": 20
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "pressure-fleet",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "def",
+          "args": [
+            {
+              "$ref": "state.instances.${held}"
+            }
+          ],
+          "as": "definition"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${held}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "refs",
+          "path": "state.instances.$keys"
+        },
+        {
+          "op": "invoke",
+          "method": "planningRecruitments",
+          "args": [
+            "seat-human",
+            [
+              "fleet"
+            ],
+            [
+              "${definition.id}"
+            ]
+          ],
+          "as": "recs"
+        },
+        {
+          "op": "expect",
+          "path": "$recs[future=true]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$recs[future=true].cost",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.$keys",
+          "equals": "${refs}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.constructionTokens",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "planningRecruitments",
+          "args": [
+            "seat-human",
+            [
+              "fleet"
+            ],
+            [
+              "${definition.id}"
+            ]
+          ],
+          "as": "recs"
+        },
+        {
+          "op": "expect",
+          "path": "$recs[future=true]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$recs[future=true].cost",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.$keys",
+          "equals": "${refs}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.constructionTokens",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "planningRecruitments",
+          "args": [
+            "seat-human",
+            [
+              "fleet"
+            ],
+            [
+              "${definition.id}"
+            ]
+          ],
+          "as": "recs"
+        },
+        {
+          "op": "expect",
+          "path": "$recs[future=true]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$recs[future=true].cost",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "native Counterintelligence and Quadrant 14 scoring > invalidates an enclosing stat scope around hypothetical recruitment insertions",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "ambassador",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1177",
+          "zone": "support",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "useful-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "useful-fleet",
+            "printedCost": 5,
+            "printedAbilities": {
+              "military": 12
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "useful-fleet",
+          "zone": "hand",
+          "as": "held",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "pressure-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "pressure-fleet",
+            "printedAbilities": {
+              "military": 20
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "pressure-fleet",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "def",
+          "args": [
+            {
+              "$ref": "state.instances.${held}"
+            }
+          ],
+          "as": "definition"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${held}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.instancesOf",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                "seat-human"
+              ],
+              "as": "before"
+            },
+            {
+              "op": "bind",
+              "as": "refs",
+              "path": "$before.$map:id"
+            },
+            {
+              "op": "invoke",
+              "method": "planningRecruitments",
+              "args": [
+                "seat-human",
+                [
+                  "fleet"
+                ],
+                [
+                  "${definition.id}"
+                ]
+              ],
+              "as": "recs"
+            },
+            {
+              "op": "expect",
+              "path": "$recs[future=true]",
+              "defined": true
+            },
+            {
+              "op": "expect",
+              "path": "$recs[future=true].cost",
+              "equals": 5
+            },
+            {
+              "op": "call",
+              "function": "stats.instancesOf",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                "seat-human"
+              ],
+              "as": "after"
+            },
+            {
+              "op": "expect",
+              "path": "$after.$map:id",
+              "equals": "${refs}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "native Counterintelligence and Quadrant 14 scoring > withholds quotes on concealed boards",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "ambassador",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1177",
+          "zone": "support",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1664",
+          "zone": "support",
+          "as": "warrior",
+          "set": {
+            "marks": {},
+            "faceDown": true
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "economyProtectionPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "native Counterintelligence and Quadrant 14 scoring > values native rounded-up half damage and saved neutralization",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "ambassador",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:288",
+          "zone": "support",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "protected-person",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "protected-person",
+            "personalityKey": "protected-person",
+            "printedAbilities": {
+              "intrigue": 6
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "protected-person",
+          "zone": "support",
+          "as": "victim",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${victim}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${victim}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "defineCard",
+          "id": "intrigue-attacker",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "intrigue-attacker",
+            "personalityKey": "intrigue-attacker",
+            "printedAbilities": {
+              "intrigue": 5
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "intrigue-attacker",
+          "zone": "support",
+          "as": "enemy",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${victim}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "economyProtectionPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q.length",
+          "greaterThan": 0
+        },
+        {
+          "op": "expect",
+          "path": "$q",
+          "some": {
+            "threats": {
+              "$some": {
+                "targetRef": "${victim}",
+                "damageBefore": 5,
+                "damageAfter": 3,
+                "neutralizationBefore": true,
+                "neutralizationAfter": false
+              }
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${source}].score",
+          "greaterThan": 0
+        }
+      ]
+    },
+    {
+      "name": "native Counterintelligence and Quadrant 14 scoring > declines protection without a visible legal attacker",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "ambassador",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:288",
+          "zone": "support",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "protected-person",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "protected-person",
+            "personalityKey": "protected-person",
+            "printedAbilities": {
+              "intrigue": 6
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "protected-person",
+          "zone": "support",
+          "as": "victim",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${victim}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${victim}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "defineCard",
+          "id": "intrigue-attacker",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "intrigue-attacker",
+            "personalityKey": "intrigue-attacker",
+            "printedAbilities": {
+              "intrigue": 5
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "intrigue-attacker",
+          "zone": "support",
+          "as": "enemy",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${victim}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${source}].score",
+          "lessThan": 0
+        }
+      ]
+    },
+    {
+      "name": "native Counterintelligence and Quadrant 14 scoring > does not claim quarter damage from a second protection",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "ambassador",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:288",
+          "zone": "support",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "protected-person",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "protected-person",
+            "personalityKey": "protected-person",
+            "printedAbilities": {
+              "intrigue": 6
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "protected-person",
+          "zone": "support",
+          "as": "victim",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${victim}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${victim}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "defineCard",
+          "id": "intrigue-attacker",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "intrigue-attacker",
+            "personalityKey": "intrigue-attacker",
+            "printedAbilities": {
+              "intrigue": 5
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "intrigue-attacker",
+          "zone": "support",
+          "as": "enemy",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${victim}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].participantHalfDamageSeats",
+          "value": [
+            "seat-human"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "economyProtectionPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q",
+          "every": {
+            "threats": {
+              "$every": {
+                "damageBefore": {
+                  "$eqField": "damageAfter"
+                }
+              }
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${source}].score",
+          "lessThan": 0
+        }
+      ]
+    },
+    {
+      "name": "native Counterintelligence and Quadrant 14 scoring > does not label an unfinished native protection continuation as a known empty forecast",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "ambassador",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:288",
+          "zone": "hand",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "protected-person",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "protected-person",
+            "personalityKey": "protected-person",
+            "printedAbilities": {
+              "intrigue": 6
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "protected-person",
+          "zone": "support",
+          "as": "victim",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${victim}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${victim}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "defineCard",
+          "id": "intrigue-attacker",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "intrigue-attacker",
+            "personalityKey": "intrigue-attacker",
+            "printedAbilities": {
+              "intrigue": 5
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "intrigue-attacker",
+          "zone": "support",
+          "as": "enemy",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${victim}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "spy",
+          "object": "prototype",
+          "method": "replacementFollowupBranches",
+          "returns": {
+            "$undefined": true
+          },
+          "as": "continuations"
+        },
+        {
+          "op": "invoke",
+          "method": "economyProtectionPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=sponsor:${source}].coverage",
+          "equals": "unmodeled"
+        },
+        {
+          "op": "unspy",
+          "object": "prototype",
+          "method": "replacementFollowupBranches"
+        }
+      ]
+    },
+    {
+      "name": "native Counterintelligence and Quadrant 14 scoring > models a known empty Counterintelligence forecast without confusing it with unavailable information",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "ambassador",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:288",
+          "zone": "hand",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "economyProtectionPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q",
+          "equals": []
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=sponsor:${source}].coverage",
+          "equals": "modeled"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=sponsor:${source}].score",
+          "lessThan": 0
+        }
+      ]
+    },
+    {
+      "name": "native Counterintelligence and Quadrant 14 scoring > retains unmodeled protection when a concealed board prevents the native forecast",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "ambassador",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:288",
+          "zone": "hand",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "protected-person",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "protected-person",
+            "personalityKey": "protected-person",
+            "printedAbilities": {
+              "intrigue": 6
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "protected-person",
+          "zone": "support",
+          "as": "victim",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${victim}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${victim}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "defineCard",
+          "id": "intrigue-attacker",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "intrigue-attacker",
+            "personalityKey": "intrigue-attacker",
+            "printedAbilities": {
+              "intrigue": 5
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "intrigue-attacker",
+          "zone": "support",
+          "as": "enemy",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${victim}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1664",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "faceDown": true
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "economyProtectionPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=sponsor:${source}].coverage",
+          "equals": "unmodeled"
+        }
+      ]
+    },
+    {
+      "name": "native Counterintelligence and Quadrant 14 scoring > prices a useful held fleet's native construction discount",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "ambassador",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1177",
+          "zone": "support",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "useful-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "useful-fleet",
+            "printedCost": 5,
+            "printedAbilities": {
+              "military": 12
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "useful-fleet",
+          "zone": "hand",
+          "as": "held",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "pressure-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "pressure-fleet",
+            "printedAbilities": {
+              "military": 20
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "pressure-fleet",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "economyProtectionPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q",
+          "some": {
+            "recruits": {
+              "$some": {
+                "card": {
+                  "viewRef": "${held}"
+                },
+                "beforePrice": 5,
+                "afterPrice": 3
+              }
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${source}].score",
+          "greaterThan": 0
+        }
+      ]
+    },
+    {
+      "name": "native Counterintelligence and Quadrant 14 scoring > caps construction savings at zero cost",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "ambassador",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1177",
+          "zone": "support",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "useful-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "useful-fleet",
+            "printedCost": 5,
+            "printedAbilities": {
+              "military": 12
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "useful-fleet",
+          "zone": "hand",
+          "as": "held",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "pressure-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "pressure-fleet",
+            "printedAbilities": {
+              "military": 20
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "pressure-fleet",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.constructionTokens",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${source}].score",
+          "lessThan": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.constructionTokens",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "economyProtectionPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q",
+          "some": {
+            "recruits": {
+              "$some": {
+                "card": {
+                  "definitionId": "useful-fleet"
+                },
+                "beforePrice": 1,
+                "afterPrice": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "native Counterintelligence and Quadrant 14 scoring > does not stack a token's savings across two possible fleet purchases",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "ambassador",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1177",
+          "zone": "support",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "useful-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "useful-fleet",
+            "printedCost": 5,
+            "printedAbilities": {
+              "military": 12
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "useful-fleet",
+          "zone": "hand",
+          "as": "held",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "pressure-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "pressure-fleet",
+            "printedAbilities": {
+              "military": 20
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "pressure-fleet",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "bind",
+          "path": "$ranked[id=activate:${source}].score",
+          "as": "one"
+        },
+        {
+          "op": "defineCard",
+          "id": "second-useful-fleet",
+          "from": "useful-fleet",
+          "set": {
+            "identityKey": "second-useful-fleet"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "second-useful-fleet",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${source}].score",
+          "equals": "${one}"
+        }
+      ]
+    },
+    {
+      "name": "native Counterintelligence and Quadrant 14 scoring > uses submitted remaining fleet probabilities and authorized inspected positions",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "ambassador",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1177",
+          "zone": "support",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "useful-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "useful-fleet",
+            "printedCost": 5,
+            "printedAbilities": {
+              "military": 12
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "useful-fleet",
+          "zone": "hand",
+          "as": "held",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "pressure-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "pressure-fleet",
+            "printedAbilities": {
+              "military": 20
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "pressure-fleet",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${held}"
+          ],
+          "as": "keep"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ],
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand&id !in ${keep}].$map:id"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ],
+          "each": "state.deckOrder.seat-human.$slice:0,"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${held}"
+            },
+            "deck"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${held}"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:147",
+          "zone": "deck",
+          "as": "junk0",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:147",
+          "zone": "deck",
+          "as": "junk1",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:147",
+          "zone": "deck",
+          "as": "junk2",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${junk0}",
+            "${junk1}",
+            "${junk2}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.submittedDeckLists.seat-human",
+          "value": {
+            "factionRace": "Human",
+            "cards": [
+              {
+                "definitionId": "fixture.human.ambassador",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.human.diplomat",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.cruiser",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.officer",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.veteran",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.zero-cost",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.ability-four",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.outpost",
+                "count": 2
+              },
+              {
+                "definitionId": "fixture.human.ministry",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.human.aide",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.human.training",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.gain-one",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.spend-three",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.lose-two",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.transfer-one",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.direct-damage",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.direct-damage-five",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.boost",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.double",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.strife",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.reverse-gain",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.reverse-build",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.power",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.babylon",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.shadow-war",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.war",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.trade",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.vote",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.isa",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.civil-war",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.end-civil-war",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.force-war",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.replace",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.event.cancel",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.conflict.diplomacy",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.conflict.military",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.conflict.first",
+                "count": 1
+              },
+              {
+                "definitionId": "fixture.aftermath.won",
+                "count": 1
+              },
+              {
+                "definitionId": "owner:1177",
+                "count": 1
+              },
+              {
+                "definitionId": "useful-fleet",
+                "count": 1
+              },
+              {
+                "definitionId": "owner:147",
+                "count": 3
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "bind",
+          "path": "$ranked[id=activate:${source}].score",
+          "as": "unknown"
+        },
+        {
+          "op": "expect",
+          "path": "$unknown",
+          "greaterThan": 0
+        },
+        {
+          "op": "invoke",
+          "method": "rememberDeckPositions",
+          "args": [
+            "seat-human",
+            "seat-human",
+            [
+              {
+                "position": 0,
+                "definitionId": {
+                  "$path": "state.instances.${held}.definitionId"
+                }
+              }
+            ]
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${source}].score",
+          "greaterThan": "${unknown}"
+        },
+        {
+          "op": "invoke",
+          "method": "forgetDeckOrder",
+          "args": [
+            "seat-human"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "rememberDeckPositions",
+          "args": [
+            "seat-human",
+            "seat-human",
+            [
+              {
+                "position": 0,
+                "definitionId": {
+                  "$path": "state.instances.${junk0}.definitionId"
+                }
+              },
+              {
+                "position": 1,
+                "definitionId": {
+                  "$path": "state.instances.${junk1}.definitionId"
+                }
+              }
+            ]
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${source}].score",
+          "lessThan": 0
+        }
+      ]
+    },
+    {
+      "name": "native Counterintelligence and Quadrant 14 scoring > preserves Quadrant 14 when it is our only available war defender",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "ambassador",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1177",
+          "zone": "support",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "useful-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "useful-fleet",
+            "printedCost": 5,
+            "printedAbilities": {
+              "military": 12
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "useful-fleet",
+          "zone": "hand",
+          "as": "held",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "pressure-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "pressure-fleet",
+            "printedAbilities": {
+              "military": 20
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "pressure-fleet",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmbassador"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${narnAmbassador}"
+            },
+            [
+              {
+                "op": "declareWarState"
+              }
+            ],
+            [
+              "seat-human"
+            ]
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": true,
+              "automaticOpposition": 0,
+              "targetLocationId": "${source}",
+              "targetFactionSeat": "seat-human",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "economyProtectionPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q",
+          "some": {
+            "defenseReserveLost": true
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${source}].score",
+          "lessThan": 0
+        }
+      ]
+    },
+    {
+      "name": "native Counterintelligence and Quadrant 14 scoring > ranks native Counterintelligence targets and executes the protective choice",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support||zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "ambassador",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:288",
+          "zone": "support",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "protected-person",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "protected-person",
+            "personalityKey": "protected-person",
+            "printedAbilities": {
+              "intrigue": 6
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "protected-person",
+          "zone": "support",
+          "as": "victim",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${victim}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${victim}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "defineCard",
+          "id": "intrigue-attacker",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "intrigue-attacker",
+            "personalityKey": "intrigue-attacker",
+            "printedAbilities": {
+              "intrigue": 5
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "intrigue-attacker",
+          "zone": "support",
+          "as": "enemy",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${victim}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "irrelevant-intrigue",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=activate:${source}].score",
+          "greaterThan": 0
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "activate:${source}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "afterView"
+        },
+        {
+          "op": "expect",
+          "path": "$afterView.pending.decision.options",
+          "every": {
+            "economyProtection": {
+              "$some": {}
+            }
+          }
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$afterView",
+          "as": "rankedTargets"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "targetId"
+        },
+        {
+          "op": "expect",
+          "path": "$rankedTargets[0].id",
+          "equals": "${targetId}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${targetId}"
+        },
+        {
+          "op": "invoke",
+          "method": "participantHalfDamageSeats",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${targetId}]"
+            }
+          ],
+          "as": "halfSeats"
+        },
+        {
+          "op": "expect",
+          "path": "$halfSeats",
+          "contains": "seat-human"
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

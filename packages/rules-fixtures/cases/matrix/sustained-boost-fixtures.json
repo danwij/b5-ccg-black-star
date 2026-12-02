@@ -1,0 +1,2065 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/sustained-boost-fixtures.ts",
+  "templates": [
+    {
+      "id": "31e1ab8d723dc90a",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "${subject}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "boostSource",
+          "path": "$subject"
+        },
+        {
+          "op": "bind",
+          "as": "boostRules",
+          "value": {
+            "owner:969": {
+              "defaultTarget": "owner:969",
+              "seat": "seat-narn",
+              "ability": "diplomacy",
+              "bonus": 0
+            },
+            "owner:1228": {
+              "defaultTarget": "owner:139",
+              "seat": "seat-human",
+              "ability": "psi",
+              "bonus": 5
+            },
+            "owner:1441": {
+              "defaultTarget": "fixture.human.diplomat",
+              "seat": "seat-human",
+              "ability": "intrigue",
+              "bonus": 4
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "boostRule",
+          "path": "$boostRules.${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "boostTargetDefinition",
+          "path": "$boostRule.defaultTarget"
+        },
+        {
+          "op": "bind",
+          "as": "boostTargetSeat",
+          "path": "$boostRule.seat"
+        },
+        {
+          "op": "inject",
+          "seat": "${boostTargetSeat}",
+          "definition": "${boostTargetDefinition}",
+          "zone": "support",
+          "as": "boostTarget",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "boostConflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${boostConflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": "${boostTarget}",
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${boostTarget}",
+                  "seatId": "${boostTargetSeat}",
+                  "sideSeat": "${boostTargetSeat}",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "measuredAbility",
+          "path": "$boostRule.ability"
+        },
+        {
+          "op": "bind",
+          "as": "expectedIncrease",
+          "path": "$boostRule.bonus"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${boostTarget}\"]"
+            },
+            {
+              "$card": "${boostTargetDefinition}"
+            },
+            "${measuredAbility}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "originalRating"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${boostSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${boostSource}\"].rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${boostSource}\"].sustainedAbility",
+          "defined": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${boostTarget}\"]"
+            },
+            {
+              "$card": "${boostTargetDefinition}"
+            },
+            "${measuredAbility}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "currentRating"
+        },
+        {
+          "op": "expect",
+          "path": "$currentRating",
+          "equals": {
+            "$add": [
+              "${originalRating}",
+              "${expectedIncrease}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "31e1ab8d723dc90a-character",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "${subject}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "boostSource",
+          "path": "$subject"
+        },
+        {
+          "op": "bind",
+          "as": "boostRules",
+          "value": {
+            "owner:969": {
+              "defaultTarget": "owner:969",
+              "seat": "seat-narn",
+              "ability": "diplomacy",
+              "bonus": 0
+            },
+            "owner:1228": {
+              "defaultTarget": "owner:139",
+              "seat": "seat-human",
+              "ability": "psi",
+              "bonus": 5
+            },
+            "owner:1441": {
+              "defaultTarget": "fixture.human.diplomat",
+              "seat": "seat-human",
+              "ability": "intrigue",
+              "bonus": 4
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "boostRule",
+          "path": "$boostRules.${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "boostTargetDefinition",
+          "value": "${peer}"
+        },
+        {
+          "op": "bind",
+          "as": "boostTargetSeat",
+          "path": "$boostRule.seat"
+        },
+        {
+          "op": "inject",
+          "seat": "${boostTargetSeat}",
+          "definition": "${boostTargetDefinition}",
+          "zone": "support",
+          "as": "boostTarget",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "boostConflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${boostConflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": "${boostTarget}",
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${boostTarget}",
+                  "seatId": "${boostTargetSeat}",
+                  "sideSeat": "${boostTargetSeat}",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "measuredAbility",
+          "path": "$boostRule.ability"
+        },
+        {
+          "op": "bind",
+          "as": "expectedIncrease",
+          "path": "$boostRule.bonus"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${boostTarget}\"]"
+            },
+            {
+              "$card": "${boostTargetDefinition}"
+            },
+            "${measuredAbility}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "originalRating"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${boostSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${boostSource}\"].rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${boostSource}\"].sustainedAbility",
+          "defined": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${boostTarget}\"]"
+            },
+            {
+              "$card": "${boostTargetDefinition}"
+            },
+            "${measuredAbility}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "currentRating"
+        },
+        {
+          "op": "expect",
+          "path": "$currentRating",
+          "equals": {
+            "$add": [
+              "${originalRating}",
+              "${expectedIncrease}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "31e1ab8d723dc90a-aftermath",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "${subject}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "boostSource",
+          "path": "$subject"
+        },
+        {
+          "op": "bind",
+          "as": "boostRules",
+          "value": {
+            "owner:969": {
+              "defaultTarget": "owner:969",
+              "seat": "seat-narn",
+              "ability": "diplomacy",
+              "bonus": 0
+            },
+            "owner:1228": {
+              "defaultTarget": "owner:139",
+              "seat": "seat-human",
+              "ability": "psi",
+              "bonus": 5
+            },
+            "owner:1441": {
+              "defaultTarget": "fixture.human.diplomat",
+              "seat": "seat-human",
+              "ability": "intrigue",
+              "bonus": 4
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "boostRule",
+          "path": "$boostRules.${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "boostTargetDefinition",
+          "path": "$boostRule.defaultTarget"
+        },
+        {
+          "op": "bind",
+          "as": "boostTargetSeat",
+          "path": "$boostRule.seat"
+        },
+        {
+          "op": "inject",
+          "seat": "${boostTargetSeat}",
+          "definition": "${boostTargetDefinition}",
+          "zone": "support",
+          "as": "boostTarget",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "boostAftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${boostAftermath}\"].attachedTo",
+          "value": "${boostTarget}"
+        },
+        {
+          "op": "serial",
+          "as": "boostConflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${boostConflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": "${boostTarget}",
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${boostTarget}",
+                  "seatId": "${boostTargetSeat}",
+                  "sideSeat": "${boostTargetSeat}",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "measuredAbility",
+          "path": "$boostRule.ability"
+        },
+        {
+          "op": "bind",
+          "as": "expectedIncrease",
+          "path": "$boostRule.bonus"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${boostTarget}\"]"
+            },
+            {
+              "$card": "${boostTargetDefinition}"
+            },
+            "${measuredAbility}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "originalRating"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${boostSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${boostSource}\"].rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${boostSource}\"].sustainedAbility",
+          "defined": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${boostTarget}\"]"
+            },
+            {
+              "$card": "${boostTargetDefinition}"
+            },
+            "${measuredAbility}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "currentRating"
+        },
+        {
+          "op": "expect",
+          "path": "$currentRating",
+          "equals": {
+            "$add": [
+              "${originalRating}",
+              "${expectedIncrease}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "418c01a705e2b995",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "${subject}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "boostSource",
+          "path": "$subject"
+        },
+        {
+          "op": "bind",
+          "as": "boostRules",
+          "value": {
+            "owner:969": {
+              "defaultTarget": "owner:969",
+              "seat": "seat-narn",
+              "bonus": 1
+            },
+            "owner:570": {
+              "defaultTarget": "owner:1010",
+              "seat": "seat-human",
+              "bonus": 1
+            },
+            "owner:985": {
+              "defaultTarget": "owner:1228",
+              "seat": "seat-human",
+              "bonus": 3
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "boostRule",
+          "path": "$boostRules.${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "boostTargetDefinition",
+          "path": "$boostRule.defaultTarget"
+        },
+        {
+          "op": "bind",
+          "as": "boostTargetSeat",
+          "path": "$boostRule.seat"
+        },
+        {
+          "op": "inject",
+          "seat": "${boostTargetSeat}",
+          "definition": "${boostTargetDefinition}",
+          "zone": "support",
+          "as": "boostTarget",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "boostConflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${boostConflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": "${boostTarget}",
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${boostTarget}",
+                  "seatId": "${boostTargetSeat}",
+                  "sideSeat": "${boostTargetSeat}",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "blocked",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${boostTarget}"
+            },
+            {
+              "$card": "${boostTargetDefinition}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "diplomacyBefore"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${boostTarget}"
+            },
+            {
+              "$card": "${boostTargetDefinition}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "intrigueBefore"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${boostTarget}"
+            },
+            {
+              "$card": "${boostTargetDefinition}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "psiBefore"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${boostTarget}"
+            },
+            {
+              "$card": "${boostTargetDefinition}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "leadershipBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${boostSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${boostSource}\"].rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${boostSource}\"].sustainedAbility",
+          "defined": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${boostTarget}"
+            },
+            {
+              "$card": "${boostTargetDefinition}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "diplomacyAfter"
+        },
+        {
+          "op": "bind",
+          "as": "boostCheck",
+          "value": [
+            {
+              "rating": "${diplomacyBefore}",
+              "blocked": "${blocked}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$boostCheck[*rating>0&blocked=false].length",
+          "as": "canIncrease"
+        },
+        {
+          "op": "expect",
+          "path": "$diplomacyAfter",
+          "equals": {
+            "$add": [
+              "${diplomacyBefore}",
+              {
+                "$mul": [
+                  "${boostRule.bonus}",
+                  "${canIncrease}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${boostTarget}"
+            },
+            {
+              "$card": "${boostTargetDefinition}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "intrigueAfter"
+        },
+        {
+          "op": "bind",
+          "as": "boostCheck",
+          "value": [
+            {
+              "rating": "${intrigueBefore}",
+              "blocked": "${blocked}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$boostCheck[*rating>0&blocked=false].length",
+          "as": "canIncrease"
+        },
+        {
+          "op": "expect",
+          "path": "$intrigueAfter",
+          "equals": {
+            "$add": [
+              "${intrigueBefore}",
+              {
+                "$mul": [
+                  "${boostRule.bonus}",
+                  "${canIncrease}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${boostTarget}"
+            },
+            {
+              "$card": "${boostTargetDefinition}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "psiAfter"
+        },
+        {
+          "op": "bind",
+          "as": "boostCheck",
+          "value": [
+            {
+              "rating": "${psiBefore}",
+              "blocked": "${blocked}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$boostCheck[*rating>0&blocked=false].length",
+          "as": "canIncrease"
+        },
+        {
+          "op": "expect",
+          "path": "$psiAfter",
+          "equals": {
+            "$add": [
+              "${psiBefore}",
+              {
+                "$mul": [
+                  "${boostRule.bonus}",
+                  "${canIncrease}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${boostTarget}"
+            },
+            {
+              "$card": "${boostTargetDefinition}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "leadershipAfter"
+        },
+        {
+          "op": "bind",
+          "as": "boostCheck",
+          "value": [
+            {
+              "rating": "${leadershipBefore}",
+              "blocked": "${blocked}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$boostCheck[*rating>0&blocked=false].length",
+          "as": "canIncrease"
+        },
+        {
+          "op": "expect",
+          "path": "$leadershipAfter",
+          "equals": {
+            "$add": [
+              "${leadershipBefore}",
+              {
+                "$mul": [
+                  "${boostRule.bonus}",
+                  "${canIncrease}"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "418c01a705e2b995-aftermath",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "${subject}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "boostSource",
+          "path": "$subject"
+        },
+        {
+          "op": "bind",
+          "as": "boostRules",
+          "value": {
+            "owner:969": {
+              "defaultTarget": "owner:969",
+              "seat": "seat-narn",
+              "bonus": 1
+            },
+            "owner:570": {
+              "defaultTarget": "owner:1010",
+              "seat": "seat-human",
+              "bonus": 1
+            },
+            "owner:985": {
+              "defaultTarget": "owner:1228",
+              "seat": "seat-human",
+              "bonus": 3
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "boostRule",
+          "path": "$boostRules.${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "boostTargetDefinition",
+          "path": "$boostRule.defaultTarget"
+        },
+        {
+          "op": "bind",
+          "as": "boostTargetSeat",
+          "path": "$boostRule.seat"
+        },
+        {
+          "op": "inject",
+          "seat": "${boostTargetSeat}",
+          "definition": "${boostTargetDefinition}",
+          "zone": "support",
+          "as": "boostTarget",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "boostAftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${boostAftermath}\"].attachedTo",
+          "value": "${boostTarget}"
+        },
+        {
+          "op": "serial",
+          "as": "boostConflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${boostConflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": "${boostTarget}",
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${boostTarget}",
+                  "seatId": "${boostTargetSeat}",
+                  "sideSeat": "${boostTargetSeat}",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "blocked",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${peer}.behaviorRefsByRuleset.published-original-v1",
+          "as": "sampleBehaviorId",
+          "default": "unbound-behavior"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${sampleBehaviorId}"
+          ],
+          "as": "sampleBehavior"
+        },
+        {
+          "op": "bind",
+          "path": "$sampleBehavior.aftermath.hostCannotIncreaseAbilitiesExceptHealing",
+          "as": "blocked",
+          "default": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${boostTarget}"
+            },
+            {
+              "$card": "${boostTargetDefinition}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "diplomacyBefore"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${boostTarget}"
+            },
+            {
+              "$card": "${boostTargetDefinition}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "intrigueBefore"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${boostTarget}"
+            },
+            {
+              "$card": "${boostTargetDefinition}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "psiBefore"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${boostTarget}"
+            },
+            {
+              "$card": "${boostTargetDefinition}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "leadershipBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${boostSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${boostSource}\"].rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${boostSource}\"].sustainedAbility",
+          "defined": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${boostTarget}"
+            },
+            {
+              "$card": "${boostTargetDefinition}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "diplomacyAfter"
+        },
+        {
+          "op": "bind",
+          "as": "boostCheck",
+          "value": [
+            {
+              "rating": "${diplomacyBefore}",
+              "blocked": "${blocked}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$boostCheck[*rating>0&blocked=false].length",
+          "as": "canIncrease"
+        },
+        {
+          "op": "expect",
+          "path": "$diplomacyAfter",
+          "equals": {
+            "$add": [
+              "${diplomacyBefore}",
+              {
+                "$mul": [
+                  "${boostRule.bonus}",
+                  "${canIncrease}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${boostTarget}"
+            },
+            {
+              "$card": "${boostTargetDefinition}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "intrigueAfter"
+        },
+        {
+          "op": "bind",
+          "as": "boostCheck",
+          "value": [
+            {
+              "rating": "${intrigueBefore}",
+              "blocked": "${blocked}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$boostCheck[*rating>0&blocked=false].length",
+          "as": "canIncrease"
+        },
+        {
+          "op": "expect",
+          "path": "$intrigueAfter",
+          "equals": {
+            "$add": [
+              "${intrigueBefore}",
+              {
+                "$mul": [
+                  "${boostRule.bonus}",
+                  "${canIncrease}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${boostTarget}"
+            },
+            {
+              "$card": "${boostTargetDefinition}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "psiAfter"
+        },
+        {
+          "op": "bind",
+          "as": "boostCheck",
+          "value": [
+            {
+              "rating": "${psiBefore}",
+              "blocked": "${blocked}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$boostCheck[*rating>0&blocked=false].length",
+          "as": "canIncrease"
+        },
+        {
+          "op": "expect",
+          "path": "$psiAfter",
+          "equals": {
+            "$add": [
+              "${psiBefore}",
+              {
+                "$mul": [
+                  "${boostRule.bonus}",
+                  "${canIncrease}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${boostTarget}"
+            },
+            {
+              "$card": "${boostTargetDefinition}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "leadershipAfter"
+        },
+        {
+          "op": "bind",
+          "as": "boostCheck",
+          "value": [
+            {
+              "rating": "${leadershipBefore}",
+              "blocked": "${blocked}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$boostCheck[*rating>0&blocked=false].length",
+          "as": "canIncrease"
+        },
+        {
+          "op": "expect",
+          "path": "$leadershipAfter",
+          "equals": {
+            "$add": [
+              "${leadershipBefore}",
+              {
+                "$mul": [
+                  "${boostRule.bonus}",
+                  "${canIncrease}"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "4ccb54aebb01e4e1",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-count-fixtures#characterCountSetup",
+          "args": [
+            {
+              "$card": "${subject}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "boostSource",
+          "path": "$subject"
+        },
+        {
+          "op": "bind",
+          "as": "boostTargetDefinition",
+          "value": "${peer}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${boostTargetDefinition}",
+          "zone": "support",
+          "as": "boostTarget",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "boostConflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${boostConflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": "${boostTarget}",
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${boostTarget}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${boostTarget}\"]"
+            },
+            {
+              "$card": "${boostTargetDefinition}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "originalRating"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${boostSource}",
+          "allowError": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${boostTarget}\"]"
+            },
+            {
+              "$card": "${boostTargetDefinition}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "currentRating"
+        },
+        {
+          "op": "expect",
+          "path": "$currentRating",
+          "equals": "${originalRating}"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "31e1ab8d723dc90a",
+      "name": "enabled card: 'Renegade Telepath' ('owner:1228') > layer mechanism — behavior:character.renegade-telepath, flag:sustainedBoost",
+      "args": {
+        "subject": "owner:1228"
+      }
+    },
+    {
+      "template": "31e1ab8d723dc90a",
+      "name": "enabled card: 'Ta\\'Lon' ('owner:1441') > layer mechanism — behavior:character.talon, flag:sustainedBoost",
+      "args": {
+        "subject": "owner:1441"
+      }
+    },
+    {
+      "template": "31e1ab8d723dc90a-character",
+      "name": "enabled card: 'Narn Agitator' ('owner:969') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:969",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "31e1ab8d723dc90a-character",
+      "name": "enabled card: 'Narn Agitator' ('owner:969') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:969",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "31e1ab8d723dc90a-character",
+      "name": "enabled card: 'Narn Agitator' ('owner:969') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:969",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "31e1ab8d723dc90a-character",
+      "name": "enabled card: 'Narn Agitator' ('owner:969') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:969",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "31e1ab8d723dc90a-character",
+      "name": "enabled card: 'Narn Agitator' ('owner:969') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:969",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "31e1ab8d723dc90a-character",
+      "name": "enabled card: 'Renegade Telepath' ('owner:1228') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1228",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "31e1ab8d723dc90a-character",
+      "name": "enabled card: 'Renegade Telepath' ('owner:1228') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1228",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "31e1ab8d723dc90a-character",
+      "name": "enabled card: 'Ta\\'Lon' ('owner:1441') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1441",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "31e1ab8d723dc90a-character",
+      "name": "enabled card: 'Ta\\'Lon' ('owner:1441') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1441",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "31e1ab8d723dc90a-character",
+      "name": "enabled card: 'Ta\\'Lon' ('owner:1441') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1441",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "31e1ab8d723dc90a-character",
+      "name": "enabled card: 'Ta\\'Lon' ('owner:1441') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1441",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "31e1ab8d723dc90a-character",
+      "name": "enabled card: 'Ta\\'Lon' ('owner:1441') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1441",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "31e1ab8d723dc90a-aftermath",
+      "name": "enabled card: 'Renegade Telepath' ('owner:1228') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:1228",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "31e1ab8d723dc90a-aftermath",
+      "name": "enabled card: 'Renegade Telepath' ('owner:1228') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:1228",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "31e1ab8d723dc90a-aftermath",
+      "name": "enabled card: 'Renegade Telepath' ('owner:1228') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:1228",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "31e1ab8d723dc90a-aftermath",
+      "name": "enabled card: 'Renegade Telepath' ('owner:1228') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:1228",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "31e1ab8d723dc90a-aftermath",
+      "name": "enabled card: 'Renegade Telepath' ('owner:1228') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:1228",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "31e1ab8d723dc90a-aftermath",
+      "name": "enabled card: 'Ta\\'Lon' ('owner:1441') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:1441",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "31e1ab8d723dc90a-aftermath",
+      "name": "enabled card: 'Ta\\'Lon' ('owner:1441') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:1441",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "31e1ab8d723dc90a-aftermath",
+      "name": "enabled card: 'Ta\\'Lon' ('owner:1441') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:1441",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "31e1ab8d723dc90a-aftermath",
+      "name": "enabled card: 'Ta\\'Lon' ('owner:1441') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:1441",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "31e1ab8d723dc90a-aftermath",
+      "name": "enabled card: 'Ta\\'Lon' ('owner:1441') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:1441",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "418c01a705e2b995",
+      "name": "enabled card: 'Narn Agitator' ('owner:969') > layer mechanism — behavior:character.narn-agitator, flag:sustainedBoost",
+      "args": {
+        "subject": "owner:969"
+      }
+    },
+    {
+      "template": "418c01a705e2b995",
+      "name": "enabled card: 'Gaim Merchant' ('owner:570') > layer mechanism — behavior:character.gaim-merchant, flag:sustainedBoost",
+      "args": {
+        "subject": "owner:570"
+      }
+    },
+    {
+      "template": "418c01a705e2b995",
+      "name": "enabled card: 'Network Support' ('owner:985') > layer mechanism — behavior:group.network-support, flag:sustainedBoost",
+      "args": {
+        "subject": "owner:985"
+      }
+    },
+    {
+      "template": "418c01a705e2b995-aftermath",
+      "name": "enabled card: 'Narn Agitator' ('owner:969') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:969",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "418c01a705e2b995-aftermath",
+      "name": "enabled card: 'Narn Agitator' ('owner:969') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:969",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "418c01a705e2b995-aftermath",
+      "name": "enabled card: 'Narn Agitator' ('owner:969') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:969",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "418c01a705e2b995-aftermath",
+      "name": "enabled card: 'Narn Agitator' ('owner:969') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:969",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "418c01a705e2b995-aftermath",
+      "name": "enabled card: 'Narn Agitator' ('owner:969') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:969",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "418c01a705e2b995-aftermath",
+      "name": "enabled card: 'Gaim Merchant' ('owner:570') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:570",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "418c01a705e2b995-aftermath",
+      "name": "enabled card: 'Gaim Merchant' ('owner:570') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:570",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "418c01a705e2b995-aftermath",
+      "name": "enabled card: 'Gaim Merchant' ('owner:570') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:570",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "418c01a705e2b995-aftermath",
+      "name": "enabled card: 'Gaim Merchant' ('owner:570') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:570",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "418c01a705e2b995-aftermath",
+      "name": "enabled card: 'Gaim Merchant' ('owner:570') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:570",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "418c01a705e2b995-aftermath",
+      "name": "enabled card: 'Network Support' ('owner:985') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:985",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "418c01a705e2b995-aftermath",
+      "name": "enabled card: 'Network Support' ('owner:985') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:985",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "418c01a705e2b995-aftermath",
+      "name": "enabled card: 'Network Support' ('owner:985') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:985",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "418c01a705e2b995-aftermath",
+      "name": "enabled card: 'Network Support' ('owner:985') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:985",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "418c01a705e2b995-aftermath",
+      "name": "enabled card: 'Network Support' ('owner:985') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:985",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "4ccb54aebb01e4e1",
+      "name": "enabled card: 'Renegade Telepath' ('owner:1228') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1228",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "4ccb54aebb01e4e1",
+      "name": "enabled card: 'Renegade Telepath' ('owner:1228') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1228",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "4ccb54aebb01e4e1",
+      "name": "enabled card: 'Renegade Telepath' ('owner:1228') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1228",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "4ccb54aebb01e4e1",
+      "name": "enabled card: 'Gaim Merchant' ('owner:570') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:570",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "4ccb54aebb01e4e1",
+      "name": "enabled card: 'Gaim Merchant' ('owner:570') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:570",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "4ccb54aebb01e4e1",
+      "name": "enabled card: 'Gaim Merchant' ('owner:570') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:570",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "4ccb54aebb01e4e1",
+      "name": "enabled card: 'Gaim Merchant' ('owner:570') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:570",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "4ccb54aebb01e4e1",
+      "name": "enabled card: 'Gaim Merchant' ('owner:570') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:570",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "4ccb54aebb01e4e1",
+      "name": "enabled card: 'Network Support' ('owner:985') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:985",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "4ccb54aebb01e4e1",
+      "name": "enabled card: 'Network Support' ('owner:985') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:985",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "4ccb54aebb01e4e1",
+      "name": "enabled card: 'Network Support' ('owner:985') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:985",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "4ccb54aebb01e4e1",
+      "name": "enabled card: 'Network Support' ('owner:985') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:985",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "4ccb54aebb01e4e1",
+      "name": "enabled card: 'Network Support' ('owner:985') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:985",
+        "peer": "owner:34"
+      }
+    }
+  ]
+}

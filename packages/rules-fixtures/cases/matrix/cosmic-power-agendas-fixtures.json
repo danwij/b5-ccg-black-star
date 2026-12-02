@@ -1,0 +1,4210 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/cosmic-power-agendas-fixtures.ts",
+  "templates": [
+    {
+      "id": "33ab2463cd42fb96",
+      "params": [
+        "subject",
+        "peer",
+        "interactionType"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "cosmic-power-agendas-fixtures#cosmicTable",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${peer}\"].primaryType",
+          "equals": "${interactionType}"
+        },
+        {
+          "op": "find",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "agenda",
+          "as": "agendaCard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "targetCard",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${targetCard}"
+            },
+            "shadow"
+          ],
+          "as": "beforeMark"
+        },
+        {
+          "op": "invoke",
+          "method": "markGainAllowed",
+          "args": [
+            {
+              "$ref": "state.instances.${targetCard}"
+            },
+            "shadow"
+          ],
+          "as": "mayGainMark"
+        },
+        {
+          "op": "expect",
+          "path": "$mayGainMark",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${agendaCard}"
+            },
+            [
+              {
+                "op": "addMark",
+                "mark": "shadow",
+                "amount": 1
+              }
+            ],
+            [
+              "${targetCard}"
+            ]
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${targetCard}"
+            },
+            "shadow"
+          ],
+          "as": "afterMark"
+        },
+        {
+          "op": "expect",
+          "path": "$afterMark",
+          "equals": "${beforeMark}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${targetCard}"
+            },
+            "vorlon"
+          ],
+          "as": "beforeMark"
+        },
+        {
+          "op": "invoke",
+          "method": "markGainAllowed",
+          "args": [
+            {
+              "$ref": "state.instances.${targetCard}"
+            },
+            "vorlon"
+          ],
+          "as": "mayGainMark"
+        },
+        {
+          "op": "expect",
+          "path": "$mayGainMark",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${agendaCard}"
+            },
+            [
+              {
+                "op": "addMark",
+                "mark": "vorlon",
+                "amount": 1
+              }
+            ],
+            [
+              "${targetCard}"
+            ]
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${targetCard}"
+            },
+            "vorlon"
+          ],
+          "as": "afterMark"
+        },
+        {
+          "op": "expect",
+          "path": "$afterMark",
+          "equals": "${beforeMark}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].behaviorRefsByRuleset.published-original-v1",
+          "as": "behaviorId",
+          "default": null
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${behaviorId}"
+          ],
+          "as": "peerSpec"
+        },
+        {
+          "op": "bind",
+          "path": "$peerSpec.symbolicMarks",
+          "as": "symbolicMarks",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].printedMarks.shadow",
+          "as": "printedShadow",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].printedMarks.vorlon",
+          "as": "printedVorlon",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$max": [
+              {
+                "$in": [
+                  false,
+                  [
+                    {
+                      "$in": [
+                        "${printedShadow}",
+                        [
+                          0
+                        ]
+                      ]
+                    }
+                  ]
+                ]
+              },
+              {
+                "$in": [
+                  false,
+                  [
+                    {
+                      "$in": [
+                        "${printedVorlon}",
+                        [
+                          0
+                        ]
+                      ]
+                    }
+                  ]
+                ]
+              }
+            ]
+          },
+          "as": "printedElderMark"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$in": [
+              1,
+              [
+                {
+                  "$mul": [
+                    "${printedElderMark}",
+                    {
+                      "$in": [
+                        "${symbolicMarks}",
+                        [
+                          false
+                        ]
+                      ]
+                    }
+                  ]
+                }
+              ]
+            ]
+          },
+          "as": "entryProhibited"
+        },
+        {
+          "op": "invoke",
+          "method": "entryMarkGainProhibited",
+          "args": [
+            {
+              "$card": "${peer}"
+            },
+            "seat-human"
+          ],
+          "as": "engineProhibitsEntry"
+        },
+        {
+          "op": "expect",
+          "path": "$engineProhibitsEntry",
+          "equals": "${entryProhibited}"
+        }
+      ]
+    },
+    {
+      "id": "fccc873aabd31870",
+      "params": [
+        "subject",
+        "peer",
+        "interactionType"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.${peer}.primaryType",
+          "equals": "${interactionType}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "agenda",
+          "as": "forcedAgenda",
+          "set": {
+            "faceDown": false,
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "originalInteractionType",
+          "value": "${interactionType}"
+        },
+        {
+          "op": "expect",
+          "path": "$originalInteractionType",
+          "equals": "character"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "shadowPayer",
+          "set": {
+            "marks": {
+              "shadow": 5
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "purgeableMarkTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${shadowPayer}"
+            },
+            "shadow"
+          ],
+          "as": "purgeableBefore"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 3
+        },
+        {
+          "op": "serial",
+          "as": "cosmicFleetSerial"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.cruiser",
+          "id": "cosmic-fleet-${cosmicFleetSerial}",
+          "set": {
+            "printingIds": [
+              "cosmic-fleet-${cosmicFleetSerial}"
+            ],
+            "name": "cosmic-fleet-${cosmicFleetSerial}",
+            "primaryType": "fleet",
+            "printedCost": 1,
+            "undefinedInfluenceCost": false,
+            "printedAbilities": {
+              "military": 1
+            },
+            "printedMarks": {},
+            "identityKey": "cosmic-fleet-${cosmicFleetSerial}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "cosmic-fleet-${cosmicFleetSerial}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "neutralizeTarget",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${forcedAgenda}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "neutralize"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "activated-mark-payment"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=${shadowPayer}|0]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "as": "cosmicPaymentOption",
+          "path": "state.pending.options[id=${shadowPayer}|0].id"
+        },
+        {
+          "op": "save",
+          "name": "cosmicMarkPayment"
+        },
+        {
+          "op": "restore",
+          "name": "cosmicMarkPayment"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${cosmicPaymentOption}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${neutralizeTarget}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${neutralizeTarget}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${forcedAgenda}.rotated",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "purgeableMarkTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${shadowPayer}"
+            },
+            "shadow"
+          ],
+          "as": "purgeableAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$purgeableAfter",
+          "equals": {
+            "$add": [
+              "${purgeableBefore}",
+              -1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fccc873aabd31870-fleet",
+      "params": [
+        "subject",
+        "peer",
+        "interactionType"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.${peer}.primaryType",
+          "equals": "${interactionType}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "agenda",
+          "as": "forcedAgenda",
+          "set": {
+            "faceDown": false,
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cosmicHolderSerial"
+        },
+        {
+          "op": "defineCard",
+          "from": "owner:735",
+          "id": "cosmic-shadow-${cosmicHolderSerial}",
+          "set": {
+            "printingIds": [
+              "cosmic-shadow-${cosmicHolderSerial}"
+            ],
+            "name": "cosmic-shadow-${cosmicHolderSerial}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "cosmic-shadow-${cosmicHolderSerial}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "cosmic-shadow-${cosmicHolderSerial}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "shadowPayer",
+          "set": {
+            "marks": {
+              "shadow": 5
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "neutralizeTarget",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${neutralizeTarget}"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fleetAbility"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": {
+            "$max": [
+              1,
+              {
+                "$add": [
+                  "${fleetAbility}",
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "fleetPrintedCost",
+          "path": "catalog.${peer}.printedCost"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": {
+            "$max": [
+              30,
+              {
+                "$add": [
+                  "${fleetPrintedCost}",
+                  3
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "activationChoices",
+          "args": [
+            {
+              "$ref": "state.instances.${forcedAgenda}"
+            }
+          ],
+          "as": "forcedEvolutionChoices"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${forcedAgenda}"
+            },
+            {
+              "$path": "$forcedEvolutionChoices[choiceId=neutralize]"
+            },
+            {
+              "$ref": "state.instances.${neutralizeTarget}"
+            }
+          ],
+          "as": "forcedFleetLegal"
+        },
+        {
+          "op": "expect",
+          "path": "$forcedFleetLegal",
+          "equals": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${forcedAgenda}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "neutralize"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "activated-mark-payment"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[0]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "as": "cosmicPaymentOption",
+          "path": "state.pending.options[0].id"
+        },
+        {
+          "op": "save",
+          "name": "cosmicMarkPayment"
+        },
+        {
+          "op": "restore",
+          "name": "cosmicMarkPayment"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${cosmicPaymentOption}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${neutralizeTarget}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${neutralizeTarget}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${forcedAgenda}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${fleetPrintedCost}"
+        }
+      ]
+    },
+    {
+      "id": "80d02fc3cd2cb9a2",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "cosmic-power-agendas-fixtures#cosmicTable",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 6
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "beforeSuppression"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${card}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "afterSuppression"
+        },
+        {
+          "op": "expect",
+          "path": "$beforeSuppression",
+          "equals": {
+            "$add": [
+              "${afterSuppression}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${card}.suppressed",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "cosmicAmbassador"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${cosmicAmbassador}"
+            },
+            "shadow"
+          ],
+          "as": "beforeCosmicMark"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${card}"
+            },
+            [
+              {
+                "op": "addMark",
+                "mark": "shadow",
+                "amount": 1
+              }
+            ],
+            [
+              "${cosmicAmbassador}"
+            ]
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${cosmicAmbassador}"
+            },
+            "shadow"
+          ],
+          "as": "afterCosmicMark"
+        },
+        {
+          "op": "expect",
+          "path": "$afterCosmicMark",
+          "equals": "${beforeCosmicMark}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${cosmicAmbassador}"
+            },
+            "vorlon"
+          ],
+          "as": "beforeCosmicMark"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${card}"
+            },
+            [
+              {
+                "op": "addMark",
+                "mark": "vorlon",
+                "amount": 1
+              }
+            ],
+            [
+              "${cosmicAmbassador}"
+            ]
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${cosmicAmbassador}"
+            },
+            "vorlon"
+          ],
+          "as": "afterCosmicMark"
+        },
+        {
+          "op": "expect",
+          "path": "$afterCosmicMark",
+          "equals": "${beforeCosmicMark}"
+        }
+      ]
+    },
+    {
+      "id": "5478a753fe1d882e",
+      "params": [
+        "peer",
+        "interactionType"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "cosmic-power-agendas-fixtures#cosmicTable",
+          "args": [
+            "owner:1044"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$card",
+          "as": "cosmicAgenda"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${peer}\"].primaryType",
+          "equals": "${interactionType}"
+        },
+        {
+          "op": "serial",
+          "as": "cosmicHolderSerial"
+        },
+        {
+          "op": "defineCard",
+          "from": "owner:735",
+          "id": "cosmic-vorlon-${cosmicHolderSerial}",
+          "set": {
+            "printingIds": [
+              "cosmic-vorlon-${cosmicHolderSerial}"
+            ],
+            "name": "cosmic-vorlon-${cosmicHolderSerial}",
+            "printedMarks": {},
+            "identityKey": "cosmic-vorlon-${cosmicHolderSerial}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "cosmic-vorlon-${cosmicHolderSerial}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "cosmicHolder",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "vorlon": 5
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "cosmicConflictCard"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].behaviorRefsByRuleset.published-original-v1",
+          "as": "cosmicPeerBehavior"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "revealedCardId": null,
+            "id": "matrix-${cosmicConflictCard}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": "${cosmicConflictCard}",
+            "behaviorId": "${cosmicPeerBehavior}",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": false,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": null,
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": []
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${cosmicAgenda}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "cancel"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "activated-mark-payment"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[0]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[0].id",
+          "as": "cosmicPaymentOption"
+        },
+        {
+          "op": "save",
+          "name": "cosmicMarkPayment"
+        },
+        {
+          "op": "restore",
+          "name": "cosmicMarkPayment"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${cosmicPaymentOption}"
+        },
+        {
+          "op": "save",
+          "name": "cosmicHumanCancelPayment"
+        },
+        {
+          "op": "restore",
+          "name": "cosmicHumanCancelPayment"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pay:0"
+        },
+        {
+          "op": "save",
+          "name": "cosmicNarnCancelPayment"
+        },
+        {
+          "op": "restore",
+          "name": "cosmicNarnCancelPayment"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pay:0"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=matrix-${cosmicConflictCard}].status",
+          "equals": "canceled"
+        }
+      ]
+    },
+    {
+      "id": "cd928a6473429cad",
+      "params": [
+        "peer",
+        "interactionType"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "cosmic-power-agendas-fixtures#cosmicTable",
+          "args": [
+            "owner:1044"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$card",
+          "as": "cosmicAgenda"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${peer}\"].primaryType",
+          "equals": "${interactionType}"
+        },
+        {
+          "op": "bind",
+          "as": "cosmicInteractionType",
+          "value": "${interactionType}"
+        },
+        {
+          "op": "expect",
+          "path": "$cosmicInteractionType",
+          "equals": "character"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "cosmicHolder",
+          "set": {
+            "marks": {
+              "vorlon": 5
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "purgeableMarkTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${cosmicHolder}"
+            },
+            "vorlon"
+          ],
+          "as": "cosmicRemovableBefore"
+        },
+        {
+          "op": "invoke",
+          "method": "purgeMarkBlocked",
+          "args": [
+            "vorlon"
+          ],
+          "as": "cosmicMarkBlocked"
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 1
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "revealedCardId": null,
+            "id": "matrix-holder-war",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": null,
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": []
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${cosmicAgenda}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "cancel"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "activated-mark-payment"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id^=${cosmicHolder}|]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[id^=${cosmicHolder}|].id",
+          "as": "cosmicPaymentOption"
+        },
+        {
+          "op": "save",
+          "name": "cosmicMarkPayment"
+        },
+        {
+          "op": "restore",
+          "name": "cosmicMarkPayment"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${cosmicPaymentOption}"
+        },
+        {
+          "op": "save",
+          "name": "cosmicHumanCancelPayment"
+        },
+        {
+          "op": "restore",
+          "name": "cosmicHumanCancelPayment"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pay:0"
+        },
+        {
+          "op": "save",
+          "name": "cosmicNarnCancelPayment"
+        },
+        {
+          "op": "restore",
+          "name": "cosmicNarnCancelPayment"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pay:0"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=matrix-holder-war].status",
+          "equals": "canceled"
+        },
+        {
+          "op": "invoke",
+          "method": "purgeableMarkTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${cosmicHolder}"
+            },
+            "vorlon"
+          ],
+          "as": "cosmicRemovableAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$cosmicRemovableAfter",
+          "equals": {
+            "$add": [
+              "${cosmicRemovableBefore}",
+              -1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "413bb5b154e1c4a1",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "cosmic-power-agendas-fixtures#cosmicTable",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$card",
+          "as": "cosmicAgenda"
+        },
+        {
+          "op": "bind",
+          "as": "cosmicCoreValues",
+          "value": {
+            "owner:542": {
+              "low": 3,
+              "rating": 29,
+              "babylon": 0,
+              "shadow": 1,
+              "vorlon": 0
+            },
+            "owner:1044": {
+              "low": 3,
+              "rating": 29,
+              "babylon": 0,
+              "shadow": 0,
+              "vorlon": 1
+            },
+            "owner:336": {
+              "low": 4,
+              "rating": 28,
+              "babylon": 1,
+              "shadow": 0,
+              "vorlon": 0
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$cosmicCoreValues.${subject}.low",
+          "as": "cosmicCorelow"
+        },
+        {
+          "op": "bind",
+          "path": "$cosmicCoreValues.${subject}.rating",
+          "as": "cosmicCorerating"
+        },
+        {
+          "op": "bind",
+          "path": "$cosmicCoreValues.${subject}.babylon",
+          "as": "cosmicCorebabylon"
+        },
+        {
+          "op": "bind",
+          "path": "$cosmicCoreValues.${subject}.shadow",
+          "as": "cosmicCoreshadow"
+        },
+        {
+          "op": "bind",
+          "path": "$cosmicCoreValues.${subject}.vorlon",
+          "as": "cosmicCorevorlon"
+        },
+        {
+          "op": "save",
+          "name": "cosmicInitial"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": "${cosmicCorelow}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${cosmicAgenda}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "restore",
+          "name": "cosmicInitial"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${cosmicAgenda}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${cosmicCorerating}"
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": "${cosmicCorebabylon}"
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": "${cosmicCorevorlon}"
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": "${cosmicCoreshadow}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${cosmicAgenda}.rotated",
+          "equals": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${cosmicAgenda}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "0f54caa0fef3b5cd",
+      "params": [],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "cosmic-power-agendas-fixtures#cosmicTable",
+          "args": [
+            "owner:1044"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$card",
+          "as": "cosmicAgenda"
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 6
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cosmicReportedPower"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${cosmicAgenda}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cosmicSuppressedPower"
+        },
+        {
+          "op": "expect",
+          "path": "$cosmicReportedPower",
+          "equals": {
+            "$add": [
+              "${cosmicSuppressedPower}",
+              -3
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${cosmicAgenda}.suppressed",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "cosmicHolderSerial"
+        },
+        {
+          "op": "defineCard",
+          "from": "owner:735",
+          "id": "cosmic-vorlon-${cosmicHolderSerial}",
+          "set": {
+            "printingIds": [
+              "cosmic-vorlon-${cosmicHolderSerial}"
+            ],
+            "name": "cosmic-vorlon-${cosmicHolderSerial}",
+            "printedMarks": {},
+            "identityKey": "cosmic-vorlon-${cosmicHolderSerial}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "cosmic-vorlon-${cosmicHolderSerial}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "cosmicHolder",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "vorlon": 5
+            }
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "revealedCardId": null,
+            "id": "matrix-cosmic-war",
+            "origin": "war",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": null,
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": []
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "revealedCardId": null,
+            "id": "matrix-cosmic-generated",
+            "origin": "agenda",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": false,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": null,
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": []
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "elderCancelConflicts",
+          "args": [],
+          "as": "cosmicCancelable"
+        },
+        {
+          "op": "expect",
+          "path": "$cosmicCancelable.$map:id",
+          "notContains": "matrix-cosmic-generated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${cosmicAgenda}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "cancel"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "activated-mark-payment"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[0]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[0].id",
+          "as": "cosmicPaymentOption"
+        },
+        {
+          "op": "save",
+          "name": "cosmicMarkPayment"
+        },
+        {
+          "op": "restore",
+          "name": "cosmicMarkPayment"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${cosmicPaymentOption}"
+        },
+        {
+          "op": "save",
+          "name": "cosmicHumanCancelPayment"
+        },
+        {
+          "op": "restore",
+          "name": "cosmicHumanCancelPayment"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pay:0"
+        },
+        {
+          "op": "save",
+          "name": "cosmicNarnCancelPayment"
+        },
+        {
+          "op": "restore",
+          "name": "cosmicNarnCancelPayment"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pay:0"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=matrix-cosmic-war].status",
+          "equals": "canceled"
+        }
+      ]
+    },
+    {
+      "id": "bb5cba60803e08e4",
+      "params": [],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "cosmic-power-agendas-fixtures#cosmicTable",
+          "args": [
+            "owner:1105"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$card",
+          "as": "cosmicAgenda"
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 6
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cosmicReportedPower"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${cosmicAgenda}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cosmicSuppressedPower"
+        },
+        {
+          "op": "expect",
+          "path": "$cosmicReportedPower",
+          "equals": {
+            "$add": [
+              "${cosmicSuppressedPower}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${cosmicAgenda}.suppressed",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "cosmicAmbassador"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${cosmicAmbassador}"
+            },
+            "shadow"
+          ],
+          "as": "cosmicBestowedShadow"
+        },
+        {
+          "op": "expect",
+          "path": "$cosmicBestowedShadow",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${cosmicAmbassador}"
+            },
+            "vorlon"
+          ],
+          "as": "cosmicBestowedVorlon"
+        },
+        {
+          "op": "expect",
+          "path": "$cosmicBestowedVorlon",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${cosmicAgenda}"
+            },
+            [
+              {
+                "op": "purgeFactionMark",
+                "mark": "shadow",
+                "amount": 1
+              }
+            ],
+            []
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${cosmicAmbassador}"
+            },
+            "shadow"
+          ],
+          "as": "cosmicAfterPurge"
+        },
+        {
+          "op": "expect",
+          "path": "$cosmicAfterPurge",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${cosmicAmbassador}"
+            },
+            "shadow"
+          ],
+          "as": "cosmicBeforeGrant"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${cosmicAgenda}"
+            },
+            [
+              {
+                "op": "addMark",
+                "mark": "shadow",
+                "amount": 1
+              }
+            ],
+            [
+              "${cosmicAmbassador}"
+            ]
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${cosmicAmbassador}"
+            },
+            "shadow"
+          ],
+          "as": "cosmicAfterGrant"
+        },
+        {
+          "op": "expect",
+          "path": "$cosmicAfterGrant",
+          "equals": "${cosmicBeforeGrant}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${cosmicAmbassador}"
+            },
+            "vorlon"
+          ],
+          "as": "cosmicBeforeGrant"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${cosmicAgenda}"
+            },
+            [
+              {
+                "op": "addMark",
+                "mark": "vorlon",
+                "amount": 1
+              }
+            ],
+            [
+              "${cosmicAmbassador}"
+            ]
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${cosmicAmbassador}"
+            },
+            "vorlon"
+          ],
+          "as": "cosmicAfterGrant"
+        },
+        {
+          "op": "expect",
+          "path": "$cosmicAfterGrant",
+          "equals": "${cosmicBeforeGrant}"
+        }
+      ]
+    },
+    {
+      "id": "d6319ab618ec337e",
+      "params": [],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "cosmic-power-agendas-fixtures#cosmicTable",
+          "args": [
+            "owner:1105"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$card",
+          "as": "cosmicAgenda"
+        },
+        {
+          "op": "save",
+          "name": "cosmicInitial"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${cosmicAgenda}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "restore",
+          "name": "cosmicInitial"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${cosmicAgenda}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "transfer-shadow"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 29
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${cosmicAgenda}.rotated",
+          "equals": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${cosmicAgenda}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "d79426c054c18e64",
+      "params": [],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "cosmic-power-agendas-fixtures#cosmicTable",
+          "args": [
+            "owner:542"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$card",
+          "as": "cosmicAgenda"
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 6
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cosmicReportedPower"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${cosmicAgenda}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cosmicSuppressedPower"
+        },
+        {
+          "op": "expect",
+          "path": "$cosmicReportedPower",
+          "equals": {
+            "$add": [
+              "${cosmicSuppressedPower}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${cosmicAgenda}.suppressed",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "cosmicHolderSerial"
+        },
+        {
+          "op": "defineCard",
+          "from": "owner:735",
+          "id": "cosmic-shadow-${cosmicHolderSerial}",
+          "set": {
+            "printingIds": [
+              "cosmic-shadow-${cosmicHolderSerial}"
+            ],
+            "name": "cosmic-shadow-${cosmicHolderSerial}",
+            "printedMarks": {},
+            "identityKey": "cosmic-shadow-${cosmicHolderSerial}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "cosmic-shadow-${cosmicHolderSerial}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "cosmicHolder",
+          "set": {
+            "faceDown": false,
+            "marks": {
+              "shadow": 5
+            }
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cosmicFleetSerial"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.cruiser",
+          "id": "cosmic-fleet-${cosmicFleetSerial}",
+          "set": {
+            "printingIds": [
+              "cosmic-fleet-${cosmicFleetSerial}"
+            ],
+            "name": "cosmic-fleet-${cosmicFleetSerial}",
+            "printedMarks": {},
+            "identityKey": "cosmic-fleet-${cosmicFleetSerial}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "primaryType": "fleet",
+            "printedCost": 4,
+            "undefinedInfluenceCost": false,
+            "printedAbilities": {
+              "military": 3
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "cosmic-fleet-${cosmicFleetSerial}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "cosmicFleetTarget",
+          "set": {
+            "faceDown": false
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cosmicFleetSerial"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.cruiser",
+          "id": "cosmic-fleet-${cosmicFleetSerial}",
+          "set": {
+            "printingIds": [
+              "cosmic-fleet-${cosmicFleetSerial}"
+            ],
+            "name": "cosmic-fleet-${cosmicFleetSerial}",
+            "printedMarks": {},
+            "identityKey": "cosmic-fleet-${cosmicFleetSerial}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "primaryType": "fleet",
+            "printedCost": 4,
+            "undefinedInfluenceCost": false,
+            "printedAbilities": {
+              "military": 4
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "cosmic-fleet-${cosmicFleetSerial}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "cosmicIllegalFleet",
+          "set": {
+            "faceDown": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "activationChoices",
+          "args": [
+            {
+              "$ref": "state.instances.${cosmicAgenda}"
+            }
+          ],
+          "as": "cosmicActivationChoices"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${cosmicAgenda}"
+            },
+            {
+              "$path": "$cosmicActivationChoices[choiceId=neutralize]"
+            },
+            {
+              "$ref": "state.instances.${cosmicIllegalFleet}"
+            }
+          ],
+          "as": "cosmicIllegalFleetTarget"
+        },
+        {
+          "op": "expect",
+          "path": "$cosmicIllegalFleetTarget",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].bankedSponsorshipDiscount",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${cosmicAgenda}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "neutralize"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "activated-mark-payment"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[0]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[0].id",
+          "as": "cosmicPaymentOption"
+        },
+        {
+          "op": "save",
+          "name": "cosmicMarkPayment"
+        },
+        {
+          "op": "restore",
+          "name": "cosmicMarkPayment"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${cosmicPaymentOption}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${cosmicFleetTarget}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${cosmicFleetTarget}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${cosmicAgenda}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "id": "6688742719d78ae8",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:336",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.defend-the-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:542",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.forced-evolution"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1044",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.order-above-all"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1105",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.playing-both-sides"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "agenda",
+          "as": "cosmicAgenda",
+          "set": {
+            "faceDown": false,
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "cosmicAllCommands",
+          "value": {
+            "owner:542": {
+              "first": "cmd-10289",
+              "second": "cmd-10290",
+              "rejected": "cmd-10291"
+            },
+            "owner:1044": {
+              "first": "cmd-19913",
+              "second": "cmd-19914",
+              "rejected": "cmd-19915"
+            },
+            "owner:336": {
+              "first": "cmd-5364",
+              "second": "cmd-5365",
+              "rejected": "cmd-5366"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$cosmicAllCommands[\"${subject}\"]",
+          "as": "cosmicCommands"
+        },
+        {
+          "op": "save",
+          "name": "cosmicInitial"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "prefix": "wave-action",
+          "option": "activate:${cosmicAgenda}",
+          "commandId": "${cosmicCommands.first}"
+        },
+        {
+          "op": "bind",
+          "as": "cosmicExpected",
+          "value": {
+            "cards": []
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "cosmicInstance": "state.instances.$values"
+          },
+          "steps": [
+            {
+              "op": "push",
+              "path": "$cosmicExpected.cards",
+              "value": {
+                "id": "${cosmicInstance.id}",
+                "zone": "${cosmicInstance.zone}",
+                "owner": "${cosmicInstance.ownerSeat}",
+                "generation": "${cosmicInstance.entryGeneration}"
+              }
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "cosmicExpectedrating"
+        },
+        {
+          "op": "set",
+          "path": "$cosmicExpected.rating",
+          "value": "${cosmicExpectedrating}"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "cosmicExpectedapplied"
+        },
+        {
+          "op": "set",
+          "path": "$cosmicExpected.applied",
+          "value": "${cosmicExpectedapplied}"
+        },
+        {
+          "op": "bind",
+          "path": "state.shadowInfluence",
+          "as": "cosmicExpectedshadow"
+        },
+        {
+          "op": "set",
+          "path": "$cosmicExpected.shadow",
+          "value": "${cosmicExpectedshadow}"
+        },
+        {
+          "op": "bind",
+          "path": "state.vorlonInfluence",
+          "as": "cosmicExpectedvorlon"
+        },
+        {
+          "op": "set",
+          "path": "$cosmicExpected.vorlon",
+          "value": "${cosmicExpectedvorlon}"
+        },
+        {
+          "op": "bind",
+          "path": "state.babylon5Influence",
+          "as": "cosmicExpectedbabylon"
+        },
+        {
+          "op": "set",
+          "path": "$cosmicExpected.babylon",
+          "value": "${cosmicExpectedbabylon}"
+        },
+        {
+          "op": "restore",
+          "name": "cosmicInitial"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "prefix": "wave-action",
+          "option": "activate:${cosmicAgenda}",
+          "commandId": "${cosmicCommands.second}"
+        },
+        {
+          "op": "bind",
+          "as": "cosmicActual",
+          "value": {
+            "cards": []
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "cosmicInstance": "state.instances.$values"
+          },
+          "steps": [
+            {
+              "op": "push",
+              "path": "$cosmicActual.cards",
+              "value": {
+                "id": "${cosmicInstance.id}",
+                "zone": "${cosmicInstance.zone}",
+                "owner": "${cosmicInstance.ownerSeat}",
+                "generation": "${cosmicInstance.entryGeneration}"
+              }
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "cosmicActualrating"
+        },
+        {
+          "op": "set",
+          "path": "$cosmicActual.rating",
+          "value": "${cosmicActualrating}"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "cosmicActualapplied"
+        },
+        {
+          "op": "set",
+          "path": "$cosmicActual.applied",
+          "value": "${cosmicActualapplied}"
+        },
+        {
+          "op": "bind",
+          "path": "state.shadowInfluence",
+          "as": "cosmicActualshadow"
+        },
+        {
+          "op": "set",
+          "path": "$cosmicActual.shadow",
+          "value": "${cosmicActualshadow}"
+        },
+        {
+          "op": "bind",
+          "path": "state.vorlonInfluence",
+          "as": "cosmicActualvorlon"
+        },
+        {
+          "op": "set",
+          "path": "$cosmicActual.vorlon",
+          "value": "${cosmicActualvorlon}"
+        },
+        {
+          "op": "bind",
+          "path": "state.babylon5Influence",
+          "as": "cosmicActualbabylon"
+        },
+        {
+          "op": "set",
+          "path": "$cosmicActual.babylon",
+          "value": "${cosmicActualbabylon}"
+        },
+        {
+          "op": "expect",
+          "path": "$cosmicActual",
+          "equals": "${cosmicExpected}"
+        },
+        {
+          "op": "expect",
+          "path": "$cosmicExpected.rating",
+          "atLeast": 3
+        },
+        {
+          "op": "expect",
+          "path": "$cosmicExpected.applied",
+          "atMost": "${cosmicExpected.rating}"
+        },
+        {
+          "op": "save",
+          "name": "cosmicSettled"
+        },
+        {
+          "op": "restore",
+          "name": "cosmicSettled"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "prefix": "wave-action",
+          "option": "activate:${cosmicAgenda}",
+          "commandId": "${cosmicCommands.rejected}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "cosmicDenied",
+          "value": {
+            "cards": []
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "cosmicInstance": "state.instances.$values"
+          },
+          "steps": [
+            {
+              "op": "push",
+              "path": "$cosmicDenied.cards",
+              "value": {
+                "id": "${cosmicInstance.id}",
+                "zone": "${cosmicInstance.zone}",
+                "owner": "${cosmicInstance.ownerSeat}",
+                "generation": "${cosmicInstance.entryGeneration}"
+              }
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "cosmicDeniedrating"
+        },
+        {
+          "op": "set",
+          "path": "$cosmicDenied.rating",
+          "value": "${cosmicDeniedrating}"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "cosmicDeniedapplied"
+        },
+        {
+          "op": "set",
+          "path": "$cosmicDenied.applied",
+          "value": "${cosmicDeniedapplied}"
+        },
+        {
+          "op": "bind",
+          "path": "state.shadowInfluence",
+          "as": "cosmicDeniedshadow"
+        },
+        {
+          "op": "set",
+          "path": "$cosmicDenied.shadow",
+          "value": "${cosmicDeniedshadow}"
+        },
+        {
+          "op": "bind",
+          "path": "state.vorlonInfluence",
+          "as": "cosmicDeniedvorlon"
+        },
+        {
+          "op": "set",
+          "path": "$cosmicDenied.vorlon",
+          "value": "${cosmicDeniedvorlon}"
+        },
+        {
+          "op": "bind",
+          "path": "state.babylon5Influence",
+          "as": "cosmicDeniedbabylon"
+        },
+        {
+          "op": "set",
+          "path": "$cosmicDenied.babylon",
+          "value": "${cosmicDeniedbabylon}"
+        },
+        {
+          "op": "expect",
+          "path": "$cosmicDenied",
+          "equals": "${cosmicExpected}"
+        }
+      ]
+    },
+    {
+      "id": "1bc55b9c566791bc",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:336",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.defend-the-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:542",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.forced-evolution"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1044",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.order-above-all"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1105",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.playing-both-sides"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "agenda",
+          "as": "cosmicAgenda",
+          "set": {
+            "faceDown": false,
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "cosmicAllCommands",
+          "value": {
+            "owner:1105": {
+              "first": "cmd-18707",
+              "second": "cmd-18709",
+              "rejected": "cmd-18711"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$cosmicAllCommands[\"${subject}\"]",
+          "as": "cosmicCommands"
+        },
+        {
+          "op": "save",
+          "name": "cosmicInitial"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "prefix": "wave-action",
+          "option": "activate:${cosmicAgenda}",
+          "commandId": "${cosmicCommands.first}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "transfer-shadow",
+          "commandId": "cmd-18708"
+        },
+        {
+          "op": "bind",
+          "as": "cosmicExpected",
+          "value": {
+            "cards": []
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "cosmicInstance": "state.instances.$values"
+          },
+          "steps": [
+            {
+              "op": "push",
+              "path": "$cosmicExpected.cards",
+              "value": {
+                "id": "${cosmicInstance.id}",
+                "zone": "${cosmicInstance.zone}",
+                "owner": "${cosmicInstance.ownerSeat}",
+                "generation": "${cosmicInstance.entryGeneration}"
+              }
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "cosmicExpectedrating"
+        },
+        {
+          "op": "set",
+          "path": "$cosmicExpected.rating",
+          "value": "${cosmicExpectedrating}"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "cosmicExpectedapplied"
+        },
+        {
+          "op": "set",
+          "path": "$cosmicExpected.applied",
+          "value": "${cosmicExpectedapplied}"
+        },
+        {
+          "op": "bind",
+          "path": "state.shadowInfluence",
+          "as": "cosmicExpectedshadow"
+        },
+        {
+          "op": "set",
+          "path": "$cosmicExpected.shadow",
+          "value": "${cosmicExpectedshadow}"
+        },
+        {
+          "op": "bind",
+          "path": "state.vorlonInfluence",
+          "as": "cosmicExpectedvorlon"
+        },
+        {
+          "op": "set",
+          "path": "$cosmicExpected.vorlon",
+          "value": "${cosmicExpectedvorlon}"
+        },
+        {
+          "op": "bind",
+          "path": "state.babylon5Influence",
+          "as": "cosmicExpectedbabylon"
+        },
+        {
+          "op": "set",
+          "path": "$cosmicExpected.babylon",
+          "value": "${cosmicExpectedbabylon}"
+        },
+        {
+          "op": "restore",
+          "name": "cosmicInitial"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "prefix": "wave-action",
+          "option": "activate:${cosmicAgenda}",
+          "commandId": "${cosmicCommands.second}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "transfer-shadow",
+          "commandId": "cmd-18710"
+        },
+        {
+          "op": "bind",
+          "as": "cosmicActual",
+          "value": {
+            "cards": []
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "cosmicInstance": "state.instances.$values"
+          },
+          "steps": [
+            {
+              "op": "push",
+              "path": "$cosmicActual.cards",
+              "value": {
+                "id": "${cosmicInstance.id}",
+                "zone": "${cosmicInstance.zone}",
+                "owner": "${cosmicInstance.ownerSeat}",
+                "generation": "${cosmicInstance.entryGeneration}"
+              }
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "cosmicActualrating"
+        },
+        {
+          "op": "set",
+          "path": "$cosmicActual.rating",
+          "value": "${cosmicActualrating}"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "cosmicActualapplied"
+        },
+        {
+          "op": "set",
+          "path": "$cosmicActual.applied",
+          "value": "${cosmicActualapplied}"
+        },
+        {
+          "op": "bind",
+          "path": "state.shadowInfluence",
+          "as": "cosmicActualshadow"
+        },
+        {
+          "op": "set",
+          "path": "$cosmicActual.shadow",
+          "value": "${cosmicActualshadow}"
+        },
+        {
+          "op": "bind",
+          "path": "state.vorlonInfluence",
+          "as": "cosmicActualvorlon"
+        },
+        {
+          "op": "set",
+          "path": "$cosmicActual.vorlon",
+          "value": "${cosmicActualvorlon}"
+        },
+        {
+          "op": "bind",
+          "path": "state.babylon5Influence",
+          "as": "cosmicActualbabylon"
+        },
+        {
+          "op": "set",
+          "path": "$cosmicActual.babylon",
+          "value": "${cosmicActualbabylon}"
+        },
+        {
+          "op": "expect",
+          "path": "$cosmicActual",
+          "equals": "${cosmicExpected}"
+        },
+        {
+          "op": "expect",
+          "path": "$cosmicExpected.rating",
+          "atLeast": 3
+        },
+        {
+          "op": "expect",
+          "path": "$cosmicExpected.applied",
+          "atMost": "${cosmicExpected.rating}"
+        },
+        {
+          "op": "save",
+          "name": "cosmicSettled"
+        },
+        {
+          "op": "restore",
+          "name": "cosmicSettled"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "prefix": "wave-action",
+          "option": "activate:${cosmicAgenda}",
+          "commandId": "${cosmicCommands.rejected}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "cosmicDenied",
+          "value": {
+            "cards": []
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "cosmicInstance": "state.instances.$values"
+          },
+          "steps": [
+            {
+              "op": "push",
+              "path": "$cosmicDenied.cards",
+              "value": {
+                "id": "${cosmicInstance.id}",
+                "zone": "${cosmicInstance.zone}",
+                "owner": "${cosmicInstance.ownerSeat}",
+                "generation": "${cosmicInstance.entryGeneration}"
+              }
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "cosmicDeniedrating"
+        },
+        {
+          "op": "set",
+          "path": "$cosmicDenied.rating",
+          "value": "${cosmicDeniedrating}"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "cosmicDeniedapplied"
+        },
+        {
+          "op": "set",
+          "path": "$cosmicDenied.applied",
+          "value": "${cosmicDeniedapplied}"
+        },
+        {
+          "op": "bind",
+          "path": "state.shadowInfluence",
+          "as": "cosmicDeniedshadow"
+        },
+        {
+          "op": "set",
+          "path": "$cosmicDenied.shadow",
+          "value": "${cosmicDeniedshadow}"
+        },
+        {
+          "op": "bind",
+          "path": "state.vorlonInfluence",
+          "as": "cosmicDeniedvorlon"
+        },
+        {
+          "op": "set",
+          "path": "$cosmicDenied.vorlon",
+          "value": "${cosmicDeniedvorlon}"
+        },
+        {
+          "op": "bind",
+          "path": "state.babylon5Influence",
+          "as": "cosmicDeniedbabylon"
+        },
+        {
+          "op": "set",
+          "path": "$cosmicDenied.babylon",
+          "value": "${cosmicDeniedbabylon}"
+        },
+        {
+          "op": "expect",
+          "path": "$cosmicDenied",
+          "equals": "${cosmicExpected}"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "33ab2463cd42fb96",
+      "name": "enabled card: 'Playing Both Sides' ('owner:1105') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1105",
+        "peer": "owner:1012",
+        "interactionType": "character"
+      }
+    },
+    {
+      "template": "33ab2463cd42fb96",
+      "name": "enabled card: 'Playing Both Sides' ('owner:1105') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1105",
+        "peer": "owner:1028",
+        "interactionType": "character"
+      }
+    },
+    {
+      "template": "33ab2463cd42fb96",
+      "name": "enabled card: 'Playing Both Sides' ('owner:1105') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1105",
+        "peer": "owner:1197",
+        "interactionType": "character"
+      }
+    },
+    {
+      "template": "33ab2463cd42fb96",
+      "name": "enabled card: 'Playing Both Sides' ('owner:1105') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1105",
+        "peer": "owner:1582",
+        "interactionType": "character"
+      }
+    },
+    {
+      "template": "33ab2463cd42fb96",
+      "name": "enabled card: 'Playing Both Sides' ('owner:1105') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1105",
+        "peer": "owner:34",
+        "interactionType": "character"
+      }
+    },
+    {
+      "template": "33ab2463cd42fb96",
+      "name": "enabled card: 'Playing Both Sides' ('owner:1105') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:1105",
+        "peer": "owner:1021",
+        "interactionType": "fleet"
+      }
+    },
+    {
+      "template": "33ab2463cd42fb96",
+      "name": "enabled card: 'Playing Both Sides' ('owner:1105') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:1105",
+        "peer": "owner:1286",
+        "interactionType": "fleet"
+      }
+    },
+    {
+      "template": "33ab2463cd42fb96",
+      "name": "enabled card: 'Playing Both Sides' ('owner:1105') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:1105",
+        "peer": "owner:1307",
+        "interactionType": "fleet"
+      }
+    },
+    {
+      "template": "33ab2463cd42fb96",
+      "name": "enabled card: 'Playing Both Sides' ('owner:1105') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:1105",
+        "peer": "owner:1618",
+        "interactionType": "fleet"
+      }
+    },
+    {
+      "template": "33ab2463cd42fb96",
+      "name": "enabled card: 'Playing Both Sides' ('owner:1105') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:1105",
+        "peer": "owner:329",
+        "interactionType": "fleet"
+      }
+    },
+    {
+      "template": "33ab2463cd42fb96",
+      "name": "enabled card: 'Playing Both Sides' ('owner:1105') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:1105",
+        "peer": "owner:1030",
+        "interactionType": "location"
+      }
+    },
+    {
+      "template": "33ab2463cd42fb96",
+      "name": "enabled card: 'Playing Both Sides' ('owner:1105') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:1105",
+        "peer": "owner:120",
+        "interactionType": "location"
+      }
+    },
+    {
+      "template": "33ab2463cd42fb96",
+      "name": "enabled card: 'Playing Both Sides' ('owner:1105') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:1105",
+        "peer": "owner:1367",
+        "interactionType": "location"
+      }
+    },
+    {
+      "template": "33ab2463cd42fb96",
+      "name": "enabled card: 'Playing Both Sides' ('owner:1105') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:1105",
+        "peer": "owner:1440",
+        "interactionType": "location"
+      }
+    },
+    {
+      "template": "33ab2463cd42fb96",
+      "name": "enabled card: 'Playing Both Sides' ('owner:1105') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:1105",
+        "peer": "owner:1731",
+        "interactionType": "location"
+      }
+    },
+    {
+      "template": "33ab2463cd42fb96",
+      "name": "enabled card: 'Defend the Races' ('owner:336') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:336",
+        "peer": "owner:1012",
+        "interactionType": "character"
+      }
+    },
+    {
+      "template": "33ab2463cd42fb96",
+      "name": "enabled card: 'Defend the Races' ('owner:336') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:336",
+        "peer": "owner:1028",
+        "interactionType": "character"
+      }
+    },
+    {
+      "template": "33ab2463cd42fb96",
+      "name": "enabled card: 'Defend the Races' ('owner:336') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:336",
+        "peer": "owner:1197",
+        "interactionType": "character"
+      }
+    },
+    {
+      "template": "33ab2463cd42fb96",
+      "name": "enabled card: 'Defend the Races' ('owner:336') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:336",
+        "peer": "owner:1582",
+        "interactionType": "character"
+      }
+    },
+    {
+      "template": "33ab2463cd42fb96",
+      "name": "enabled card: 'Defend the Races' ('owner:336') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:336",
+        "peer": "owner:34",
+        "interactionType": "character"
+      }
+    },
+    {
+      "template": "33ab2463cd42fb96",
+      "name": "enabled card: 'Defend the Races' ('owner:336') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:336",
+        "peer": "owner:1021",
+        "interactionType": "fleet"
+      }
+    },
+    {
+      "template": "33ab2463cd42fb96",
+      "name": "enabled card: 'Defend the Races' ('owner:336') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:336",
+        "peer": "owner:1286",
+        "interactionType": "fleet"
+      }
+    },
+    {
+      "template": "33ab2463cd42fb96",
+      "name": "enabled card: 'Defend the Races' ('owner:336') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:336",
+        "peer": "owner:1307",
+        "interactionType": "fleet"
+      }
+    },
+    {
+      "template": "33ab2463cd42fb96",
+      "name": "enabled card: 'Defend the Races' ('owner:336') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:336",
+        "peer": "owner:1618",
+        "interactionType": "fleet"
+      }
+    },
+    {
+      "template": "33ab2463cd42fb96",
+      "name": "enabled card: 'Defend the Races' ('owner:336') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:336",
+        "peer": "owner:329",
+        "interactionType": "fleet"
+      }
+    },
+    {
+      "template": "33ab2463cd42fb96",
+      "name": "enabled card: 'Defend the Races' ('owner:336') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:336",
+        "peer": "owner:1030",
+        "interactionType": "location"
+      }
+    },
+    {
+      "template": "33ab2463cd42fb96",
+      "name": "enabled card: 'Defend the Races' ('owner:336') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:336",
+        "peer": "owner:120",
+        "interactionType": "location"
+      }
+    },
+    {
+      "template": "33ab2463cd42fb96",
+      "name": "enabled card: 'Defend the Races' ('owner:336') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:336",
+        "peer": "owner:1367",
+        "interactionType": "location"
+      }
+    },
+    {
+      "template": "33ab2463cd42fb96",
+      "name": "enabled card: 'Defend the Races' ('owner:336') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:336",
+        "peer": "owner:1440",
+        "interactionType": "location"
+      }
+    },
+    {
+      "template": "33ab2463cd42fb96",
+      "name": "enabled card: 'Defend the Races' ('owner:336') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:336",
+        "peer": "owner:1731",
+        "interactionType": "location"
+      }
+    },
+    {
+      "template": "fccc873aabd31870",
+      "name": "enabled card: 'Forced Evolution' ('owner:542') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:542",
+        "peer": "owner:1012",
+        "interactionType": "character"
+      }
+    },
+    {
+      "template": "fccc873aabd31870",
+      "name": "enabled card: 'Forced Evolution' ('owner:542') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:542",
+        "peer": "owner:1028",
+        "interactionType": "character"
+      }
+    },
+    {
+      "template": "fccc873aabd31870",
+      "name": "enabled card: 'Forced Evolution' ('owner:542') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:542",
+        "peer": "owner:1197",
+        "interactionType": "character"
+      }
+    },
+    {
+      "template": "fccc873aabd31870",
+      "name": "enabled card: 'Forced Evolution' ('owner:542') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:542",
+        "peer": "owner:1582",
+        "interactionType": "character"
+      }
+    },
+    {
+      "template": "fccc873aabd31870",
+      "name": "enabled card: 'Forced Evolution' ('owner:542') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:542",
+        "peer": "owner:34",
+        "interactionType": "character"
+      }
+    },
+    {
+      "template": "fccc873aabd31870-fleet",
+      "name": "enabled card: 'Forced Evolution' ('owner:542') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:542",
+        "peer": "owner:1021",
+        "interactionType": "fleet"
+      }
+    },
+    {
+      "template": "fccc873aabd31870-fleet",
+      "name": "enabled card: 'Forced Evolution' ('owner:542') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:542",
+        "peer": "owner:1286",
+        "interactionType": "fleet"
+      }
+    },
+    {
+      "template": "fccc873aabd31870-fleet",
+      "name": "enabled card: 'Forced Evolution' ('owner:542') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:542",
+        "peer": "owner:1307",
+        "interactionType": "fleet"
+      }
+    },
+    {
+      "template": "fccc873aabd31870-fleet",
+      "name": "enabled card: 'Forced Evolution' ('owner:542') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:542",
+        "peer": "owner:1618",
+        "interactionType": "fleet"
+      }
+    },
+    {
+      "template": "fccc873aabd31870-fleet",
+      "name": "enabled card: 'Forced Evolution' ('owner:542') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:542",
+        "peer": "owner:329",
+        "interactionType": "fleet"
+      }
+    },
+    {
+      "template": "80d02fc3cd2cb9a2",
+      "name": "enabled card: 'Defend the Races' ('owner:336') > layer mechanism — behavior:agenda.defend-the-races, flag:elderInfluencePower",
+      "args": {
+        "subject": "owner:336"
+      }
+    },
+    {
+      "template": "5478a753fe1d882e",
+      "name": "enabled card: 'Order Above All' ('owner:1044') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "peer": "owner:1006",
+        "interactionType": "conflict"
+      }
+    },
+    {
+      "template": "5478a753fe1d882e",
+      "name": "enabled card: 'Order Above All' ('owner:1044') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "peer": "owner:110",
+        "interactionType": "conflict"
+      }
+    },
+    {
+      "template": "5478a753fe1d882e",
+      "name": "enabled card: 'Order Above All' ('owner:1044') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "peer": "owner:1265",
+        "interactionType": "conflict"
+      }
+    },
+    {
+      "template": "5478a753fe1d882e",
+      "name": "enabled card: 'Order Above All' ('owner:1044') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "peer": "owner:1537",
+        "interactionType": "conflict"
+      }
+    },
+    {
+      "template": "5478a753fe1d882e",
+      "name": "enabled card: 'Order Above All' ('owner:1044') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "peer": "owner:317",
+        "interactionType": "conflict"
+      }
+    },
+    {
+      "template": "cd928a6473429cad",
+      "name": "enabled card: 'Order Above All' ('owner:1044') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "peer": "owner:1012",
+        "interactionType": "character"
+      }
+    },
+    {
+      "template": "cd928a6473429cad",
+      "name": "enabled card: 'Order Above All' ('owner:1044') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "peer": "owner:1028",
+        "interactionType": "character"
+      }
+    },
+    {
+      "template": "cd928a6473429cad",
+      "name": "enabled card: 'Order Above All' ('owner:1044') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "peer": "owner:1197",
+        "interactionType": "character"
+      }
+    },
+    {
+      "template": "cd928a6473429cad",
+      "name": "enabled card: 'Order Above All' ('owner:1044') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "peer": "owner:1582",
+        "interactionType": "character"
+      }
+    },
+    {
+      "template": "cd928a6473429cad",
+      "name": "enabled card: 'Order Above All' ('owner:1044') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "peer": "owner:34",
+        "interactionType": "character"
+      }
+    },
+    {
+      "template": "413bb5b154e1c4a1",
+      "name": "enabled card: 'Forced Evolution' ('owner:542') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:542"
+      }
+    },
+    {
+      "template": "413bb5b154e1c4a1",
+      "name": "enabled card: 'Order Above All' ('owner:1044') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:1044"
+      }
+    },
+    {
+      "template": "413bb5b154e1c4a1",
+      "name": "enabled card: 'Defend the Races' ('owner:336') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:336"
+      }
+    },
+    {
+      "template": "0f54caa0fef3b5cd",
+      "name": "enabled card: 'Order Above All' ('owner:1044') > layer mechanism — behavior:agenda.order-above-all, flag:agendaActivatedChoices, flag:elderConflictCancel",
+      "args": {}
+    },
+    {
+      "template": "bb5cba60803e08e4",
+      "name": "enabled card: 'Playing Both Sides' ('owner:1105') > layer mechanism — behavior:agenda.playing-both-sides, flag:agendaActivatedChoices, flag:agendaBestowedMarks",
+      "args": {}
+    },
+    {
+      "template": "d6319ab618ec337e",
+      "name": "enabled card: 'Playing Both Sides' ('owner:1105') > layer core — type-appropriate core pipeline",
+      "args": {}
+    },
+    {
+      "template": "d79426c054c18e64",
+      "name": "enabled card: 'Forced Evolution' ('owner:542') > layer mechanism — behavior:agenda.forced-evolution, flag:agendaActivatedChoices, flag:elderInfluencePower",
+      "args": {}
+    },
+    {
+      "template": "6688742719d78ae8",
+      "name": "enabled card: 'Forced Evolution' ('owner:542') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:542"
+      }
+    },
+    {
+      "template": "6688742719d78ae8",
+      "name": "enabled card: 'Order Above All' ('owner:1044') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:1044"
+      }
+    },
+    {
+      "template": "6688742719d78ae8",
+      "name": "enabled card: 'Defend the Races' ('owner:336') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:336"
+      }
+    },
+    {
+      "template": "1bc55b9c566791bc",
+      "name": "enabled card: 'Playing Both Sides' ('owner:1105') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:1105"
+      }
+    }
+  ]
+}

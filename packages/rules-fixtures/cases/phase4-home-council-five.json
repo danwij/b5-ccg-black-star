@@ -1,0 +1,5720 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-home-council-five.test.ts",
+ "tests": [
+  {
+   "name": "home council five complete printed behavior > owner:291 native sponsorship and continuous policy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:291"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].race",
+     "as": "seatRace"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipRaceFactionCount",
+     "args": [
+      "seat-human",
+      "${seatRace}"
+     ],
+     "as": "srfc"
+    },
+    {
+     "op": "expect",
+     "path": "$srfc",
+     "atLeast": 2
+    },
+    {
+     "op": "invoke",
+     "method": "councilVoter",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "cv"
+    },
+    {
+     "op": "expect",
+     "path": "$cv",
+     "equals": true
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.home-council-member",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "printedRace": "${seatRace}",
+      "boldTraits": [
+       "Lord",
+       "Lady"
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.home-council-member",
+     "zone": "support",
+     "as": "pm"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${pm}"
+      },
+      {
+       "$card": "fixture.home-council-member"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "pa"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${pm}"
+      },
+      {
+       "$card": "fixture.home-council-member"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "pb"
+    },
+    {
+     "op": "expect",
+     "path": "$pa",
+     "equals": {
+      "$add": [
+       "${pb}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": false
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      {
+       "$card": "fixture.home-council-ambassador"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "aa"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      {
+       "$card": "fixture.home-council-ambassador"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "ab"
+    },
+    {
+     "op": "expect",
+     "path": "$aa",
+     "equals": {
+      "$add": [
+       "${ab}",
+       3
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": false
+    },
+    {
+     "op": "for",
+     "over": {
+      "pair": [
+       {
+        "mark": "destiny",
+        "amount": 1
+       }
+      ]
+     },
+     "steps": [
+      {
+       "op": "invoke",
+       "method": "markTotal",
+       "args": [
+        {
+         "$ref": "state.instances.${ambassador}"
+        },
+        "${pair.mark}"
+       ],
+       "as": "mt"
+      },
+      {
+       "op": "expect",
+       "path": "$mt",
+       "equals": "${pair.amount}"
+      }
+     ]
+    },
+    {
+     "op": "call",
+     "function": "invariants.invariantProblems",
+     "args": [
+      {
+       "$ref": "state"
+      }
+     ],
+     "as": "probs"
+    },
+    {
+     "op": "expect",
+     "path": "$probs",
+     "equals": []
+    },
+    {
+     "op": "restart",
+     "as": "clone"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vh"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vs"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vh}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vs}"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      {
+       "$card": "fixture.home-council-ambassador"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "ta"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      {
+       "$card": "fixture.home-council-ambassador"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "tb"
+    },
+    {
+     "op": "expect",
+     "path": "$ta",
+     "equals": {
+      "$add": [
+       "${tb}",
+       3
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": false
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.printed-council-member",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "Lady Example",
+      "printedRace": "${seatRace}",
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.printed-council-member",
+     "zone": "support",
+     "as": "bm"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${bm}"
+      },
+      {
+       "$card": "fixture.printed-council-member"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "mv"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${bm}"
+      },
+      {
+       "$card": "fixture.printed-council-member"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "mi"
+    },
+    {
+     "op": "expect",
+     "path": "$mv",
+     "equals": {
+      "$add": [
+       "${mi}",
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "home council five complete printed behavior > owner:338 native sponsorship and continuous policy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:338"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.outpost",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.human.outpost"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.human.outpost"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": {
+      "$add": [
+       "${before}",
+       -5
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      {
+       "$card": "fixture.human.cruiser"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "fbase"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${fleet}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].targetFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      {
+       "$card": "fixture.human.cruiser"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "fmil"
+    },
+    {
+     "op": "expect",
+     "path": "$fmil",
+     "equals": {
+      "$add": [
+       "${fbase}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileDirectRating",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "as": "rating"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileDirectRating",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "lessThan": "${rating}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileDirectRating",
+     "args": []
+    },
+    {
+     "op": "call",
+     "function": "invariants.invariantProblems",
+     "args": [
+      {
+       "$ref": "state"
+      }
+     ],
+     "as": "probs"
+    },
+    {
+     "op": "expect",
+     "path": "$probs",
+     "equals": []
+    },
+    {
+     "op": "restart",
+     "as": "clone"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vh"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vs"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vh}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vs}"
+    }
+   ]
+  },
+  {
+   "name": "home council five complete printed behavior > owner:1479 native sponsorship and continuous policy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:1479"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].race",
+     "as": "seatRace"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipRaceFactionCount",
+     "args": [
+      "seat-human",
+      "${seatRace}"
+     ],
+     "as": "srfc"
+    },
+    {
+     "op": "expect",
+     "path": "$srfc",
+     "atLeast": 2
+    },
+    {
+     "op": "invoke",
+     "method": "councilVoter",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "cv"
+    },
+    {
+     "op": "expect",
+     "path": "$cv",
+     "equals": true
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.home-council-member",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "printedRace": "${seatRace}",
+      "boldTraits": [
+       "Senator"
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.home-council-member",
+     "zone": "support",
+     "as": "pm"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${pm}"
+      },
+      {
+       "$card": "fixture.home-council-member"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "pa"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${pm}"
+      },
+      {
+       "$card": "fixture.home-council-member"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "pb"
+    },
+    {
+     "op": "expect",
+     "path": "$pa",
+     "equals": {
+      "$add": [
+       "${pb}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": false
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      {
+       "$card": "fixture.home-council-ambassador"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "aa"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      {
+       "$card": "fixture.home-council-ambassador"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "ab"
+    },
+    {
+     "op": "expect",
+     "path": "$aa",
+     "equals": {
+      "$add": [
+       "${ab}",
+       3
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": false
+    },
+    {
+     "op": "for",
+     "over": {
+      "pair": [
+       {
+        "mark": "strife",
+        "amount": 1
+       }
+      ]
+     },
+     "steps": [
+      {
+       "op": "invoke",
+       "method": "markTotal",
+       "args": [
+        {
+         "$ref": "state.instances.${ambassador}"
+        },
+        "${pair.mark}"
+       ],
+       "as": "mt"
+      },
+      {
+       "op": "expect",
+       "path": "$mt",
+       "equals": "${pair.amount}"
+      }
+     ]
+    },
+    {
+     "op": "call",
+     "function": "invariants.invariantProblems",
+     "args": [
+      {
+       "$ref": "state"
+      }
+     ],
+     "as": "probs"
+    },
+    {
+     "op": "expect",
+     "path": "$probs",
+     "equals": []
+    },
+    {
+     "op": "restart",
+     "as": "clone"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vh"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vs"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vh}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vs}"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      {
+       "$card": "fixture.home-council-ambassador"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "ta"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      {
+       "$card": "fixture.home-council-ambassador"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "tb"
+    },
+    {
+     "op": "expect",
+     "path": "$ta",
+     "equals": {
+      "$add": [
+       "${tb}",
+       3
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": false
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.printed-council-member",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "Senator Example",
+      "printedRace": "${seatRace}",
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.printed-council-member",
+     "zone": "support",
+     "as": "bm"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${bm}"
+      },
+      {
+       "$card": "fixture.printed-council-member"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "mv"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${bm}"
+      },
+      {
+       "$card": "fixture.printed-council-member"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "mi"
+    },
+    {
+     "op": "expect",
+     "path": "$mv",
+     "equals": {
+      "$add": [
+       "${mi}",
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "home council five complete printed behavior > owner:1502 native sponsorship and continuous policy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:1502"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].race",
+     "as": "seatRace"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipRaceFactionCount",
+     "args": [
+      "seat-human",
+      "${seatRace}"
+     ],
+     "as": "srfc"
+    },
+    {
+     "op": "expect",
+     "path": "$srfc",
+     "atLeast": 2
+    },
+    {
+     "op": "invoke",
+     "method": "councilVoter",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "cv"
+    },
+    {
+     "op": "expect",
+     "path": "$cv",
+     "equals": true
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.home-council-member",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "printedRace": "Narn",
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.home-council-member",
+     "zone": "innerCircle",
+     "as": "pm"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${pm}"
+      },
+      {
+       "$card": "fixture.home-council-member"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "pa"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${pm}"
+      },
+      {
+       "$card": "fixture.home-council-member"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "pb"
+    },
+    {
+     "op": "expect",
+     "path": "$pa",
+     "equals": {
+      "$add": [
+       "${pb}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": false
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      {
+       "$card": "fixture.home-council-ambassador"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "aa"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      {
+       "$card": "fixture.home-council-ambassador"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "ab"
+    },
+    {
+     "op": "expect",
+     "path": "$aa",
+     "equals": {
+      "$add": [
+       "${ab}",
+       3
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": false
+    },
+    {
+     "op": "call",
+     "function": "stats.tableCharacterResistance",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "tr"
+    },
+    {
+     "op": "expect",
+     "path": "$tr",
+     "equals": 3
+    },
+    {
+     "op": "call",
+     "function": "invariants.invariantProblems",
+     "args": [
+      {
+       "$ref": "state"
+      }
+     ],
+     "as": "probs"
+    },
+    {
+     "op": "expect",
+     "path": "$probs",
+     "equals": []
+    },
+    {
+     "op": "restart",
+     "as": "clone"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vh"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vs"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vh}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vs}"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      {
+       "$card": "fixture.home-council-ambassador"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "ta"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      {
+       "$card": "fixture.home-council-ambassador"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "tb"
+    },
+    {
+     "op": "expect",
+     "path": "$ta",
+     "equals": {
+      "$add": [
+       "${tb}",
+       3
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": false
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.printed-council-member",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "Fixture Member",
+      "printedRace": "Narn",
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.printed-council-member",
+     "zone": "innerCircle",
+     "as": "bm"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${bm}"
+      },
+      {
+       "$card": "fixture.printed-council-member"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "mv"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${bm}"
+      },
+      {
+       "$card": "fixture.printed-council-member"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "mi"
+    },
+    {
+     "op": "expect",
+     "path": "$mv",
+     "equals": {
+      "$add": [
+       "${mi}",
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "home council five complete printed behavior > owner:1665 native sponsorship and continuous policy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:1665"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].race",
+     "as": "seatRace"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipRaceFactionCount",
+     "args": [
+      "seat-human",
+      "${seatRace}"
+     ],
+     "as": "srfc"
+    },
+    {
+     "op": "expect",
+     "path": "$srfc",
+     "atLeast": 2
+    },
+    {
+     "op": "invoke",
+     "method": "councilVoter",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "cv"
+    },
+    {
+     "op": "expect",
+     "path": "$cv",
+     "equals": true
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.home-council-member",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "printedRace": "${seatRace}",
+      "boldTraits": [
+       "Warrior Caste"
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.home-council-member",
+     "zone": "support",
+     "as": "pm"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${pm}"
+      },
+      {
+       "$card": "fixture.home-council-member"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "pa"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${pm}"
+      },
+      {
+       "$card": "fixture.home-council-member"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "pb"
+    },
+    {
+     "op": "expect",
+     "path": "$pa",
+     "equals": {
+      "$add": [
+       "${pb}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": false
+    },
+    {
+     "op": "for",
+     "over": {
+      "pair": [
+       {
+        "mark": "destiny",
+        "amount": 1
+       },
+       {
+        "mark": "strife",
+        "amount": 1
+       }
+      ]
+     },
+     "steps": [
+      {
+       "op": "invoke",
+       "method": "markTotal",
+       "args": [
+        {
+         "$ref": "state.instances.${ambassador}"
+        },
+        "${pair.mark}"
+       ],
+       "as": "mt"
+      },
+      {
+       "op": "expect",
+       "path": "$mt",
+       "equals": "${pair.amount}"
+      }
+     ]
+    },
+    {
+     "op": "call",
+     "function": "invariants.invariantProblems",
+     "args": [
+      {
+       "$ref": "state"
+      }
+     ],
+     "as": "probs"
+    },
+    {
+     "op": "expect",
+     "path": "$probs",
+     "equals": []
+    },
+    {
+     "op": "restart",
+     "as": "clone"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vh"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vs"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vh}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vs}"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      {
+       "$card": "fixture.home-council-ambassador"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "ta"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      {
+       "$card": "fixture.home-council-ambassador"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "tb"
+    },
+    {
+     "op": "expect",
+     "path": "$ta",
+     "equals": {
+      "$add": [
+       "${tb}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": false
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.printed-council-member",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "Fixture Member",
+      "printedRace": "${seatRace}",
+      "boldTraits": [
+       "Warrior Caste."
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.printed-council-member",
+     "zone": "support",
+     "as": "bm"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${bm}"
+      },
+      {
+       "$card": "fixture.printed-council-member"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "mv"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${bm}"
+      },
+      {
+       "$card": "fixture.printed-council-member"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "mi"
+    },
+    {
+     "op": "expect",
+     "path": "$mv",
+     "equals": {
+      "$add": [
+       "${mi}",
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "home council five complete printed behavior > owner:291 requires the Home Faction ambassador, not another Inner Circle sponsor",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:291"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipSponsors",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "sps"
+    },
+    {
+     "op": "expect",
+     "path": "$sps.$map:id",
+     "equals": [
+      "${ambassador}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].homeFaction",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "cs"
+    },
+    {
+     "op": "expect",
+     "path": "$cs",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "home council five complete printed behavior > owner:291 a rotated ambassador cannot be replaced by another ready Inner Circle sponsor",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:291"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "innerCircle"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.rotated",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "cs"
+    },
+    {
+     "op": "expect",
+     "path": "$cs",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "home council five complete printed behavior > owner:291 the virtual faction count is a floor and applies only to your race / R2 dual-race rulings",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:291"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].race",
+     "as": "seatRace"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipRaceFactionCount",
+     "args": [
+      "seat-human",
+      "${seatRace}"
+     ],
+     "as": "own"
+    },
+    {
+     "op": "expect",
+     "path": "$own",
+     "atLeast": 2
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipRaceFactionCount",
+     "args": [
+      "seat-human",
+      "Vorlon"
+     ],
+     "as": "vo"
+    },
+    {
+     "op": "expect",
+     "path": "$vo",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipRaceFactionCount",
+     "args": [
+      "seat-human",
+      "${seatRace}"
+     ],
+     "as": "own2"
+    },
+    {
+     "op": "expect",
+     "path": "$own2",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "home council five complete printed behavior > owner:291 only a vacant racial council seat permits a vote; abstention does not create vacancy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:291"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].race",
+     "as": "seatRace"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "${seatRace}"
+    },
+    {
+     "op": "invoke",
+     "method": "councilVoter",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "v"
+    },
+    {
+     "op": "expect",
+     "path": "$v",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].homeFaction",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "councilVoter",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "v"
+    },
+    {
+     "op": "expect",
+     "path": "$v",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.faceDown",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "councilVoter",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "v"
+    },
+    {
+     "op": "expect",
+     "path": "$v",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "councilVoter",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "v"
+    },
+    {
+     "op": "expect",
+     "path": "$v",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "home council five complete printed behavior > owner:291 wrong ambassador loses conditional bonuses while member policy remains",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:291"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.home-council-ambassador",
+     "set": {
+      "name": "An unrelated ambassador",
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "for",
+     "over": {
+      "mark": [
+       "destiny"
+      ]
+     },
+     "steps": [
+      {
+       "op": "invoke",
+       "method": "markTotal",
+       "args": [
+        {
+         "$ref": "state.instances.${ambassador}"
+        },
+        "${mark}"
+       ],
+       "as": "mt"
+      },
+      {
+       "op": "expect",
+       "path": "$mt",
+       "equals": 0
+      }
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.tableCharacterResistance",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "tr"
+    },
+    {
+     "op": "expect",
+     "path": "$tr",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "home council five complete printed behavior > owner:291 departure releases virtual sponsorship and role bonuses",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:291"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].race",
+     "as": "seatRace"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${source}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "councilVoter",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "v"
+    },
+    {
+     "op": "expect",
+     "path": "$v",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipRaceFactionCount",
+     "args": [
+      "seat-human",
+      "${seatRace}"
+     ],
+     "as": "v2"
+    },
+    {
+     "op": "expect",
+     "path": "$v2",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "home council five complete printed behavior > owner:1479 requires the Home Faction ambassador, not another Inner Circle sponsor",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:1479"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipSponsors",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "sps"
+    },
+    {
+     "op": "expect",
+     "path": "$sps.$map:id",
+     "equals": [
+      "${ambassador}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].homeFaction",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "cs"
+    },
+    {
+     "op": "expect",
+     "path": "$cs",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "home council five complete printed behavior > owner:1479 a rotated ambassador cannot be replaced by another ready Inner Circle sponsor",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:1479"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "innerCircle"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.rotated",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "cs"
+    },
+    {
+     "op": "expect",
+     "path": "$cs",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "home council five complete printed behavior > owner:1479 the virtual faction count is a floor and applies only to your race / R2 dual-race rulings",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:1479"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].race",
+     "as": "seatRace"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipRaceFactionCount",
+     "args": [
+      "seat-human",
+      "${seatRace}"
+     ],
+     "as": "own"
+    },
+    {
+     "op": "expect",
+     "path": "$own",
+     "atLeast": 2
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipRaceFactionCount",
+     "args": [
+      "seat-human",
+      "Vorlon"
+     ],
+     "as": "vo"
+    },
+    {
+     "op": "expect",
+     "path": "$vo",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipRaceFactionCount",
+     "args": [
+      "seat-human",
+      "${seatRace}"
+     ],
+     "as": "own2"
+    },
+    {
+     "op": "expect",
+     "path": "$own2",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "home council five complete printed behavior > owner:1479 only a vacant racial council seat permits a vote; abstention does not create vacancy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:1479"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].race",
+     "as": "seatRace"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "${seatRace}"
+    },
+    {
+     "op": "invoke",
+     "method": "councilVoter",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "v"
+    },
+    {
+     "op": "expect",
+     "path": "$v",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].homeFaction",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "councilVoter",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "v"
+    },
+    {
+     "op": "expect",
+     "path": "$v",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.faceDown",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "councilVoter",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "v"
+    },
+    {
+     "op": "expect",
+     "path": "$v",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "councilVoter",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "v"
+    },
+    {
+     "op": "expect",
+     "path": "$v",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "home council five complete printed behavior > owner:1479 wrong ambassador loses conditional bonuses while member policy remains",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:1479"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.home-council-ambassador",
+     "set": {
+      "name": "An unrelated ambassador",
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "for",
+     "over": {
+      "mark": [
+       "strife"
+      ]
+     },
+     "steps": [
+      {
+       "op": "invoke",
+       "method": "markTotal",
+       "args": [
+        {
+         "$ref": "state.instances.${ambassador}"
+        },
+        "${mark}"
+       ],
+       "as": "mt"
+      },
+      {
+       "op": "expect",
+       "path": "$mt",
+       "equals": 0
+      }
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.tableCharacterResistance",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "tr"
+    },
+    {
+     "op": "expect",
+     "path": "$tr",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "home council five complete printed behavior > owner:1479 departure releases virtual sponsorship and role bonuses",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:1479"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].race",
+     "as": "seatRace"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${source}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "councilVoter",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "v"
+    },
+    {
+     "op": "expect",
+     "path": "$v",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipRaceFactionCount",
+     "args": [
+      "seat-human",
+      "${seatRace}"
+     ],
+     "as": "v2"
+    },
+    {
+     "op": "expect",
+     "path": "$v2",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "home council five complete printed behavior > owner:1502 requires the Home Faction ambassador, not another Inner Circle sponsor",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:1502"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipSponsors",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "sps"
+    },
+    {
+     "op": "expect",
+     "path": "$sps.$map:id",
+     "equals": [
+      "${ambassador}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].homeFaction",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "cs"
+    },
+    {
+     "op": "expect",
+     "path": "$cs",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "home council five complete printed behavior > owner:1502 a rotated ambassador cannot be replaced by another ready Inner Circle sponsor",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:1502"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "innerCircle"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.rotated",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "cs"
+    },
+    {
+     "op": "expect",
+     "path": "$cs",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "home council five complete printed behavior > owner:1502 the virtual faction count is a floor and applies only to your race / R2 dual-race rulings",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:1502"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].race",
+     "as": "seatRace"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipRaceFactionCount",
+     "args": [
+      "seat-human",
+      "${seatRace}"
+     ],
+     "as": "own"
+    },
+    {
+     "op": "expect",
+     "path": "$own",
+     "atLeast": 2
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipRaceFactionCount",
+     "args": [
+      "seat-human",
+      "Vorlon"
+     ],
+     "as": "vo"
+    },
+    {
+     "op": "expect",
+     "path": "$vo",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipRaceFactionCount",
+     "args": [
+      "seat-human",
+      "${seatRace}"
+     ],
+     "as": "own2"
+    },
+    {
+     "op": "expect",
+     "path": "$own2",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "home council five complete printed behavior > owner:1502 only a vacant racial council seat permits a vote; abstention does not create vacancy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:1502"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].race",
+     "as": "seatRace"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "${seatRace}"
+    },
+    {
+     "op": "invoke",
+     "method": "councilVoter",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "v"
+    },
+    {
+     "op": "expect",
+     "path": "$v",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].homeFaction",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "councilVoter",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "v"
+    },
+    {
+     "op": "expect",
+     "path": "$v",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.faceDown",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "councilVoter",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "v"
+    },
+    {
+     "op": "expect",
+     "path": "$v",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "councilVoter",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "v"
+    },
+    {
+     "op": "expect",
+     "path": "$v",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "home council five complete printed behavior > owner:1502 wrong ambassador loses conditional bonuses while member policy remains",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:1502"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.home-council-ambassador",
+     "set": {
+      "name": "An unrelated ambassador",
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.tableCharacterResistance",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "tr"
+    },
+    {
+     "op": "expect",
+     "path": "$tr",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "home council five complete printed behavior > owner:1502 departure releases virtual sponsorship and role bonuses",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:1502"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].race",
+     "as": "seatRace"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${source}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "councilVoter",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "v"
+    },
+    {
+     "op": "expect",
+     "path": "$v",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipRaceFactionCount",
+     "args": [
+      "seat-human",
+      "${seatRace}"
+     ],
+     "as": "v2"
+    },
+    {
+     "op": "expect",
+     "path": "$v2",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "home council five complete printed behavior > owner:1665 requires the Home Faction ambassador, not another Inner Circle sponsor",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:1665"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipSponsors",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "sps"
+    },
+    {
+     "op": "expect",
+     "path": "$sps.$map:id",
+     "equals": [
+      "${ambassador}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].homeFaction",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "cs"
+    },
+    {
+     "op": "expect",
+     "path": "$cs",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "home council five complete printed behavior > owner:1665 a rotated ambassador cannot be replaced by another ready Inner Circle sponsor",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:1665"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "innerCircle"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.rotated",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${source}"
+      }
+     ],
+     "as": "cs"
+    },
+    {
+     "op": "expect",
+     "path": "$cs",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "home council five complete printed behavior > owner:1665 the virtual faction count is a floor and applies only to your race / R2 dual-race rulings",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:1665"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].race",
+     "as": "seatRace"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipRaceFactionCount",
+     "args": [
+      "seat-human",
+      "${seatRace}"
+     ],
+     "as": "own"
+    },
+    {
+     "op": "expect",
+     "path": "$own",
+     "atLeast": 2
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipRaceFactionCount",
+     "args": [
+      "seat-human",
+      "Vorlon"
+     ],
+     "as": "vo"
+    },
+    {
+     "op": "expect",
+     "path": "$vo",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipRaceFactionCount",
+     "args": [
+      "seat-human",
+      "${seatRace}"
+     ],
+     "as": "own2"
+    },
+    {
+     "op": "expect",
+     "path": "$own2",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "home council five complete printed behavior > owner:1665 only a vacant racial council seat permits a vote; abstention does not create vacancy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:1665"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].race",
+     "as": "seatRace"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "${seatRace}"
+    },
+    {
+     "op": "invoke",
+     "method": "councilVoter",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "v"
+    },
+    {
+     "op": "expect",
+     "path": "$v",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].homeFaction",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "councilVoter",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "v"
+    },
+    {
+     "op": "expect",
+     "path": "$v",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.faceDown",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "councilVoter",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "v"
+    },
+    {
+     "op": "expect",
+     "path": "$v",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "councilVoter",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "v"
+    },
+    {
+     "op": "expect",
+     "path": "$v",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "home council five complete printed behavior > owner:1665 wrong ambassador loses conditional bonuses while member policy remains",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:1665"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.home-council-ambassador",
+     "set": {
+      "name": "An unrelated ambassador",
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "for",
+     "over": {
+      "mark": [
+       "destiny",
+       "strife"
+      ]
+     },
+     "steps": [
+      {
+       "op": "invoke",
+       "method": "markTotal",
+       "args": [
+        {
+         "$ref": "state.instances.${ambassador}"
+        },
+        "${mark}"
+       ],
+       "as": "mt"
+      },
+      {
+       "op": "expect",
+       "path": "$mt",
+       "equals": 0
+      }
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.tableCharacterResistance",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "tr"
+    },
+    {
+     "op": "expect",
+     "path": "$tr",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "home council five complete printed behavior > owner:1665 departure releases virtual sponsorship and role bonuses",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:1665"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].race",
+     "as": "seatRace"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${source}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "councilVoter",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "v"
+    },
+    {
+     "op": "expect",
+     "path": "$v",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipRaceFactionCount",
+     "args": [
+      "seat-human",
+      "${seatRace}"
+     ],
+     "as": "v2"
+    },
+    {
+     "op": "expect",
+     "path": "$v2",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "home council five complete printed behavior > Courtly titles count Lords and Ladies; Minister alone does not qualify",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:291"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "for",
+     "over": {
+      "entry": [
+       {
+        "name": "Lord Example",
+        "want": 1
+       },
+       {
+        "name": "Lady Example",
+        "want": 1
+       },
+       {
+        "name": "Minister Example",
+        "want": 0
+       }
+      ]
+     },
+     "steps": [
+      {
+       "op": "defineCard",
+       "id": "fixture.${entry.name}",
+       "from": "fixture.human.diplomat",
+       "set": {
+        "name": "${entry.name}",
+        "boldTraits": []
+       }
+      },
+      {
+       "op": "inject",
+       "seat": "seat-human",
+       "definition": "fixture.${entry.name}",
+       "zone": "support",
+       "as": "c"
+      },
+      {
+       "op": "call",
+       "function": "currentAbility",
+       "args": [
+        {
+         "$ref": "state"
+        },
+        {
+         "$ref": "state.instances.${c}"
+        },
+        {
+         "$card": "fixture.${entry.name}"
+        },
+        "intrigue",
+        {
+         "$catalog": true
+        }
+       ],
+       "as": "act"
+      },
+      {
+       "op": "set",
+       "path": "state.instances.${source}.suppressed",
+       "value": true
+      },
+      {
+       "op": "call",
+       "function": "currentAbility",
+       "args": [
+        {
+         "$ref": "state"
+        },
+        {
+         "$ref": "state.instances.${c}"
+        },
+        {
+         "$card": "fixture.${entry.name}"
+        },
+        "intrigue",
+        {
+         "$catalog": true
+        }
+       ],
+       "as": "inact"
+      },
+      {
+       "op": "expect",
+       "path": "$act",
+       "equals": {
+        "$add": [
+         "${inact}",
+         "${entry.want}"
+        ]
+       }
+      },
+      {
+       "op": "set",
+       "path": "state.instances.${source}.suppressed",
+       "value": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "home council five complete printed behavior > Conspiracy's Vice President is not an Earth Alliance President",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:1479"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.home-council-ambassador",
+     "set": {
+      "boldTraits": [
+       "Earth Alliance Vice President."
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      "strife"
+     ],
+     "as": "mt"
+    },
+    {
+     "op": "expect",
+     "path": "$mt",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "home council five complete printed behavior > Path to Peace bonuses require Narn loyalty AND Inner Circle membership",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:1502"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.path-member",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "printedRace": "Narn"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.path-member",
+     "zone": "support",
+     "as": "c"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${c}"
+      },
+      {
+       "$card": "fixture.path-member"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "value"
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${c}"
+      },
+      "innerCircle"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${c}"
+      },
+      {
+       "$card": "fixture.path-member"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "cur1"
+    },
+    {
+     "op": "expect",
+     "path": "$cur1",
+     "equals": {
+      "$add": [
+       "${value}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${c}.loyaltyRace",
+     "value": "Human"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${c}"
+      },
+      {
+       "$card": "fixture.path-member"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "cur2"
+    },
+    {
+     "op": "expect",
+     "path": "$cur2",
+     "equals": "${value}"
+    }
+   ]
+  },
+  {
+   "name": "home council five complete printed behavior > Warriors Council grants both marks to Shai Alyt Neroon without stacking on each reconciliation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:1665"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.home-council-ambassador",
+     "set": {
+      "name": "Shai Alyt Neroon"
+     }
+    },
+    {
+     "op": "for",
+     "over": {
+      "n": [
+       0,
+       1,
+       2
+      ]
+     },
+     "steps": [
+      {
+       "op": "invoke",
+       "method": "pump",
+       "args": []
+      },
+      {
+       "op": "invoke",
+       "method": "markTotal",
+       "args": [
+        {
+         "$ref": "state.instances.${ambassador}"
+        },
+        "destiny"
+       ],
+       "as": "md"
+      },
+      {
+       "op": "expect",
+       "path": "$md",
+       "equals": 1
+      },
+      {
+       "op": "invoke",
+       "method": "markTotal",
+       "args": [
+        {
+         "$ref": "state.instances.${ambassador}"
+        },
+        "strife"
+       ],
+       "as": "ms"
+      },
+      {
+       "op": "expect",
+       "path": "$ms",
+       "equals": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "home council five complete printed behavior > a bestowed agenda mark can be purged without being immediately granted again",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:291"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      [
+       {
+        "op": "purgeMark",
+        "mark": "destiny",
+        "amount": 1
+       }
+      ],
+      [
+       "${ambassador}"
+      ]
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      "destiny"
+     ],
+     "as": "m1"
+    },
+    {
+     "op": "expect",
+     "path": "$m1",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      "destiny"
+     ],
+     "as": "m2"
+    },
+    {
+     "op": "expect",
+     "path": "$m2",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "home council five complete printed behavior > Defense increases rating directly and tracks live racial locations / R2:p29:e6-e9",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:338"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "as": "before"
+    },
+    {
+     "op": "bind",
+     "path": "state.operations.$size",
+     "as": "gains"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.operations.$from:${gains}",
+     "none": {
+      "kind": "gainInfluence"
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.foreign-location",
+     "from": "fixture.human.outpost",
+     "set": {
+      "printedRace": "Narn"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.foreign-location",
+     "zone": "support",
+     "as": "c"
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileDirectRating",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${c}.loyaltyRace",
+     "value": "Human"
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileDirectRating",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": {
+      "$add": [
+       "${before}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${c}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileDirectRating",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileDirectRating",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "home council five complete printed behavior > Defense's Military bonus applies to foreign locations, but own fleets require a Military threat",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:338"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.foreign",
+     "from": "fixture.human.outpost",
+     "set": {
+      "printedRace": "Narn"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.foreign",
+     "zone": "support",
+     "as": "c"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${c}"
+      },
+      {
+       "$card": "fixture.foreign"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "base"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${c}"
+      },
+      {
+       "$card": "fixture.foreign"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": {
+      "$add": [
+       "${base}",
+       -5
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      {
+       "$card": "fixture.human.cruiser"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "military"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${fleet}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].targetFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      {
+       "$card": "fixture.human.cruiser"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "m1"
+    },
+    {
+     "op": "expect",
+     "path": "$m1",
+     "equals": "${military}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].type",
+     "value": "military"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      {
+       "$card": "fixture.human.cruiser"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "m2"
+    },
+    {
+     "op": "expect",
+     "path": "$m2",
+     "equals": {
+      "$add": [
+       "${military}",
+       2
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "home council five complete printed behavior > home council vote uses a real ballot and survives snapshot/restart",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:1479"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "openVote",
+     "args": [
+      "seat-human"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.pending.decisionId",
+     "as": "dec"
+    },
+    {
+     "op": "bind",
+     "path": "state.pending.chooserSeat",
+     "as": "ch"
+    },
+    {
+     "op": "restart",
+     "as": "clone"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "command",
+     "actor": "${ch}",
+     "kind": "submitChoice",
+     "commandId": "home-vote-replay",
+     "args": {
+      "decisionId": "${dec}",
+      "optionIds": [
+       "yes"
+      ]
+     }
+    },
+    {
+     "op": "use",
+     "engine": "clone"
+    },
+    {
+     "op": "command",
+     "actor": "${ch}",
+     "kind": "submitChoice",
+     "commandId": "home-vote-replay",
+     "args": {
+      "decisionId": "${dec}",
+      "optionIds": [
+       "yes"
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vh"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vs"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vh}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vs}"
+    }
+   ]
+  },
+  {
+   "name": "home council native sponsorship and conditional boundaries > owner:291 actually sponsors a Security Fleet under the virtual dual-race permission",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:291"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].race",
+     "as": "seatRace"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[primaryType=fleet&printedRace=${seatRace}&behaviorRefsByRuleset.published-original-v1=fleet.security-centauri].id",
+     "as": "fdid"
+    },
+    {
+     "op": "expect",
+     "path": "$fdid",
+     "defined": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${fdid}",
+     "zone": "hand",
+     "as": "fleet"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${fdid}"
+      }
+     ],
+     "as": "sc"
+    },
+    {
+     "op": "expect",
+     "path": "$sc",
+     "equals": "illegal"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.rotated",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${fdid}"
+      }
+     ],
+     "as": "sc2"
+    },
+    {
+     "op": "expect",
+     "path": "$sc2",
+     "typeOf": "number"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${fleet}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[*race=${seatRace}].$size",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "home council native sponsorship and conditional boundaries > owner:1479 actually sponsors a Security Fleet under the virtual dual-race permission",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:1479"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].race",
+     "as": "seatRace"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[primaryType=fleet&printedRace=${seatRace}&behaviorRefsByRuleset.published-original-v1=fleet.security-human].id",
+     "as": "fdid"
+    },
+    {
+     "op": "expect",
+     "path": "$fdid",
+     "defined": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${fdid}",
+     "zone": "hand",
+     "as": "fleet"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${fdid}"
+      }
+     ],
+     "as": "sc"
+    },
+    {
+     "op": "expect",
+     "path": "$sc",
+     "equals": "illegal"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.rotated",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${fdid}"
+      }
+     ],
+     "as": "sc2"
+    },
+    {
+     "op": "expect",
+     "path": "$sc2",
+     "typeOf": "number"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${fleet}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[*race=${seatRace}].$size",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "home council native sponsorship and conditional boundaries > owner:1502 actually sponsors a Security Fleet under the virtual dual-race permission",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:1502"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].race",
+     "as": "seatRace"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[primaryType=fleet&printedRace=${seatRace}&behaviorRefsByRuleset.published-original-v1=fleet.security-narn].id",
+     "as": "fdid"
+    },
+    {
+     "op": "expect",
+     "path": "$fdid",
+     "defined": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${fdid}",
+     "zone": "hand",
+     "as": "fleet"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${fdid}"
+      }
+     ],
+     "as": "sc"
+    },
+    {
+     "op": "expect",
+     "path": "$sc",
+     "equals": "illegal"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.rotated",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${fdid}"
+      }
+     ],
+     "as": "sc2"
+    },
+    {
+     "op": "expect",
+     "path": "$sc2",
+     "typeOf": "number"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${fleet}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[*race=${seatRace}].$size",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "home council native sponsorship and conditional boundaries > owner:1665 actually sponsors a Security Fleet under the virtual dual-race permission",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:1665"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].race",
+     "as": "seatRace"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[primaryType=fleet&printedRace=${seatRace}&behaviorRefsByRuleset.published-original-v1=fleet.security-minbari].id",
+     "as": "fdid"
+    },
+    {
+     "op": "expect",
+     "path": "$fdid",
+     "defined": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${fdid}",
+     "zone": "hand",
+     "as": "fleet"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${fdid}"
+      }
+     ],
+     "as": "sc"
+    },
+    {
+     "op": "expect",
+     "path": "$sc",
+     "equals": "illegal"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambassador}.rotated",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${fdid}"
+      }
+     ],
+     "as": "sc2"
+    },
+    {
+     "op": "expect",
+     "path": "$sc2",
+     "typeOf": "number"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${fleet}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[*race=${seatRace}].$size",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "home council native sponsorship and conditional boundaries > Path to Peace ambassador resistance reduces native damage by three",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:1502"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "invoke",
+     "method": "damage",
+     "args": [
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      4,
+      true
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${ambassador}.normalDamage",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "home council native sponsorship and conditional boundaries > Courtly Intrigue accepts an Emperor but not a mere Minister as ambassador",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:291"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.home-council-ambassador",
+     "set": {
+      "name": "Emperor Example",
+      "boldTraits": [
+       "Centauri Emperor."
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      "destiny"
+     ],
+     "as": "m1"
+    },
+    {
+     "op": "expect",
+     "path": "$m1",
+     "equals": 1
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.home-council-ambassador",
+     "set": {
+      "name": "Minister Example",
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      "destiny"
+     ],
+     "as": "m2"
+    },
+    {
+     "op": "expect",
+     "path": "$m2",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "home council native sponsorship and conditional boundaries > agenda members controlled by another faction receive no bonus",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:1665"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.foreign-warrior",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "boldTraits": [
+       "Warrior Caste."
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.foreign-warrior",
+     "zone": "support",
+     "as": "c"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${c}"
+      },
+      {
+       "$card": "fixture.foreign-warrior"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "active"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${c}"
+      },
+      {
+       "$card": "fixture.foreign-warrior"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "inactive"
+    },
+    {
+     "op": "expect",
+     "path": "$inactive",
+     "equals": "${active}"
+    }
+   ]
+  },
+  {
+   "name": "home council native sponsorship and conditional boundaries > the home council policy never adds an ISA vote or changes ISA membership",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:1479"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.isa.exists",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.isa.members",
+     "value": [
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "openVote",
+     "args": [
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "snap"
+    },
+    {
+     "op": "expect",
+     "path": "$snap.pending.chooserSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.voteRound.kind",
+     "equals": "isa"
+    }
+   ]
+  },
+  {
+   "name": "home council native sponsorship and conditional boundaries > Defense gives the new live bonus after capture/control change and removes it on departure",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:338"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "as": "before"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.outpost",
+     "seat": "seat-human",
+     "zone": "support",
+     "as": "location"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileDirectRating",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": {
+      "$add": [
+       "${before}",
+       -1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.controllerSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileDirectRating",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": "${before}"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${source}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileDirectRating",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": {
+      "$add": [
+       "${before}",
+       -1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "REV01 native blanking reversal restores continuous agenda policies > owner:338 reverses only the blanking receipt and recomputes the live benefit",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:338"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "as": "before"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.event.gain-one",
+     "zone": "discard",
+     "as": "event"
+    },
+    {
+     "op": "engineFlag",
+     "name": "recordingEventEffects",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${event}"
+      },
+      [
+       {
+        "op": "suppressTextUntilEot",
+        "anyCard": true
+       }
+      ],
+      [
+       "${source}"
+      ]
+     ]
+    },
+    {
+     "op": "engineFlag",
+     "name": "recordingEventEffects",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileDirectRating",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "state.operations[*kind=textSuppression][-1]",
+     "as": "receipt"
+    },
+    {
+     "op": "bind",
+     "path": "state.operations[*kind=textSuppression][-1].id",
+     "as": "rid"
+    },
+    {
+     "op": "expect",
+     "path": "$receipt",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": {
+      "$add": [
+       "${before}",
+       -1
+      ]
+     }
+    },
+    {
+     "op": "restart",
+     "as": "clone"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[id=${rid}]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileDirectRating",
+     "args": []
+    },
+    {
+     "op": "use",
+     "engine": "clone"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[id=${rid}]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileDirectRating",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vh"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vs"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": "${before}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vh}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vs}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    }
+   ]
+  },
+  {
+   "name": "REV01 native blanking reversal restores continuous agenda policies > owner:1479 reverses only the blanking receipt and recomputes the live benefit",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "home-council-five-fixtures#setup",
+     "args": [
+      "owner:1479"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "as": "before"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.event.gain-one",
+     "zone": "discard",
+     "as": "event"
+    },
+    {
+     "op": "engineFlag",
+     "name": "recordingEventEffects",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${event}"
+      },
+      [
+       {
+        "op": "suppressTextUntilEot",
+        "anyCard": true
+       }
+      ],
+      [
+       "${source}"
+      ]
+     ]
+    },
+    {
+     "op": "engineFlag",
+     "name": "recordingEventEffects",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileDirectRating",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "state.operations[*kind=textSuppression][-1]",
+     "as": "receipt"
+    },
+    {
+     "op": "bind",
+     "path": "state.operations[*kind=textSuppression][-1].id",
+     "as": "rid"
+    },
+    {
+     "op": "expect",
+     "path": "$receipt",
+     "defined": true
+    },
+    {
+     "op": "invoke",
+     "method": "councilVoter",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "v1"
+    },
+    {
+     "op": "expect",
+     "path": "$v1",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      "strife"
+     ],
+     "as": "m1"
+    },
+    {
+     "op": "expect",
+     "path": "$m1",
+     "equals": 0
+    },
+    {
+     "op": "restart",
+     "as": "clone"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[id=${rid}]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileDirectRating",
+     "args": []
+    },
+    {
+     "op": "use",
+     "engine": "clone"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[id=${rid}]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileDirectRating",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vh"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vs"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "councilVoter",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "v2"
+    },
+    {
+     "op": "expect",
+     "path": "$v2",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${ambassador}"
+      },
+      "strife"
+     ],
+     "as": "m2"
+    },
+    {
+     "op": "expect",
+     "path": "$m2",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vh}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vs}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "agenda"
+    }
+   ]
+  }
+ ]
+}

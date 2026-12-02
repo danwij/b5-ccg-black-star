@@ -1,0 +1,5202 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-aftermath-states.test.ts",
+  "tests": [
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > owner:296 complete legal outcome",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:296"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${peer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyInfluenceCost",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "$cost",
+          "equals": {
+            "$mul": [
+              "${peerDef.printedCost}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > owner:379 complete legal outcome",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:379"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.readySkips[0].turn",
+          "equals": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > owner:516 complete legal outcome",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:516"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > owner:1697 complete legal outcome",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:1697"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "innerCircle"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > owner:523 complete legal outcome",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:523"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "discarded-conflict"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${returned}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${returned}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > owner:296 rejects canceled conflicts",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:296"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].status",
+          "value": "canceled"
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > owner:379 rejects canceled conflicts",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:379"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].status",
+          "value": "canceled"
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > owner:516 rejects canceled conflicts",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:516"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].status",
+          "value": "canceled"
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > owner:1697 rejects canceled conflicts",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:1697"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].status",
+          "value": "canceled"
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > owner:523 rejects canceled conflicts",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:523"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].status",
+          "value": "canceled"
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > owner:296 JSON replay preserves the next decision",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:296"
+          ]
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "first"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "second"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > owner:379 JSON replay preserves the next decision",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:379"
+          ]
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "first"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "second"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > owner:516 JSON replay preserves the next decision",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:516"
+          ]
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "first"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "second"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > owner:1697 JSON replay preserves the next decision",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:1697"
+          ]
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "first"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "second"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > owner:523 JSON replay preserves the next decision",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:523"
+          ]
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${returned}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "first"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${returned}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "second"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > owner:296 accepts participant leaders but protects actual ambassadors",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:296"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].commitments[0].role",
+          "value": "leader"
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:296"
+          ],
+          "as": "t"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "value": "${peer}"
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > owner:379 accepts participant leaders but protects actual ambassadors",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:379"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].commitments[0].role",
+          "value": "leader"
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:379"
+          ],
+          "as": "t"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "value": "${peer}"
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > owner:296 pending target rejects a new target or source entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:296"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.aftermath-lord",
+          "zone": "support",
+          "as": "second"
+        },
+        {
+          "op": "bind",
+          "as": "commit0",
+          "path": "state.conflicts[id=${conflict.id}].commitments[0]"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${conflict.id}].commitments",
+          "value": "${commit0}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].commitments[-1].instanceId",
+          "value": "${second}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "target-test",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "Play"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "aftermath-target"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            "support",
+            "seat-human",
+            "returnToPlay"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:296"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.aftermath-lord",
+          "zone": "support",
+          "as": "second"
+        },
+        {
+          "op": "bind",
+          "as": "commit0",
+          "path": "state.conflicts[id=${conflict.id}].commitments[0]"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${conflict.id}].commitments",
+          "value": "${commit0}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].commitments[-1].instanceId",
+          "value": "${second}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "target-test",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "Play"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "aftermath-target"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "support",
+            "seat-human",
+            "returnToPlay"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > owner:379 pending target rejects a new target or source entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:379"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.aftermath-lord",
+          "zone": "innerCircle",
+          "as": "second"
+        },
+        {
+          "op": "bind",
+          "as": "commit0",
+          "path": "state.conflicts[id=${conflict.id}].commitments[0]"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${conflict.id}].commitments",
+          "value": "${commit0}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].commitments[-1].instanceId",
+          "value": "${second}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "target-test",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "Play"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "aftermath-target"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            "innerCircle",
+            "seat-human",
+            "returnToPlay"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:379"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.aftermath-lord",
+          "zone": "innerCircle",
+          "as": "second"
+        },
+        {
+          "op": "bind",
+          "as": "commit0",
+          "path": "state.conflicts[id=${conflict.id}].commitments[0]"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${conflict.id}].commitments",
+          "value": "${commit0}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].commitments[-1].instanceId",
+          "value": "${second}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "target-test",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "Play"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "aftermath-target"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "support",
+            "seat-human",
+            "returnToPlay"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > Crisis rotates a ready target and the Ready round applies twice printed cost once, then discards the aftermath",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:296"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.rotated",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "finishReady",
+          "args": [
+            {
+              "$set": []
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 8
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "finishReady",
+          "args": [
+            {
+              "$set": []
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > Crisis does not ready, pay or discard when unaffordable",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:296"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${peer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyInfluenceCost",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "$cost",
+          "equals": {
+            "$mul": [
+              "${peerDef.printedCost}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 7
+        },
+        {
+          "op": "invoke",
+          "method": "finishReady",
+          "args": [
+            {
+              "$set": []
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > Crisis does not ready, pay or discard when undefined",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:296"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${peer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyInfluenceCost",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "$cost",
+          "equals": {
+            "$mul": [
+              "${peerDef.printedCost}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "fixture.aftermath-lord",
+          "set": {
+            "printedCost": null
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "finishReady",
+          "args": [
+            {
+              "$set": []
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > Crisis does not ready, pay or discard when neutralized",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:296"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${peer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyInfluenceCost",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "$cost",
+          "equals": {
+            "$mul": [
+              "${peerDef.printedCost}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "finishReady",
+          "args": [
+            {
+              "$set": []
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > Crisis source blanking or removal removes the ready surcharge without retrospectively charging",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:296"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${peer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyInfluenceCost",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "$cost",
+          "equals": {
+            "$mul": [
+              "${peerDef.printedCost}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "finishReady",
+          "args": [
+            {
+              "$set": []
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:296"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${peer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyInfluenceCost",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "$cost",
+          "equals": {
+            "$mul": [
+              "${peerDef.printedCost}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "finishReady",
+          "args": [
+            {
+              "$set": []
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > Crisis's cost is defined zero for a zero-cost target",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:296"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "fixture.aftermath-lord",
+          "set": {
+            "printedCost": 0
+          }
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "finishReady",
+          "args": [
+            {
+              "$set": []
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > Disenchantment independently skips the next Ready, survives source discard, and expires after that round",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:379"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.readySkips[0].turn",
+          "equals": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "finishReady",
+          "args": [
+            {
+              "$set": []
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.readySkips",
+          "equals": []
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "finishReady",
+          "args": [
+            {
+              "$set": []
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > Disenchantment's skipped Ready does not follow a later card entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:379"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.readySkips[0].turn",
+          "equals": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            "support",
+            "seat-human",
+            "returnToPlay"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "finishReady",
+          "args": [
+            {
+              "$set": []
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > First One Intervention requires the war, an unmarked actor, and actual support of a marked conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:516"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.shadowWar",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:516"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:516"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:516"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].commitments[0].role",
+          "value": "oppose"
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:516"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].commitments[0].role",
+          "value": "attack"
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:516"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].behaviorId",
+          "value": "conflict.military"
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > First One Intervention neutralizes fleet leaders through the shared boundary",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:516"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralizedAtTurn",
+          "equals": "${turn}"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > With A Sacrifice allows a rotated Lady and rejects a trait-only Lord or a neutralized target",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:1697"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "fixture.aftermath-lord",
+          "set": {
+            "name": "Lady Fixture"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:1697"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "fixture.aftermath-lord",
+          "set": {
+            "name": "Fixture",
+            "boldTraits": [
+              "Lord"
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:1697"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.neutralized",
+          "value": true
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:1697"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > With A Sacrifice requires actual Multiple neutralization in this conflict, not same-turn old damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:1697"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].neutralizedCharacterEntries",
+          "value": []
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.sacrifice-none",
+          "from": "fixture.aftermath-lord",
+          "set": {
+            "identityClass": "multiple"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.sacrifice-none",
+          "zone": "support",
+          "as": "victim"
+        },
+        {
+          "op": "invoke",
+          "method": "markNeutralized",
+          "args": [
+            {
+              "$ref": "state.instances.${victim}"
+            }
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:1697"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].neutralizedCharacterEntries",
+          "value": []
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.sacrifice-limited",
+          "from": "fixture.aftermath-lord",
+          "set": {
+            "identityClass": "limited"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.sacrifice-limited",
+          "zone": "support",
+          "as": "victim"
+        },
+        {
+          "op": "bind",
+          "as": "commit0",
+          "path": "state.conflicts[id=${conflict.id}].commitments[0]"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${conflict.id}].commitments",
+          "value": "${commit0}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].commitments[-1].instanceId",
+          "value": "${victim}"
+        },
+        {
+          "op": "invoke",
+          "method": "markNeutralized",
+          "args": [
+            {
+              "$ref": "state.instances.${victim}"
+            }
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:1697"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].neutralizedCharacterEntries",
+          "value": []
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.sacrifice-foreign",
+          "from": "fixture.aftermath-lord",
+          "set": {
+            "identityClass": "multiple"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.sacrifice-foreign",
+          "zone": "support",
+          "as": "victim"
+        },
+        {
+          "op": "bind",
+          "as": "commit0",
+          "path": "state.conflicts[id=${conflict.id}].commitments[0]"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${conflict.id}].commitments",
+          "value": "${commit0}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].commitments[-1].instanceId",
+          "value": "${victim}"
+        },
+        {
+          "op": "invoke",
+          "method": "markNeutralized",
+          "args": [
+            {
+              "$ref": "state.instances.${victim}"
+            }
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:1697"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].neutralizedCharacterEntries",
+          "value": []
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.sacrifice-old",
+          "from": "fixture.aftermath-lord",
+          "set": {
+            "identityClass": "multiple"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.sacrifice-old",
+          "zone": "support",
+          "as": "victim"
+        },
+        {
+          "op": "invoke",
+          "method": "markNeutralized",
+          "args": [
+            {
+              "$ref": "state.instances.${victim}"
+            }
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > With A Sacrifice's trigger survives the neutralized Multiple leaving play",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:1697"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "nid",
+          "path": "state.conflicts[id=${conflict.id}].neutralizedCharacterEntries[0].id"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${nid}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "innerCircle"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > Flashback belongs to the initiator's choice, returns to the owner, and consumes Unique even on decline",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:523"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${returned}.ownerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${returned}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${returned}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${returned}.ownerSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${returned}.controllerSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${returned}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:523",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${copy}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > Flashback rejects ordinary conflicts and omits Unique discarded conflicts",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:523"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].behaviorId",
+          "value": "conflict.diplomacy"
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:523"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.unique-conflict",
+          "from": "owner:1036",
+          "set": {
+            "identityClass": "unique"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.unique-conflict",
+          "zone": "discard",
+          "as": "unique"
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${unique}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > Flashback's saved choice rejects a new discard entry and attaches retrieval to its aftermath ledger",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:523"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${returned}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${returned}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${returned}"
+        },
+        {
+          "op": "bind",
+          "as": "opIds",
+          "path": "state.aftermathPlays[definitionId=owner:523].operationIds"
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[*id in ${opIds}][*kind=discardRetrieval]",
+          "length": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[*id in ${opIds}]",
+          "some": {
+            "kind": "uniqueUse",
+            "reversible": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[*id in ${opIds}][kind=discardRetrieval]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${returned}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > owner:296 cannot target a different faction's participant",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:296"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].commitments[0].seatId",
+          "value": "seat-narn"
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > owner:379 cannot target a different faction's participant",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:379"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].commitments[0].seatId",
+          "value": "seat-narn"
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > First One Intervention's Participant condition permits an unmarked nonparticipant to target an eligible foreign fleet",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:516"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].commitments[0].seatId",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].commitments[0].sideSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > First One Intervention retains earlier supported-conflict history, but not after fleet re-entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:516"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "applyParticipationEntry",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            true
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "prior",
+          "path": "state.conflicts[id=${conflict.id}]"
+        },
+        {
+          "op": "bind",
+          "as": "commit0",
+          "path": "state.conflicts[id=${conflict.id}].commitments[0]"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": "${prior}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[-1].id",
+          "value": "later-conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[-1].behaviorId",
+          "value": "conflict.military"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[-1].fleetSupportEntries",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[-1].commitments",
+          "value": [
+            "${commit0}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[-1].commitments[0].role",
+          "value": "oppose"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "later-conflict"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.conflicts[id=later-conflict]"
+            }
+          ],
+          "as": "legal1"
+        },
+        {
+          "op": "expect",
+          "path": "$legal1",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            "support",
+            "seat-human",
+            "returnToPlay"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.conflicts[id=later-conflict]"
+            }
+          ],
+          "as": "legal2"
+        },
+        {
+          "op": "expect",
+          "path": "$legal2",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > Disenchantment skip reversal removes only its own entry-bound skip and cannot affect a later entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:379"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.readySkips[0].turn",
+          "equals": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "bind",
+          "as": "peerGen",
+          "path": "state.instances.${peer}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.instances.${peer}.readySkips",
+          "value": {
+            "id": "other",
+            "turn": {
+              "$add": [
+                "${turn}",
+                1
+              ]
+            },
+            "generation": "${peerGen}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[kind=readySkip]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.readySkips.$map:id",
+          "equals": [
+            "other"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[kind=readySkip]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.readySkips",
+          "length": 1
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > Crisis rejects a second copy on the same host, even when the first is blanked",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:296"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${peer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyInfluenceCost",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "$cost",
+          "equals": {
+            "$mul": [
+              "${peerDef.printedCost}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:296",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${copy}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > An actual attack supplies With A Sacrifice's neutralization history",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:1697"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].neutralizedCharacterEntries",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].won",
+          "value": null
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.aftermath-lord",
+          "zone": "support",
+          "as": "victim"
+        },
+        {
+          "op": "bind",
+          "as": "victimGen",
+          "path": "state.instances.${victim}.entryGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "commit0",
+          "path": "state.conflicts[id=${conflict.id}].commitments[0]"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${conflict.id}].commitments",
+          "value": "${commit0}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].commitments[-1].instanceId",
+          "value": "${victim}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].commitments[-1].entryGeneration",
+          "value": "${victimGen}"
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnAmb}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnAmb}.printedDelta.diplomacy",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${narnAmb}:${victim}:${conflict.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${victim}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].neutralizedCharacterEntries",
+          "some": {
+            "id": "${victim}",
+            "multiple": true
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].won",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "innerCircle"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > A re-entered fleet cannot reuse an old actual support commitment for First One Intervention",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:516"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "applyParticipationEntry",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            true
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            "support",
+            "seat-human",
+            "returnToPlay"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > Crisis follows its host's current controller without changing the printed cost",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:296"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${peer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyInfluenceCost",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "$cost",
+          "equals": {
+            "$mul": [
+              "${peerDef.printedCost}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "invoke",
+          "method": "finishReady",
+          "args": [
+            {
+              "$set": []
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 8
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > Disenchantment automatically sustains eligible leadership when its source cannot ready (R2 9 March 1999)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:379"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.readySkips[0].turn",
+          "equals": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.sustainLeadership",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.sustainLeadership",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.kind",
+          "notEquals": "sustain"
+        }
+      ]
+    },
+    {
+      "name": "Aftermath ready locks, demotion, participant neutralization, promotion and retrieval > Flashback retrieval reversal cannot reach a later hand entry or reverse twice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-state-fixtures#aftermathStateSetup",
+          "args": [
+            "owner:523"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "afterSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "state-after-${afterSerial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "discarded-conflict"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${returned}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${returned}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${returned}.secretKey",
+          "value": "new-hand-entry"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[kind=discardRetrieval]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${returned}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[kind=discardRetrieval].reversed",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "handKey",
+          "path": "state.operations[kind=discardRetrieval].retrievalHandKey"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${returned}.secretKey",
+          "value": "${handKey}"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[kind=discardRetrieval]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${returned}.zone",
+          "equals": "hand"
+        }
+      ]
+    }
+  ]
+}

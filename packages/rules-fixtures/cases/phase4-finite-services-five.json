@@ -1,0 +1,1906 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-finite-services-five.test.ts",
+  "tests": [
+    {
+      "name": "Finite services / R1 mercenaries; R2 Brakir, Eye, Facing Oblivion > owner:958 native",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "finite-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:958"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.pause-aftermath",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "pause-aftermath",
+            "primaryType": "aftermath",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": null,
+            "personalityKey": null,
+            "identityKey": "fixture.services.pause-aftermath",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.services.pause-aftermath"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.pause-aftermath",
+          "zone": "hand"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "support",
+          "as": "card"
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "cardInstanceId": "${card}",
+              "behaviorId": "fixture.conflict.diplomacy",
+              "type": "intrigue",
+              "initiatorSeat": "seat-narn",
+              "war": false,
+              "multiSide": false,
+              "automaticOpposition": 0,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "faceDown": false
+            }
+          ],
+          "as": "c",
+          "live": true
+        },
+        {
+          "op": "bind",
+          "path": "$c.id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:${cid}",
+          "prefix": "service-action",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "bid:${subject}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "bid:${subject}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass",
+          "prefix": "service-action"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "ngrath-service"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "oppose|${cid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "some": {
+            "instanceId": "${subject}",
+            "role": "oppose",
+            "seatId": "seat-narn"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.controllerSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Finite services / R1 mercenaries; R2 Brakir, Eye, Facing Oblivion > owner:958 restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "finite-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:958"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.pause-aftermath",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "pause-aftermath",
+            "primaryType": "aftermath",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": null,
+            "personalityKey": null,
+            "identityKey": "fixture.services.pause-aftermath",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.services.pause-aftermath"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.pause-aftermath",
+          "zone": "hand"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "support",
+          "as": "card"
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "cardInstanceId": "${card}",
+              "behaviorId": "fixture.conflict.diplomacy",
+              "type": "intrigue",
+              "initiatorSeat": "seat-narn",
+              "war": false,
+              "multiSide": false,
+              "automaticOpposition": 0,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "faceDown": false
+            }
+          ],
+          "as": "c",
+          "live": true
+        },
+        {
+          "op": "bind",
+          "path": "$c.id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:${cid}",
+          "prefix": "service-action",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "bid:${subject}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "bid:${subject}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass",
+          "prefix": "service-action"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "ngrath-service"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "oppose|${cid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "some": {
+            "instanceId": "${subject}",
+            "role": "oppose",
+            "seatId": "seat-narn"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.controllerSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Finite services / R1 mercenaries; R2 Brakir, Eye, Facing Oblivion > owner:163 native",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "finite-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:163"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Non-Aligned"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              6
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.finite-event",
+          "from": "owner:91",
+          "set": {
+            "name": "Finite allowance fixture",
+            "identityKey": "fixture.services.finite-event",
+            "primaryType": "event",
+            "printedCost": 0,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.services.finite-event"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.finite-event",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${source}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].scheduledInfluence[amount=5].endTurn",
+          "equals": {
+            "$add": [
+              "${turn}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": 5
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": 5
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turnNow"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turnNow}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Finite services / R1 mercenaries; R2 Brakir, Eye, Facing Oblivion > owner:163 restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "finite-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:163"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Non-Aligned"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              6
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.finite-event",
+          "from": "owner:91",
+          "set": {
+            "name": "Finite allowance fixture",
+            "identityKey": "fixture.services.finite-event",
+            "primaryType": "event",
+            "printedCost": 0,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.services.finite-event"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.finite-event",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${source}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].scheduledInfluence[amount=5].endTurn",
+          "equals": {
+            "$add": [
+              "${turn}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": 5
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": 5
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turnNow"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turnNow}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Finite services / R1 mercenaries; R2 Brakir, Eye, Facing Oblivion > owner:491 native",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "finite-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:491"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.doom-target",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "doom-target",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 12,
+              "intrigue": 12,
+              "psi": 8,
+              "leadership": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.doom-target",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.doom-target",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.marks.doom",
+          "value": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.services.doom-target"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.services.doom-target"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "afterPlay"
+        },
+        {
+          "op": "expect",
+          "path": "$afterPlay",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${before}",
+                  -2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.marks.doom",
+          "value": 3
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.services.doom-target"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "afterDoom"
+        },
+        {
+          "op": "expect",
+          "path": "$afterDoom",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${before}",
+                  -2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "as": "paid"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "persist-oblivion:${subject}:${gen}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.convertedCardType",
+          "equals": "enhancement"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              6
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.services.doom-target"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "afterExpire"
+        },
+        {
+          "op": "expect",
+          "path": "$afterExpire",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${before}",
+                  -2
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Finite services / R1 mercenaries; R2 Brakir, Eye, Facing Oblivion > owner:491 restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "finite-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:491"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.doom-target",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "doom-target",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 12,
+              "intrigue": 12,
+              "psi": 8,
+              "leadership": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.doom-target",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.doom-target",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.marks.doom",
+          "value": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.services.doom-target"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.services.doom-target"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "afterPlay"
+        },
+        {
+          "op": "expect",
+          "path": "$afterPlay",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${before}",
+                  -2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.marks.doom",
+          "value": 3
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.services.doom-target"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "afterDoom"
+        },
+        {
+          "op": "expect",
+          "path": "$afterDoom",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${before}",
+                  -2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "as": "paid"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "persist-oblivion:${subject}:${gen}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.convertedCardType",
+          "equals": "enhancement"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              6
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.services.doom-target"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "afterExpire"
+        },
+        {
+          "op": "expect",
+          "path": "$afterExpire",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${before}",
+                  -2
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Finite services / R1 mercenaries; R2 Brakir, Eye, Facing Oblivion > owner:1233 native",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "finite-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1233"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.involved-group",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "involved-group",
+            "primaryType": "group",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.involved-group",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.services.involved-group"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.involved-group",
+          "zone": "support",
+          "as": "g"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "support",
+          "as": "card"
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "cardInstanceId": "${card}",
+              "behaviorId": "fixture.conflict.diplomacy",
+              "type": "diplomacy",
+              "initiatorSeat": "seat-narn",
+              "war": false,
+              "multiSide": false,
+              "automaticOpposition": 0,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "faceDown": false
+            }
+          ],
+          "as": "c",
+          "live": true
+        },
+        {
+          "op": "bind",
+          "path": "$c.id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].initiatorSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].targetFactionSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${g}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].won",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${g}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "expect",
+          "path": "state.sponsorshipIdentityBans",
+          "some": {
+            "identityKey": "fixture.services.involved-group",
+            "turn": {
+              "$add": [
+                "${turn}",
+                1
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Finite services / R1 mercenaries; R2 Brakir, Eye, Facing Oblivion > owner:1233 restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "finite-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1233"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.involved-group",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "involved-group",
+            "primaryType": "group",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.involved-group",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.services.involved-group"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.involved-group",
+          "zone": "support",
+          "as": "g"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "support",
+          "as": "card"
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "cardInstanceId": "${card}",
+              "behaviorId": "fixture.conflict.diplomacy",
+              "type": "diplomacy",
+              "initiatorSeat": "seat-narn",
+              "war": false,
+              "multiSide": false,
+              "automaticOpposition": 0,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "faceDown": false
+            }
+          ],
+          "as": "c",
+          "live": true
+        },
+        {
+          "op": "bind",
+          "path": "$c.id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].initiatorSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].targetFactionSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${g}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].won",
+          "equals": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${g}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "expect",
+          "path": "state.sponsorshipIdentityBans",
+          "some": {
+            "identityKey": "fixture.services.involved-group",
+            "turn": {
+              "$add": [
+                "${turn}",
+                1
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Finite services / R1 mercenaries; R2 Brakir, Eye, Facing Oblivion > owner:487 native",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "finite-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:487"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 4
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "agenda"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              0
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 91
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "support",
+          "as": "card"
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "cardInstanceId": "${card}",
+              "behaviorId": "fixture.conflict.diplomacy",
+              "type": "intrigue",
+              "initiatorSeat": "seat-narn",
+              "war": false,
+              "multiSide": false,
+              "automaticOpposition": 0,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "faceDown": false
+            }
+          ],
+          "as": "c",
+          "live": true
+        },
+        {
+          "op": "bind",
+          "path": "$c.id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "eye-resolution"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "oppose"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].opposition",
+          "equals": 91
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].won",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Finite services / R1 mercenaries; R2 Brakir, Eye, Facing Oblivion > owner:487 restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "finite-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:487"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 4
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "agenda"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              0
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 91
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "support",
+          "as": "card"
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "cardInstanceId": "${card}",
+              "behaviorId": "fixture.conflict.diplomacy",
+              "type": "intrigue",
+              "initiatorSeat": "seat-narn",
+              "war": false,
+              "multiSide": false,
+              "automaticOpposition": 0,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "faceDown": false
+            }
+          ],
+          "as": "c",
+          "live": true
+        },
+        {
+          "op": "bind",
+          "path": "$c.id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "eye-resolution"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "oppose"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].opposition",
+          "equals": 91
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].won",
+          "equals": false
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

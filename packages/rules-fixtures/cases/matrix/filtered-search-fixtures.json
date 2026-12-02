@@ -1,0 +1,2161 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/filtered-search-fixtures.ts",
+  "templates": [
+    {
+      "id": "34b36daf0131dead",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "filtered-search-fixtures#searchSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "searcher"
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$values[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "bind",
+          "as": "matchingBySubject",
+          "value": {
+            "owner:209": "owner:163",
+            "owner:1381": "owner:1156",
+            "owner:1444": "owner:309",
+            "owner:1710": "owner:765",
+            "owner:490": "owner:661"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$matchingBySubject.${subject}",
+          "as": "matching"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "deck",
+          "as": "miss"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "deck",
+          "as": "searchPeer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${matching}",
+          "zone": "deck",
+          "as": "match0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${matching}",
+          "zone": "deck",
+          "as": "match1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${matching}",
+          "zone": "deck",
+          "as": "match2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${matching}",
+          "zone": "deck",
+          "as": "match3"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${miss}",
+            "${searchPeer}",
+            "${match0}",
+            "${match1}",
+            "${match2}",
+            "${match3}"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${searcher}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "equals": [
+            "${match0}",
+            "${match1}",
+            "${match2}",
+            "${match3}"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${match3}"
+        },
+        {
+          "op": "for",
+          "over": {
+            "entry": [
+              {
+                "id": "${miss}",
+                "zone": "deck"
+              },
+              {
+                "id": "${searchPeer}",
+                "zone": "deck"
+              },
+              {
+                "id": "${match0}",
+                "zone": "deck"
+              },
+              {
+                "id": "${match1}",
+                "zone": "deck"
+              },
+              {
+                "id": "${match2}",
+                "zone": "deck"
+              },
+              {
+                "id": "${match3}",
+                "zone": "hand"
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.instances.${entry.id}.zone",
+              "equals": "${entry.zone}"
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "selected": [
+              "${match3}"
+            ]
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.deckOrder.seat-human",
+              "notContains": "${selected}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${searcher}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "34b36daf0131dead-eligible-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "filtered-search-fixtures#searchSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "searcher"
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$values[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "bind",
+          "as": "matchingBySubject",
+          "value": {
+            "owner:209": "owner:163",
+            "owner:1381": "owner:1156",
+            "owner:1444": "owner:309",
+            "owner:1710": "owner:765",
+            "owner:490": "owner:661"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$matchingBySubject.${subject}",
+          "as": "matching"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "deck",
+          "as": "miss"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "deck",
+          "as": "searchPeer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${matching}",
+          "zone": "deck",
+          "as": "match0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${matching}",
+          "zone": "deck",
+          "as": "match1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${matching}",
+          "zone": "deck",
+          "as": "match2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${matching}",
+          "zone": "deck",
+          "as": "match3"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${miss}",
+            "${searchPeer}",
+            "${match0}",
+            "${match1}",
+            "${match2}",
+            "${match3}"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${searcher}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "equals": [
+            "${searchPeer}",
+            "${match0}",
+            "${match1}",
+            "${match2}",
+            "${match3}"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${match3}"
+        },
+        {
+          "op": "for",
+          "over": {
+            "entry": [
+              {
+                "id": "${miss}",
+                "zone": "deck"
+              },
+              {
+                "id": "${searchPeer}",
+                "zone": "deck"
+              },
+              {
+                "id": "${match0}",
+                "zone": "deck"
+              },
+              {
+                "id": "${match1}",
+                "zone": "deck"
+              },
+              {
+                "id": "${match2}",
+                "zone": "deck"
+              },
+              {
+                "id": "${match3}",
+                "zone": "hand"
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.instances.${entry.id}.zone",
+              "equals": "${entry.zone}"
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "selected": [
+              "${match3}"
+            ]
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.deckOrder.seat-human",
+              "notContains": "${selected}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${searcher}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "591bc2e2f307b4b8",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "filtered-search-fixtures#searchSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "searcher"
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$values[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "bind",
+          "as": "matchingBySubject",
+          "value": {
+            "owner:209": "owner:163",
+            "owner:1381": "owner:1156",
+            "owner:1444": "owner:309",
+            "owner:1710": "owner:765",
+            "owner:490": "owner:661"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$matchingBySubject.${subject}",
+          "as": "matching"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "deck",
+          "as": "miss"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${matching}",
+          "zone": "deck",
+          "as": "match0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${matching}",
+          "zone": "deck",
+          "as": "match1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${matching}",
+          "zone": "deck",
+          "as": "match2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${matching}",
+          "zone": "deck",
+          "as": "match3"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${miss}",
+            "${match0}",
+            "${match1}",
+            "${match2}",
+            "${match3}"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${searcher}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "equals": [
+            "${match0}",
+            "${match1}",
+            "${match2}",
+            "${match3}"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${match3}"
+        },
+        {
+          "op": "for",
+          "over": {
+            "entry": [
+              {
+                "id": "${miss}",
+                "zone": "deck"
+              },
+              {
+                "id": "${match0}",
+                "zone": "deck"
+              },
+              {
+                "id": "${match1}",
+                "zone": "deck"
+              },
+              {
+                "id": "${match2}",
+                "zone": "deck"
+              },
+              {
+                "id": "${match3}",
+                "zone": "hand"
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.instances.${entry.id}.zone",
+              "equals": "${entry.zone}"
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "selected": [
+              "${match3}"
+            ]
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.deckOrder.seat-human",
+              "notContains": "${selected}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${searcher}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "641dc8c0c57ee873",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "filtered-search-fixtures#searchSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "searcher"
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$values[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "bind",
+          "as": "matchingBySubject",
+          "value": {
+            "owner:209": "owner:163",
+            "owner:1381": "owner:1156",
+            "owner:1444": "owner:309",
+            "owner:1710": "owner:765",
+            "owner:490": "owner:661"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$matchingBySubject.${subject}",
+          "as": "matching"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "deck",
+          "as": "miss"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "deck",
+          "as": "searchPeer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${matching}",
+          "zone": "deck",
+          "as": "match0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${matching}",
+          "zone": "deck",
+          "as": "match1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${matching}",
+          "zone": "deck",
+          "as": "match2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${matching}",
+          "zone": "deck",
+          "as": "match3"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${miss}",
+            "${searchPeer}",
+            "${match0}",
+            "${match1}",
+            "${match2}",
+            "${match3}"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${searcher}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "ambassador"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "equals": [
+            "${match0}",
+            "${match1}",
+            "${match2}",
+            "${match3}"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${match3}"
+        },
+        {
+          "op": "for",
+          "over": {
+            "entry": [
+              {
+                "id": "${miss}",
+                "zone": "deck"
+              },
+              {
+                "id": "${searchPeer}",
+                "zone": "deck"
+              },
+              {
+                "id": "${match0}",
+                "zone": "deck"
+              },
+              {
+                "id": "${match1}",
+                "zone": "deck"
+              },
+              {
+                "id": "${match2}",
+                "zone": "deck"
+              },
+              {
+                "id": "${match3}",
+                "zone": "hand"
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.instances.${entry.id}.zone",
+              "equals": "${entry.zone}"
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "selected": [
+              "${match3}"
+            ]
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.deckOrder.seat-human",
+              "notContains": "${selected}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${searcher}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "4a106efeb64eb385",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "filtered-search-fixtures#searchSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "searcher"
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$values[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "bind",
+          "as": "matchingBySubject",
+          "value": {
+            "owner:209": "owner:163",
+            "owner:1381": "owner:1156",
+            "owner:1444": "owner:309",
+            "owner:1710": "owner:765",
+            "owner:490": "owner:661"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$matchingBySubject.${subject}",
+          "as": "matching"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "deck",
+          "as": "miss"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${matching}",
+          "zone": "deck",
+          "as": "match0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${matching}",
+          "zone": "deck",
+          "as": "match1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${matching}",
+          "zone": "deck",
+          "as": "match2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${matching}",
+          "zone": "deck",
+          "as": "match3"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${miss}",
+            "${match0}",
+            "${match1}",
+            "${match2}",
+            "${match3}"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${searcher}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "ambassador"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "equals": [
+            "${match0}",
+            "${match1}",
+            "${match2}",
+            "${match3}"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${match3}"
+        },
+        {
+          "op": "for",
+          "over": {
+            "entry": [
+              {
+                "id": "${miss}",
+                "zone": "deck"
+              },
+              {
+                "id": "${match0}",
+                "zone": "deck"
+              },
+              {
+                "id": "${match1}",
+                "zone": "deck"
+              },
+              {
+                "id": "${match2}",
+                "zone": "deck"
+              },
+              {
+                "id": "${match3}",
+                "zone": "hand"
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.instances.${entry.id}.zone",
+              "equals": "${entry.zone}"
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "selected": [
+              "${match3}"
+            ]
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.deckOrder.seat-human",
+              "notContains": "${selected}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${searcher}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "78936a92917e7580",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "filtered-search-fixtures#searchSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "searcher"
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$values[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "bind",
+          "as": "matchingBySubject",
+          "value": {
+            "owner:209": "owner:163",
+            "owner:1381": "owner:1156",
+            "owner:1444": "owner:309",
+            "owner:1710": "owner:765",
+            "owner:490": "owner:661"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$matchingBySubject.${subject}",
+          "as": "matching"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "deck",
+          "as": "miss"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "deck",
+          "as": "searchPeer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${matching}",
+          "zone": "deck",
+          "as": "match0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${matching}",
+          "zone": "deck",
+          "as": "match1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${matching}",
+          "zone": "deck",
+          "as": "match2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${matching}",
+          "zone": "deck",
+          "as": "match3"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${miss}",
+            "${searchPeer}",
+            "${match0}",
+            "${match1}",
+            "${match2}",
+            "${match3}"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${searcher}"
+        },
+        {
+          "op": "for",
+          "over": {
+            "entry": [
+              {
+                "id": "${miss}",
+                "zone": "deck"
+              },
+              {
+                "id": "${searchPeer}",
+                "zone": "hand"
+              },
+              {
+                "id": "${match0}",
+                "zone": "deck"
+              },
+              {
+                "id": "${match1}",
+                "zone": "deck"
+              },
+              {
+                "id": "${match2}",
+                "zone": "deck"
+              },
+              {
+                "id": "${match3}",
+                "zone": "deck"
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.instances.${entry.id}.zone",
+              "equals": "${entry.zone}"
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "selected": [
+              "${searchPeer}"
+            ]
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.deckOrder.seat-human",
+              "notContains": "${selected}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${searcher}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "f17d71b61eda2502",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "filtered-search-fixtures#searchSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "searcher"
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$values[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "bind",
+          "as": "matchingBySubject",
+          "value": {
+            "owner:209": "owner:163",
+            "owner:1381": "owner:1156",
+            "owner:1444": "owner:309",
+            "owner:1710": "owner:765",
+            "owner:490": "owner:661"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$matchingBySubject.${subject}",
+          "as": "matching"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "deck",
+          "as": "miss"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${matching}",
+          "zone": "deck",
+          "as": "match0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${matching}",
+          "zone": "deck",
+          "as": "match1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${matching}",
+          "zone": "deck",
+          "as": "match2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${matching}",
+          "zone": "deck",
+          "as": "match3"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${miss}",
+            "${match0}",
+            "${match1}",
+            "${match2}",
+            "${match3}"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${searcher}"
+        },
+        {
+          "op": "for",
+          "over": {
+            "entry": [
+              {
+                "id": "${miss}",
+                "zone": "deck"
+              },
+              {
+                "id": "${match0}",
+                "zone": "hand"
+              },
+              {
+                "id": "${match1}",
+                "zone": "deck"
+              },
+              {
+                "id": "${match2}",
+                "zone": "deck"
+              },
+              {
+                "id": "${match3}",
+                "zone": "deck"
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.instances.${entry.id}.zone",
+              "equals": "${entry.zone}"
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "selected": [
+              "${match0}"
+            ]
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.deckOrder.seat-human",
+              "notContains": "${selected}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${searcher}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "5207c92acb6003fc",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "filtered-search-fixtures#searchSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "searcher"
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$values[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "bind",
+          "as": "matchingBySubject",
+          "value": {
+            "owner:209": "owner:163",
+            "owner:1381": "owner:1156",
+            "owner:1444": "owner:309",
+            "owner:1710": "owner:765",
+            "owner:490": "owner:661"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$matchingBySubject.${subject}",
+          "as": "matching"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "deck",
+          "as": "miss"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "deck",
+          "as": "searchPeer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${matching}",
+          "zone": "deck",
+          "as": "match0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${matching}",
+          "zone": "deck",
+          "as": "match1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${matching}",
+          "zone": "deck",
+          "as": "match2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${matching}",
+          "zone": "deck",
+          "as": "match3"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${miss}",
+            "${searchPeer}",
+            "${match0}",
+            "${match1}",
+            "${match2}",
+            "${match3}"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${searcher}"
+        },
+        {
+          "op": "for",
+          "over": {
+            "entry": [
+              {
+                "id": "${miss}",
+                "zone": "deck"
+              },
+              {
+                "id": "${searchPeer}",
+                "zone": "hand"
+              },
+              {
+                "id": "${match0}",
+                "zone": "hand"
+              },
+              {
+                "id": "${match1}",
+                "zone": "hand"
+              },
+              {
+                "id": "${match2}",
+                "zone": "deck"
+              },
+              {
+                "id": "${match3}",
+                "zone": "deck"
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.instances.${entry.id}.zone",
+              "equals": "${entry.zone}"
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "selected": [
+              "${searchPeer}",
+              "${match0}",
+              "${match1}"
+            ]
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.deckOrder.seat-human",
+              "notContains": "${selected}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${searcher}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${searcher}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sponsor}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${mage}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].irreversibleReason",
+          "contains": "Search and shuffle"
+        }
+      ]
+    },
+    {
+      "id": "db029504d8219b9f",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "filtered-search-fixtures#searchSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "searcher"
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$values[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "bind",
+          "as": "matchingBySubject",
+          "value": {
+            "owner:209": "owner:163",
+            "owner:1381": "owner:1156",
+            "owner:1444": "owner:309",
+            "owner:1710": "owner:765",
+            "owner:490": "owner:661"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$matchingBySubject.${subject}",
+          "as": "matching"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "deck",
+          "as": "miss"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${matching}",
+          "zone": "deck",
+          "as": "match0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${matching}",
+          "zone": "deck",
+          "as": "match1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${matching}",
+          "zone": "deck",
+          "as": "match2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${matching}",
+          "zone": "deck",
+          "as": "match3"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${miss}",
+            "${match0}",
+            "${match1}",
+            "${match2}",
+            "${match3}"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${searcher}"
+        },
+        {
+          "op": "for",
+          "over": {
+            "entry": [
+              {
+                "id": "${miss}",
+                "zone": "deck"
+              },
+              {
+                "id": "${match0}",
+                "zone": "hand"
+              },
+              {
+                "id": "${match1}",
+                "zone": "hand"
+              },
+              {
+                "id": "${match2}",
+                "zone": "hand"
+              },
+              {
+                "id": "${match3}",
+                "zone": "deck"
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.instances.${entry.id}.zone",
+              "equals": "${entry.zone}"
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "selected": [
+              "${match0}",
+              "${match1}",
+              "${match2}"
+            ]
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.deckOrder.seat-human",
+              "notContains": "${selected}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${searcher}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${searcher}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sponsor}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${mage}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].irreversibleReason",
+          "contains": "Search and shuffle"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × contingency (sample≤5; 5/60) > vs No One Returns",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:1005"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × contingency (sample≤5; 5/60) > vs Shady Dealings",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:1343"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × contingency (sample≤5; 5/60) > vs Unity",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:1595"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × contingency (sample≤5; 5/60) > vs Double-cross",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:399"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × contingency (sample≤5; 5/60) > vs Hard Lessons",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:618"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × event (sample≤5; 5/353) > vs 50 Credits a Week",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:1"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × event (sample≤5; 5/353) > vs Play for Keeps",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:1104"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × event (sample≤5; 5/353) > vs Search for Direction",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:1282"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × event (sample≤5; 5/353) > vs Triple-cross",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:1563"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × event (sample≤5; 5/353) > vs Contact with Vorlons",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:274"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "34b36daf0131dead",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "34b36daf0131dead-eligible-peer",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1381",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "591bc2e2f307b4b8",
+      "name": "enabled card: 'Special Agent Kendarr' ('owner:1381') > layer mechanism — behavior:character.special-agent-kendarr, op:filteredDeckSearch",
+      "args": {
+        "subject": "owner:1381"
+      }
+    },
+    {
+      "template": "641dc8c0c57ee873",
+      "name": "enabled card: 'Yabc Ftoba' ('owner:1710') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1710",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "641dc8c0c57ee873",
+      "name": "enabled card: 'Yabc Ftoba' ('owner:1710') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1710",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "641dc8c0c57ee873",
+      "name": "enabled card: 'Yabc Ftoba' ('owner:1710') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1710",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "641dc8c0c57ee873",
+      "name": "enabled card: 'Yabc Ftoba' ('owner:1710') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1710",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "641dc8c0c57ee873",
+      "name": "enabled card: 'Yabc Ftoba' ('owner:1710') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1710",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "641dc8c0c57ee873",
+      "name": "enabled card: 'Yabc Ftoba' ('owner:1710') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:1710",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "641dc8c0c57ee873",
+      "name": "enabled card: 'Yabc Ftoba' ('owner:1710') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:1710",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "641dc8c0c57ee873",
+      "name": "enabled card: 'Yabc Ftoba' ('owner:1710') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:1710",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "641dc8c0c57ee873",
+      "name": "enabled card: 'Yabc Ftoba' ('owner:1710') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:1710",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "641dc8c0c57ee873",
+      "name": "enabled card: 'Yabc Ftoba' ('owner:1710') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:1710",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "4a106efeb64eb385",
+      "name": "enabled card: 'Yabc Ftoba' ('owner:1710') > layer mechanism — behavior:character.yabc-ftoba",
+      "args": {
+        "subject": "owner:1710"
+      }
+    },
+    {
+      "template": "78936a92917e7580",
+      "name": "enabled card: 'Tacticians' ('owner:1444') > layer type-interaction × contingency (sample≤5; 5/60) > vs No One Returns",
+      "args": {
+        "subject": "owner:1444",
+        "peer": "owner:1005"
+      }
+    },
+    {
+      "template": "78936a92917e7580",
+      "name": "enabled card: 'Tacticians' ('owner:1444') > layer type-interaction × contingency (sample≤5; 5/60) > vs Shady Dealings",
+      "args": {
+        "subject": "owner:1444",
+        "peer": "owner:1343"
+      }
+    },
+    {
+      "template": "78936a92917e7580",
+      "name": "enabled card: 'Tacticians' ('owner:1444') > layer type-interaction × contingency (sample≤5; 5/60) > vs Unity",
+      "args": {
+        "subject": "owner:1444",
+        "peer": "owner:1595"
+      }
+    },
+    {
+      "template": "78936a92917e7580",
+      "name": "enabled card: 'Tacticians' ('owner:1444') > layer type-interaction × contingency (sample≤5; 5/60) > vs Double-cross",
+      "args": {
+        "subject": "owner:1444",
+        "peer": "owner:399"
+      }
+    },
+    {
+      "template": "78936a92917e7580",
+      "name": "enabled card: 'Tacticians' ('owner:1444') > layer type-interaction × contingency (sample≤5; 5/60) > vs Hard Lessons",
+      "args": {
+        "subject": "owner:1444",
+        "peer": "owner:618"
+      }
+    },
+    {
+      "template": "78936a92917e7580",
+      "name": "enabled card: 'Catherine Sakai' ('owner:209') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:209",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "78936a92917e7580",
+      "name": "enabled card: 'Catherine Sakai' ('owner:209') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:209",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "78936a92917e7580",
+      "name": "enabled card: 'Catherine Sakai' ('owner:209') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:209",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "78936a92917e7580",
+      "name": "enabled card: 'Catherine Sakai' ('owner:209') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:209",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "78936a92917e7580",
+      "name": "enabled card: 'Catherine Sakai' ('owner:209') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:209",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "f17d71b61eda2502",
+      "name": "enabled card: 'Tacticians' ('owner:1444') > layer mechanism — behavior:group.tacticians, op:filteredDeckSearch",
+      "args": {
+        "subject": "owner:1444"
+      }
+    },
+    {
+      "template": "f17d71b61eda2502",
+      "name": "enabled card: 'Catherine Sakai' ('owner:209') > layer mechanism — behavior:character.catherine-sakai, op:filteredDeckSearch",
+      "args": {
+        "subject": "owner:209"
+      }
+    },
+    {
+      "template": "5207c92acb6003fc",
+      "name": "enabled card: 'Faces in Stone' ('owner:490') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:490",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "5207c92acb6003fc",
+      "name": "enabled card: 'Faces in Stone' ('owner:490') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:490",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "5207c92acb6003fc",
+      "name": "enabled card: 'Faces in Stone' ('owner:490') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:490",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "5207c92acb6003fc",
+      "name": "enabled card: 'Faces in Stone' ('owner:490') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:490",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "5207c92acb6003fc",
+      "name": "enabled card: 'Faces in Stone' ('owner:490') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:490",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "db029504d8219b9f",
+      "name": "enabled card: 'Faces in Stone' ('owner:490') > layer mechanism — behavior:event.faces-in-stone, op:filteredDeckSearch",
+      "args": {
+        "subject": "owner:490"
+      }
+    }
+  ]
+}

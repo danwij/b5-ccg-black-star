@@ -1,0 +1,1133 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/attack-trait-fixtures.ts",
+  "templates": [
+    {
+      "id": "d53fc98a6d3cab2e-improved-resistance",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "attack-trait-fixtures#attackTraitSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "subjectInstance"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "attackerInstance"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "before",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subjectInstance}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${attackerInstance}.definitionId",
+          "as": "attackerDefinition"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "attackerStrength",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${attackerInstance}"
+            },
+            {
+              "$card": "${attackerDefinition}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${attackerInstance}.marks.strife",
+          "as": "placedStrife",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${attackerDefinition}.printedMarks.strife",
+          "as": "printedStrife",
+          "default": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attackerInstance}:${subjectInstance}:${conflict.id}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "after",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subjectInstance}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              1,
+              {
+                "$mul": [
+                  -1,
+                  {
+                    "$add": [
+                      "${attackerStrength}",
+                      {
+                        "$mul": [
+                          2,
+                          {
+                            "$add": [
+                              "${placedStrife}",
+                              "${printedStrife}"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "d53fc98a6d3cab2e-improved-resistance-sampled",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "attack-trait-fixtures#attackTraitSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "subjectInstance"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "attackerInstance"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "before",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subjectInstance}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${attackerInstance}.definitionId",
+          "as": "attackerDefinition"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "attackerStrength",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${attackerInstance}"
+            },
+            {
+              "$card": "${attackerDefinition}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${attackerInstance}.marks.strife",
+          "as": "placedStrife",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${attackerDefinition}.printedMarks.strife",
+          "as": "printedStrife",
+          "default": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attackerInstance}:${subjectInstance}:${conflict.id}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "after",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subjectInstance}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              1,
+              {
+                "$mul": [
+                  -1,
+                  {
+                    "$add": [
+                      "${attackerStrength}",
+                      {
+                        "$mul": [
+                          2,
+                          {
+                            "$add": [
+                              "${placedStrife}",
+                              "${printedStrife}"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "d53fc98a6d3cab2e-unrest",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "attack-trait-fixtures#attackTraitSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "subjectInstance"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "attackerInstance"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attackerInstance}:${subjectInstance}:${conflict.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "equals": {
+            "$min": [
+              5,
+              {
+                "$add": [
+                  "${before}",
+                  1
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "d53fc98a6d3cab2e-unrest-sampled",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "attack-trait-fixtures#attackTraitSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "subjectInstance"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "attackerInstance"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attackerInstance}:${subjectInstance}:${conflict.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "equals": {
+            "$min": [
+              5,
+              {
+                "$add": [
+                  "${before}",
+                  1
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "d53fc98a6d3cab2e-damage-one",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "attack-trait-fixtures#attackTraitSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "subjectInstance"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "attackerInstance"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attackerInstance}:${subjectInstance}:${conflict.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectInstance}.normalDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "d53fc98a6d3cab2e-damage-one-sampled",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "attack-trait-fixtures#attackTraitSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "subjectInstance"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "attackerInstance"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attackerInstance}:${subjectInstance}:${conflict.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectInstance}.normalDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "d53fc98a6d3cab2e-fleet-leader-marks",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "attack-trait-fixtures#attackTraitSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "subjectInstance"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "attackerInstance"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${attackerInstance}.definitionId",
+          "as": "attackerDefinition"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "attackerStrength",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${attackerInstance}"
+            },
+            {
+              "$card": "${attackerDefinition}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${attackerInstance}.marks.strife",
+          "as": "placedStrife",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${attackerDefinition}.printedMarks.strife",
+          "as": "printedStrife",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${leader}.definitionId",
+          "as": "leaderDefinition"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${leaderDefinition}.printedMarks.destiny",
+          "as": "printedDestiny",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${leaderDefinition}.printedMarks.vorlon",
+          "as": "printedVorlon",
+          "default": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attackerInstance}:${subjectInstance}:${conflict.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectInstance}.normalDamage",
+          "equals": {
+            "$add": [
+              "${attackerStrength}",
+              {
+                "$mul": [
+                  2,
+                  {
+                    "$add": [
+                      "${placedStrife}",
+                      "${printedStrife}"
+                    ]
+                  }
+                ]
+              },
+              3,
+              "${printedDestiny}",
+              "${printedVorlon}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "d53fc98a6d3cab2e-fleet-leader-marks-sampled",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "attack-trait-fixtures#attackTraitSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "subjectInstance"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "attackerInstance"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${attackerInstance}.definitionId",
+          "as": "attackerDefinition"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "attackerStrength",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${attackerInstance}"
+            },
+            {
+              "$card": "${attackerDefinition}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${attackerInstance}.marks.strife",
+          "as": "placedStrife",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${attackerDefinition}.printedMarks.strife",
+          "as": "printedStrife",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${leader}.definitionId",
+          "as": "leaderDefinition"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${leaderDefinition}.printedMarks.destiny",
+          "as": "printedDestiny",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${leaderDefinition}.printedMarks.vorlon",
+          "as": "printedVorlon",
+          "default": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attackerInstance}:${subjectInstance}:${conflict.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectInstance}.normalDamage",
+          "equals": {
+            "$add": [
+              "${attackerStrength}",
+              {
+                "$mul": [
+                  2,
+                  {
+                    "$add": [
+                      "${placedStrife}",
+                      "${printedStrife}"
+                    ]
+                  }
+                ]
+              },
+              3,
+              "${printedDestiny}",
+              "${printedVorlon}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "44dbfa1197de7fee",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "attack-trait-fixtures#attackTraitSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "dhaliriSource"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "dhaliriAttacker"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${dhaliriAttacker}.printedDelta.intrigue",
+          "value": 100
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${dhaliriAttacker}:${dhaliriSource}:${conflict.id}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${dhaliriAttacker}.definitionId",
+          "as": "dhaliriAttackerPrinting"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${dhaliriAttackerPrinting}\"].printedAbilities.intrigue",
+          "as": "attackerIntrigue",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${dhaliriAttackerPrinting}\"].printedMarks.strife",
+          "as": "attackerStrife",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedAbilities.intrigue",
+          "as": "baseIntrigue",
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${dhaliriSource}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${dhaliriSource}.severeDamage",
+          "equals": {
+            "$add": [
+              "${attackerIntrigue}",
+              81,
+              {
+                "$mul": [
+                  2,
+                  "${attackerStrife}"
+                ]
+              },
+              {
+                "$mul": [
+                  -1,
+                  "${baseIntrigue}"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "44dbfa1197de7fee-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "attack-trait-fixtures#attackTraitSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "dhaliriSource"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "dhaliriAttacker"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${dhaliriAttacker}.printedDelta.intrigue",
+          "value": 100
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${dhaliriAttacker}:${dhaliriSource}:${conflict.id}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${dhaliriAttacker}.definitionId",
+          "as": "dhaliriAttackerPrinting"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${dhaliriAttackerPrinting}\"].printedAbilities.intrigue",
+          "as": "attackerIntrigue",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${dhaliriAttackerPrinting}\"].printedMarks.strife",
+          "as": "attackerStrife",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedAbilities.intrigue",
+          "as": "baseIntrigue",
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${dhaliriSource}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${dhaliriSource}.severeDamage",
+          "equals": {
+            "$add": [
+              "${attackerIntrigue}",
+              81,
+              {
+                "$mul": [
+                  2,
+                  "${attackerStrife}"
+                ]
+              },
+              {
+                "$mul": [
+                  -1,
+                  "${baseIntrigue}"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "d53fc98a6d3cab2e-improved-resistance",
+      "name": "enabled card: 'Adira Tyree' ('owner:33') > layer mechanism — behavior:character.adira-tyree, flag:afterSurvivingAttackAbility",
+      "args": {
+        "subject": "owner:33"
+      }
+    },
+    {
+      "template": "d53fc98a6d3cab2e-improved-resistance-sampled",
+      "name": "enabled card: 'Adira Tyree' ('owner:33') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:33",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "d53fc98a6d3cab2e-improved-resistance-sampled",
+      "name": "enabled card: 'Adira Tyree' ('owner:33') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:33",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "d53fc98a6d3cab2e-improved-resistance-sampled",
+      "name": "enabled card: 'Adira Tyree' ('owner:33') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:33",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "d53fc98a6d3cab2e-improved-resistance-sampled",
+      "name": "enabled card: 'Adira Tyree' ('owner:33') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:33",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "d53fc98a6d3cab2e-improved-resistance-sampled",
+      "name": "enabled card: 'Adira Tyree' ('owner:33') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:33",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "d53fc98a6d3cab2e-unrest",
+      "name": "enabled card: 'Kalika Qwal\\'mizra' ('owner:746') > layer mechanism — behavior:character.kalika, flag:attackerUnrestOnAttacked",
+      "args": {
+        "subject": "owner:746"
+      }
+    },
+    {
+      "template": "d53fc98a6d3cab2e-unrest-sampled",
+      "name": "enabled card: 'Kalika Qwal\\'mizra' ('owner:746') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:746",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "d53fc98a6d3cab2e-unrest-sampled",
+      "name": "enabled card: 'Kalika Qwal\\'mizra' ('owner:746') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:746",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "d53fc98a6d3cab2e-unrest-sampled",
+      "name": "enabled card: 'Kalika Qwal\\'mizra' ('owner:746') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:746",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "d53fc98a6d3cab2e-unrest-sampled",
+      "name": "enabled card: 'Kalika Qwal\\'mizra' ('owner:746') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:746",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "d53fc98a6d3cab2e-unrest-sampled",
+      "name": "enabled card: 'Kalika Qwal\\'mizra' ('owner:746') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:746",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "d53fc98a6d3cab2e-damage-one",
+      "name": "enabled card: 'Matthew Stoner' ('owner:884') > layer mechanism — behavior:character.matthew-stoner, flag:maxDamageWhenAttackedExceptPsi",
+      "args": {
+        "subject": "owner:884"
+      }
+    },
+    {
+      "template": "d53fc98a6d3cab2e-damage-one-sampled",
+      "name": "enabled card: 'Matthew Stoner' ('owner:884') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:884",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "d53fc98a6d3cab2e-damage-one-sampled",
+      "name": "enabled card: 'Matthew Stoner' ('owner:884') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:884",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "d53fc98a6d3cab2e-damage-one-sampled",
+      "name": "enabled card: 'Matthew Stoner' ('owner:884') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:884",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "d53fc98a6d3cab2e-damage-one-sampled",
+      "name": "enabled card: 'Matthew Stoner' ('owner:884') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:884",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "d53fc98a6d3cab2e-damage-one-sampled",
+      "name": "enabled card: 'Matthew Stoner' ('owner:884') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:884",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "d53fc98a6d3cab2e-fleet-leader-marks",
+      "name": "enabled card: 'Main Battlefleet' ('owner:852') > layer mechanism — behavior:fleet.main-battlefleet, flag:extraDamageWhenAttackedPerLeaderMarks",
+      "args": {
+        "subject": "owner:852"
+      }
+    },
+    {
+      "template": "d53fc98a6d3cab2e-fleet-leader-marks-sampled",
+      "name": "enabled card: 'Main Battlefleet' ('owner:852') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:852",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "d53fc98a6d3cab2e-fleet-leader-marks-sampled",
+      "name": "enabled card: 'Main Battlefleet' ('owner:852') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:852",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "d53fc98a6d3cab2e-fleet-leader-marks-sampled",
+      "name": "enabled card: 'Main Battlefleet' ('owner:852') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:852",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "d53fc98a6d3cab2e-fleet-leader-marks-sampled",
+      "name": "enabled card: 'Main Battlefleet' ('owner:852') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:852",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "d53fc98a6d3cab2e-fleet-leader-marks-sampled",
+      "name": "enabled card: 'Main Battlefleet' ('owner:852') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:852",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "d53fc98a6d3cab2e-fleet-leader-marks-sampled",
+      "name": "enabled card: 'Main Battlefleet' ('owner:852') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:852",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "d53fc98a6d3cab2e-fleet-leader-marks-sampled",
+      "name": "enabled card: 'Main Battlefleet' ('owner:852') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:852",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "d53fc98a6d3cab2e-fleet-leader-marks-sampled",
+      "name": "enabled card: 'Main Battlefleet' ('owner:852') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:852",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "d53fc98a6d3cab2e-fleet-leader-marks-sampled",
+      "name": "enabled card: 'Main Battlefleet' ('owner:852') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:852",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "d53fc98a6d3cab2e-fleet-leader-marks-sampled",
+      "name": "enabled card: 'Main Battlefleet' ('owner:852') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:852",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "44dbfa1197de7fee",
+      "name": "enabled card: 'Dhaliri' ('owner:360') > layer mechanism — behavior:character.dhaliri, flag:extraSevereOnNeutralization",
+      "args": {
+        "subject": "owner:360"
+      }
+    },
+    {
+      "template": "44dbfa1197de7fee-peer",
+      "name": "enabled card: 'Dhaliri' ('owner:360') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:360",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "44dbfa1197de7fee-peer",
+      "name": "enabled card: 'Dhaliri' ('owner:360') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:360",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "44dbfa1197de7fee-peer",
+      "name": "enabled card: 'Dhaliri' ('owner:360') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:360",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "44dbfa1197de7fee-peer",
+      "name": "enabled card: 'Dhaliri' ('owner:360') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:360",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "44dbfa1197de7fee-peer",
+      "name": "enabled card: 'Dhaliri' ('owner:360') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:360",
+        "peer": "owner:34"
+      }
+    }
+  ]
+}

@@ -1,0 +1,741 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/bottom-hand-fixtures.ts",
+  "templates": [
+    {
+      "id": "1aa74a5bdf32b0ae",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "deck-cycle-fixtures#cycleSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "bottomSubject"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "bottomPeer"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${subject}\"].behaviorRefsByRuleset.published-original-v1",
+          "equals": "group.imperial-telepaths"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${bottomSubject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${bottomSubject}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder.seat-human[0]",
+          "as": "deckFirst"
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder.seat-human[1]",
+          "as": "deckSecond"
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder.seat-human.$from:2",
+          "as": "deckTail"
+        },
+        {
+          "op": "bind",
+          "path": "state.randomState",
+          "as": "randomBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${bottomSubject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${bottomSubject}\"].rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.$values[*ownerSeat=seat-human&zone=hand].$map:id",
+          "as": "drawnHand"
+        },
+        {
+          "op": "bind",
+          "as": "bothDrawn",
+          "value": [
+            {
+              "$in": [
+                "${deckFirst}",
+                "${drawnHand}"
+              ]
+            },
+            {
+              "$in": [
+                "${deckSecond}",
+                "${drawnHand}"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$bothDrawn",
+          "equals": [
+            true,
+            true
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human",
+          "equals": "${deckTail}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${other}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${deckFirst}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${bottomPeer}"
+        },
+        {
+          "op": "bind",
+          "as": "expectedDeck",
+          "value": {
+            "cards": "${deckTail}"
+          }
+        },
+        {
+          "op": "push",
+          "path": "$expectedDeck.cards",
+          "value": [
+            "${other}",
+            "${deckFirst}",
+            "${bottomPeer}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human",
+          "equals": "${expectedDeck.cards}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.$values[*ownerSeat=seat-human&zone=hand].$map:id",
+          "equals": [
+            "${deckSecond}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.randomState",
+          "equals": "${randomBefore}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays",
+          "none": {
+            "sourceInstanceId": "${bottomSubject}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "1aa74a5bdf32b0ae-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "deck-cycle-fixtures#cycleSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "bottomSubject"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "bottomPeer"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${subject}\"].behaviorRefsByRuleset.published-original-v1",
+          "equals": "group.imperial-telepaths"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${bottomSubject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${bottomSubject}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder.seat-human[0]",
+          "as": "deckFirst"
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder.seat-human[1]",
+          "as": "deckSecond"
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder.seat-human.$from:2",
+          "as": "deckTail"
+        },
+        {
+          "op": "bind",
+          "path": "state.randomState",
+          "as": "randomBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${bottomSubject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${bottomSubject}\"].rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.$values[*ownerSeat=seat-human&zone=hand].$map:id",
+          "as": "drawnHand"
+        },
+        {
+          "op": "bind",
+          "as": "bothDrawn",
+          "value": [
+            {
+              "$in": [
+                "${deckFirst}",
+                "${drawnHand}"
+              ]
+            },
+            {
+              "$in": [
+                "${deckSecond}",
+                "${drawnHand}"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$bothDrawn",
+          "equals": [
+            true,
+            true
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human",
+          "equals": "${deckTail}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${other}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${deckFirst}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${bottomPeer}"
+        },
+        {
+          "op": "bind",
+          "as": "expectedDeck",
+          "value": {
+            "cards": "${deckTail}"
+          }
+        },
+        {
+          "op": "push",
+          "path": "$expectedDeck.cards",
+          "value": [
+            "${other}",
+            "${deckFirst}",
+            "${bottomPeer}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human",
+          "equals": "${expectedDeck.cards}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.$values[*ownerSeat=seat-human&zone=hand].$map:id",
+          "equals": [
+            "${deckSecond}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.randomState",
+          "equals": "${randomBefore}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays",
+          "none": {
+            "sourceInstanceId": "${bottomSubject}"
+          }
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "1aa74a5bdf32b0ae",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer mechanism — behavior:group.imperial-telepaths, op:drawThenBottomHand",
+      "args": {
+        "subject": "owner:680"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × contingency (sample≤5; 5/60) > vs No One Returns",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:1005"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × contingency (sample≤5; 5/60) > vs Shady Dealings",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:1343"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × contingency (sample≤5; 5/60) > vs Unity",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:1595"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × contingency (sample≤5; 5/60) > vs Double-cross",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:399"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × contingency (sample≤5; 5/60) > vs Hard Lessons",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:618"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × event (sample≤5; 5/353) > vs 50 Credits a Week",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:1"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × event (sample≤5; 5/353) > vs Play for Keeps",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:1104"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × event (sample≤5; 5/353) > vs Search for Direction",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:1282"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × event (sample≤5; 5/353) > vs Triple-cross",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:1563"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × event (sample≤5; 5/353) > vs Contact with Vorlons",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:274"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "1aa74a5bdf32b0ae-peer",
+      "name": "enabled card: 'Imperial Telepaths' ('owner:680') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:680",
+        "peer": "owner:1731"
+      }
+    }
+  ]
+}

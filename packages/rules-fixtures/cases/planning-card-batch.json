@@ -1,0 +1,1708 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/planning-card-batch.test.ts",
+  "tests": [
+    {
+      "name": "planning card read batches > preserves card views, order and the original state",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:156",
+          "zone": "support",
+          "as": "attachment"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachment}.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "snapshot"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardViews",
+          "args": [
+            [
+              {
+                "$ref": "state.instances.${host}"
+              },
+              {
+                "$ref": "state.instances.${peer}"
+              },
+              {
+                "$ref": "state.instances.${attachment}"
+              }
+            ]
+          ],
+          "as": "batched"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "v0"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "v1"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${attachment}"
+            }
+          ],
+          "as": "v2"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${v0}",
+            "${v1}",
+            "${v2}"
+          ],
+          "as": "expected"
+        },
+        {
+          "op": "expect",
+          "path": "$batched",
+          "equals": "${expected}"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardViews",
+          "args": [
+            []
+          ],
+          "as": "none"
+        },
+        {
+          "op": "expect",
+          "path": "$none",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snapshot}"
+        }
+      ]
+    },
+    {
+      "name": "planning card read batches > refreshes every view after damage changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:156",
+          "zone": "support",
+          "as": "attachment"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachment}.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardViews",
+          "args": [
+            [
+              {
+                "$ref": "state.instances.${host}"
+              },
+              {
+                "$ref": "state.instances.${peer}"
+              }
+            ]
+          ],
+          "as": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardViews",
+          "args": [
+            [
+              {
+                "$ref": "state.instances.${host}"
+              },
+              {
+                "$ref": "state.instances.${peer}"
+              }
+            ]
+          ],
+          "as": "batched"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "r0"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${r0}",
+            "${r1}"
+          ],
+          "as": "expectedRemaining"
+        },
+        {
+          "op": "expect",
+          "path": "$batched",
+          "equals": "${expectedRemaining}"
+        },
+        {
+          "op": "invoke",
+          "method": "planningAssetChanges",
+          "args": [
+            "${before}"
+          ],
+          "as": "changes"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "ah"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "ap"
+        },
+        {
+          "op": "bind",
+          "value": [
+            {
+              "before": "${before[0]}",
+              "after": "${ah}"
+            },
+            {
+              "before": "${before[1]}",
+              "after": "${ap}"
+            }
+          ],
+          "as": "expectedChanges"
+        },
+        {
+          "op": "expect",
+          "path": "$changes",
+          "equals": "${expectedChanges}"
+        },
+        {
+          "op": "expect",
+          "path": "$before[0].normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "planning card read batches > refreshes every view after rotation changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:156",
+          "zone": "support",
+          "as": "attachment"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachment}.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardViews",
+          "args": [
+            [
+              {
+                "$ref": "state.instances.${host}"
+              },
+              {
+                "$ref": "state.instances.${peer}"
+              }
+            ]
+          ],
+          "as": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardViews",
+          "args": [
+            [
+              {
+                "$ref": "state.instances.${host}"
+              },
+              {
+                "$ref": "state.instances.${peer}"
+              }
+            ]
+          ],
+          "as": "batched"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "r0"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${r0}",
+            "${r1}"
+          ],
+          "as": "expectedRemaining"
+        },
+        {
+          "op": "expect",
+          "path": "$batched",
+          "equals": "${expectedRemaining}"
+        },
+        {
+          "op": "invoke",
+          "method": "planningAssetChanges",
+          "args": [
+            "${before}"
+          ],
+          "as": "changes"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "ah"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "ap"
+        },
+        {
+          "op": "bind",
+          "value": [
+            {
+              "before": "${before[0]}",
+              "after": "${ah}"
+            },
+            {
+              "before": "${before[1]}",
+              "after": "${ap}"
+            }
+          ],
+          "as": "expectedChanges"
+        },
+        {
+          "op": "expect",
+          "path": "$changes",
+          "equals": "${expectedChanges}"
+        },
+        {
+          "op": "expect",
+          "path": "$before[0].normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "planning card read batches > refreshes every view after mark changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:156",
+          "zone": "support",
+          "as": "attachment"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachment}.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardViews",
+          "args": [
+            [
+              {
+                "$ref": "state.instances.${host}"
+              },
+              {
+                "$ref": "state.instances.${peer}"
+              }
+            ]
+          ],
+          "as": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.strife",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardViews",
+          "args": [
+            [
+              {
+                "$ref": "state.instances.${host}"
+              },
+              {
+                "$ref": "state.instances.${peer}"
+              }
+            ]
+          ],
+          "as": "batched"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "r0"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${r0}",
+            "${r1}"
+          ],
+          "as": "expectedRemaining"
+        },
+        {
+          "op": "expect",
+          "path": "$batched",
+          "equals": "${expectedRemaining}"
+        },
+        {
+          "op": "invoke",
+          "method": "planningAssetChanges",
+          "args": [
+            "${before}"
+          ],
+          "as": "changes"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "ah"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "ap"
+        },
+        {
+          "op": "bind",
+          "value": [
+            {
+              "before": "${before[0]}",
+              "after": "${ah}"
+            },
+            {
+              "before": "${before[1]}",
+              "after": "${ap}"
+            }
+          ],
+          "as": "expectedChanges"
+        },
+        {
+          "op": "expect",
+          "path": "$changes",
+          "equals": "${expectedChanges}"
+        },
+        {
+          "op": "expect",
+          "path": "$before[0].normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "planning card read batches > refreshes every view after attachment changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:156",
+          "zone": "support",
+          "as": "attachment"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachment}.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardViews",
+          "args": [
+            [
+              {
+                "$ref": "state.instances.${host}"
+              },
+              {
+                "$ref": "state.instances.${peer}"
+              }
+            ]
+          ],
+          "as": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachment}.attachedTo",
+          "value": "${peer}"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardViews",
+          "args": [
+            [
+              {
+                "$ref": "state.instances.${host}"
+              },
+              {
+                "$ref": "state.instances.${peer}"
+              }
+            ]
+          ],
+          "as": "batched"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "r0"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${r0}",
+            "${r1}"
+          ],
+          "as": "expectedRemaining"
+        },
+        {
+          "op": "expect",
+          "path": "$batched",
+          "equals": "${expectedRemaining}"
+        },
+        {
+          "op": "invoke",
+          "method": "planningAssetChanges",
+          "args": [
+            "${before}"
+          ],
+          "as": "changes"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "ah"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "ap"
+        },
+        {
+          "op": "bind",
+          "value": [
+            {
+              "before": "${before[0]}",
+              "after": "${ah}"
+            },
+            {
+              "before": "${before[1]}",
+              "after": "${ap}"
+            }
+          ],
+          "as": "expectedChanges"
+        },
+        {
+          "op": "expect",
+          "path": "$changes",
+          "equals": "${expectedChanges}"
+        },
+        {
+          "op": "expect",
+          "path": "$before[0].normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "planning card read batches > refreshes every view after blanking changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:156",
+          "zone": "support",
+          "as": "attachment"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachment}.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardViews",
+          "args": [
+            [
+              {
+                "$ref": "state.instances.${host}"
+              },
+              {
+                "$ref": "state.instances.${peer}"
+              }
+            ]
+          ],
+          "as": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardViews",
+          "args": [
+            [
+              {
+                "$ref": "state.instances.${host}"
+              },
+              {
+                "$ref": "state.instances.${peer}"
+              }
+            ]
+          ],
+          "as": "batched"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "r0"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${r0}",
+            "${r1}"
+          ],
+          "as": "expectedRemaining"
+        },
+        {
+          "op": "expect",
+          "path": "$batched",
+          "equals": "${expectedRemaining}"
+        },
+        {
+          "op": "invoke",
+          "method": "planningAssetChanges",
+          "args": [
+            "${before}"
+          ],
+          "as": "changes"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "ah"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "ap"
+        },
+        {
+          "op": "bind",
+          "value": [
+            {
+              "before": "${before[0]}",
+              "after": "${ah}"
+            },
+            {
+              "before": "${before[1]}",
+              "after": "${ap}"
+            }
+          ],
+          "as": "expectedChanges"
+        },
+        {
+          "op": "expect",
+          "path": "$changes",
+          "equals": "${expectedChanges}"
+        },
+        {
+          "op": "expect",
+          "path": "$before[0].normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "planning card read batches > refreshes every view after control changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:156",
+          "zone": "support",
+          "as": "attachment"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachment}.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardViews",
+          "args": [
+            [
+              {
+                "$ref": "state.instances.${host}"
+              },
+              {
+                "$ref": "state.instances.${peer}"
+              }
+            ]
+          ],
+          "as": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardViews",
+          "args": [
+            [
+              {
+                "$ref": "state.instances.${host}"
+              },
+              {
+                "$ref": "state.instances.${peer}"
+              }
+            ]
+          ],
+          "as": "batched"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "r0"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${r0}",
+            "${r1}"
+          ],
+          "as": "expectedRemaining"
+        },
+        {
+          "op": "expect",
+          "path": "$batched",
+          "equals": "${expectedRemaining}"
+        },
+        {
+          "op": "invoke",
+          "method": "planningAssetChanges",
+          "args": [
+            "${before}"
+          ],
+          "as": "changes"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "ah"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "ap"
+        },
+        {
+          "op": "bind",
+          "value": [
+            {
+              "before": "${before[0]}",
+              "after": "${ah}"
+            },
+            {
+              "before": "${before[1]}",
+              "after": "${ap}"
+            }
+          ],
+          "as": "expectedChanges"
+        },
+        {
+          "op": "expect",
+          "path": "$changes",
+          "equals": "${expectedChanges}"
+        },
+        {
+          "op": "expect",
+          "path": "$before[0].normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "planning card read batches > refreshes every view after definition changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:156",
+          "zone": "support",
+          "as": "attachment"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachment}.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardViews",
+          "args": [
+            [
+              {
+                "$ref": "state.instances.${host}"
+              },
+              {
+                "$ref": "state.instances.${peer}"
+              }
+            ]
+          ],
+          "as": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.definitionId",
+          "value": "fixture.narn.diplomat"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardViews",
+          "args": [
+            [
+              {
+                "$ref": "state.instances.${host}"
+              },
+              {
+                "$ref": "state.instances.${peer}"
+              }
+            ]
+          ],
+          "as": "batched"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "r0"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${r0}",
+            "${r1}"
+          ],
+          "as": "expectedRemaining"
+        },
+        {
+          "op": "expect",
+          "path": "$batched",
+          "equals": "${expectedRemaining}"
+        },
+        {
+          "op": "invoke",
+          "method": "planningAssetChanges",
+          "args": [
+            "${before}"
+          ],
+          "as": "changes"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "ah"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "ap"
+        },
+        {
+          "op": "bind",
+          "value": [
+            {
+              "before": "${before[0]}",
+              "after": "${ah}"
+            },
+            {
+              "before": "${before[1]}",
+              "after": "${ap}"
+            }
+          ],
+          "as": "expectedChanges"
+        },
+        {
+          "op": "expect",
+          "path": "$changes",
+          "equals": "${expectedChanges}"
+        },
+        {
+          "op": "expect",
+          "path": "$before[0].normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "planning card read batches > refreshes every view after removal changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:156",
+          "zone": "support",
+          "as": "attachment"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachment}.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardViews",
+          "args": [
+            [
+              {
+                "$ref": "state.instances.${host}"
+              },
+              {
+                "$ref": "state.instances.${peer}"
+              }
+            ]
+          ],
+          "as": "before"
+        },
+        {
+          "op": "delete",
+          "path": "state.instances.${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardViews",
+          "args": [
+            [
+              {
+                "$ref": "state.instances.${peer}"
+              }
+            ]
+          ],
+          "as": "batched"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "r0"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${r0}"
+          ],
+          "as": "expectedRemaining"
+        },
+        {
+          "op": "expect",
+          "path": "$batched",
+          "equals": "${expectedRemaining}"
+        },
+        {
+          "op": "invoke",
+          "method": "planningAssetChanges",
+          "args": [
+            "${before}"
+          ],
+          "as": "changes"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "ap"
+        },
+        {
+          "op": "bind",
+          "value": [
+            {
+              "before": "${before[0]}"
+            },
+            {
+              "before": "${before[1]}",
+              "after": "${ap}"
+            }
+          ],
+          "as": "expectedChanges"
+        },
+        {
+          "op": "expect",
+          "path": "$changes",
+          "equals": "${expectedChanges}"
+        },
+        {
+          "op": "expect",
+          "path": "$before[0].normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "$changes[0].after",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "planning card read batches > card-views releases indexes when a view fails",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:156",
+          "zone": "support",
+          "as": "attachment"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachment}.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "viewHost"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "viewPeer"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${viewHost}",
+            "${viewPeer}"
+          ],
+          "as": "before"
+        },
+        {
+          "op": "spy",
+          "method": "planningCardView",
+          "as": "viewCalls",
+          "throws": "Failed planning view",
+          "throwOnCall": 2
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardViews",
+          "args": [
+            [
+              {
+                "$ref": "state.instances.${host}"
+              },
+              {
+                "$ref": "state.instances.${peer}"
+              }
+            ]
+          ],
+          "throws": "Failed planning view"
+        },
+        {
+          "op": "unspy",
+          "method": "planningCardView"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachment}.attachedTo",
+          "value": "${peer}"
+        },
+        {
+          "op": "call",
+          "function": "stats.attachedCards",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${host}"
+          ],
+          "as": "hostAttached"
+        },
+        {
+          "op": "expect",
+          "path": "$hostAttached",
+          "none": {
+            "id": "${attachment}"
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.attachedCards",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${peer}"
+          ],
+          "as": "peerAttached"
+        },
+        {
+          "op": "expect",
+          "path": "$peerAttached",
+          "some": {
+            "id": "${attachment}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardViews",
+          "args": [
+            [
+              {
+                "$ref": "state.instances.${host}"
+              },
+              {
+                "$ref": "state.instances.${peer}"
+              }
+            ]
+          ],
+          "as": "again"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "freshHost"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "freshPeer"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${freshHost}",
+            "${freshPeer}"
+          ],
+          "as": "expectedViews"
+        },
+        {
+          "op": "expect",
+          "path": "$again",
+          "equals": "${expectedViews}"
+        }
+      ]
+    },
+    {
+      "name": "planning card read batches > asset-changes releases indexes when a view fails",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:156",
+          "zone": "support",
+          "as": "attachment"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachment}.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "viewHost"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "viewPeer"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${viewHost}",
+            "${viewPeer}"
+          ],
+          "as": "before"
+        },
+        {
+          "op": "spy",
+          "method": "planningCardView",
+          "as": "viewCalls",
+          "throws": "Failed planning view",
+          "throwOnCall": 2
+        },
+        {
+          "op": "invoke",
+          "method": "planningAssetChanges",
+          "args": [
+            "${before}"
+          ],
+          "throws": "Failed planning view"
+        },
+        {
+          "op": "unspy",
+          "method": "planningCardView"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachment}.attachedTo",
+          "value": "${peer}"
+        },
+        {
+          "op": "call",
+          "function": "stats.attachedCards",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${host}"
+          ],
+          "as": "hostAttached"
+        },
+        {
+          "op": "expect",
+          "path": "$hostAttached",
+          "none": {
+            "id": "${attachment}"
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.attachedCards",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${peer}"
+          ],
+          "as": "peerAttached"
+        },
+        {
+          "op": "expect",
+          "path": "$peerAttached",
+          "some": {
+            "id": "${attachment}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardViews",
+          "args": [
+            [
+              {
+                "$ref": "state.instances.${host}"
+              },
+              {
+                "$ref": "state.instances.${peer}"
+              }
+            ]
+          ],
+          "as": "again"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "freshHost"
+        },
+        {
+          "op": "invoke",
+          "method": "planningCardView",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "freshPeer"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${freshHost}",
+            "${freshPeer}"
+          ],
+          "as": "expectedViews"
+        },
+        {
+          "op": "expect",
+          "path": "$again",
+          "equals": "${expectedViews}"
+        }
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "planning card read batches > performs fewer repeated instance scans for the same views",
+      "reason": "vocabulary gap: spies the global Object.values (vi.spyOn(Object, 'values')) and counts calls whose argument is engine.state.instances; spy wraps only engine instance methods and performance.now, and watch counts property reads, not Object.values calls"
+    },
+    {
+      "name": "planning card read batches > card-views shares attachment indexes inside the batch and releases them afterward",
+      "reason": "JavaScript implementation detail: asserts object identity (toBe) of the attachedCards arrays a pass-through planningCardView spy records; capture reads only state paths or arg.N, not a module function's return value"
+    },
+    {
+      "name": "planning card read batches > asset-changes shares attachment indexes inside the batch and releases them afterward",
+      "reason": "JavaScript implementation detail: asserts object identity (toBe) of the attachedCards arrays a pass-through planningCardView spy records; capture reads only state paths or arg.N, not a module function's return value"
+    }
+  ]
+}

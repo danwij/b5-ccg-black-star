@@ -1,0 +1,2847 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/monitored-reconstruction.test.ts",
+ "tests": [
+  {
+   "name": "real monitored accepted pact survives public reconstruction and warns before the same native opposition restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "monitored-deal-native-fixtures#monitoredSetup",
+     "args": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "support",
+     "as": "conflictCard"
+    },
+    {
+     "op": "invoke",
+     "method": "addConflict",
+     "args": [
+      {
+       "origin": "card",
+       "cardInstanceId": "${conflictCard}",
+       "behaviorId": "conflict.diplomacy",
+       "type": "diplomacy",
+       "initiatorSeat": "seat-narn",
+       "war": false,
+       "multiSide": false,
+       "automaticOpposition": 0,
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "faceDown": false
+      }
+     ],
+     "as": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].targetFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:846",
+     "zone": "support",
+     "as": "monitor",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "play:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "monitored-deal-start"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${monitor}.rotated",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "bind",
+     "path": "state.monitoredDeals.contexts[-1].id",
+     "as": "ctx"
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "monitoredDeal",
+     "args": {
+      "op": "propose",
+      "contextId": "${ctx}",
+      "terms": {
+       "parties": [
+        "seat-human",
+        "seat-narn"
+       ],
+       "clauses": [
+        {
+         "id": "pact",
+         "kind": "no-opposition",
+         "obligatedSeat": "seat-human",
+         "beneficiarySeat": "seat-narn",
+         "until": {
+          "kind": "match"
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.monitoredDeals.drafts[-1]",
+     "as": "draft"
+    },
+    {
+     "op": "for",
+     "over": {
+      "actor": "$draft.terms.parties"
+     },
+     "steps": [
+      {
+       "op": "command",
+       "actor": "${actor}",
+       "kind": "monitoredDeal",
+       "args": {
+        "op": "accept",
+        "contextId": "${draft.contextId}",
+        "revision": "${draft.revision}",
+        "fingerprint": "${draft.fingerprint}"
+       }
+      },
+      {
+       "op": "expect",
+       "path": "result.ok",
+       "equals": true
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-narn",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "pass"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass",
+     "prefix": "service-action"
+    },
+    {
+     "op": "bind",
+     "path": "state.monitoredDeals.contracts",
+     "as": "mainContracts"
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-human",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "packet"
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.reconstructPlanningState",
+     "args": [
+      {
+       "$jsonCopy": "$packet"
+      },
+      {
+       "$path": "$packet.binding"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "rec"
+    },
+    {
+     "op": "restart",
+     "state": "${rec}",
+     "as": "rebuilt"
+    },
+    {
+     "op": "expect",
+     "path": "$packet.monitored.contracts",
+     "equals": "${mainContracts}"
+    },
+    {
+     "op": "use",
+     "engine": "rebuilt"
+    },
+    {
+     "op": "expect",
+     "path": "state.monitoredDeals.contexts",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.monitoredDeals.drafts",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.monitoredSeen.conflicts",
+     "some": {
+      "id": "${conflict.id}",
+      "initiated": true
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "oppose:${hostId}:${conflict.id}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "monitored-breach"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "oppose:${hostId}:${conflict.id}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "bind",
+     "path": "state.monitoredBreach.key",
+     "as": "mainKey"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human.factions",
+     "as": "mainFactions"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human.cards",
+     "as": "mainCards"
+    },
+    {
+     "op": "use",
+     "engine": "rebuilt"
+    },
+    {
+     "op": "expect",
+     "path": "state.monitoredBreach.key",
+     "equals": "${mainKey}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.factions",
+     "equals": "${mainFactions}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards",
+     "equals": "${mainCards}"
+    }
+   ]
+  },
+  {
+   "name": "private draft changes cannot change public reconstruction or compact capability restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "monitored-deal-native-fixtures#monitoredSetup",
+     "args": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:846",
+     "zone": "support",
+     "as": "monitor",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "play:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "monitored-deal-start"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${monitor}.rotated",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-narn",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "pass"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass",
+     "prefix": "service-action"
+    },
+    {
+     "op": "bind",
+     "path": "state.monitoredDeals.contexts[-1].id",
+     "as": "ctx"
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "monitoredDeal",
+     "args": {
+      "op": "propose",
+      "contextId": "${ctx}",
+      "terms": {
+       "parties": [
+        "seat-human",
+        "seat-narn"
+       ],
+       "clauses": [
+        {
+         "id": "private-one",
+         "kind": "no-character-attack",
+         "obligatedSeat": "seat-human",
+         "beneficiarySeat": "seat-narn",
+         "until": {
+          "kind": "match"
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-human",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "call",
+     "function": "public-action-sandbox.exportPublicHealing",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-human",
+      {
+       "$catalog": true
+      },
+      {
+       "$out": "issues"
+      }
+     ],
+     "as": "compact"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator.monitoredDeals",
+     "as": "publicBefore"
+    },
+    {
+     "op": "bind",
+     "path": "state.monitoredDeals.drafts[0].revision",
+     "as": "rev"
+    },
+    {
+     "op": "bind",
+     "path": "state.monitoredNegotiationRevision",
+     "as": "nr",
+     "default": 0
+    },
+    {
+     "op": "set",
+     "path": "state.monitoredDeals.drafts[0].terms",
+     "value": {
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "clauses": [
+       {
+        "id": "private-two",
+        "kind": "no-fleet-attack",
+        "obligatedSeat": "seat-human",
+        "beneficiarySeat": "seat-narn",
+        "until": {
+         "kind": "match"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.monitoredDeals.drafts[0].fingerprint",
+     "value": "different-private-revision"
+    },
+    {
+     "op": "set",
+     "path": "state.monitoredDeals.drafts[0].revision",
+     "value": {
+      "$add": [
+       "${rev}",
+       11
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.monitoredDeals.drafts[0].acceptedBy",
+     "value": [
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.monitoredNegotiationRevision",
+     "value": {
+      "$add": [
+       "${nr}",
+       9
+      ]
+     }
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-human",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    },
+    {
+     "op": "expect",
+     "path": "$after.monitored",
+     "absent": true
+    },
+    {
+     "op": "call",
+     "function": "public-action-sandbox.exportPublicHealing",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-human",
+      {
+       "$catalog": true
+      },
+      {
+       "$out": "afterIssues"
+      }
+     ],
+     "as": "afterCompact"
+    },
+    {
+     "op": "expect",
+     "path": "$afterCompact",
+     "equals": "${compact}"
+    },
+    {
+     "op": "expect",
+     "path": "$afterIssues",
+     "equals": "${issues}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator.monitoredDeals",
+     "equals": "${publicBefore}"
+    },
+    {
+     "op": "expect",
+     "path": "$after.$json",
+     "notContains": "private-one"
+    },
+    {
+     "op": "expect",
+     "path": "$after.$json",
+     "notContains": "private-two"
+    }
+   ]
+  },
+  {
+   "name": "priming old public facts never binds the next selector or emits historical conditions restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "monitored-deal-native-fixtures#monitoredSetup",
+     "args": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "support",
+     "as": "conflictCard"
+    },
+    {
+     "op": "invoke",
+     "method": "addConflict",
+     "args": [
+      {
+       "origin": "card",
+       "cardInstanceId": "${conflictCard}",
+       "behaviorId": "conflict.diplomacy",
+       "type": "diplomacy",
+       "initiatorSeat": "seat-narn",
+       "war": false,
+       "multiSide": false,
+       "automaticOpposition": 0,
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "faceDown": false
+      }
+     ],
+     "as": "old"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${old.id}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${old.id}].targetFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:846",
+     "zone": "support",
+     "as": "monitor",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "play:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "monitored-deal-start"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${monitor}.rotated",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "bind",
+     "path": "state.monitoredDeals.contexts[-1].id",
+     "as": "ctx"
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "monitoredDeal",
+     "args": {
+      "op": "propose",
+      "contextId": "${ctx}",
+      "terms": {
+       "parties": [
+        "seat-human",
+        "seat-narn"
+       ],
+       "clauses": [
+        {
+         "id": "next",
+         "kind": "support",
+         "conflict": {
+          "kind": "next",
+          "initiatorSeat": "seat-narn"
+         },
+         "minimum": 1,
+         "existingContributions": false,
+         "obligatedSeat": "seat-human",
+         "beneficiarySeat": "seat-narn",
+         "until": {
+          "kind": "match"
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.monitoredDeals.drafts[-1]",
+     "as": "draft"
+    },
+    {
+     "op": "for",
+     "over": {
+      "actor": "$draft.terms.parties"
+     },
+     "steps": [
+      {
+       "op": "command",
+       "actor": "${actor}",
+       "kind": "monitoredDeal",
+       "args": {
+        "op": "accept",
+        "contextId": "${draft.contextId}",
+        "revision": "${draft.revision}",
+        "fingerprint": "${draft.fingerprint}"
+       }
+      },
+      {
+       "op": "expect",
+       "path": "result.ok",
+       "equals": true
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-narn",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "pass"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass",
+     "prefix": "service-action"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${hostId}.normalDamage",
+     "value": 1
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-human",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "packet"
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.reconstructPlanningState",
+     "args": [
+      {
+       "$jsonCopy": "$packet"
+      },
+      {
+       "$path": "$packet.binding"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "rec"
+    },
+    {
+     "op": "restart",
+     "state": "${rec}",
+     "as": "rebuilt"
+    },
+    {
+     "op": "use",
+     "engine": "rebuilt"
+    },
+    {
+     "op": "expect",
+     "path": "state.monitoredDeals.contracts[0].progress[0].selectedConflictId",
+     "absent": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "heal:${hostId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.monitoredDeals.contracts[0].progress[0].selectedConflictId",
+     "notEquals": "${old.id}"
+    },
+    {
+     "op": "expect",
+     "path": "state.monitoredDeals.contracts[0].fulfillments",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "public current commitment timing preserves post-acceptance support credit restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "monitored-deal-native-fixtures#monitoredSetup",
+     "args": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "support",
+     "as": "conflictCard"
+    },
+    {
+     "op": "invoke",
+     "method": "addConflict",
+     "args": [
+      {
+       "origin": "card",
+       "cardInstanceId": "${conflictCard}",
+       "behaviorId": "conflict.diplomacy",
+       "type": "diplomacy",
+       "initiatorSeat": "seat-narn",
+       "war": false,
+       "multiSide": false,
+       "automaticOpposition": 0,
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "faceDown": false
+      }
+     ],
+     "as": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].targetFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:846",
+     "zone": "support",
+     "as": "monitor",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "play:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "monitored-deal-start"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${monitor}.rotated",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "bind",
+     "path": "state.monitoredDeals.contexts[-1].id",
+     "as": "ctx"
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "monitoredDeal",
+     "args": {
+      "op": "propose",
+      "contextId": "${ctx}",
+      "terms": {
+       "parties": [
+        "seat-human",
+        "seat-narn"
+       ],
+       "clauses": [
+        {
+         "id": "new-support",
+         "kind": "support",
+         "conflict": {
+          "kind": "exact",
+          "conflictId": "${conflict.id}"
+         },
+         "minimum": 1,
+         "existingContributions": false,
+         "obligatedSeat": "seat-human",
+         "beneficiarySeat": "seat-narn",
+         "until": {
+          "kind": "match"
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.monitoredDeals.drafts[-1]",
+     "as": "draft"
+    },
+    {
+     "op": "for",
+     "over": {
+      "actor": "$draft.terms.parties"
+     },
+     "steps": [
+      {
+       "op": "command",
+       "actor": "${actor}",
+       "kind": "monitoredDeal",
+       "args": {
+        "op": "accept",
+        "contextId": "${draft.contextId}",
+        "revision": "${draft.revision}",
+        "fingerprint": "${draft.fingerprint}"
+       }
+      },
+      {
+       "op": "expect",
+       "path": "result.ok",
+       "equals": true
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.monitoredDeals.contracts[-1].acceptedAt.sequence",
+     "as": "accepted"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-narn",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "pass"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass",
+     "prefix": "service-action"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "support:${hostId}:${conflict.id}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${hostId}:${conflict.id}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-narn",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "pass"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass",
+     "prefix": "service-action"
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-human",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "packet"
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.reconstructPlanningState",
+     "args": [
+      {
+       "$jsonCopy": "$packet"
+      },
+      {
+       "$path": "$packet.binding"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "rec"
+    },
+    {
+     "op": "restart",
+     "state": "${rec}",
+     "as": "rebuilt"
+    },
+    {
+     "op": "expect",
+     "path": "$packet.monitored.commitmentSequences[*actor=seat-human&sequence>${accepted}].$size",
+     "greaterThan": 0
+    },
+    {
+     "op": "bind",
+     "path": "$packet.monitored.commitmentSequences[0].key",
+     "as": "k"
+    },
+    {
+     "op": "bind",
+     "path": "$packet",
+     "as": "forged"
+    },
+    {
+     "op": "set",
+     "path": "$forged.monitored.commitmentSequences[0].key",
+     "value": "${k}|not-a-current-commitment"
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.reconstructPlanningState",
+     "args": [
+      {
+       "$path": "$forged"
+      },
+      {
+       "$path": "$forged.binding"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "throws": "commitment timing"
+    },
+    {
+     "op": "bind",
+     "path": "state.sequence",
+     "as": "seq"
+    },
+    {
+     "op": "bind",
+     "path": "$packet",
+     "as": "future"
+    },
+    {
+     "op": "set",
+     "path": "$future.monitored.commitmentSequences[0].sequence",
+     "value": {
+      "$add": [
+       "${seq}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.reconstructPlanningState",
+     "args": [
+      {
+       "$path": "$future"
+      },
+      {
+       "$path": "$future.binding"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "throws": "commitment timing"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ]
+    },
+    {
+     "op": "use",
+     "engine": "rebuilt"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.monitoredDeals.contracts[0].progress[0].status",
+     "equals": "fulfilled"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "state.monitoredDeals.contracts[0].progress[0].status",
+     "equals": "fulfilled"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human.factions",
+     "as": "mainFactions"
+    },
+    {
+     "op": "use",
+     "engine": "rebuilt"
+    },
+    {
+     "op": "expect",
+     "path": "state.monitoredDeals.contracts[0].penalties",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.factions",
+     "equals": "${mainFactions}"
+    }
+   ]
+  },
+  {
+   "name": "real monitored accepted pact survives public reconstruction and warns before the same native opposition restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "monitored-deal-native-fixtures#monitoredSetup",
+     "args": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "support",
+     "as": "conflictCard"
+    },
+    {
+     "op": "invoke",
+     "method": "addConflict",
+     "args": [
+      {
+       "origin": "card",
+       "cardInstanceId": "${conflictCard}",
+       "behaviorId": "conflict.diplomacy",
+       "type": "diplomacy",
+       "initiatorSeat": "seat-narn",
+       "war": false,
+       "multiSide": false,
+       "automaticOpposition": 0,
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "faceDown": false
+      }
+     ],
+     "as": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].targetFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:846",
+     "zone": "support",
+     "as": "monitor",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "play:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "monitored-deal-start"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${monitor}.rotated",
+     "equals": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "bind",
+     "path": "state.monitoredDeals.contexts[-1].id",
+     "as": "ctx"
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "monitoredDeal",
+     "args": {
+      "op": "propose",
+      "contextId": "${ctx}",
+      "terms": {
+       "parties": [
+        "seat-human",
+        "seat-narn"
+       ],
+       "clauses": [
+        {
+         "id": "pact",
+         "kind": "no-opposition",
+         "obligatedSeat": "seat-human",
+         "beneficiarySeat": "seat-narn",
+         "until": {
+          "kind": "match"
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.monitoredDeals.drafts[-1]",
+     "as": "draft"
+    },
+    {
+     "op": "for",
+     "over": {
+      "actor": "$draft.terms.parties"
+     },
+     "steps": [
+      {
+       "op": "command",
+       "actor": "${actor}",
+       "kind": "monitoredDeal",
+       "args": {
+        "op": "accept",
+        "contextId": "${draft.contextId}",
+        "revision": "${draft.revision}",
+        "fingerprint": "${draft.fingerprint}"
+       }
+      },
+      {
+       "op": "expect",
+       "path": "result.ok",
+       "equals": true
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-narn",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "pass"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass",
+     "prefix": "service-action"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "bind",
+     "path": "state.monitoredDeals.contracts",
+     "as": "mainContracts"
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-human",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "packet"
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.reconstructPlanningState",
+     "args": [
+      {
+       "$jsonCopy": "$packet"
+      },
+      {
+       "$path": "$packet.binding"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "rec"
+    },
+    {
+     "op": "restart",
+     "state": "${rec}",
+     "as": "rebuilt"
+    },
+    {
+     "op": "expect",
+     "path": "$packet.monitored.contracts",
+     "equals": "${mainContracts}"
+    },
+    {
+     "op": "use",
+     "engine": "rebuilt"
+    },
+    {
+     "op": "expect",
+     "path": "state.monitoredDeals.contexts",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.monitoredDeals.drafts",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.monitoredSeen.conflicts",
+     "some": {
+      "id": "${conflict.id}",
+      "initiated": true
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "oppose:${hostId}:${conflict.id}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "monitored-breach"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "oppose:${hostId}:${conflict.id}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "bind",
+     "path": "state.monitoredBreach.key",
+     "as": "mainKey"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human.factions",
+     "as": "mainFactions"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human.cards",
+     "as": "mainCards"
+    },
+    {
+     "op": "use",
+     "engine": "rebuilt"
+    },
+    {
+     "op": "expect",
+     "path": "state.monitoredBreach.key",
+     "equals": "${mainKey}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.factions",
+     "equals": "${mainFactions}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards",
+     "equals": "${mainCards}"
+    }
+   ]
+  },
+  {
+   "name": "private draft changes cannot change public reconstruction or compact capability restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "monitored-deal-native-fixtures#monitoredSetup",
+     "args": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:846",
+     "zone": "support",
+     "as": "monitor",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "play:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "monitored-deal-start"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${monitor}.rotated",
+     "equals": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-narn",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "pass"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass",
+     "prefix": "service-action"
+    },
+    {
+     "op": "bind",
+     "path": "state.monitoredDeals.contexts[-1].id",
+     "as": "ctx"
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "monitoredDeal",
+     "args": {
+      "op": "propose",
+      "contextId": "${ctx}",
+      "terms": {
+       "parties": [
+        "seat-human",
+        "seat-narn"
+       ],
+       "clauses": [
+        {
+         "id": "private-one",
+         "kind": "no-character-attack",
+         "obligatedSeat": "seat-human",
+         "beneficiarySeat": "seat-narn",
+         "until": {
+          "kind": "match"
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-human",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "call",
+     "function": "public-action-sandbox.exportPublicHealing",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-human",
+      {
+       "$catalog": true
+      },
+      {
+       "$out": "issues"
+      }
+     ],
+     "as": "compact"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator.monitoredDeals",
+     "as": "publicBefore"
+    },
+    {
+     "op": "bind",
+     "path": "state.monitoredDeals.drafts[0].revision",
+     "as": "rev"
+    },
+    {
+     "op": "bind",
+     "path": "state.monitoredNegotiationRevision",
+     "as": "nr",
+     "default": 0
+    },
+    {
+     "op": "set",
+     "path": "state.monitoredDeals.drafts[0].terms",
+     "value": {
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "clauses": [
+       {
+        "id": "private-two",
+        "kind": "no-fleet-attack",
+        "obligatedSeat": "seat-human",
+        "beneficiarySeat": "seat-narn",
+        "until": {
+         "kind": "match"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.monitoredDeals.drafts[0].fingerprint",
+     "value": "different-private-revision"
+    },
+    {
+     "op": "set",
+     "path": "state.monitoredDeals.drafts[0].revision",
+     "value": {
+      "$add": [
+       "${rev}",
+       11
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.monitoredDeals.drafts[0].acceptedBy",
+     "value": [
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.monitoredNegotiationRevision",
+     "value": {
+      "$add": [
+       "${nr}",
+       9
+      ]
+     }
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-human",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    },
+    {
+     "op": "expect",
+     "path": "$after.monitored",
+     "absent": true
+    },
+    {
+     "op": "call",
+     "function": "public-action-sandbox.exportPublicHealing",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-human",
+      {
+       "$catalog": true
+      },
+      {
+       "$out": "afterIssues"
+      }
+     ],
+     "as": "afterCompact"
+    },
+    {
+     "op": "expect",
+     "path": "$afterCompact",
+     "equals": "${compact}"
+    },
+    {
+     "op": "expect",
+     "path": "$afterIssues",
+     "equals": "${issues}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator.monitoredDeals",
+     "equals": "${publicBefore}"
+    },
+    {
+     "op": "expect",
+     "path": "$after.$json",
+     "notContains": "private-one"
+    },
+    {
+     "op": "expect",
+     "path": "$after.$json",
+     "notContains": "private-two"
+    }
+   ]
+  },
+  {
+   "name": "priming old public facts never binds the next selector or emits historical conditions restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "monitored-deal-native-fixtures#monitoredSetup",
+     "args": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "support",
+     "as": "conflictCard"
+    },
+    {
+     "op": "invoke",
+     "method": "addConflict",
+     "args": [
+      {
+       "origin": "card",
+       "cardInstanceId": "${conflictCard}",
+       "behaviorId": "conflict.diplomacy",
+       "type": "diplomacy",
+       "initiatorSeat": "seat-narn",
+       "war": false,
+       "multiSide": false,
+       "automaticOpposition": 0,
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "faceDown": false
+      }
+     ],
+     "as": "old"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${old.id}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${old.id}].targetFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:846",
+     "zone": "support",
+     "as": "monitor",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "play:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "monitored-deal-start"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${monitor}.rotated",
+     "equals": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "bind",
+     "path": "state.monitoredDeals.contexts[-1].id",
+     "as": "ctx"
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "monitoredDeal",
+     "args": {
+      "op": "propose",
+      "contextId": "${ctx}",
+      "terms": {
+       "parties": [
+        "seat-human",
+        "seat-narn"
+       ],
+       "clauses": [
+        {
+         "id": "next",
+         "kind": "support",
+         "conflict": {
+          "kind": "next",
+          "initiatorSeat": "seat-narn"
+         },
+         "minimum": 1,
+         "existingContributions": false,
+         "obligatedSeat": "seat-human",
+         "beneficiarySeat": "seat-narn",
+         "until": {
+          "kind": "match"
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.monitoredDeals.drafts[-1]",
+     "as": "draft"
+    },
+    {
+     "op": "for",
+     "over": {
+      "actor": "$draft.terms.parties"
+     },
+     "steps": [
+      {
+       "op": "command",
+       "actor": "${actor}",
+       "kind": "monitoredDeal",
+       "args": {
+        "op": "accept",
+        "contextId": "${draft.contextId}",
+        "revision": "${draft.revision}",
+        "fingerprint": "${draft.fingerprint}"
+       }
+      },
+      {
+       "op": "expect",
+       "path": "result.ok",
+       "equals": true
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-narn",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "pass"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass",
+     "prefix": "service-action"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${hostId}.normalDamage",
+     "value": 1
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-human",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "packet"
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.reconstructPlanningState",
+     "args": [
+      {
+       "$jsonCopy": "$packet"
+      },
+      {
+       "$path": "$packet.binding"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "rec"
+    },
+    {
+     "op": "restart",
+     "state": "${rec}",
+     "as": "rebuilt"
+    },
+    {
+     "op": "use",
+     "engine": "rebuilt"
+    },
+    {
+     "op": "expect",
+     "path": "state.monitoredDeals.contracts[0].progress[0].selectedConflictId",
+     "absent": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "heal:${hostId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.monitoredDeals.contracts[0].progress[0].selectedConflictId",
+     "notEquals": "${old.id}"
+    },
+    {
+     "op": "expect",
+     "path": "state.monitoredDeals.contracts[0].fulfillments",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "public current commitment timing preserves post-acceptance support credit restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "monitored-deal-native-fixtures#monitoredSetup",
+     "args": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "support",
+     "as": "conflictCard"
+    },
+    {
+     "op": "invoke",
+     "method": "addConflict",
+     "args": [
+      {
+       "origin": "card",
+       "cardInstanceId": "${conflictCard}",
+       "behaviorId": "conflict.diplomacy",
+       "type": "diplomacy",
+       "initiatorSeat": "seat-narn",
+       "war": false,
+       "multiSide": false,
+       "automaticOpposition": 0,
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "faceDown": false
+      }
+     ],
+     "as": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].targetFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:846",
+     "zone": "support",
+     "as": "monitor",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "play:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "monitored-deal-start"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${monitor}.rotated",
+     "equals": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "bind",
+     "path": "state.monitoredDeals.contexts[-1].id",
+     "as": "ctx"
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "monitoredDeal",
+     "args": {
+      "op": "propose",
+      "contextId": "${ctx}",
+      "terms": {
+       "parties": [
+        "seat-human",
+        "seat-narn"
+       ],
+       "clauses": [
+        {
+         "id": "new-support",
+         "kind": "support",
+         "conflict": {
+          "kind": "exact",
+          "conflictId": "${conflict.id}"
+         },
+         "minimum": 1,
+         "existingContributions": false,
+         "obligatedSeat": "seat-human",
+         "beneficiarySeat": "seat-narn",
+         "until": {
+          "kind": "match"
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.monitoredDeals.drafts[-1]",
+     "as": "draft"
+    },
+    {
+     "op": "for",
+     "over": {
+      "actor": "$draft.terms.parties"
+     },
+     "steps": [
+      {
+       "op": "command",
+       "actor": "${actor}",
+       "kind": "monitoredDeal",
+       "args": {
+        "op": "accept",
+        "contextId": "${draft.contextId}",
+        "revision": "${draft.revision}",
+        "fingerprint": "${draft.fingerprint}"
+       }
+      },
+      {
+       "op": "expect",
+       "path": "result.ok",
+       "equals": true
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.monitoredDeals.contracts[-1].acceptedAt.sequence",
+     "as": "accepted"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-narn",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "pass"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass",
+     "prefix": "service-action"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "support:${hostId}:${conflict.id}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${hostId}:${conflict.id}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-narn",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "pass"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass",
+     "prefix": "service-action"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-human",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "packet"
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.reconstructPlanningState",
+     "args": [
+      {
+       "$jsonCopy": "$packet"
+      },
+      {
+       "$path": "$packet.binding"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "rec"
+    },
+    {
+     "op": "restart",
+     "state": "${rec}",
+     "as": "rebuilt"
+    },
+    {
+     "op": "expect",
+     "path": "$packet.monitored.commitmentSequences[*actor=seat-human&sequence>${accepted}].$size",
+     "greaterThan": 0
+    },
+    {
+     "op": "bind",
+     "path": "$packet.monitored.commitmentSequences[0].key",
+     "as": "k"
+    },
+    {
+     "op": "bind",
+     "path": "$packet",
+     "as": "forged"
+    },
+    {
+     "op": "set",
+     "path": "$forged.monitored.commitmentSequences[0].key",
+     "value": "${k}|not-a-current-commitment"
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.reconstructPlanningState",
+     "args": [
+      {
+       "$path": "$forged"
+      },
+      {
+       "$path": "$forged.binding"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "throws": "commitment timing"
+    },
+    {
+     "op": "bind",
+     "path": "state.sequence",
+     "as": "seq"
+    },
+    {
+     "op": "bind",
+     "path": "$packet",
+     "as": "future"
+    },
+    {
+     "op": "set",
+     "path": "$future.monitored.commitmentSequences[0].sequence",
+     "value": {
+      "$add": [
+       "${seq}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.reconstructPlanningState",
+     "args": [
+      {
+       "$path": "$future"
+      },
+      {
+       "$path": "$future.binding"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "throws": "commitment timing"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ]
+    },
+    {
+     "op": "use",
+     "engine": "rebuilt"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.monitoredDeals.contracts[0].progress[0].status",
+     "equals": "fulfilled"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "state.monitoredDeals.contracts[0].progress[0].status",
+     "equals": "fulfilled"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human.factions",
+     "as": "mainFactions"
+    },
+    {
+     "op": "use",
+     "engine": "rebuilt"
+    },
+    {
+     "op": "expect",
+     "path": "state.monitoredDeals.contracts[0].penalties",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.factions",
+     "equals": "${mainFactions}"
+    }
+   ]
+  },
+  {
+   "name": "public native penalty hydration preserves the actual floor-clipped loss and its inverse receipt",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "monitored-deal-native-fixtures#monitoredSetup",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 4
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "support",
+     "as": "conflictCard"
+    },
+    {
+     "op": "invoke",
+     "method": "addConflict",
+     "args": [
+      {
+       "origin": "card",
+       "cardInstanceId": "${conflictCard}",
+       "behaviorId": "conflict.diplomacy",
+       "type": "diplomacy",
+       "initiatorSeat": "seat-narn",
+       "war": false,
+       "multiSide": false,
+       "automaticOpposition": 0,
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "faceDown": false
+      }
+     ],
+     "as": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].targetFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:846",
+     "zone": "support",
+     "as": "monitor",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "play:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "monitored-deal-start"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${monitor}.rotated",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "bind",
+     "path": "state.monitoredDeals.contexts[-1].id",
+     "as": "ctx"
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "monitoredDeal",
+     "args": {
+      "op": "propose",
+      "contextId": "${ctx}",
+      "terms": {
+       "parties": [
+        "seat-human",
+        "seat-narn"
+       ],
+       "clauses": [
+        {
+         "id": "pact",
+         "kind": "no-opposition",
+         "obligatedSeat": "seat-human",
+         "beneficiarySeat": "seat-narn",
+         "until": {
+          "kind": "match"
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.monitoredDeals.drafts[-1]",
+     "as": "draft"
+    },
+    {
+     "op": "for",
+     "over": {
+      "actor": "$draft.terms.parties"
+     },
+     "steps": [
+      {
+       "op": "command",
+       "actor": "${actor}",
+       "kind": "monitoredDeal",
+       "args": {
+        "op": "accept",
+        "contextId": "${draft.contextId}",
+        "revision": "${draft.revision}",
+        "fingerprint": "${draft.fingerprint}"
+       }
+      },
+      {
+       "op": "expect",
+       "path": "result.ok",
+       "equals": true
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-narn",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "pass"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass",
+     "prefix": "service-action"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "oppose:${hostId}:${conflict.id}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "confirm",
+     "commandId": "confirm-floor"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 3
+    },
+    {
+     "op": "bind",
+     "path": "state.operations[monitoredPenalty.reason=breach].id",
+     "as": "origId"
+    },
+    {
+     "op": "expect",
+     "path": "state.operations[id=${origId}].amount",
+     "equals": 1
+    },
+    {
+     "op": "bind",
+     "path": "state.operations[id=${origId}].monitoredPenalty",
+     "as": "mp"
+    },
+    {
+     "op": "bind",
+     "path": "state.operations[id=${origId}].monitoredPenalty.id",
+     "as": "mpId"
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-human",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "packet"
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.reconstructPlanningState",
+     "args": [
+      {
+       "$jsonCopy": "$packet"
+      },
+      {
+       "$path": "$packet.binding"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "rec"
+    },
+    {
+     "op": "restart",
+     "state": "${rec}",
+     "as": "rebuilt"
+    },
+    {
+     "op": "use",
+     "engine": "rebuilt"
+    },
+    {
+     "op": "expect",
+     "path": "state.operations[id=${origId}].monitoredPenalty",
+     "equals": "${mp}"
+    },
+    {
+     "op": "expect",
+     "path": "state.operations[id=${origId}].amount",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.monitoredPenaltyEffects[id=${mpId}].operationId",
+     "equals": "${origId}"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[id=${origId}]"
+      },
+      null,
+      true
+     ]
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[id=${origId}]"
+      },
+      null,
+      true
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human.factions",
+     "as": "mainFactions"
+    },
+    {
+     "op": "use",
+     "engine": "rebuilt"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.factions",
+     "equals": "${mainFactions}"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,526 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/half-psi-fixtures.ts",
+  "templates": [
+    {
+      "id": "b49cd9cd24cd9f8e",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "halfPsiSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "halfPsiTeep"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"fixture.human.diplomat\"].printedAbilities.psi",
+          "as": "halfPsiPrinted_psi",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${halfPsiTeep}\"].printedDelta.psi",
+          "value": {
+            "$add": [
+              5,
+              {
+                "$mul": [
+                  -1,
+                  "${halfPsiPrinted_psi}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"fixture.human.diplomat\"].printedAbilities.intrigue",
+          "as": "halfPsiPrinted_intrigue",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${halfPsiTeep}\"].printedDelta.intrigue",
+          "value": {
+            "$add": [
+              0,
+              {
+                "$mul": [
+                  -1,
+                  "${halfPsiPrinted_intrigue}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"fixture.human.diplomat\"].printedAbilities.diplomacy",
+          "as": "halfPsiPrinted_diplomacy",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${halfPsiTeep}\"].printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              0,
+              {
+                "$mul": [
+                  -1,
+                  "${halfPsiPrinted_diplomacy}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${halfPsiTeep}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "halfPsiEventTypes",
+          "value": {
+            "owner:635": "intrigue",
+            "owner:1158": "military",
+            "owner:1278": "diplomacy"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$halfPsiEventTypes[\"${subject}\"]",
+          "as": "halfPsiConflictType"
+        },
+        {
+          "op": "bind",
+          "as": "halfPsiBehaviorTypes",
+          "value": {
+            "intrigue": "intrigue",
+            "diplomacy": "diplomacy",
+            "military": "diplomacy"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$halfPsiBehaviorTypes.${halfPsiConflictType}",
+          "as": "halfPsiBehaviorType"
+        },
+        {
+          "op": "serial",
+          "as": "halfPsiConflictSerial"
+        },
+        {
+          "op": "bind",
+          "as": "halfPsiConflictId",
+          "value": "wave-conflict-${halfPsiConflictSerial}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "${halfPsiConflictId}",
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "${halfPsiConflictType}",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.${halfPsiBehaviorType}",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${halfPsiSource}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].alternateOppositionAbilities",
+          "contains": "psi"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].halfAlternateOppositionAbilities",
+          "contains": "psi"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${halfPsiTeep}:${halfPsiConflictId}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].commitments[instanceId=${halfPsiTeep}].sourceAbility",
+          "equals": "psi"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].commitments[instanceId=${halfPsiTeep}].halfContribution",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "halfPsiAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${halfPsiTeep}\"]"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].opposition",
+          "equals": {
+            "$ceilDiv": [
+              "${halfPsiAbility}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "4d0d2c1cf8cc2087",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "halfPsiSource"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "strategicLeader"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.cruiser",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "strategicFleet"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${strategicFleet}\"].zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${strategicLeader}\"].zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${strategicLeader}\"].rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${strategicLeader}\"].leaderOf",
+          "value": "${strategicFleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${strategicLeader}\"].sustainLeadership",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${halfPsiSource}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${strategicLeader}\"].leaderOf",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${strategicLeader}\"].rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${strategicLeader}\"].sustainLeadership",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${halfPsiSource}\"].zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "id": "8a6b1278968450fc",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "halfPsiSource"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "undergroundSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${undergroundSponsor}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${halfPsiSource}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedAbilities.intrigue",
+          "as": "undergroundIntrigue",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${halfPsiSource}\"].printedDelta.intrigue",
+          "value": {
+            "$mul": [
+              -1,
+              "${undergroundIntrigue}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${halfPsiSource}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${halfPsiSource}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "serial",
+          "as": "halfPsiConflictSerial"
+        },
+        {
+          "op": "bind",
+          "as": "halfPsiConflictId",
+          "value": "wave-conflict-${halfPsiConflictSerial}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "${halfPsiConflictId}",
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${halfPsiSource}:${halfPsiConflictId}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].commitments[instanceId=${halfPsiSource}].sourceAbility",
+          "equals": "psi"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].commitments[instanceId=${halfPsiSource}].asAbility",
+          "equals": "intrigue"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].commitments[instanceId=${halfPsiSource}].halfContribution",
+          "equals": true
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "b49cd9cd24cd9f8e",
+      "name": "enabled card: 'Hidden Hand' ('owner:635') > layer mechanism — behavior:event.hidden-hand, op:grantAlternateOpposition",
+      "args": {
+        "subject": "owner:635"
+      }
+    },
+    {
+      "template": "b49cd9cd24cd9f8e",
+      "name": "enabled card: 'Say What They Want' ('owner:1278') > layer mechanism — behavior:event.say-what-they-want, op:grantAlternateOpposition",
+      "args": {
+        "subject": "owner:1278"
+      }
+    },
+    {
+      "template": "b49cd9cd24cd9f8e",
+      "name": "enabled card: 'Psionic Sabotage' ('owner:1158') > layer mechanism — behavior:event.psionic-sabotage, op:grantAlternateOpposition",
+      "args": {
+        "subject": "owner:1158"
+      }
+    },
+    {
+      "template": "4d0d2c1cf8cc2087",
+      "name": "enabled card: 'Strategic Reassignment' ('owner:1410') > layer mechanism — behavior:event.strategic-reassignment, flag:requireLeadingFleet, op:clearLeadership",
+      "args": {
+        "subject": "owner:1410"
+      }
+    },
+    {
+      "template": "8a6b1278968450fc",
+      "name": "enabled card: 'Underground Telepath' ('owner:1585') > layer mechanism — behavior:character.underground-telepath, flag:useHalfAbilityAs",
+      "args": {
+        "subject": "owner:1585"
+      }
+    }
+  ]
+}

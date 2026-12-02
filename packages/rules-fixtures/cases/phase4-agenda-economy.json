@@ -1,0 +1,5700 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-agenda-economy.test.ts",
+ "tests": [
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > owner:176 complete legal behavior",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:176",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "peerSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.agenda-peer-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.agenda-peer-${peerSerial}",
+      "personalityKey": "fixture.agenda-peer-${peerSerial}",
+      "printedCost": 6,
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 0,
+       "psi": 0,
+       "leadership": 0
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.agenda-peer-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${peer}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sponsorId}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > owner:861 complete legal behavior",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:861",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "peerSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.agenda-peer-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.agenda-peer-${peerSerial}",
+      "personalityKey": "fixture.agenda-peer-${peerSerial}",
+      "printedCost": 6,
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 0,
+       "psi": 0,
+       "leadership": 0
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.agenda-peer-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.gain-one",
+     "zone": "deck",
+     "as": "top"
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.seat-human",
+     "value": [
+      "${top}"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.visibility",
+     "equals": "chooser"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.zone",
+     "equals": "deck"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": [
+      "${peer}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > owner:902 complete legal behavior",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:902",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "peerSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.agenda-peer-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.agenda-peer-${peerSerial}",
+      "personalityKey": "fixture.agenda-peer-${peerSerial}",
+      "printedCost": 6,
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 0,
+       "psi": 0,
+       "leadership": 0
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.agenda-peer-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.human.cruiser"
+      }
+     ],
+     "as": "baseline"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.human.cruiser"
+      }
+     ],
+     "as": "cost"
+    },
+    {
+     "op": "expect",
+     "path": "$cost",
+     "equals": {
+      "$max": [
+       0,
+       {
+        "$add": [
+         "${baseline}",
+         -4
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "as": "existing"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.human.cruiser"
+      }
+     ],
+     "as": "cost2"
+    },
+    {
+     "op": "expect",
+     "path": "$cost2",
+     "equals": "${baseline}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${existing}.zone",
+     "value": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > owner:951 complete legal behavior",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:951",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "peerSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.agenda-peer-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.agenda-peer-${peerSerial}",
+      "personalityKey": "fixture.agenda-peer-${peerSerial}",
+      "printedCost": 6,
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 0,
+       "psi": 0,
+       "leadership": 0
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.agenda-peer-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${peer}"
+      }
+     ],
+     "as": "baseline"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${peer}"
+      }
+     ],
+     "as": "pc"
+    },
+    {
+     "op": "expect",
+     "path": "$pc",
+     "equals": {
+      "$max": [
+       0,
+       {
+        "$add": [
+         "${baseline}",
+         -2
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > owner:1430 complete legal behavior",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1430",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "peerSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.agenda-peer-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.agenda-peer-${peerSerial}",
+      "personalityKey": "fixture.agenda-peer-${peerSerial}",
+      "printedCost": 6,
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 0,
+       "psi": 0,
+       "leadership": 0
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.agenda-peer-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.rotated",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "p1"
+    },
+    {
+     "op": "expect",
+     "path": "$p1",
+     "equals": {
+      "$add": [
+       "${before}",
+       -1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.rotated",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.agenda-peer-${peerSerial}"
+      }
+     ],
+     "as": "sc"
+    },
+    {
+     "op": "expect",
+     "path": "$sc",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > owner:176 JSON snapshot resumes identically",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:176",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "peerSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.agenda-peer-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.agenda-peer-${peerSerial}",
+      "personalityKey": "fixture.agenda-peer-${peerSerial}",
+      "printedCost": 6,
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 0,
+       "psi": 0,
+       "leadership": 0
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.agenda-peer-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${peer}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sponsorId}.rotated",
+     "equals": true
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "first"
+    },
+    {
+     "op": "delete",
+     "path": "$first.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "second"
+    },
+    {
+     "op": "delete",
+     "path": "$second.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$second",
+     "equals": "${first}"
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > owner:861 JSON snapshot resumes identically",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:861",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "peerSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.agenda-peer-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.agenda-peer-${peerSerial}",
+      "personalityKey": "fixture.agenda-peer-${peerSerial}",
+      "printedCost": 6,
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 0,
+       "psi": 0,
+       "leadership": 0
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.agenda-peer-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.gain-one",
+     "zone": "deck",
+     "as": "top"
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.seat-human",
+     "value": [
+      "${top}"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.visibility",
+     "equals": "chooser"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.zone",
+     "equals": "deck"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": [
+      "${peer}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "first"
+    },
+    {
+     "op": "delete",
+     "path": "$first.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "second"
+    },
+    {
+     "op": "delete",
+     "path": "$second.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$second",
+     "equals": "${first}"
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > owner:902 JSON snapshot resumes identically",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:902",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "peerSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.agenda-peer-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.agenda-peer-${peerSerial}",
+      "personalityKey": "fixture.agenda-peer-${peerSerial}",
+      "printedCost": 6,
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 0,
+       "psi": 0,
+       "leadership": 0
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.agenda-peer-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.human.cruiser"
+      }
+     ],
+     "as": "baseline"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.human.cruiser"
+      }
+     ],
+     "as": "cost"
+    },
+    {
+     "op": "expect",
+     "path": "$cost",
+     "equals": {
+      "$max": [
+       0,
+       {
+        "$add": [
+         "${baseline}",
+         -4
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "as": "existing"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.human.cruiser"
+      }
+     ],
+     "as": "cost2"
+    },
+    {
+     "op": "expect",
+     "path": "$cost2",
+     "equals": "${baseline}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${existing}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "first"
+    },
+    {
+     "op": "delete",
+     "path": "$first.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "second"
+    },
+    {
+     "op": "delete",
+     "path": "$second.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$second",
+     "equals": "${first}"
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > owner:951 JSON snapshot resumes identically",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:951",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "peerSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.agenda-peer-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.agenda-peer-${peerSerial}",
+      "personalityKey": "fixture.agenda-peer-${peerSerial}",
+      "printedCost": 6,
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 0,
+       "psi": 0,
+       "leadership": 0
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.agenda-peer-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${peer}"
+      }
+     ],
+     "as": "baseline"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${peer}"
+      }
+     ],
+     "as": "pc"
+    },
+    {
+     "op": "expect",
+     "path": "$pc",
+     "equals": {
+      "$max": [
+       0,
+       {
+        "$add": [
+         "${baseline}",
+         -2
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "first"
+    },
+    {
+     "op": "delete",
+     "path": "$first.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "second"
+    },
+    {
+     "op": "delete",
+     "path": "$second.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$second",
+     "equals": "${first}"
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > owner:1430 JSON snapshot resumes identically",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1430",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "peerSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.agenda-peer-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.agenda-peer-${peerSerial}",
+      "personalityKey": "fixture.agenda-peer-${peerSerial}",
+      "printedCost": 6,
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 0,
+       "psi": 0,
+       "leadership": 0
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.agenda-peer-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.rotated",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "p1"
+    },
+    {
+     "op": "expect",
+     "path": "$p1",
+     "equals": {
+      "$add": [
+       "${before}",
+       -1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.rotated",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.agenda-peer-${peerSerial}"
+      }
+     ],
+     "as": "sc"
+    },
+    {
+     "op": "expect",
+     "path": "$sc",
+     "equals": 4
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "first"
+    },
+    {
+     "op": "delete",
+     "path": "$first.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "second"
+    },
+    {
+     "op": "delete",
+     "path": "$second.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$second",
+     "equals": "${first}"
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > owner:176 replacement requires a ready IC and removes the prior agenda",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:176",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:861",
+     "zone": "agenda",
+     "as": "old"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": true
+    },
+    {
+     "each": "state.instances[*controllerSeat=seat-human&zone=innerCircle].$map:id",
+     "op": "set",
+     "path": "state.instances.${item}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${old}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sponsorId}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*controllerSeat=seat-human&zone=agenda]",
+     "length": 1
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > owner:861 replacement requires a ready IC and removes the prior agenda",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:861",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:902",
+     "zone": "agenda",
+     "as": "old"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": true
+    },
+    {
+     "each": "state.instances[*controllerSeat=seat-human&zone=innerCircle].$map:id",
+     "op": "set",
+     "path": "state.instances.${item}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${old}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sponsorId}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*controllerSeat=seat-human&zone=agenda]",
+     "length": 1
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > owner:902 replacement requires a ready IC and removes the prior agenda",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:902",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:861",
+     "zone": "agenda",
+     "as": "old"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": true
+    },
+    {
+     "each": "state.instances[*controllerSeat=seat-human&zone=innerCircle].$map:id",
+     "op": "set",
+     "path": "state.instances.${item}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${old}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sponsorId}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*controllerSeat=seat-human&zone=agenda]",
+     "length": 1
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > owner:951 replacement requires a ready IC and removes the prior agenda",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:951",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:861",
+     "zone": "agenda",
+     "as": "old"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": true
+    },
+    {
+     "each": "state.instances[*controllerSeat=seat-human&zone=innerCircle].$map:id",
+     "op": "set",
+     "path": "state.instances.${item}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${old}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sponsorId}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*controllerSeat=seat-human&zone=agenda]",
+     "length": 1
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > owner:1430 replacement requires a ready IC and removes the prior agenda",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1430",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:861",
+     "zone": "agenda",
+     "as": "old"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": true
+    },
+    {
+     "each": "state.instances[*controllerSeat=seat-human&zone=innerCircle].$map:id",
+     "op": "set",
+     "path": "state.instances.${item}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${old}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sponsorId}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*controllerSeat=seat-human&zone=agenda]",
+     "length": 1
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > owner:176 first entry does not rotate any character",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:176",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sponsorId}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > owner:861 first entry does not rotate any character",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:861",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sponsorId}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > owner:902 first entry does not rotate any character",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:902",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sponsorId}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > owner:951 first entry does not rotate any character",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:951",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sponsorId}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > Support of the Mighty needs an IC sponsor on first entry",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1430",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "each": "state.instances[*controllerSeat=seat-human&zone=innerCircle].$map:id",
+     "op": "set",
+     "path": "state.instances.${item}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > Build Infrastructure pays full racial character cost and promotes without rotating IC",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:176",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "peerSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.agenda-peer-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.agenda-peer-${peerSerial}",
+      "personalityKey": "fixture.agenda-peer-${peerSerial}",
+      "printedCost": 6,
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 0,
+       "psi": 0,
+       "leadership": 0
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.agenda-peer-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${peer}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       6
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sponsorId}.rotated",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${peer}"
+      }
+     ],
+     "as": "cost"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "promote:${peer}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${paid}",
+       "${cost}"
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sponsorId}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > Build Infrastructure cannot promote a rotated recipient or bypass Drakh entry",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:176",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "peerSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.agenda-peer-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.agenda-peer-${peerSerial}",
+      "personalityKey": "fixture.agenda-peer-${peerSerial}",
+      "printedCost": 6,
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 0,
+       "psi": 0,
+       "leadership": 0
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.agenda-peer-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "promote:${peer}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.agenda-drakh",
+     "from": "fixture.agenda-peer-${peerSerial}",
+     "set": {
+      "identityKey": "fixture.agenda-drakh",
+      "subtypes": [
+       "Drakh"
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.agenda-drakh",
+     "zone": "hand",
+     "as": "drakh"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${drakh}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > Build Infrastructure permission ends with blank",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:176",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "each": "state.instances[*controllerSeat=seat-human&zone=innerCircle].$map:id",
+     "op": "set",
+     "path": "state.instances.${item}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "peerSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.agenda-peer-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.agenda-peer-${peerSerial}",
+      "personalityKey": "fixture.agenda-peer-${peerSerial}",
+      "printedCost": 6,
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 0,
+       "psi": 0,
+       "leadership": 0
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.agenda-peer-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${peer}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > Build Infrastructure permission ends with hidden",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:176",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "each": "state.instances[*controllerSeat=seat-human&zone=innerCircle].$map:id",
+     "op": "set",
+     "path": "state.instances.${item}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "peerSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.agenda-peer-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.agenda-peer-${peerSerial}",
+      "personalityKey": "fixture.agenda-peer-${peerSerial}",
+      "printedCost": 6,
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 0,
+       "psi": 0,
+       "leadership": 0
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.agenda-peer-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${peer}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > Build Infrastructure permission ends with gone",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:176",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "each": "state.instances[*controllerSeat=seat-human&zone=innerCircle].$map:id",
+     "op": "set",
+     "path": "state.instances.${item}.rotated",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "peerSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.agenda-peer-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.agenda-peer-${peerSerial}",
+      "personalityKey": "fixture.agenda-peer-${peerSerial}",
+      "printedCost": 6,
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 0,
+       "psi": 0,
+       "leadership": 0
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.agenda-peer-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${peer}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > Military Buildup counts even neutralized fleets and allows a new discount after the last leaves",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:902",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[\"fixture.human.cruiser\"].printedCost",
+     "as": "baseline"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.human.cruiser"
+      }
+     ],
+     "as": "cost"
+    },
+    {
+     "op": "expect",
+     "path": "$cost",
+     "equals": {
+      "$max": [
+       0,
+       {
+        "$add": [
+         "${baseline}",
+         -4
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.human.cruiser"
+      }
+     ],
+     "as": "c2"
+    },
+    {
+     "op": "expect",
+     "path": "$c2",
+     "equals": "${baseline}"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.human.cruiser"
+      }
+     ],
+     "as": "c3"
+    },
+    {
+     "op": "expect",
+     "path": "$c3",
+     "equals": "${cost}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "hand",
+     "as": "hand"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${hand}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       "${cost}"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > Muster Support includes IC and neutralized characters, checks before entry, and affects promotion",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:951",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "peerSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.agenda-peer-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.agenda-peer-${peerSerial}",
+      "personalityKey": "fixture.agenda-peer-${peerSerial}",
+      "printedCost": 6,
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 0,
+       "psi": 0,
+       "leadership": 0
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.agenda-peer-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "for",
+     "over": {
+      "round": [
+       1,
+       2
+      ]
+     },
+     "steps": [
+      {
+       "op": "bind",
+       "path": "state.nextSerial",
+       "as": "padSerial"
+      },
+      {
+       "op": "defineCard",
+       "id": "fixture.agenda-peer-${padSerial}",
+       "from": "fixture.human.diplomat",
+       "set": {
+        "identityKey": "fixture.agenda-peer-${padSerial}",
+        "personalityKey": "fixture.agenda-peer-${padSerial}",
+        "printedCost": 6,
+        "printedAbilities": {
+         "diplomacy": 6,
+         "intrigue": 0,
+         "psi": 0,
+         "leadership": 0
+        }
+       }
+      },
+      {
+       "op": "inject",
+       "seat": "seat-human",
+       "definition": "fixture.agenda-peer-${padSerial}",
+       "zone": "support",
+       "as": "pad"
+      },
+      {
+       "op": "set",
+       "path": "state.instances.${pad}.neutralized",
+       "value": true
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.agenda-peer-${peerSerial}"
+      }
+     ],
+     "as": "sc1"
+    },
+    {
+     "op": "expect",
+     "path": "$sc1",
+     "equals": 4
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "addedSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.agenda-peer-${addedSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.agenda-peer-${addedSerial}",
+      "personalityKey": "fixture.agenda-peer-${addedSerial}",
+      "printedCost": 6,
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 0,
+       "psi": 0,
+       "leadership": 0
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.agenda-peer-${addedSerial}",
+     "zone": "support",
+     "as": "added"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.agenda-peer-${peerSerial}"
+      }
+     ],
+     "as": "sc2"
+    },
+    {
+     "op": "expect",
+     "path": "$sc2",
+     "equals": 4
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${peer}"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.agenda-peer-${peerSerial}"
+      }
+     ],
+     "as": "sc3"
+    },
+    {
+     "op": "expect",
+     "path": "$sc3",
+     "equals": 6
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${peer}"
+      }
+     ],
+     "as": "full"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${peer}"
+      }
+     ],
+     "as": "pc2"
+    },
+    {
+     "op": "expect",
+     "path": "$pc2",
+     "equals": "${full}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${added}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${peer}"
+      }
+     ],
+     "as": "pc3"
+    },
+    {
+     "op": "expect",
+     "path": "$pc3",
+     "equals": {
+      "$add": [
+       "${full}",
+       -2
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > Mighty power counts each ready current-six character once and follows damage, modifiers and control",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1430",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "peerSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.agenda-peer-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.agenda-peer-${peerSerial}",
+      "personalityKey": "fixture.agenda-peer-${peerSerial}",
+      "printedCost": 6,
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 0,
+       "psi": 0,
+       "leadership": 0
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.agenda-peer-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "base"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.normalDamage",
+     "value": 1
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "p1"
+    },
+    {
+     "op": "expect",
+     "path": "$p1",
+     "equals": {
+      "$add": [
+       "${base}",
+       -1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.printedDelta.diplomacy",
+     "value": 1
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "p2"
+    },
+    {
+     "op": "expect",
+     "path": "$p2",
+     "equals": "${base}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.rotated",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "p3"
+    },
+    {
+     "op": "expect",
+     "path": "$p3",
+     "equals": {
+      "$add": [
+       "${base}",
+       -1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "p4"
+    },
+    {
+     "op": "expect",
+     "path": "$p4",
+     "equals": {
+      "$add": [
+       "${base}",
+       -1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.controllerSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.neutralized",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "p5"
+    },
+    {
+     "op": "expect",
+     "path": "$p5",
+     "equals": {
+      "$add": [
+       "${base}",
+       -1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "as": "ir"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].powerBonus",
+     "as": "pb"
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "p6"
+    },
+    {
+     "op": "expect",
+     "path": "$p6",
+     "equals": {
+      "$add": [
+       "${ir}",
+       "${pb}"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > Mighty sponsorship discount is not a promotion discount or granted to an ability five",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1430",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "peerSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.agenda-peer-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.agenda-peer-${peerSerial}",
+      "personalityKey": "fixture.agenda-peer-${peerSerial}",
+      "printedCost": 6,
+      "printedAbilities": {
+       "diplomacy": 5,
+       "intrigue": 0,
+       "psi": 0,
+       "leadership": 0
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.agenda-peer-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.agenda-peer-${peerSerial}"
+      }
+     ],
+     "as": "sc"
+    },
+    {
+     "op": "expect",
+     "path": "$sc",
+     "equals": 6
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${peer}"
+      }
+     ],
+     "as": "full"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${peer}"
+      }
+     ],
+     "as": "pc"
+    },
+    {
+     "op": "expect",
+     "path": "$pc",
+     "equals": "${full}"
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > Managed Growth saves the private hand decision and cycles the bottom after drawing the top",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:861",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "peerSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.agenda-peer-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.agenda-peer-${peerSerial}",
+      "personalityKey": "fixture.agenda-peer-${peerSerial}",
+      "printedCost": 6,
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 0,
+       "psi": 0,
+       "leadership": 0
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.agenda-peer-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "deck",
+     "as": "top"
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.seat-human",
+     "value": [
+      "${top}"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "first"
+    },
+    {
+     "op": "delete",
+     "path": "$first.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "second"
+    },
+    {
+     "op": "delete",
+     "path": "$second.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$second",
+     "equals": "${first}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.zone",
+     "equals": "deck"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > Managed Growth rejects stale or illegal decision: source-left",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:861",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "peerSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.agenda-peer-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.agenda-peer-${peerSerial}",
+      "personalityKey": "fixture.agenda-peer-${peerSerial}",
+      "printedCost": 6,
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 0,
+       "psi": 0,
+       "leadership": 0
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.agenda-peer-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > Managed Growth rejects stale or illegal decision: source-reentered",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:861",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "peerSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.agenda-peer-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.agenda-peer-${peerSerial}",
+      "personalityKey": "fixture.agenda-peer-${peerSerial}",
+      "printedCost": 6,
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 0,
+       "psi": 0,
+       "leadership": 0
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.agenda-peer-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.entryGeneration",
+     "as": "eg"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.entryGeneration",
+     "value": {
+      "$add": [
+       "${eg}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > Managed Growth rejects stale or illegal decision: hand-left",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:861",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "peerSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.agenda-peer-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.agenda-peer-${peerSerial}",
+      "personalityKey": "fixture.agenda-peer-${peerSerial}",
+      "printedCost": 6,
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 0,
+       "psi": 0,
+       "leadership": 0
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.agenda-peer-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > Managed Growth rejects stale or illegal decision: hand-reentered",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:861",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "peerSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.agenda-peer-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.agenda-peer-${peerSerial}",
+      "personalityKey": "fixture.agenda-peer-${peerSerial}",
+      "printedCost": 6,
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 0,
+       "psi": 0,
+       "leadership": 0
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.agenda-peer-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${peer}.entryGeneration",
+     "as": "pg"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.entryGeneration",
+     "value": {
+      "$add": [
+       "${pg}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > Managed Growth rejects stale or illegal decision: wrong-seat",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:861",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "peerSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.agenda-peer-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.agenda-peer-${peerSerial}",
+      "personalityKey": "fixture.agenda-peer-${peerSerial}",
+      "printedCost": 6,
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 0,
+       "psi": 0,
+       "leadership": 0
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.agenda-peer-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.pending.decisionId",
+     "as": "dec"
+    },
+    {
+     "op": "command",
+     "actor": "seat-narn",
+     "kind": "submitChoice",
+     "args": {
+      "decisionId": "${dec}",
+      "optionIds": [
+       "${peer}"
+      ]
+     },
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > Managed Growth rejects stale or illegal decision: blank",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:861",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "peerSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.agenda-peer-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.agenda-peer-${peerSerial}",
+      "personalityKey": "fixture.agenda-peer-${peerSerial}",
+      "printedCost": 6,
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 0,
+       "psi": 0,
+       "leadership": 0
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.agenda-peer-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > Managed Growth can redraw the only card after bottoming it into an empty deck",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:861",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "peerSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.agenda-peer-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.agenda-peer-${peerSerial}",
+      "personalityKey": "fixture.agenda-peer-${peerSerial}",
+      "printedCost": 6,
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 0,
+       "psi": 0,
+       "leadership": 0
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.agenda-peer-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.seat-human",
+     "value": []
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${peer}.secretKey",
+     "as": "key"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.secretKey",
+     "notEquals": "${key}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > Replacing a Multiple agenda permits another copy, but a Limited agenda identity stays banned",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:861",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:902",
+     "zone": "agenda",
+     "as": "prior"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${prior}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:902",
+     "zone": "hand",
+     "as": "copy"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${copy}"
+      }
+     ],
+     "as": "cs"
+    },
+    {
+     "op": "expect",
+     "path": "$cs",
+     "equals": true
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.agenda-limited",
+     "from": "owner:951",
+     "set": {
+      "identityKey": "fixture.agenda-limited",
+      "identityClass": "limited"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.agenda-limited",
+     "zone": "agenda",
+     "as": "limited"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${copy}"
+    },
+    {
+     "op": "expect",
+     "path": "state.bannedIdentityKeys",
+     "contains": "fixture.agenda-limited"
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > A normal agenda cannot replace a Major agenda",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:861",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.agenda.hidden-major",
+     "zone": "agenda",
+     "as": "major"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > Managed Growth keeps hand choices and the bottom card private from the opponent",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:861",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "peerSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.agenda-peer-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.agenda-peer-${peerSerial}",
+      "personalityKey": "fixture.agenda-peer-${peerSerial}",
+      "printedCost": 6,
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 0,
+       "psi": 0,
+       "leadership": 0
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.agenda-peer-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[\"fixture.agenda-peer-${peerSerial}\"].name",
+     "as": "peerName"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${peer}.secretKey",
+     "as": "key"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.$json",
+     "contains": "${peerName}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.$json",
+     "notContains": "${peer}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.$json",
+     "notContains": "${key}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.$json",
+     "notContains": "${peer}"
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > Removing a discount source does not retroactively charge a completed sponsorship",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:951",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "peerSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.agenda-peer-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.agenda-peer-${peerSerial}",
+      "personalityKey": "fixture.agenda-peer-${peerSerial}",
+      "printedCost": 6,
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 0,
+       "psi": 0,
+       "leadership": 0
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.agenda-peer-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${peer}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${paid}",
+       4
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "after"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${after}"
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > Mighty sponsorship pays its discount and rejects insufficient influence before rotation",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1430",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "peerSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.agenda-peer-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.agenda-peer-${peerSerial}",
+      "personalityKey": "fixture.agenda-peer-${peerSerial}",
+      "printedCost": 6,
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 0,
+       "psi": 0,
+       "leadership": 0
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.agenda-peer-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${peer}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sponsorId}.rotated",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 4
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${peer}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > Mighty counts an ongoing ability bonus and loses it with its source",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1430",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "peerSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.agenda-peer-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.agenda-peer-${peerSerial}",
+      "personalityKey": "fixture.agenda-peer-${peerSerial}",
+      "printedCost": 6,
+      "printedAbilities": {
+       "diplomacy": 5,
+       "intrigue": 0,
+       "psi": 0,
+       "leadership": 0
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.agenda-peer-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "sourceSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.agenda-peer-${sourceSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.agenda-peer-${sourceSerial}",
+      "personalityKey": "fixture.agenda-peer-${sourceSerial}",
+      "printedCost": 6,
+      "printedAbilities": {
+       "diplomacy": 1,
+       "intrigue": 0,
+       "psi": 0,
+       "leadership": 0
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.agenda-peer-${sourceSerial}",
+     "zone": "support",
+     "as": "source"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${source}.entryGeneration",
+     "as": "sg"
+    },
+    {
+     "op": "push",
+     "path": "state.instances.${peer}.continuous",
+     "value": {
+      "ability": "diplomacy",
+      "amount": 1,
+      "until": "whileSourceInPlay",
+      "sourceId": "${source}",
+      "sourceGeneration": "${sg}",
+      "createsPsi": false
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "p1"
+    },
+    {
+     "op": "expect",
+     "path": "$p1",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${source}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "p2"
+    },
+    {
+     "op": "expect",
+     "path": "$p2",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Agenda economy / R1 pp16-17, R2 19 May 2000 and Support of the Mighty 8 March 1999 > Managed Growth cannot act twice while rotated or act with no hand cards",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "sponsorId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsorId}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:861",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "peerSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.agenda-peer-${peerSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.agenda-peer-${peerSerial}",
+      "personalityKey": "fixture.agenda-peer-${peerSerial}",
+      "printedCost": 6,
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 0,
+       "psi": 0,
+       "leadership": 0
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.agenda-peer-${peerSerial}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.gain-one",
+     "zone": "deck",
+     "as": "top"
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.seat-human",
+     "value": [
+      "${top}"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.visibility",
+     "equals": "chooser"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.zone",
+     "equals": "deck"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": [
+      "${peer}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": false
+    },
+    {
+     "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+     "op": "set",
+     "path": "state.instances.${item}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

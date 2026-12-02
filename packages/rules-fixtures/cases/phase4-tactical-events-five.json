@@ -1,0 +1,1787 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-tactical-events-five.test.ts",
+ "tests": [
+  {
+   "name": "Tactical event declarations / R1 pp21-23; R2:p52:e2,p60:e4,p63:e1,p96:e6 > owner:168 resolves through commands",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tactical-events-five-fixtures#tacticalSetup",
+     "args": [
+      "owner:168"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${ownId}.normalDamage",
+     "as": "damage"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.plans",
+     "some": {
+      "attackerId": "${ownId}",
+      "targetId": "${targetId}"
+     }
+    },
+    {
+     "op": "choose",
+     "option": "2"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "path": "catalog.owner:168.printedCost",
+     "as": "cost"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       "${cost}"
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].completed",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].attackerId",
+     "equals": "${ownId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].targetId",
+     "equals": "${targetId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].damage",
+     "equals": {
+      "$add": [
+       {
+        "$mul": [
+         "${damage}",
+         -1
+        ]
+       },
+       8
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${ownId}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflictId}].commitments",
+     "none": {
+      "instanceId": "${ownId}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Tactical event declarations / R1 pp21-23; R2:p52:e2,p60:e4,p63:e1,p96:e6 > owner:168 resumes each choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tactical-events-five-fixtures#tacticalSetup",
+     "args": [
+      "owner:168"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${ownId}.normalDamage",
+     "as": "damage"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.plans",
+     "some": {
+      "attackerId": "${ownId}",
+      "targetId": "${targetId}"
+     }
+    },
+    {
+     "op": "choose",
+     "option": "2"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "path": "catalog.owner:168.printedCost",
+     "as": "cost"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       "${cost}"
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].completed",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].attackerId",
+     "equals": "${ownId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].targetId",
+     "equals": "${targetId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].damage",
+     "equals": {
+      "$add": [
+       {
+        "$mul": [
+         "${damage}",
+         -1
+        ]
+       },
+       8
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${ownId}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflictId}].commitments",
+     "none": {
+      "instanceId": "${ownId}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Tactical event declarations / R1 pp21-23; R2:p52:e2,p60:e4,p63:e1,p96:e6 > owner:168 rejects an invalidated offered entry without payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tactical-events-five-fixtures#tacticalSetup",
+     "args": [
+      "owner:168"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sourceId}.entryGeneration",
+     "as": "subjGen"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sourceId}.entryGeneration",
+     "value": {
+      "$add": [
+       "${subjGen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "option": "2",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Tactical event declarations / R1 pp21-23; R2:p52:e2,p60:e4,p63:e1,p96:e6 > owner:655 resolves through commands",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tactical-events-five-fixtures#tacticalSetup",
+     "args": [
+      "owner:655"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${ownId}.normalDamage",
+     "as": "damage"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "path": "catalog.owner:655.printedCost",
+     "as": "cost"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       "${cost}"
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].completed",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].attackerId",
+     "equals": "${ownId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].targetId",
+     "equals": "${targetId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].damage",
+     "equals": {
+      "$add": [
+       {
+        "$mul": [
+         "${damage}",
+         -1
+        ]
+       },
+       8
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${ownId}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflictId}].commitments",
+     "some": {
+      "instanceId": "${ownId}",
+      "role": "participant"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflictId}].commitments[*instanceId=${ownId}&role=support||instanceId=${ownId}&role=oppose]",
+     "length": 0
+    }
+   ]
+  },
+  {
+   "name": "Tactical event declarations / R1 pp21-23; R2:p52:e2,p60:e4,p63:e1,p96:e6 > owner:655 resumes each choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tactical-events-five-fixtures#tacticalSetup",
+     "args": [
+      "owner:655"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${ownId}.normalDamage",
+     "as": "damage"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "path": "catalog.owner:655.printedCost",
+     "as": "cost"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       "${cost}"
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].completed",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].attackerId",
+     "equals": "${ownId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].targetId",
+     "equals": "${targetId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].damage",
+     "equals": {
+      "$add": [
+       {
+        "$mul": [
+         "${damage}",
+         -1
+        ]
+       },
+       8
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${ownId}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflictId}].commitments",
+     "some": {
+      "instanceId": "${ownId}",
+      "role": "participant"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflictId}].commitments[*instanceId=${ownId}&role=support||instanceId=${ownId}&role=oppose]",
+     "length": 0
+    }
+   ]
+  },
+  {
+   "name": "Tactical event declarations / R1 pp21-23; R2:p52:e2,p60:e4,p63:e1,p96:e6 > owner:655 rejects an invalidated offered entry without payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tactical-events-five-fixtures#tacticalSetup",
+     "args": [
+      "owner:655"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.tactical.target",
+     "zone": "support",
+     "as": "extra"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${extra}.entryGeneration",
+     "as": "extraGen"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=${conflictId}].commitments",
+     "value": {
+      "instanceId": "${extra}",
+      "entryGeneration": "${extraGen}",
+      "seatId": "seat-narn",
+      "sideSeat": "seat-narn",
+      "role": "support",
+      "sourceAbility": "diplomacy",
+      "asAbility": "diplomacy"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sourceId}.entryGeneration",
+     "as": "subjGen"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sourceId}.entryGeneration",
+     "value": {
+      "$add": [
+       "${subjGen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "option": "0",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Tactical event declarations / R1 pp21-23; R2:p52:e2,p60:e4,p63:e1,p96:e6 > owner:1196 resolves through commands",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tactical-events-five-fixtures#tacticalSetup",
+     "args": [
+      "owner:1196"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${ownId}.normalDamage",
+     "as": "damage"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "path": "catalog.owner:1196.printedCost",
+     "as": "cost"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       "${cost}"
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].completed",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].attackerId",
+     "equals": "${ownId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].targetId",
+     "equals": "${targetId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].damage",
+     "equals": {
+      "$add": [
+       {
+        "$mul": [
+         "${damage}",
+         -1
+        ]
+       },
+       8
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${ownId}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Tactical event declarations / R1 pp21-23; R2:p52:e2,p60:e4,p63:e1,p96:e6 > owner:1196 resumes each choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tactical-events-five-fixtures#tacticalSetup",
+     "args": [
+      "owner:1196"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${ownId}.normalDamage",
+     "as": "damage"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "path": "catalog.owner:1196.printedCost",
+     "as": "cost"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       "${cost}"
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].completed",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].attackerId",
+     "equals": "${ownId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].targetId",
+     "equals": "${targetId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].damage",
+     "equals": {
+      "$add": [
+       {
+        "$mul": [
+         "${damage}",
+         -1
+        ]
+       },
+       8
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${ownId}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Tactical event declarations / R1 pp21-23; R2:p52:e2,p60:e4,p63:e1,p96:e6 > owner:1196 rejects an invalidated offered entry without payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tactical-events-five-fixtures#tacticalSetup",
+     "args": [
+      "owner:1196"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.tactical.target",
+     "zone": "support",
+     "as": "extra"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${extra}.entryGeneration",
+     "as": "extraGen"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=${conflictId}].commitments",
+     "value": {
+      "instanceId": "${extra}",
+      "entryGeneration": "${extraGen}",
+      "seatId": "seat-narn",
+      "sideSeat": "seat-narn",
+      "role": "support",
+      "sourceAbility": "diplomacy",
+      "asAbility": "diplomacy"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sourceId}.entryGeneration",
+     "as": "subjGen"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sourceId}.entryGeneration",
+     "value": {
+      "$add": [
+       "${subjGen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "option": "0",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Tactical event declarations / R1 pp21-23; R2:p52:e2,p60:e4,p63:e1,p96:e6 > owner:776 resolves through commands",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tactical-events-five-fixtures#tacticalSetup",
+     "args": [
+      "owner:776"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${ownId}.normalDamage",
+     "as": "damage"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.plans",
+     "some": {
+      "attackerId": "${ownId}",
+      "targetId": "${targetId}"
+     }
+    },
+    {
+     "op": "choose",
+     "option": "10"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "path": "catalog.owner:776.printedCost",
+     "as": "cost"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       "${cost}"
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].completed",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].attackerId",
+     "equals": "${ownId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].targetId",
+     "equals": "${targetId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].damage",
+     "equals": {
+      "$add": [
+       {
+        "$mul": [
+         "${damage}",
+         -1
+        ]
+       },
+       8
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${ownId}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflictId}].commitments",
+     "none": {
+      "instanceId": "${ownId}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Tactical event declarations / R1 pp21-23; R2:p52:e2,p60:e4,p63:e1,p96:e6 > owner:776 resumes each choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tactical-events-five-fixtures#tacticalSetup",
+     "args": [
+      "owner:776"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${ownId}.normalDamage",
+     "as": "damage"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.plans",
+     "some": {
+      "attackerId": "${ownId}",
+      "targetId": "${targetId}"
+     }
+    },
+    {
+     "op": "choose",
+     "option": "10"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "path": "catalog.owner:776.printedCost",
+     "as": "cost"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       "${cost}"
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].completed",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].attackerId",
+     "equals": "${ownId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].targetId",
+     "equals": "${targetId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].damage",
+     "equals": {
+      "$add": [
+       {
+        "$mul": [
+         "${damage}",
+         -1
+        ]
+       },
+       8
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${ownId}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflictId}].commitments",
+     "none": {
+      "instanceId": "${ownId}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Tactical event declarations / R1 pp21-23; R2:p52:e2,p60:e4,p63:e1,p96:e6 > owner:776 rejects an invalidated offered entry without payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tactical-events-five-fixtures#tacticalSetup",
+     "args": [
+      "owner:776"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sourceId}.entryGeneration",
+     "as": "subjGen"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sourceId}.entryGeneration",
+     "value": {
+      "$add": [
+       "${subjGen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "option": "10",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Tactical event declarations / R1 pp21-23; R2:p52:e2,p60:e4,p63:e1,p96:e6 > owner:648 resolves through commands",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tactical-events-five-fixtures#tacticalSetup",
+     "args": [
+      "owner:648"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${ownId}.normalDamage",
+     "as": "damage"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.plans",
+     "some": {
+      "targetId": "seat-narn"
+     }
+    },
+    {
+     "op": "choose",
+     "option": "1"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${targetId}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "path": "catalog.owner:648.printedCost",
+     "as": "cost"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       "${cost}"
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${targetId}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${mageId}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Tactical event declarations / R1 pp21-23; R2:p52:e2,p60:e4,p63:e1,p96:e6 > owner:648 resumes each choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tactical-events-five-fixtures#tacticalSetup",
+     "args": [
+      "owner:648"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${ownId}.normalDamage",
+     "as": "damage"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.plans",
+     "some": {
+      "targetId": "seat-narn"
+     }
+    },
+    {
+     "op": "choose",
+     "option": "1"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${targetId}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "path": "catalog.owner:648.printedCost",
+     "as": "cost"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       "${cost}"
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${targetId}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${mageId}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Tactical event declarations / R1 pp21-23; R2:p52:e2,p60:e4,p63:e1,p96:e6 > owner:648 rejects an invalidated offered entry without payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tactical-events-five-fixtures#tacticalSetup",
+     "args": [
+      "owner:648"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sourceId}.entryGeneration",
+     "as": "subjGen"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sourceId}.entryGeneration",
+     "value": {
+      "$add": [
+       "${subjGen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "option": "1",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Tactical event declarations / R1 pp21-23; R2:p52:e2,p60:e4,p63:e1,p96:e6 > Breaching Pod does not make the fleet's leader or attacker a participant",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tactical-events-five-fixtures#tacticalSetup",
+     "args": [
+      "owner:168"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${ownId}.normalDamage",
+     "as": "damage"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.plans",
+     "some": {
+      "attackerId": "${ownId}",
+      "targetId": "${targetId}"
+     }
+    },
+    {
+     "op": "choose",
+     "option": "2"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "path": "catalog.owner:168.printedCost",
+     "as": "cost"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       "${cost}"
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].completed",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].attackerId",
+     "equals": "${ownId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].targetId",
+     "equals": "${targetId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].damage",
+     "equals": {
+      "$add": [
+       {
+        "$mul": [
+         "${damage}",
+         -1
+        ]
+       },
+       8
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${ownId}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflictId}].commitments",
+     "none": {
+      "instanceId": "${ownId}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].conflictId",
+     "equals": "granted"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflictId}].attacks",
+     "length": 0,
+     "default": []
+    }
+   ]
+  },
+  {
+   "name": "Tactical event declarations / R1 pp21-23; R2:p52:e2,p60:e4,p63:e1,p96:e6 > Hostile Reaction cannot target a leader / R2:p52:e2",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tactical-events-five-fixtures#tacticalSetup",
+     "args": [
+      "owner:655"
+     ]
+    },
+    {
+     "op": "delete",
+     "path": "state.conflicts[id=${conflictId}].commitments[instanceId=${targetId}]"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=${conflictId}].commitments",
+     "value": {
+      "instanceId": "${targetId}",
+      "seatId": "seat-narn",
+      "sideSeat": "seat-narn",
+      "role": "leader",
+      "sourceAbility": "leadership",
+      "asAbility": "leadership",
+      "leadingFleetId": "${fleetId}"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "tacticalEventPlans",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${sourceId}"
+      },
+      "hostile"
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "expect",
+     "path": "$plans",
+     "none": {
+      "targetId": "${targetId}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Tactical event declarations / R1 pp21-23; R2:p52:e2,p60:e4,p63:e1,p96:e6 > Rampage requires a completed attack from this exact entry and turn",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tactical-events-five-fixtures#tacticalSetup",
+     "args": [
+      "owner:1196"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "tacticalEventPlans",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${sourceId}"
+      },
+      "rampage"
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "expect",
+     "path": "$plans",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Tactical event declarations / R1 pp21-23; R2:p52:e2,p60:e4,p63:e1,p96:e6 > all tactical attacks preserve explicit cannot-attack protection",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tactical-events-five-fixtures#tacticalSetup",
+     "args": [
+      "owner:168"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${ownId}.entryGeneration",
+     "as": "ownGen"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ownId}.combatRestrictions",
+     "value": [
+      {
+       "id": "fixture-ban",
+       "kind": "no-attack",
+       "generation": "${ownGen}",
+       "untilTurn": "${turn}"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "tacticalEventPlans",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${sourceId}"
+      },
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${sourceId}"
+         }
+        ],
+        "path": "event.tacticalEvent"
+       }
+      }
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "expect",
+     "path": "$plans",
+     "none": {
+      "attackerId": "${ownId}"
+     }
+    },
+    {
+     "op": "base",
+     "fixture": "tactical-events-five-fixtures#tacticalSetup",
+     "args": [
+      "owner:655"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${ownId}.entryGeneration",
+     "as": "ownGen"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ownId}.combatRestrictions",
+     "value": [
+      {
+       "id": "fixture-ban",
+       "kind": "no-attack",
+       "generation": "${ownGen}",
+       "untilTurn": "${turn}"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "tacticalEventPlans",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${sourceId}"
+      },
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${sourceId}"
+         }
+        ],
+        "path": "event.tacticalEvent"
+       }
+      }
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "expect",
+     "path": "$plans",
+     "none": {
+      "attackerId": "${ownId}"
+     }
+    },
+    {
+     "op": "base",
+     "fixture": "tactical-events-five-fixtures#tacticalSetup",
+     "args": [
+      "owner:1196"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${ownId}.entryGeneration",
+     "as": "ownGen"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ownId}.combatRestrictions",
+     "value": [
+      {
+       "id": "fixture-ban",
+       "kind": "no-attack",
+       "generation": "${ownGen}",
+       "untilTurn": "${turn}"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "tacticalEventPlans",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${sourceId}"
+      },
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${sourceId}"
+         }
+        ],
+        "path": "event.tacticalEvent"
+       }
+      }
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "expect",
+     "path": "$plans",
+     "none": {
+      "attackerId": "${ownId}"
+     }
+    },
+    {
+     "op": "base",
+     "fixture": "tactical-events-five-fixtures#tacticalSetup",
+     "args": [
+      "owner:776"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${ownId}.entryGeneration",
+     "as": "ownGen"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ownId}.combatRestrictions",
+     "value": [
+      {
+       "id": "fixture-ban",
+       "kind": "no-attack",
+       "generation": "${ownGen}",
+       "untilTurn": "${turn}"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "tacticalEventPlans",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${sourceId}"
+      },
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${sourceId}"
+         }
+        ],
+        "path": "event.tacticalEvent"
+       }
+      }
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "expect",
+     "path": "$plans",
+     "none": {
+      "attackerId": "${ownId}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Tactical event declarations / R1 pp21-23; R2:p52:e2,p60:e4,p63:e1,p96:e6 > Holo-Dragon cannot skip the supporting row to rotate the ambassador",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tactical-events-five-fixtures#tacticalSetup",
+     "args": [
+      "owner:648"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "option": "1"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "ambId"
+    },
+    {
+     "op": "choose",
+     "option": "${ambId}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "set",
+     "path": "$before.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$after.receipts",
+     "value": {}
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  }
+ ]
+}

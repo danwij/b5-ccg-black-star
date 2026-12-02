@@ -1,0 +1,3959 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-replacement-services.test.ts",
+  "tests": [
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > owner:1133: native replacement, printed body and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": [
+            "owner:1133"
+          ],
+          "as": "source"
+        },
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": [
+            "owner:1133"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${prior}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${prior}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 14
+        },
+        {
+          "op": "invoke",
+          "method": "markGainAllowed",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "shadow"
+          ],
+          "as": "g"
+        },
+        {
+          "op": "expect",
+          "path": "$g",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "viewH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "viewN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "viewS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${viewH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${viewN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${viewS}"
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > owner:564: native replacement, printed body and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": [
+            "owner:564"
+          ],
+          "as": "source"
+        },
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": [
+            "owner:564"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${prior}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "opts",
+          "path": "state.pending.options.$map:id"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${opts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${prior}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "att"
+        },
+        {
+          "op": "expect",
+          "path": "$att",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "sustainedActions",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "sa"
+        },
+        {
+          "op": "expect",
+          "path": "$sa",
+          "length": 0
+        },
+        {
+          "op": "bind",
+          "as": "viewH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "viewN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "viewS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${viewH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${viewN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${viewS}"
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > owner:802: native replacement, printed body and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": [
+            "owner:802"
+          ],
+          "as": "source"
+        },
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": [
+            "owner:802"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${prior}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${prior}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:802"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "abilities"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:802"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "viewH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "viewN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "viewS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${viewH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${viewN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${viewS}"
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > 1133: transfers and purges real marks before counting diplomacy and Shadow loss",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${prior}.marks.shadow",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 9
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "shadow"
+          ],
+          "as": "m1"
+        },
+        {
+          "op": "expect",
+          "path": "$m1",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "shadow"
+          ],
+          "as": "m2"
+        },
+        {
+          "op": "expect",
+          "path": "$m2",
+          "equals": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:1133"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "equals": 11
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 14
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:1133"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "equals": 11
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > 1133: race rejects before payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Human"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > 1133: foreign rejects before payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${prior}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > 1133: not-ambassador rejects before payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "value": "${host}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > 1133: cost rejects before payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 13
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > 1133: pictured or required Shadow cards removed, Major Agenda included; foreign cards kept",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "pic",
+          "path": "catalog[*primaryType=character&printedMarks.shadow>0][0]"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${pic.id}",
+          "zone": "support",
+          "as": "c"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${pic.id}",
+          "zone": "support",
+          "as": "foreign"
+        },
+        {
+          "op": "bind",
+          "as": "major",
+          "path": "catalog[*behaviorRefsByRuleset.published-original-v1=agenda.as-it-was-meant-to-be||agenda.defend-the-races||agenda.force-majeure||agenda.forced-evolution||agenda.full-mobilization||agenda.master-of-all||agenda.order-above-all||agenda.power-supreme||agenda.subvert-nexus||agenda.terra-firma||agenda.path-of-conquest||agenda.the-secret-masters||agenda.to-make-a-stand||agenda.transcendence||agenda.vorlon-universe][0]"
+        },
+        {
+          "op": "defineCard",
+          "id": "test-major-shadow",
+          "from": "${major.id}",
+          "set": {
+            "identityKey": "test-major-shadow",
+            "printedMarks": {
+              "shadow": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "test-major-shadow",
+          "zone": "agenda",
+          "as": "a"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${c}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${a}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${foreign}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > 1133: delayed blanked entry survives restart and runs once when text returns [R2:p92:e9]",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${prior}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "shadow"
+          ],
+          "as": "m"
+        },
+        {
+          "op": "expect",
+          "path": "$m",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:1133"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a"
+        },
+        {
+          "op": "expect",
+          "path": "$a",
+          "equals": 6
+        },
+        {
+          "op": "bind",
+          "as": "viewH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "viewN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "viewS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${viewH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${viewN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${viewS}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "shadow"
+          ],
+          "as": "m2"
+        },
+        {
+          "op": "expect",
+          "path": "$m2",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.effectCounters.factionMarkTreatmentPending",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > 1133: only enhancements and aftermaths transfer, contingency discarded",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "enh",
+          "path": "catalog[primaryType=enhancement]"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${enh.id}",
+          "zone": "support",
+          "as": "c1"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${c1}.attachedTo",
+          "value": "${prior}"
+        },
+        {
+          "op": "bind",
+          "as": "aft",
+          "path": "catalog[primaryType=aftermath]"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${aft.id}",
+          "zone": "support",
+          "as": "c2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${c2}.attachedTo",
+          "value": "${prior}"
+        },
+        {
+          "op": "bind",
+          "as": "con",
+          "path": "catalog[primaryType=contingency]"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${con.id}",
+          "zone": "support",
+          "as": "c3"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${c3}.attachedTo",
+          "value": "${prior}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${c1}.attachedTo",
+          "equals": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${c2}.attachedTo",
+          "equals": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${c3}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > 1133: live faction prohibition suppresses mark gains, blanking and departure release it",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "addMark",
+                "mark": "shadow",
+                "amount": 1
+              }
+            ],
+            [
+              "${host}"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.shadow",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "invoke",
+          "method": "markCompatible",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "shadow"
+          ],
+          "as": "mc"
+        },
+        {
+          "op": "expect",
+          "path": "$mc",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "markGainAllowed",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "shadow"
+          ],
+          "as": "g1"
+        },
+        {
+          "op": "expect",
+          "path": "$g1",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "markGainAllowed",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "shadow"
+          ],
+          "as": "g2"
+        },
+        {
+          "op": "expect",
+          "path": "$g2",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > 1133: Drakh Ambassador entry blocked even with no Vorlon marks [R2:p92:e6]",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "drakh",
+          "path": "catalog[*behaviorRefsByRuleset.published-original-v1=character.councilor-lashan||character.rimush||character.sharkali||character.shivkala][0]"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${drakh.id}",
+          "zone": "hand",
+          "as": "c"
+        },
+        {
+          "op": "invoke",
+          "method": "drakhSponsorshipPlan",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${c}"
+            }
+          ],
+          "as": "plan"
+        },
+        {
+          "op": "expect",
+          "path": "$plan",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > 1133: Emperor replacement ends faction prohibition without transferring diplomacy [R2:p36:e9]",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${prior}.marks.shadow",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:448",
+          "zone": "hand",
+          "as": "emperor"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${subject}:${emperor}"
+        },
+        {
+          "op": "invoke",
+          "method": "markGainAllowed",
+          "args": [
+            {
+              "$ref": "state.instances.${emperor}"
+            },
+            "shadow"
+          ],
+          "as": "g"
+        },
+        {
+          "op": "expect",
+          "path": "$g",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${emperor}"
+            },
+            {
+              "$card": "owner:448"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ea"
+        },
+        {
+          "op": "expect",
+          "path": "$ea",
+          "equals": 12
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > 1133: undoubled actual marks under Higher Calling [R2:p50:e11]",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": []
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:642",
+          "zone": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${prior}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:1133"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a"
+        },
+        {
+          "op": "expect",
+          "path": "$a",
+          "equals": 8
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > 1133: temporary and printed marks count once; no forged permanent mark remains",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${prior}.temporaryMarkGrants",
+          "value": [
+            {
+              "id": "temp",
+              "mark": "shadow",
+              "amount": 2,
+              "turn": "${turn}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "hostDef",
+          "path": "state.instances.${host}.definitionId"
+        },
+        {
+          "op": "defineCard",
+          "id": "test-printed-shadow",
+          "from": "${hostDef}",
+          "set": {
+            "identityKey": "test-printed-shadow",
+            "printedMarks": {
+              "shadow": 1
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "test-printed-shadow",
+          "zone": "support",
+          "as": "c"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${c}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 10
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:1133"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a"
+        },
+        {
+          "op": "expect",
+          "path": "$a",
+          "equals": 9
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${c}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "shadow"
+          ],
+          "as": "m"
+        },
+        {
+          "op": "expect",
+          "path": "$m",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "as": "viewH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "viewN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "viewS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${viewH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${viewN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${viewS}"
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > 1133: cannot sponsor a character bearing a prohibited native Shadow mark",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "pic",
+          "path": "catalog[*primaryType=character&printedMarks.shadow>0][0]"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${pic.id}",
+          "zone": "hand",
+          "as": "c"
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${c}"
+            }
+          ],
+          "as": "cs"
+        },
+        {
+          "op": "expect",
+          "path": "$cs",
+          "equals": false
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${c}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${c}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 14
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > 1133: active faction prohibition follows control, not original ownership",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "markGainAllowed",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "shadow"
+          ],
+          "as": "g1"
+        },
+        {
+          "op": "expect",
+          "path": "$g1",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "invoke",
+          "method": "markGainAllowed",
+          "args": [
+            {
+              "$ref": "state.instances.${otherAmb}"
+            },
+            "shadow"
+          ],
+          "as": "g2"
+        },
+        {
+          "op": "expect",
+          "path": "$g2",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > 564: chosen zero or individual transfers; no forced retained marks",
+      "steps": [
+        {
+          "op": "for",
+          "over": {
+            "pair": [
+              {
+                "all": false,
+                "ids": [],
+                "want": 0
+              },
+              {
+                "all": true,
+                "ids": [
+                  "mark:destiny:0"
+                ],
+                "want": 1
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "base",
+              "fixture": "replacement-services-fixtures#serviceSetup",
+              "args": [
+                "owner:564"
+              ]
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${prior}.marks.destiny",
+              "value": 2
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "replace:${prior}:${subject}"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "options": "${pair.ids}"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${subject}.marks.destiny",
+              "equals": "${pair.want}",
+              "default": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > 564: unrelated rotation never creates ward; activation protects only own Narn characters",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": [
+            "owner:564"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "opts",
+          "path": "state.pending.options.$map:id"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${opts}"
+        },
+        {
+          "op": "invoke",
+          "method": "markRotated",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "c3"
+        },
+        {
+          "op": "expect",
+          "path": "$c3",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${otherAmb}"
+            }
+          ],
+          "as": "c4"
+        },
+        {
+          "op": "expect",
+          "path": "$c4",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > 564: blank ends ward; action cannot sustain",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": [
+            "owner:564"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "opts",
+          "path": "state.pending.options.$map:id"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${opts}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "sustainedActions",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "sa"
+        },
+        {
+          "op": "expect",
+          "path": "$sa",
+          "length": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > 564: ready ends ward; action cannot sustain",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": [
+            "owner:564"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "opts",
+          "path": "state.pending.options.$map:id"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${opts}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "sustainedActions",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "sa"
+        },
+        {
+          "op": "expect",
+          "path": "$sa",
+          "length": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > 564: depart ends ward; action cannot sustain",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": [
+            "owner:564"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "opts",
+          "path": "state.pending.options.$map:id"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${opts}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "sustainedActions",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "sa"
+        },
+        {
+          "op": "expect",
+          "path": "$sa",
+          "length": 0
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > 564: generation ends ward; action cannot sustain",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": [
+            "owner:564"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "opts",
+          "path": "state.pending.options.$map:id"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${opts}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "sustainedActions",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "sa"
+        },
+        {
+          "op": "expect",
+          "path": "$sa",
+          "length": 0
+        },
+        {
+          "op": "bind",
+          "as": "eg",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.entryGeneration",
+          "value": {
+            "$add": [
+              "${eg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > 564: cancel ends ward; action cannot sustain",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": [
+            "owner:564"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "opts",
+          "path": "state.pending.options.$map:id"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${opts}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "sustainedActions",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "sa"
+        },
+        {
+          "op": "expect",
+          "path": "$sa",
+          "length": 0
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.setActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            false
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > 564: cancellation reversal restores only same rotation; ready/re-rotate cannot resurrect",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": [
+            "owner:564"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "opts",
+          "path": "state.pending.options.$map:id"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${opts}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.setActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            false
+          ],
+          "as": "r",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.reverseActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "$r"
+            }
+          ],
+          "as": "rv"
+        },
+        {
+          "op": "expect",
+          "path": "$rv",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "markRotated",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "c3"
+        },
+        {
+          "op": "expect",
+          "path": "$c3",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > 564: neutralization preserves an already active ongoing ward [R1 Neutralization]",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": [
+            "owner:564"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "opts",
+          "path": "state.pending.options.$map:id"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${opts}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "markNeutralized",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "c"
+        },
+        {
+          "op": "expect",
+          "path": "$c",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "viewH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "viewN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "viewS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${viewH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${viewN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${viewS}"
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > 564: source blanking expires ward, unblanking cannot recreate an old action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": [
+            "owner:564"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "opts",
+          "path": "state.pending.options.$map:id"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${opts}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "c"
+        },
+        {
+          "op": "expect",
+          "path": "$c",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > 564: native attack options reject warded participants without dealing damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": [
+            "owner:564"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "opts",
+          "path": "state.pending.options.$map:id"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${opts}"
+        },
+        {
+          "op": "defineCard",
+          "id": "test-prophet-attacker",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "test-prophet-attacker",
+            "printedAbilities": {
+              "diplomacy": 10
+            },
+            "printedMarks": {},
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "test-prophet-attacker",
+          "zone": "support",
+          "as": "attacker"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "value": "wave-conflict-${cs}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "${cid}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${subject}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "attackTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${attacker}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "at1"
+        },
+        {
+          "op": "expect",
+          "path": "$at1.$map:id",
+          "contains": "${subject}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "attackTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${attacker}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "at2"
+        },
+        {
+          "op": "expect",
+          "path": "$at2.$map:id",
+          "notContains": "${subject}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${subject}:${cid}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > 802: D/I/L only, target is own Inner Circle; sustainable native boost",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": [
+            "owner:802"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:802"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "b0"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:802"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:802"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "b2"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:802"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "b3"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "abilities"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:802"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a0"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:802"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:802"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:802"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a3"
+        },
+        {
+          "op": "bind",
+          "as": "after",
+          "value": [
+            "${a0}",
+            "${a1}",
+            "${a2}",
+            "${a3}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": [
+            {
+              "$add": [
+                "${b0}",
+                1
+              ]
+            },
+            {
+              "$add": [
+                "${b1}",
+                1
+              ]
+            },
+            {
+              "$add": [
+                "${b2}",
+                1
+              ]
+            },
+            "${b3}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "sustainedActions",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "sa"
+        },
+        {
+          "op": "expect",
+          "path": "$sa",
+          "length": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:802"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "d2"
+        },
+        {
+          "op": "expect",
+          "path": "$d2",
+          "equals": "${b0}"
+        },
+        {
+          "op": "bind",
+          "as": "viewH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "viewN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "viewS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${viewH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${viewN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${viewS}"
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > 802: support target rejected without rotation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": [
+            "owner:802"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "character.lieutenant-corwin"
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$path": "$beh.character.activatedChoices[0]"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "lg"
+        },
+        {
+          "op": "expect",
+          "path": "$lg",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > 802: foreign target rejected without rotation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": [
+            "owner:802"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "character.lieutenant-corwin"
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$path": "$beh.character.activatedChoices[0]"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "lg"
+        },
+        {
+          "op": "expect",
+          "path": "$lg",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > 802: fleet target rejected without rotation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": [
+            "owner:802"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "fleet",
+          "path": "catalog[primaryType=fleet]"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${fleet.id}",
+          "zone": "support",
+          "as": "f"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "character.lieutenant-corwin"
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$path": "$beh.character.activatedChoices[0]"
+            },
+            {
+              "$ref": "state.instances.${f}"
+            }
+          ],
+          "as": "lg"
+        },
+        {
+          "op": "expect",
+          "path": "$lg",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > 802: targeted discount belongs to recipient, one use, sponsorship only",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": [
+            "owner:802"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:920",
+          "zone": "hand",
+          "as": "recruit"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:920"
+            },
+            {
+              "$undefined": true
+            },
+            "${host}"
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "discount"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "assistantSponsorshipDiscount",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "${host}"
+          ],
+          "as": "d1"
+        },
+        {
+          "op": "expect",
+          "path": "$d1",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "assistantSponsorshipDiscount",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "${subject}"
+          ],
+          "as": "d2"
+        },
+        {
+          "op": "expect",
+          "path": "$d2",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:920"
+            },
+            {
+              "$undefined": true
+            },
+            "${host}"
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${before}",
+                  -1
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > 802: allowance persists after source departure/blanking, ends at turn and recipient generation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": [
+            "owner:802"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "discount"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "assistantSponsorshipDiscount",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "${host}"
+          ],
+          "as": "d1"
+        },
+        {
+          "op": "expect",
+          "path": "$d1",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "assistantSponsorshipDiscount",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "${host}"
+          ],
+          "as": "d2"
+        },
+        {
+          "op": "expect",
+          "path": "$d2",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "assistantSponsorshipDiscount",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "${host}"
+          ],
+          "as": "d3"
+        },
+        {
+          "op": "expect",
+          "path": "$d3",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "as": "hostEg",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.entryGeneration",
+          "value": {
+            "$add": [
+              "${hostEg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "assistantSponsorshipDiscount",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "${host}"
+          ],
+          "as": "d4"
+        },
+        {
+          "op": "expect",
+          "path": "$d4",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.entryGeneration",
+          "value": "${hostEg}"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "assistantSponsorshipDiscount",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "${host}"
+          ],
+          "as": "d5"
+        },
+        {
+          "op": "expect",
+          "path": "$d5",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "as": "viewH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "viewN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "viewS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${viewH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${viewN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${viewS}"
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > 802: cancellation and reversal affect only unconsumed allowance",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": [
+            "owner:802"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "discount"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.setActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            false
+          ],
+          "as": "r",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "assistantSponsorshipDiscount",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "${host}"
+          ],
+          "as": "d1"
+        },
+        {
+          "op": "expect",
+          "path": "$d1",
+          "equals": 0
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.reverseActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "$r"
+            }
+          ],
+          "as": "rv"
+        },
+        {
+          "op": "expect",
+          "path": "$rv",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "assistantSponsorshipDiscount",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "${host}"
+          ],
+          "as": "d2"
+        },
+        {
+          "op": "expect",
+          "path": "$d2",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].assistantDiscounts",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "assistantSponsorshipDiscount",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "${host}"
+          ],
+          "as": "d3"
+        },
+        {
+          "op": "expect",
+          "path": "$d3",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > 802: normal sponsorship remains legal for the optional replacement character",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": [
+            "owner:802"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${prior}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "value": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "cs"
+        },
+        {
+          "op": "expect",
+          "path": "$cs",
+          "equals": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > 802: actual discounted sponsorship consumes only the selected allowance",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": [
+            "owner:802"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "defineCard",
+          "id": "test-corwin-recruit",
+          "from": "owner:920",
+          "set": {
+            "identityKey": "test-corwin-recruit",
+            "name": "Test recruit",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedCost": 4,
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "test-corwin-recruit",
+          "zone": "hand",
+          "as": "c"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "discount"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${c}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${c}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "assistantSponsorshipDiscount",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "${host}"
+          ],
+          "as": "d"
+        },
+        {
+          "op": "expect",
+          "path": "$d",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > 802: completing another character's sponsorship does not consume recipient's allowance",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": [
+            "owner:802"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "discount"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].assistantDiscounts",
+          "length": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "test-other-recruit",
+          "from": "owner:920",
+          "set": {
+            "identityKey": "test-other-recruit",
+            "name": "Other recruit",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedCost": 4,
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "test-other-recruit",
+          "zone": "hand",
+          "as": "c"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${c}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "invoke",
+          "method": "assistantSponsorshipDiscount",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "${host}"
+          ],
+          "as": "d"
+        },
+        {
+          "op": "expect",
+          "path": "$d",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > 802: source blanking expires D/I/L permanently but not a finished discount",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": [
+            "owner:802"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "abilities"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:802"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a"
+        },
+        {
+          "op": "expect",
+          "path": "$a",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "replacement services: R1; R2:p92:e4-e12,p50:e11,p99:e1/e9 > 802: fixed ongoing bonus survives source neutralization while rotated [R1 Neutralization]",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "replacement-services-fixtures#serviceSetup",
+          "args": [
+            "owner:802"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "bind",
+          "as": "hostDef",
+          "path": "state.instances.${host}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${hostDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "abilities"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${hostDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markNeutralized",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${hostDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "viewH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "viewN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "viewS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${viewH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${viewN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${viewS}"
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

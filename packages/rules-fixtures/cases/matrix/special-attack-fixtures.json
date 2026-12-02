@@ -1,0 +1,2282 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/special-attack-fixtures.ts",
+  "templates": [
+    {
+      "id": "cbecf4462a6db31d",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedRace",
+          "as": "sourceRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${sourceRace}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "attacker",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${attacker}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${attacker}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${attacker}\"].marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${target}\"].marks",
+          "value": {
+            "doom": 1
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special",
+          "prefix": "wave-action",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "cbecf4462a6db31d-bloodhound",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedRace",
+          "as": "sourceRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${sourceRace}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "attacker",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].psiCorps",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${ambassador}\"].marks.conspiracy",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${attacker}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${attacker}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${attacker}\"].marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${target}\"].marks",
+          "value": {
+            "doom": 1
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special",
+          "prefix": "wave-action",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "919065a4f66d32a4",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-stat-fixtures#factionStatSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "attacker"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${attacker}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${attacker}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${attacker}\"].marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${target}\"].marks",
+          "value": {
+            "doom": 1
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "outsideAttackPrice",
+          "value": {
+            "owner:151": 5,
+            "owner:1568": 8,
+            "owner:614": 0
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$outsideAttackPrice.${subject}",
+          "as": "attackCost"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${attackCost}"
+        }
+      ]
+    },
+    {
+      "id": "919065a4f66d32a4-psi",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-stat-fixtures#factionStatSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "attacker"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].psiCorps",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${ambassador}\"].marks.conspiracy",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${attacker}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${attacker}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${attacker}\"].marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${target}\"].marks",
+          "value": {
+            "doom": 1
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "outsideAttackPrice",
+          "value": {
+            "owner:151": 5,
+            "owner:1568": 8,
+            "owner:614": 0
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$outsideAttackPrice.${subject}",
+          "as": "attackCost"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${attackCost}"
+        }
+      ]
+    },
+    {
+      "id": "33b5699b056902aa",
+      "params": [
+        "subject",
+        "peer",
+        "interactionType"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "specialSourceRace",
+          "path": "catalog[\"${subject}\"].printedRace",
+          "default": "Human"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${specialSourceRace}"
+        },
+        {
+          "op": "bind",
+          "as": "specialHost",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${specialHost}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${specialHost}.marks",
+          "value": {}
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "specialSource",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].psiCorps",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${specialHost}.marks.conspiracy",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${specialSource}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${specialSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${specialSource}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "outsideAttackerSerial",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${outsideAttackerSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${outsideAttackerSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 8,
+              "leadership": 8
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${outsideAttackerSerial}",
+          "zone": "support",
+          "as": "outsideAttacker"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${specialSource}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${outsideAttacker}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "outsideTarget"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${outsideTarget}.marks",
+          "value": {
+            "doom": 1
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${outsideAttacker}:${outsideTarget}:special",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outsideAttacker}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outsideAttacker}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "id": "d7f88b052363dc78",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-stat-fixtures#factionStatSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "specialSource",
+          "path": "$subject"
+        },
+        {
+          "op": "bind",
+          "as": "specialHost",
+          "path": "$sponsor"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${specialSource}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${specialSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${specialSource}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "outsideAttacker",
+          "path": "$specialSource"
+        },
+        {
+          "op": "bind",
+          "as": "outsideTargetSerial",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${outsideTargetSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${outsideTargetSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 20,
+              "intrigue": 20,
+              "psi": 20,
+              "leadership": 20
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${outsideTargetSerial}",
+          "zone": "support",
+          "as": "outsideTarget"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${outsideTarget}.marks",
+          "value": {
+            "doom": 1
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "outsideAttackAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${outsideAttacker}"
+            },
+            {
+              "$ref": "state.instances.${outsideTarget}"
+            },
+            true
+          ],
+          "as": "outsideUsedAbility"
+        },
+        {
+          "op": "bind",
+          "as": "outsideAttackerDefinition",
+          "path": "state.instances.${outsideAttacker}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${outsideAttacker}"
+            },
+            {
+              "$card": "${outsideAttackerDefinition}"
+            },
+            "${outsideUsedAbility}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "beforeOutsideAttack"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${outsideAttacker}:${outsideTarget}:special",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outsideAttacker}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${outsideAttacker}"
+            },
+            "strife"
+          ],
+          "as": "outsideStrife"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outsideTarget}.normalDamage",
+          "equals": {
+            "$add": [
+              "${beforeOutsideAttack}",
+              {
+                "$mul": [
+                  2,
+                  "${outsideStrife}"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "d7f88b052363dc78-151",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-stat-fixtures#factionStatSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "specialSource",
+          "path": "$subject"
+        },
+        {
+          "op": "bind",
+          "as": "specialHost",
+          "path": "$sponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].psiCorps",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${specialHost}.marks.conspiracy",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${specialSource}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${specialSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${specialSource}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "outsideAttacker",
+          "path": "$specialSource"
+        },
+        {
+          "op": "bind",
+          "as": "outsideTargetSerial",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${outsideTargetSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${outsideTargetSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 20,
+              "intrigue": 20,
+              "psi": 20,
+              "leadership": 20
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${outsideTargetSerial}",
+          "zone": "support",
+          "as": "outsideTarget"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${outsideTarget}.marks",
+          "value": {
+            "doom": 1
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "outsideAttackAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${outsideAttacker}"
+            },
+            {
+              "$ref": "state.instances.${outsideTarget}"
+            },
+            true
+          ],
+          "as": "outsideUsedAbility"
+        },
+        {
+          "op": "bind",
+          "as": "outsideAttackerDefinition",
+          "path": "state.instances.${outsideAttacker}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${outsideAttacker}"
+            },
+            {
+              "$card": "${outsideAttackerDefinition}"
+            },
+            "${outsideUsedAbility}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "beforeOutsideAttack"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${outsideAttacker}:${outsideTarget}:special",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outsideAttacker}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${outsideAttacker}"
+            },
+            "strife"
+          ],
+          "as": "outsideStrife"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outsideTarget}.normalDamage",
+          "equals": {
+            "$add": [
+              "${beforeOutsideAttack}",
+              {
+                "$mul": [
+                  2,
+                  "${outsideStrife}"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "d7f88b052363dc78-836",
+      "params": [
+        "subject",
+        "peer",
+        "interactionType"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "specialSourceRace",
+          "path": "catalog[\"${subject}\"].printedRace",
+          "default": "Human"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${specialSourceRace}"
+        },
+        {
+          "op": "bind",
+          "as": "specialHost",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${specialHost}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${specialHost}.marks",
+          "value": {}
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "specialSource",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${specialSource}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${specialSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${specialSource}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "outsideAttacker",
+          "path": "$specialSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "outsideTarget"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${outsideTarget}.marks",
+          "value": {
+            "doom": 1
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${outsideAttacker}:${outsideTarget}:special",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outsideAttacker}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outsideAttacker}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "id": "19ef10a7c12c7306",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "specialSourceRace",
+          "path": "catalog[\"${subject}\"].printedRace",
+          "default": "Human"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${specialSourceRace}"
+        },
+        {
+          "op": "bind",
+          "as": "specialHost",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${specialHost}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${specialHost}.marks",
+          "value": {}
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "specialSource",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${specialSource}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${specialSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${specialSource}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "outsideAttacker",
+          "path": "$specialSource"
+        },
+        {
+          "op": "bind",
+          "as": "outsideTargetSerial",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${outsideTargetSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${outsideTargetSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 20,
+              "intrigue": 20,
+              "psi": 20,
+              "leadership": 20
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${outsideTargetSerial}",
+          "zone": "support",
+          "as": "outsideTarget"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${outsideTarget}.marks",
+          "value": {
+            "doom": 1
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "outsideAttackAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${outsideAttacker}"
+            },
+            {
+              "$ref": "state.instances.${outsideTarget}"
+            },
+            true
+          ],
+          "as": "outsideUsedAbility"
+        },
+        {
+          "op": "bind",
+          "as": "outsideAttackerDefinition",
+          "path": "state.instances.${outsideAttacker}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${outsideAttacker}"
+            },
+            {
+              "$card": "${outsideAttackerDefinition}"
+            },
+            "${outsideUsedAbility}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "beforeOutsideAttack"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${outsideAttacker}:${outsideTarget}:special",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outsideAttacker}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outsideAttacker}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${outsideAttacker}"
+            },
+            "strife"
+          ],
+          "as": "outsideStrife"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outsideTarget}.normalDamage",
+          "equals": {
+            "$add": [
+              "${beforeOutsideAttack}",
+              {
+                "$mul": [
+                  2,
+                  "${outsideStrife}"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "42060b455c67b565",
+      "params": [
+        "subject",
+        "peer",
+        "interactionType"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-stat-fixtures#factionStatSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "specialSource",
+          "path": "$subject"
+        },
+        {
+          "op": "bind",
+          "as": "specialHost",
+          "path": "$sponsor"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${specialSource}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${specialSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${specialSource}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "outsideAttacker",
+          "path": "$specialSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "outsideTarget"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${outsideTarget}.marks",
+          "value": {
+            "doom": 1
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${outsideAttacker}:${outsideTarget}:special",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "intrigue"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outsideAttacker}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 8
+        }
+      ]
+    },
+    {
+      "id": "a21fe2356aae2d4e",
+      "params": [
+        "subject",
+        "peer",
+        "interactionType"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "specialSourceRace",
+          "path": "catalog[\"${subject}\"].printedRace",
+          "default": "Human"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${specialSourceRace}"
+        },
+        {
+          "op": "bind",
+          "as": "specialHost",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${specialHost}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${specialHost}.marks",
+          "value": {}
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "specialSource",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].psiCorps",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${specialHost}.marks.conspiracy",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${specialSource}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${specialSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${specialSource}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "outsideAttackerSerial",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${outsideAttackerSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${outsideAttackerSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 8,
+              "leadership": 8
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${outsideAttackerSerial}",
+          "zone": "support",
+          "as": "outsideAttacker"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${specialSource}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${outsideAttacker}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "outsideTarget"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${outsideTarget}.marks",
+          "value": {
+            "doom": 1
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${outsideAttacker}:${outsideTarget}:special",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "intrigue"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outsideAttacker}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outsideAttacker}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "id": "ca3d06658d5aafb0",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "specialSourceRace",
+          "path": "catalog[\"${subject}\"].printedRace",
+          "default": "Human"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${specialSourceRace}"
+        },
+        {
+          "op": "bind",
+          "as": "specialHost",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${specialHost}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${specialHost}.marks",
+          "value": {}
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "specialSource",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].psiCorps",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${specialHost}.marks.conspiracy",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${specialSource}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${specialSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${specialSource}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "outsideAttackerSerial",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${outsideAttackerSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${outsideAttackerSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 8,
+              "leadership": 8
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${outsideAttackerSerial}",
+          "zone": "support",
+          "as": "outsideAttacker"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${specialSource}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${outsideAttacker}"
+        },
+        {
+          "op": "bind",
+          "as": "outsideTargetSerial",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${outsideTargetSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${outsideTargetSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 20,
+              "intrigue": 20,
+              "psi": 20,
+              "leadership": 20
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${outsideTargetSerial}",
+          "zone": "support",
+          "as": "outsideTarget"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${outsideTarget}.marks",
+          "value": {
+            "doom": 1
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "outsideAttackAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${outsideAttacker}"
+            },
+            {
+              "$ref": "state.instances.${outsideTarget}"
+            },
+            true
+          ],
+          "as": "outsideUsedAbility"
+        },
+        {
+          "op": "bind",
+          "as": "outsideAttackerDefinition",
+          "path": "state.instances.${outsideAttacker}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${outsideAttacker}"
+            },
+            {
+              "$card": "${outsideAttackerDefinition}"
+            },
+            "${outsideUsedAbility}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "beforeOutsideAttack"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${outsideAttacker}:${outsideTarget}:special",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "diplomacy"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outsideAttacker}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outsideAttacker}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${outsideAttacker}"
+            },
+            "strife"
+          ],
+          "as": "outsideStrife"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outsideTarget}.normalDamage",
+          "equals": {
+            "$add": [
+              "${beforeOutsideAttack}",
+              {
+                "$mul": [
+                  2,
+                  "${outsideStrife}"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "d454a46f56e76a0f",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-stat-fixtures#factionStatSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "specialSource",
+          "path": "$subject"
+        },
+        {
+          "op": "bind",
+          "as": "specialHost",
+          "path": "$sponsor"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${specialSource}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${specialSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${specialSource}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "outsideAttacker",
+          "path": "$specialSource"
+        },
+        {
+          "op": "bind",
+          "as": "outsideTargetSerial",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${outsideTargetSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${outsideTargetSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 20,
+              "intrigue": 20,
+              "psi": 20,
+              "leadership": 20
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${outsideTargetSerial}",
+          "zone": "support",
+          "as": "outsideTarget"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${outsideTarget}.marks",
+          "value": {
+            "doom": 1
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "outsideAttackAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${outsideAttacker}"
+            },
+            {
+              "$ref": "state.instances.${outsideTarget}"
+            },
+            true
+          ],
+          "as": "outsideUsedAbility"
+        },
+        {
+          "op": "bind",
+          "as": "outsideAttackerDefinition",
+          "path": "state.instances.${outsideAttacker}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${outsideAttacker}"
+            },
+            {
+              "$card": "${outsideAttackerDefinition}"
+            },
+            "${outsideUsedAbility}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "beforeOutsideAttack"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${outsideAttacker}:${outsideTarget}:special",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "diplomacy"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outsideAttacker}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 8
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${outsideAttacker}"
+            },
+            "strife"
+          ],
+          "as": "outsideStrife"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outsideTarget}.normalDamage",
+          "equals": {
+            "$add": [
+              "${beforeOutsideAttack}",
+              {
+                "$mul": [
+                  2,
+                  "${outsideStrife}"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "cbecf4462a6db31d",
+      "name": "enabled card: 'Lovell' ('owner:836') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:836",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "cbecf4462a6db31d",
+      "name": "enabled card: 'Lovell' ('owner:836') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:836",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "cbecf4462a6db31d",
+      "name": "enabled card: 'Lovell' ('owner:836') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:836",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "cbecf4462a6db31d",
+      "name": "enabled card: 'Lovell' ('owner:836') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:836",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "cbecf4462a6db31d",
+      "name": "enabled card: 'Tu\\'Pari' ('owner:1568') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1568",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "cbecf4462a6db31d",
+      "name": "enabled card: 'Tu\\'Pari' ('owner:1568') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1568",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "cbecf4462a6db31d-bloodhound",
+      "name": "enabled card: 'Bloodhound' ('owner:151') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:151",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "cbecf4462a6db31d-bloodhound",
+      "name": "enabled card: 'Bloodhound' ('owner:151') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:151",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "cbecf4462a6db31d-bloodhound",
+      "name": "enabled card: 'Bloodhound' ('owner:151') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:151",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "cbecf4462a6db31d-bloodhound",
+      "name": "enabled card: 'Bloodhound' ('owner:151') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:151",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "919065a4f66d32a4",
+      "name": "enabled card: 'Gyor' ('owner:614') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:614",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "919065a4f66d32a4",
+      "name": "enabled card: 'Gyor' ('owner:614') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:614",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "919065a4f66d32a4",
+      "name": "enabled card: 'Gyor' ('owner:614') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:614",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "919065a4f66d32a4",
+      "name": "enabled card: 'Gyor' ('owner:614') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:614",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "919065a4f66d32a4",
+      "name": "enabled card: 'Gyor' ('owner:614') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:614",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "919065a4f66d32a4",
+      "name": "enabled card: 'Tu\\'Pari' ('owner:1568') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1568",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "919065a4f66d32a4",
+      "name": "enabled card: 'Tu\\'Pari' ('owner:1568') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1568",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "919065a4f66d32a4-psi",
+      "name": "enabled card: 'Bloodhound' ('owner:151') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:151",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "33b5699b056902aa",
+      "name": "enabled card: 'Laurel Takashima' ('owner:779') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:779",
+        "peer": "owner:1012",
+        "interactionType": "character"
+      }
+    },
+    {
+      "template": "33b5699b056902aa",
+      "name": "enabled card: 'Laurel Takashima' ('owner:779') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:779",
+        "peer": "owner:1028",
+        "interactionType": "character"
+      }
+    },
+    {
+      "template": "33b5699b056902aa",
+      "name": "enabled card: 'Laurel Takashima' ('owner:779') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:779",
+        "peer": "owner:1582",
+        "interactionType": "character"
+      }
+    },
+    {
+      "template": "33b5699b056902aa",
+      "name": "enabled card: 'Laurel Takashima' ('owner:779') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:779",
+        "peer": "owner:34",
+        "interactionType": "character"
+      }
+    },
+    {
+      "template": "d7f88b052363dc78",
+      "name": "enabled card: 'Gyor' ('owner:614') > layer mechanism — behavior:character.gyor, flag:attackDamageResist",
+      "args": {
+        "subject": "owner:614"
+      }
+    },
+    {
+      "template": "d7f88b052363dc78-151",
+      "name": "enabled card: 'Bloodhound' ('owner:151') > layer mechanism — behavior:character.bloodhound",
+      "args": {
+        "subject": "owner:151"
+      }
+    },
+    {
+      "template": "d7f88b052363dc78-836",
+      "name": "enabled card: 'Lovell' ('owner:836') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:836",
+        "peer": "owner:34",
+        "interactionType": "character"
+      }
+    },
+    {
+      "template": "19ef10a7c12c7306",
+      "name": "enabled card: 'Lovell' ('owner:836') > layer mechanism — behavior:character.lovell",
+      "args": {
+        "subject": "owner:836"
+      }
+    },
+    {
+      "template": "42060b455c67b565",
+      "name": "enabled card: 'Tu\\'Pari' ('owner:1568') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1568",
+        "peer": "owner:1197",
+        "interactionType": "character"
+      }
+    },
+    {
+      "template": "a21fe2356aae2d4e",
+      "name": "enabled card: 'Laurel Takashima' ('owner:779') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:779",
+        "peer": "owner:1197",
+        "interactionType": "character"
+      }
+    },
+    {
+      "template": "ca3d06658d5aafb0",
+      "name": "enabled card: 'Laurel Takashima' ('owner:779') > layer mechanism — behavior:character.laurel-takashima, op:grantSpecialAttack",
+      "args": {
+        "subject": "owner:779"
+      }
+    },
+    {
+      "template": "d454a46f56e76a0f",
+      "name": "enabled card: 'Tu\\'Pari' ('owner:1568') > layer mechanism — behavior:character.tupari",
+      "args": {
+        "subject": "owner:1568"
+      }
+    }
+  ]
+}

@@ -1,0 +1,5697 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-leadership-permissions.test.ts",
+ "tests": [
+  {
+   "name": "Leadership permission batch / published original > Taylor assists only his own Corporate ambassador through the ordinary assistant action",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:85"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "amb"
+    },
+    {
+     "op": "invoke",
+     "method": "canAssist",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "v1"
+    },
+    {
+     "op": "expect",
+     "path": "$v1",
+     "equals": false
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.human.ambassador",
+     "set": {
+      "boldTraits": [
+       "Ambassador",
+       "Starting Ambassador",
+       "Corporate."
+      ]
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${amb}"
+      },
+      {
+       "$card": "fixture.human.ambassador"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human"
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts.$map:id",
+     "contains": "assist:${subject}:abilities"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${amb}"
+      },
+      {
+       "$card": "fixture.human.ambassador"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r2"
+    },
+    {
+     "op": "expect",
+     "path": "$r2",
+     "equals": {
+      "$add": [
+       "${b1}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Leadership permission batch / published original > Taylor gains two to character abilities in an Explorer conflict without creating Psi",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:85"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:85"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r5"
+    },
+    {
+     "op": "expect",
+     "path": "$r5",
+     "equals": 2
+    },
+    {
+     "op": "serial",
+     "as": "cs3"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs3}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${host}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "c4"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:56",
+     "zone": "support",
+     "as": "e6"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c4}].cardInstanceId",
+     "value": "${e6}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${subject}:${c4}"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:85"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r7"
+    },
+    {
+     "op": "expect",
+     "path": "$r7",
+     "equals": 4
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:85"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r8"
+    },
+    {
+     "op": "expect",
+     "path": "$r8",
+     "equals": 3
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:85"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r9"
+    },
+    {
+     "op": "expect",
+     "path": "$r9",
+     "equals": 3
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:85"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r10"
+    },
+    {
+     "op": "expect",
+     "path": "$r10",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:85"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r11"
+    },
+    {
+     "op": "expect",
+     "path": "$r11",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Leadership permission batch / published original > Captain Pierce protects the declared Human leader from fleet neutralization only",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:197"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${host}:${fleet}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "invoke",
+     "method": "damage",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      50,
+      false
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.neutralized",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.severeDamage",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "damage",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      30,
+      false
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.neutralized",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Leadership permission batch / published original > Captain Pierce does not protect a different leader",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:197"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n12"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${n12}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${n12}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 3,
+       "intrigue": 3,
+       "psi": 3,
+       "leadership": 3
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${n12}",
+     "zone": "support",
+     "as": "other"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${other}:${fleet}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "invoke",
+     "method": "damage",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      50,
+      false
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${other}.neutralized",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Leadership permission batch / published original > G'Neb may lead the first participating fleet but blocks later Narn leaders",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:567"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "serial",
+     "as": "cs13"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs13}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${enemy}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "c14"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${subject}:${fleet}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fleet}:${c14}"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n15"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${n15}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${n15}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${n15}",
+     "zone": "support",
+     "as": "next"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n16"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${n16}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${n16}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 3,
+       "intrigue": 3,
+       "psi": 3,
+       "leadership": 3
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${n16}",
+     "zone": "support",
+     "as": "narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${next}:${c14}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${narn}:${next}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${narn}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Leadership permission batch / published original > G'Neb cannot join a conflict already containing a fleet led by a Narn",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:567"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "serial",
+     "as": "cs17"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs17}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${enemy}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "c18"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n19"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${n19}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${n19}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 3,
+       "intrigue": 3,
+       "psi": 3,
+       "leadership": 3
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${n19}",
+     "zone": "support",
+     "as": "narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "lead:${narn}:${enemy}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${subject}:${fleet}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fleet}:${c18}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Leadership permission batch / published original > R2:p47:e9 / G'Neb in a Leadership conflict does not block ordinary Narn characters",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:567"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "serial",
+     "as": "cs20"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs20}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "leadership",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.leadership",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${host}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "leadership",
+         "asAbility": "leadership"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "c21"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n22"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${n22}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${n22}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 3,
+       "intrigue": 3,
+       "psi": 3,
+       "leadership": 3
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${n22}",
+     "zone": "support",
+     "as": "narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${subject}:${c21}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${narn}:${c21}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${c21}].commitments",
+     "some": {
+      "instanceId": "${narn}",
+      "role": "support"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Leadership permission batch / published original > G'Obel grants Leadership opposition only to the selected conflict targeting his controller",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:568"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "serial",
+     "as": "cs23"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs23}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${enemy}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "c24"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c24}].targetFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "oppositionAbilities",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${c24}]"
+      }
+     ],
+     "as": "opp"
+    },
+    {
+     "op": "expect",
+     "path": "$opp",
+     "contains": "leadership"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n25"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${n25}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${n25}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 5,
+       "intrigue": 5,
+       "psi": 5,
+       "leadership": 5
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${n25}",
+     "zone": "support",
+     "as": "leader"
+    },
+    {
+     "op": "merge",
+     "path": "state.instances.${leader}.printedDelta",
+     "value": {
+      "diplomacy": -5
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "oppose:${leader}:${c24}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${c24}].commitments[instanceId=${leader}]",
+     "partial": {
+      "sourceAbility": "leadership",
+      "asAbility": "leadership",
+      "role": "oppose"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Leadership permission batch / published original > G'Obel counts titled Inner Circle members in either faction, not supporting members",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:568"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:568"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "base"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n26"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${n26}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${n26}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 3,
+       "intrigue": 3,
+       "psi": 3,
+       "leadership": 3
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${n26}",
+     "zone": "support",
+     "as": "member"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${member}.definitionId",
+     "as": "md"
+    },
+    {
+     "op": "patchCard",
+     "id": "${md}",
+     "set": {
+      "boldTraits": [
+       "Member of the Kha'Ri."
+      ]
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:568"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r27"
+    },
+    {
+     "op": "expect",
+     "path": "$r27",
+     "equals": "${base}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${member}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:568"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r28"
+    },
+    {
+     "op": "expect",
+     "path": "$r28",
+     "equals": {
+      "$add": [
+       "${base}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${member}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:568"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r29"
+    },
+    {
+     "op": "expect",
+     "path": "$r29",
+     "equals": {
+      "$add": [
+       "${base}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${member}.suppressedBoldTraits",
+     "value": [
+      "Member of the Kha'Ri."
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:568"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r30"
+    },
+    {
+     "op": "expect",
+     "path": "$r30",
+     "equals": "${base}"
+    }
+   ]
+  },
+  {
+   "name": "Leadership permission batch / published original > Psi Bodyguard offers native Intrigue or half current Psi only for opposing a character-targeting Intrigue conflict",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:1150"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "hd"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n31"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${n31}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${n31}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 3,
+       "intrigue": 3,
+       "psi": 3,
+       "leadership": 3
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${n31}",
+     "zone": "support",
+     "as": "victim"
+    },
+    {
+     "op": "serial",
+     "as": "cs32"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs32}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${victim}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "c33"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c33}].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c33}].targetCardId",
+     "value": "${victim}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c33}].targetCardGeneration",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "oppose:${host}:${c33}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "participation-ability"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "contains": "intrigue:psi:half"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": false
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "intrigue:psi:half"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${c33}].commitments[instanceId=${host}]",
+     "partial": {
+      "sourceAbility": "psi",
+      "asAbility": "intrigue",
+      "halfContribution": true
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${c33}].commitments[instanceId=${host}]"
+      },
+      {
+       "$ref": "state.conflicts[id=${c33}]"
+      }
+     ],
+     "as": "v34"
+    },
+    {
+     "op": "expect",
+     "path": "$v34",
+     "equals": 4
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${hd}"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r35"
+    },
+    {
+     "op": "expect",
+     "path": "$r35",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Leadership permissions: boundaries and lifetime > Taylor's assistant permission does not make him a printed assistant or permit another player's use",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:85"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.human.ambassador",
+     "set": {
+      "boldTraits": [
+       "Corporate."
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "canAssist",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "v36"
+    },
+    {
+     "op": "expect",
+     "path": "$v36",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:85\"].boldTraits",
+     "equals": [
+      "Corporate."
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "canAssist",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "v37"
+    },
+    {
+     "op": "expect",
+     "path": "$v37",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Leadership permissions: boundaries and lifetime > Taylor supports the ordinary assistant sponsorship-discount action",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:85"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "amb"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.human.ambassador",
+     "set": {
+      "boldTraits": [
+       "Corporate."
+      ]
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:discount"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].assistantDiscounts[-1]",
+     "partial": {
+      "ambassadorId": "${amb}",
+      "amount": 1
+     }
+    }
+   ]
+  },
+  {
+   "name": "Leadership permissions: boundaries and lifetime > Taylor's Explorer bonus follows participant entry generation and ceases when he leaves participation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:85"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "serial",
+     "as": "cs38"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs38}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${host}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "c39"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:56",
+     "zone": "support",
+     "as": "e40"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c39}].cardInstanceId",
+     "value": "${e40}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${subject}:${c39}"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:85"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r41"
+    },
+    {
+     "op": "expect",
+     "path": "$r41",
+     "equals": 4
+    },
+    {
+     "op": "delete",
+     "path": "state.conflicts[id=${c39}].commitments[instanceId=${subject}]"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:85"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r42"
+    },
+    {
+     "op": "expect",
+     "path": "$r42",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Leadership permissions: boundaries and lifetime > Captain Pierce permits a Human leader in another faction but not a Narn target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:197"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n43"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${n43}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${n43}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 3,
+       "intrigue": 3,
+       "psi": 3,
+       "leadership": 3
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${n43}",
+     "zone": "support",
+     "as": "foreign"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n44"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${n44}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${n44}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 3,
+       "intrigue": 3,
+       "psi": 3,
+       "leadership": 3
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${n44}",
+     "zone": "support",
+     "as": "narn"
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "beh"
+    },
+    {
+     "op": "invoke",
+     "method": "activatedTargetLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "$beh.character.activated"
+      },
+      {
+       "$ref": "state.instances.${narn}"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "lead:${foreign}:${enemy}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${foreign}"
+    },
+    {
+     "op": "invoke",
+     "method": "damage",
+     "args": [
+      {
+       "$ref": "state.instances.${enemy}"
+      },
+      100,
+      false
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${foreign}.neutralized",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Leadership permissions: boundaries and lifetime > Captain Pierce's protection can be canceled and scoped-reversed without undoing unrelated damage",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:197"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${host}:${fleet}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "call",
+     "function": "action-lifetime.setActionDisposition",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      false
+     ],
+     "as": "rc",
+     "live": true
+    },
+    {
+     "op": "expect",
+     "path": "state.actionGrants",
+     "some": {
+      "kind": "protectLeader"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.normalDamage",
+     "value": 1
+    },
+    {
+     "op": "call",
+     "function": "action-lifetime.reverseActionDisposition",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "$rc"
+      }
+     ],
+     "as": "rv"
+    },
+    {
+     "op": "expect",
+     "path": "$rv",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "damage",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      50,
+      false
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.neutralized",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.normalDamage",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Leadership permissions: boundaries and lifetime > Captain Pierce cannot sustain protection or carry it into another turn",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:197"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${host}:${fleet}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "invoke",
+     "method": "sustainedActions",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "v45"
+    },
+    {
+     "op": "expect",
+     "path": "$v45",
+     "equals": []
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "t"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${t}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "damage",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      50,
+      false
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.neutralized",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Leadership permissions: boundaries and lifetime > blanked G'Neb no longer blocks admission of a Narn leader",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:567"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "serial",
+     "as": "cs46"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs46}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${enemy}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "c47"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${subject}:${fleet}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fleet}:${c47}"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n48"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${n48}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${n48}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${n48}",
+     "zone": "support",
+     "as": "other"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n49"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${n49}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${n49}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 3,
+       "intrigue": 3,
+       "psi": 3,
+       "leadership": 3
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${n49}",
+     "zone": "support",
+     "as": "narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${other}:${c47}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${narn}:${other}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${narn}.leaderOf",
+     "equals": "${other}"
+    }
+   ]
+  },
+  {
+   "name": "Leadership permissions: boundaries and lifetime > removed G'Neb no longer blocks admission of a Narn leader",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:567"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "serial",
+     "as": "cs50"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs50}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${enemy}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "c51"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${subject}:${fleet}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fleet}:${c51}"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n52"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${n52}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${n52}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${n52}",
+     "zone": "support",
+     "as": "other"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n53"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${n53}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${n53}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 3,
+       "intrigue": 3,
+       "psi": 3,
+       "leadership": 3
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${n53}",
+     "zone": "support",
+     "as": "narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${other}:${c51}"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${narn}:${other}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${narn}.leaderOf",
+     "equals": "${other}"
+    }
+   ]
+  },
+  {
+   "name": "Leadership permissions: boundaries and lifetime > G'Neb does not block Human leaders from joining a participant fleet",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:567"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "serial",
+     "as": "cs54"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs54}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${enemy}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "c55"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${subject}:${fleet}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fleet}:${c55}"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n56"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${n56}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${n56}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${n56}",
+     "zone": "support",
+     "as": "other"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${other}:${c55}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${host}:${other}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.leaderOf",
+     "equals": "${other}"
+    }
+   ]
+  },
+  {
+   "name": "Leadership permissions: boundaries and lifetime > G'Obel rejects an unrelated conflict without rotation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:568"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "serial",
+     "as": "cs57"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs57}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${enemy}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "c58"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c58}].targetFactionSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Leadership permissions: boundaries and lifetime > G'Obel's accepted permission follows action cancellation and scoped reversal",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:568"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "serial",
+     "as": "cs59"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs59}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${enemy}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "c60"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c60}].targetFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "call",
+     "function": "action-lifetime.setActionDisposition",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      false
+     ],
+     "as": "rc",
+     "live": true
+    },
+    {
+     "op": "invoke",
+     "method": "oppositionAbilities",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${c60}]"
+      }
+     ],
+     "as": "o1"
+    },
+    {
+     "op": "expect",
+     "path": "$o1",
+     "notContains": "leadership"
+    },
+    {
+     "op": "call",
+     "function": "action-lifetime.reverseActionDisposition",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "$rc"
+      }
+     ],
+     "as": "rv"
+    },
+    {
+     "op": "expect",
+     "path": "$rv",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "oppositionAbilities",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${c60}]"
+      }
+     ],
+     "as": "o2"
+    },
+    {
+     "op": "expect",
+     "path": "$o2",
+     "contains": "leadership"
+    }
+   ]
+  },
+  {
+   "name": "Leadership permissions: boundaries and lifetime > Psi Bodyguard rejects its extra permission for support",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:1150"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "hd"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n61"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${n61}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${n61}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 3,
+       "intrigue": 3,
+       "psi": 3,
+       "leadership": 3
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${n61}",
+     "zone": "support",
+     "as": "victim"
+    },
+    {
+     "op": "serial",
+     "as": "cs62"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs62}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${victim}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "c63"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c63}].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c63}].targetCardId",
+     "value": "${victim}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c63}].targetCardGeneration",
+     "value": 1
+    },
+    {
+     "op": "merge",
+     "path": "state.instances.${host}.printedDelta",
+     "value": {
+      "intrigue": -1
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "bodyguardHalfPsi",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$ref": "state.conflicts[id=${c63}]"
+      },
+      "support"
+     ],
+     "as": "bh"
+    },
+    {
+     "op": "expect",
+     "path": "$bh",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${host}:${c63}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Leadership permissions: boundaries and lifetime > Psi Bodyguard rejects its extra permission for faction-target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:1150"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "hd"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n64"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${n64}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${n64}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 3,
+       "intrigue": 3,
+       "psi": 3,
+       "leadership": 3
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${n64}",
+     "zone": "support",
+     "as": "victim"
+    },
+    {
+     "op": "serial",
+     "as": "cs65"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs65}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${victim}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "c66"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c66}].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c66}].targetCardId",
+     "value": "${victim}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c66}].targetCardGeneration",
+     "value": 1
+    },
+    {
+     "op": "merge",
+     "path": "state.instances.${host}.printedDelta",
+     "value": {
+      "intrigue": -1
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c66}].targetCardId",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c66}].targetFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "invoke",
+     "method": "bodyguardHalfPsi",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$ref": "state.conflicts[id=${c66}]"
+      },
+      "oppose"
+     ],
+     "as": "bh"
+    },
+    {
+     "op": "expect",
+     "path": "$bh",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "oppose:${host}:${c66}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Leadership permissions: boundaries and lifetime > Psi Bodyguard rejects its extra permission for foreign-character",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:1150"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "hd"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n67"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${n67}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${n67}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 3,
+       "intrigue": 3,
+       "psi": 3,
+       "leadership": 3
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${n67}",
+     "zone": "support",
+     "as": "victim"
+    },
+    {
+     "op": "serial",
+     "as": "cs68"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs68}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${victim}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "c69"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c69}].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c69}].targetCardId",
+     "value": "${victim}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c69}].targetCardGeneration",
+     "value": 1
+    },
+    {
+     "op": "merge",
+     "path": "state.instances.${host}.printedDelta",
+     "value": {
+      "intrigue": -1
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${victim}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "bodyguardHalfPsi",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$ref": "state.conflicts[id=${c69}]"
+      },
+      "oppose"
+     ],
+     "as": "bh"
+    },
+    {
+     "op": "expect",
+     "path": "$bh",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "oppose:${host}:${c69}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Leadership permissions: boundaries and lifetime > Psi Bodyguard rejects its extra permission for wrong-type",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:1150"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "hd"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n70"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${n70}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${n70}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 3,
+       "intrigue": 3,
+       "psi": 3,
+       "leadership": 3
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${n70}",
+     "zone": "support",
+     "as": "victim"
+    },
+    {
+     "op": "serial",
+     "as": "cs71"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs71}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${victim}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "c72"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c72}].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c72}].targetCardId",
+     "value": "${victim}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c72}].targetCardGeneration",
+     "value": 1
+    },
+    {
+     "op": "merge",
+     "path": "state.instances.${host}.printedDelta",
+     "value": {
+      "intrigue": -1
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c72}].type",
+     "value": "diplomacy"
+    },
+    {
+     "op": "invoke",
+     "method": "bodyguardHalfPsi",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$ref": "state.conflicts[id=${c72}]"
+      },
+      "oppose"
+     ],
+     "as": "bh"
+    },
+    {
+     "op": "expect",
+     "path": "$bh",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Leadership permissions: boundaries and lifetime > Psi Bodyguard rejects its extra permission for old-target-entry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:1150"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "hd"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n73"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${n73}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${n73}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 3,
+       "intrigue": 3,
+       "psi": 3,
+       "leadership": 3
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${n73}",
+     "zone": "support",
+     "as": "victim"
+    },
+    {
+     "op": "serial",
+     "as": "cs74"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs74}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${victim}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "c75"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c75}].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c75}].targetCardId",
+     "value": "${victim}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c75}].targetCardGeneration",
+     "value": 1
+    },
+    {
+     "op": "merge",
+     "path": "state.instances.${host}.printedDelta",
+     "value": {
+      "intrigue": -1
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${victim}.entryGeneration",
+     "value": 2
+    },
+    {
+     "op": "invoke",
+     "method": "bodyguardHalfPsi",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$ref": "state.conflicts[id=${c75}]"
+      },
+      "oppose"
+     ],
+     "as": "bh"
+    },
+    {
+     "op": "expect",
+     "path": "$bh",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "oppose:${host}:${c75}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Leadership permissions: boundaries and lifetime > Psi Bodyguard rounds half current damaged Psi up without adding to native Intrigue",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:1150"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "hd"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n76"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${n76}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${n76}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 3,
+       "intrigue": 3,
+       "psi": 3,
+       "leadership": 3
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${n76}",
+     "zone": "support",
+     "as": "victim"
+    },
+    {
+     "op": "serial",
+     "as": "cs77"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs77}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${victim}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "c78"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c78}].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c78}].targetCardId",
+     "value": "${victim}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c78}].targetCardGeneration",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.normalDamage",
+     "value": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "oppose:${host}:${c78}"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${c78}].commitments[instanceId=${host}]"
+      },
+      {
+       "$ref": "state.conflicts[id=${c78}]"
+      }
+     ],
+     "as": "v79"
+    },
+    {
+     "op": "expect",
+     "path": "$v79",
+     "equals": 3
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${hd}"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r80"
+    },
+    {
+     "op": "expect",
+     "path": "$r80",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Leadership permissions: boundaries and lifetime > Psi Bodyguard does not supply a Psi-based ordinary attack permission",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:1150"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "hd"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n81"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${n81}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${n81}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 3,
+       "intrigue": 3,
+       "psi": 3,
+       "leadership": 3
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${n81}",
+     "zone": "support",
+     "as": "victim"
+    },
+    {
+     "op": "serial",
+     "as": "cs82"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs82}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${victim}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "c83"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c83}].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c83}].targetCardId",
+     "value": "${victim}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c83}].targetCardGeneration",
+     "value": 1
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n84"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${n84}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${n84}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 3,
+       "intrigue": 3,
+       "psi": 3,
+       "leadership": 3
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${n84}",
+     "zone": "support",
+     "as": "foe"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "support:${foe}:${c83}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${host}:${foe}:${c83}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${foe}.normalDamage",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Leadership permissions: boundaries and lifetime > R2:p129:e2 / Psi Bodyguard adds no benefit to Underground Telepath's half-Psi permission",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:1150"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "hd"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "patchCard",
+     "id": "${hd}",
+     "set": {
+      "printedAbilities": {
+       "psi": 6
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.underground-telepath"
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n85"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${n85}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${n85}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 3,
+       "intrigue": 3,
+       "psi": 3,
+       "leadership": 3
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${n85}",
+     "zone": "support",
+     "as": "victim"
+    },
+    {
+     "op": "serial",
+     "as": "cs86"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs86}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${victim}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "c87"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c87}].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c87}].targetCardId",
+     "value": "${victim}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c87}].targetCardGeneration",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "oppose:${host}:${c87}"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${c87}].commitments[instanceId=${host}]"
+      },
+      {
+       "$ref": "state.conflicts[id=${c87}]"
+      }
+     ],
+     "as": "v88"
+    },
+    {
+     "op": "expect",
+     "path": "$v88",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Permission decisions and source validity > owner:197: blanked source cannot activate",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:197"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Permission decisions and source validity > owner:197: removed source cannot activate",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:197"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Permission decisions and source validity > owner:197: neutralized source cannot activate",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:197"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Permission decisions and source validity > owner:568: blanked source cannot activate",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:568"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "serial",
+     "as": "cs89"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs89}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${enemy}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "c90"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c90}].targetFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Permission decisions and source validity > owner:568: removed source cannot activate",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:568"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "serial",
+     "as": "cs91"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs91}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${enemy}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "c92"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c92}].targetFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Permission decisions and source validity > owner:568: neutralized source cannot activate",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:568"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "serial",
+     "as": "cs93"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs93}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${enemy}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "c94"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c94}].targetFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Permission decisions and source validity > Psi Bodyguard rechecks the enhancement permission after a saved choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:1150"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "hd"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n95"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${n95}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${n95}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 3,
+       "intrigue": 3,
+       "psi": 3,
+       "leadership": 3
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${n95}",
+     "zone": "support",
+     "as": "victim"
+    },
+    {
+     "op": "serial",
+     "as": "cs96"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs96}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${victim}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "c97"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c97}].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c97}].targetCardId",
+     "value": "${victim}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c97}].targetCardGeneration",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "oppose:${host}:${c97}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "intrigue:psi:half",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${c97}].commitments",
+     "none": {
+      "instanceId": "${host}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Permission decisions and source validity > Psi Bodyguard participation survives a serialized choice in a new Engine",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:1150"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "hd"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n98"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${n98}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${n98}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 3,
+       "intrigue": 3,
+       "psi": 3,
+       "leadership": 3
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${n98}",
+     "zone": "support",
+     "as": "victim"
+    },
+    {
+     "op": "serial",
+     "as": "cs99"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs99}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${victim}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "c100"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c100}].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c100}].targetCardId",
+     "value": "${victim}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c100}].targetCardGeneration",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "oppose:${host}:${c100}"
+    },
+    {
+     "op": "restart",
+     "as": "replay"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "intrigue:psi:half",
+     "commandId": "bodyguard-restart"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "expState"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "expView"
+    },
+    {
+     "op": "use",
+     "engine": "replay"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "intrigue:psi:half",
+     "commandId": "bodyguard-restart"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${expState}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${expView}"
+    }
+   ]
+  },
+  {
+   "name": "Permission decisions and source validity > Taylor's generic bonus can increase existing Psi but cannot create it",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:85"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "serial",
+     "as": "cs101"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs101}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${host}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "c102"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:56",
+     "zone": "support",
+     "as": "e103"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c102}].cardInstanceId",
+     "value": "${e103}"
+    },
+    {
+     "op": "push",
+     "path": "state.instances.${subject}.continuous",
+     "value": {
+      "ability": "psi",
+      "amount": 1,
+      "createsPsi": true,
+      "sourceId": "${host}",
+      "until": "endOfTurn"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${subject}:${c102}"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:85"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r104"
+    },
+    {
+     "op": "expect",
+     "path": "$r104",
+     "equals": 3
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:85"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r105"
+    },
+    {
+     "op": "expect",
+     "path": "$r105",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Permission decisions and source validity > G'Obel's permission does not become a general Leadership support permission",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:568"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "serial",
+     "as": "cs106"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs106}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${enemy}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "c107"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c107}].targetFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n108"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${n108}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${n108}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 5,
+       "intrigue": 5,
+       "psi": 5,
+       "leadership": 5
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${n108}",
+     "zone": "support",
+     "as": "leader"
+    },
+    {
+     "op": "merge",
+     "path": "state.instances.${leader}.printedDelta",
+     "value": {
+      "diplomacy": -5
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${leader}:${c107}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Permission decisions and source validity > a half-Psi Bodyguard participant is attacked with Intrigue and returns only half Psi",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:1150"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "hd"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n109"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${n109}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${n109}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 3,
+       "intrigue": 3,
+       "psi": 3,
+       "leadership": 3
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${n109}",
+     "zone": "support",
+     "as": "victim"
+    },
+    {
+     "op": "serial",
+     "as": "cs110"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs110}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${victim}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "c111"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c111}].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c111}].targetCardId",
+     "value": "${victim}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c111}].targetCardGeneration",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "oppose:${host}:${c111}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "intrigue:psi:half"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n112"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${n112}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${n112}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 6,
+       "psi": 6,
+       "leadership": 6
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${n112}",
+     "zone": "support",
+     "as": "attacker"
+    },
+    {
+     "op": "merge",
+     "path": "state.instances.${attacker}.printedDelta",
+     "value": {
+      "psi": -6
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${attacker}:${host}:${c111}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.normalDamage",
+     "equals": 6
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.normalDamage",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Permission decisions and source validity > Captain Pierce does not retroactively neutralize a saved leader when protection later ends",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:197"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${host}:${fleet}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "invoke",
+     "method": "damage",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      50,
+      false
+     ]
+    },
+    {
+     "op": "call",
+     "function": "action-lifetime.setActionDisposition",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      false
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.neutralized",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "canceling Taylor's leading action removes his leader-only Explorer participation bonus",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:85"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "serial",
+     "as": "cs113"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs113}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${host}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "c114"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:56",
+     "zone": "support",
+     "as": "e115"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c114}].cardInstanceId",
+     "value": "${e115}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c114}].type",
+     "value": "military"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${subject}:${fleet}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fleet}:${c114}"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:85"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r116"
+    },
+    {
+     "op": "expect",
+     "path": "$r116",
+     "equals": 4
+    },
+    {
+     "op": "call",
+     "function": "action-lifetime.setActionDisposition",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      false
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:85"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r117"
+    },
+    {
+     "op": "expect",
+     "path": "$r117",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "canceling G'Neb's leading action removes his leader-only participation restriction",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "leadership-permission-fixtures#permissionSetup",
+     "args": [
+      "owner:567"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "serial",
+     "as": "cs118"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs118}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${enemy}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "c119"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${subject}:${fleet}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fleet}:${c119}"
+    },
+    {
+     "op": "call",
+     "function": "action-lifetime.setActionDisposition",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      false
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n120"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${n120}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${n120}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${n120}",
+     "zone": "support",
+     "as": "other"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n121"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${n121}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${n121}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 3,
+       "intrigue": 3,
+       "psi": 3,
+       "leadership": 3
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${n121}",
+     "zone": "support",
+     "as": "narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${other}:${c119}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${narn}:${other}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${narn}.leaderOf",
+     "equals": "${other}"
+    }
+   ]
+  }
+ ],
+ "outOfScope": [
+  {
+   "name": "Leadership permission batch / published original > enables the exact five complete printings",
+   "reason": "Checks card coverage metadata in OWNER_POOL and builds no engine."
+  }
+ ]
+}

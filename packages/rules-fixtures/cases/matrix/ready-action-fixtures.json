@@ -1,0 +1,1435 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/ready-action-fixtures.ts",
+  "templates": [
+    {
+      "id": "836932e4ccce36c6",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "subjectCard"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${subject}\"].behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.good-to-go"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "836932e4ccce36c6-good-to-go-fleet",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "subjectCard"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${subject}\"].behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.good-to-go"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "peerTarget"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peerTarget}.rotated",
+          "value": true
+        },
+        {
+          "op": "serial",
+          "as": "rotationSequence"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peerTarget}.rotationSequence",
+          "value": "${rotationSequence}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peerTarget}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "836932e4ccce36c6-good-to-go-location",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "subjectCard"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${subject}\"].behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.good-to-go"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${location}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "836932e4ccce36c6-hour-of-the-wolf",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "subjectCard"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${subject}\"].behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.hour-of-the-wolf"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "836932e4ccce36c6-hour-of-the-wolf-character",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "subjectCard"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${subject}\"].behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.hour-of-the-wolf"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "innerCircle",
+          "as": "peerTarget"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peerTarget}.rotated",
+          "value": true
+        },
+        {
+          "op": "serial",
+          "as": "rotationSequence"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peerTarget}.rotationSequence",
+          "value": "${rotationSequence}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peerTarget}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "836932e4ccce36c6-hour-of-the-wolf-aftermath",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "subjectCard"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${subject}\"].behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.hour-of-the-wolf"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "attachedPeer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachedPeer}.attachedTo",
+          "value": "${target}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "836932e4ccce36c6-shal-mayan",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "subjectCard"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${subject}\"].behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.shal-mayan"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subjectCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "836932e4ccce36c6-shal-mayan-character",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "subjectCard"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${subject}\"].behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.shal-mayan"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "innerCircle",
+          "as": "peerTarget"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peerTarget}.rotated",
+          "value": true
+        },
+        {
+          "op": "serial",
+          "as": "rotationSequence"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peerTarget}.rotationSequence",
+          "value": "${rotationSequence}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subjectCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peerTarget}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "836932e4ccce36c6-shal-mayan-aftermath",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "subjectCard"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${subject}\"].behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.shal-mayan"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "attachedPeer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachedPeer}.attachedTo",
+          "value": "${target}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subjectCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "836932e4ccce36c6-sector-90",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "subjectCard"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${subject}\"].behaviorRefsByRuleset.published-original-v1",
+          "equals": "location.sector-90"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subjectCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "836932e4ccce36c6-sector-90-group",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "subjectCard"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${subject}\"].behaviorRefsByRuleset.published-original-v1",
+          "equals": "location.sector-90"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "peerTarget"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peerTarget}.rotated",
+          "value": true
+        },
+        {
+          "op": "serial",
+          "as": "rotationSequence"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peerTarget}.rotationSequence",
+          "value": "${rotationSequence}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subjectCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peerTarget}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "836932e4ccce36c6-interference",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "subjectCard"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${subject}\"].behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.interference"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "836932e4ccce36c6-interference-character",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "subjectCard"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${subject}\"].behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.interference"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "peerTarget"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peerTarget}.rotated",
+          "value": true
+        },
+        {
+          "op": "serial",
+          "as": "rotationSequence"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peerTarget}.rotationSequence",
+          "value": "${rotationSequence}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peerTarget}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "836932e4ccce36c6-interference-aftermath",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "subjectCard"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${subject}\"].behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.interference"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "attachedPeer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachedPeer}.attachedTo",
+          "value": "${target}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "d25d301da45c8e21",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "subjectCard"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${subject}\"].behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.hour-of-the-wolf"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "sampleFleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${target}:${sampleFleet}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectCard}"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.ledFleetIds",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "fleetAssignments"
+        },
+        {
+          "op": "expect",
+          "path": "$fleetAssignments",
+          "equals": [
+            "${sampleFleet}"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d25d301da45c8e21-interference",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "subjectCard"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${subject}\"].behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.interference"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "sampleFleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "lead:${target}:${sampleFleet}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectCard}"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.ledFleetIds",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "fleetAssignments"
+        },
+        {
+          "op": "expect",
+          "path": "$fleetAssignments",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "id": "d25d301da45c8e21-shal-mayan",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "subjectCard"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${subject}\"].behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.shal-mayan"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "sampleFleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${target}:${sampleFleet}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subjectCard}"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.ledFleetIds",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "fleetAssignments"
+        },
+        {
+          "op": "expect",
+          "path": "$fleetAssignments",
+          "equals": [
+            "${sampleFleet}"
+          ]
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "836932e4ccce36c6",
+      "name": "enabled card: 'Good to Go' ('owner:593') > layer mechanism — behavior:event.good-to-go, op:readyAction",
+      "args": {
+        "subject": "owner:593"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-good-to-go-fleet",
+      "name": "enabled card: 'Good to Go' ('owner:593') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:593",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-good-to-go-fleet",
+      "name": "enabled card: 'Good to Go' ('owner:593') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:593",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-good-to-go-fleet",
+      "name": "enabled card: 'Good to Go' ('owner:593') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:593",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-good-to-go-fleet",
+      "name": "enabled card: 'Good to Go' ('owner:593') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:593",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-good-to-go-fleet",
+      "name": "enabled card: 'Good to Go' ('owner:593') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:593",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-good-to-go-location",
+      "name": "enabled card: 'Good to Go' ('owner:593') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:593",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-good-to-go-location",
+      "name": "enabled card: 'Good to Go' ('owner:593') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:593",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-good-to-go-location",
+      "name": "enabled card: 'Good to Go' ('owner:593') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:593",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-good-to-go-location",
+      "name": "enabled card: 'Good to Go' ('owner:593') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:593",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-good-to-go-location",
+      "name": "enabled card: 'Good to Go' ('owner:593') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:593",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-hour-of-the-wolf",
+      "name": "enabled card: 'Hour of the Wolf' ('owner:656') > layer mechanism — behavior:event.hour-of-the-wolf, op:readyAction",
+      "args": {
+        "subject": "owner:656"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-hour-of-the-wolf-character",
+      "name": "enabled card: 'Hour of the Wolf' ('owner:656') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:656",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-hour-of-the-wolf-character",
+      "name": "enabled card: 'Hour of the Wolf' ('owner:656') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:656",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-hour-of-the-wolf-character",
+      "name": "enabled card: 'Hour of the Wolf' ('owner:656') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:656",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-hour-of-the-wolf-character",
+      "name": "enabled card: 'Hour of the Wolf' ('owner:656') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:656",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-hour-of-the-wolf-character",
+      "name": "enabled card: 'Hour of the Wolf' ('owner:656') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:656",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-hour-of-the-wolf-aftermath",
+      "name": "enabled card: 'Hour of the Wolf' ('owner:656') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:656",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-hour-of-the-wolf-aftermath",
+      "name": "enabled card: 'Hour of the Wolf' ('owner:656') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:656",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-hour-of-the-wolf-aftermath",
+      "name": "enabled card: 'Hour of the Wolf' ('owner:656') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:656",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-hour-of-the-wolf-aftermath",
+      "name": "enabled card: 'Hour of the Wolf' ('owner:656') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:656",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-hour-of-the-wolf-aftermath",
+      "name": "enabled card: 'Hour of the Wolf' ('owner:656') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:656",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-shal-mayan",
+      "name": "enabled card: 'Shal Mayan' ('owner:1346') > layer mechanism — behavior:character.shal-mayan, op:readyAction",
+      "args": {
+        "subject": "owner:1346"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-shal-mayan-character",
+      "name": "enabled card: 'Shal Mayan' ('owner:1346') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1346",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-shal-mayan-character",
+      "name": "enabled card: 'Shal Mayan' ('owner:1346') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1346",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-shal-mayan-character",
+      "name": "enabled card: 'Shal Mayan' ('owner:1346') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1346",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-shal-mayan-character",
+      "name": "enabled card: 'Shal Mayan' ('owner:1346') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1346",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-shal-mayan-character",
+      "name": "enabled card: 'Shal Mayan' ('owner:1346') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1346",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-shal-mayan-aftermath",
+      "name": "enabled card: 'Shal Mayan' ('owner:1346') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:1346",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-shal-mayan-aftermath",
+      "name": "enabled card: 'Shal Mayan' ('owner:1346') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:1346",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-shal-mayan-aftermath",
+      "name": "enabled card: 'Shal Mayan' ('owner:1346') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:1346",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-shal-mayan-aftermath",
+      "name": "enabled card: 'Shal Mayan' ('owner:1346') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:1346",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-shal-mayan-aftermath",
+      "name": "enabled card: 'Shal Mayan' ('owner:1346') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:1346",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-sector-90",
+      "name": "enabled card: 'Sector 90' ('owner:1299') > layer mechanism — behavior:location.sector-90",
+      "args": {
+        "subject": "owner:1299"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-sector-90-group",
+      "name": "enabled card: 'Sector 90' ('owner:1299') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:1299",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-sector-90-group",
+      "name": "enabled card: 'Sector 90' ('owner:1299') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:1299",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-sector-90-group",
+      "name": "enabled card: 'Sector 90' ('owner:1299') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:1299",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-sector-90-group",
+      "name": "enabled card: 'Sector 90' ('owner:1299') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:1299",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-sector-90-group",
+      "name": "enabled card: 'Sector 90' ('owner:1299') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:1299",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-interference",
+      "name": "enabled card: 'Interference' ('owner:701') > layer mechanism — behavior:event.interference, op:readyAction",
+      "args": {
+        "subject": "owner:701"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-interference-character",
+      "name": "enabled card: 'Interference' ('owner:701') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:701",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-interference-character",
+      "name": "enabled card: 'Interference' ('owner:701') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:701",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-interference-character",
+      "name": "enabled card: 'Interference' ('owner:701') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:701",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-interference-character",
+      "name": "enabled card: 'Interference' ('owner:701') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:701",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-interference-character",
+      "name": "enabled card: 'Interference' ('owner:701') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:701",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-interference-aftermath",
+      "name": "enabled card: 'Interference' ('owner:701') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:701",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-interference-aftermath",
+      "name": "enabled card: 'Interference' ('owner:701') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:701",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-interference-aftermath",
+      "name": "enabled card: 'Interference' ('owner:701') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:701",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-interference-aftermath",
+      "name": "enabled card: 'Interference' ('owner:701') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:701",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "836932e4ccce36c6-interference-aftermath",
+      "name": "enabled card: 'Interference' ('owner:701') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:701",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "d25d301da45c8e21",
+      "name": "enabled card: 'Hour of the Wolf' ('owner:656') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:656",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "d25d301da45c8e21",
+      "name": "enabled card: 'Hour of the Wolf' ('owner:656') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:656",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "d25d301da45c8e21",
+      "name": "enabled card: 'Hour of the Wolf' ('owner:656') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:656",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "d25d301da45c8e21",
+      "name": "enabled card: 'Hour of the Wolf' ('owner:656') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:656",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "d25d301da45c8e21",
+      "name": "enabled card: 'Hour of the Wolf' ('owner:656') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:656",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "d25d301da45c8e21-interference",
+      "name": "enabled card: 'Interference' ('owner:701') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:701",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "d25d301da45c8e21-interference",
+      "name": "enabled card: 'Interference' ('owner:701') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:701",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "d25d301da45c8e21-interference",
+      "name": "enabled card: 'Interference' ('owner:701') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:701",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "d25d301da45c8e21-interference",
+      "name": "enabled card: 'Interference' ('owner:701') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:701",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "d25d301da45c8e21-interference",
+      "name": "enabled card: 'Interference' ('owner:701') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:701",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "d25d301da45c8e21-shal-mayan",
+      "name": "enabled card: 'Shal Mayan' ('owner:1346') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:1346",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "d25d301da45c8e21-shal-mayan",
+      "name": "enabled card: 'Shal Mayan' ('owner:1346') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:1346",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "d25d301da45c8e21-shal-mayan",
+      "name": "enabled card: 'Shal Mayan' ('owner:1346') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:1346",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "d25d301da45c8e21-shal-mayan",
+      "name": "enabled card: 'Shal Mayan' ('owner:1346') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:1346",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "d25d301da45c8e21-shal-mayan",
+      "name": "enabled card: 'Shal Mayan' ('owner:1346') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:1346",
+        "peer": "owner:329"
+      }
+    }
+  ]
+}

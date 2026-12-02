@@ -1,0 +1,163 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/engine-kernel/src/monitored-contracts.test.ts",
+  "tests": [],
+  "outOfScope": [
+    {
+      "name": "owner Monitored structured-policy reducer > requires both parties to accept the same exact revision and retains private draft audience",
+      "reason": "builds no engine: it runs the monitored-contracts reducer functions (createMonitoredContext, reviseMonitoredDraft, acceptMonitoredDraft, observeMonitoredEvent, assessMonitoredAction and the others) on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "owner Monitored structured-policy reducer > suspends and restores the exact private revision and partial acceptance in the same Action Round",
+      "reason": "builds no engine: it runs the monitored-contracts reducer functions (createMonitoredContext, reviseMonitoredDraft, acceptMonitoredDraft, observeMonitoredEvent, assessMonitoredAction and the others) on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "owner Monitored structured-policy reducer > permits rejected during suspension and never resurrects that consent",
+      "reason": "builds no engine: it runs the monitored-contracts reducer functions (createMonitoredContext, reviseMonitoredDraft, acceptMonitoredDraft, observeMonitoredEvent, assessMonitoredAction and the others) on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "owner Monitored structured-policy reducer > permits abandoned during suspension and never resurrects that consent",
+      "reason": "builds no engine: it runs the monitored-contracts reducer functions (createMonitoredContext, reviseMonitoredDraft, acceptMonitoredDraft, observeMonitoredEvent, assessMonitoredAction and the others) on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "owner Monitored structured-policy reducer > does not revive unused source authority after Action Round expiry or No",
+      "reason": "builds no engine: it runs the monitored-contracts reducer functions (createMonitoredContext, reviseMonitoredDraft, acceptMonitoredDraft, observeMonitoredEvent, assessMonitoredAction and the others) on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "owner Monitored structured-policy reducer > does not mutate drafts/state on unauthorized, forged or stale commands",
+      "reason": "builds no engine: it runs the monitored-contracts reducer functions (createMonitoredContext, reviseMonitoredDraft, acceptMonitoredDraft, observeMonitoredEvent, assessMonitoredAction and the others) on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "owner Monitored structured-policy reducer > closes No/reject/unused authorization without an influence refund or contract",
+      "reason": "builds no engine: it runs the monitored-contracts reducer functions (createMonitoredContext, reviseMonitoredDraft, acceptMonitoredDraft, observeMonitoredEvent, assessMonitoredAction and the others) on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "owner Monitored structured-policy reducer > supports all five independent prohibition families and directs by actor",
+      "reason": "builds no engine: it runs the monitored-contracts reducer functions (createMonitoredContext, reviseMonitoredDraft, acceptMonitoredDraft, observeMonitoredEvent, assessMonitoredAction and the others) on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "owner Monitored structured-policy reducer > warning/cancel does not spend; confirmed breach loses once and ends both future duties",
+      "reason": "builds no engine: it runs the monitored-contracts reducer functions (createMonitoredContext, reviseMonitoredDraft, acceptMonitoredDraft, observeMonitoredEvent, assessMonitoredAction and the others) on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "owner Monitored structured-policy reducer > does not conflate reused clause IDs belonging to independent monitored deals",
+      "reason": "builds no engine: it runs the monitored-contracts reducer functions (createMonitoredContext, reviseMonitoredDraft, acceptMonitoredDraft, observeMonitoredEvent, assessMonitoredAction and the others) on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "owner Monitored structured-policy reducer > confirms across transport sequence changes but rejects changed turn or native intent",
+      "reason": "builds no engine: it runs the monitored-contracts reducer functions (createMonitoredContext, reviseMonitoredDraft, acceptMonitoredDraft, observeMonitoredEvent, assessMonitoredAction and the others) on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "owner Monitored structured-policy reducer > measures only actual own live resolution contributions, not another seat or acceptance strength",
+      "reason": "builds no engine: it runs the monitored-contracts reducer functions (createMonitoredContext, reviseMonitoredDraft, acceptMonitoredDraft, observeMonitoredEvent, assessMonitoredAction and the others) on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "owner Monitored structured-policy reducer > shares one penalty budget across inability and a later voluntary breach",
+      "reason": "builds no engine: it runs the monitored-contracts reducer functions (createMonitoredContext, reviseMonitoredDraft, acceptMonitoredDraft, observeMonitoredEvent, assessMonitoredAction and the others) on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "owner Monitored structured-policy reducer > does not multiply loss by clauses, repeated checkpoints or snapshot replay",
+      "reason": "builds no engine: it runs the monitored-contracts reducer functions (createMonitoredContext, reviseMonitoredDraft, acceptMonitoredDraft, observeMonitoredEvent, assessMonitoredAction and the others) on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "owner Monitored structured-policy reducer > allows nonexclusive shared support credit and respects explicit existing/new policy",
+      "reason": "builds no engine: it runs the monitored-contracts reducer functions (createMonitoredContext, reviseMonitoredDraft, acceptMonitoredDraft, observeMonitoredEvent, assessMonitoredAction and the others) on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "owner Monitored structured-policy reducer > freezes the first matching next conflict and cancellation does not bind the next one",
+      "reason": "builds no engine: it runs the monitored-contracts reducer functions (createMonitoredContext, reviseMonitoredDraft, acceptMonitoredDraft, observeMonitoredEvent, assessMonitoredAction and the others) on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "owner Monitored structured-policy reducer > materializes only one recurring period even for a huge negotiated duration",
+      "reason": "builds no engine: it runs the monitored-contracts reducer functions (createMonitoredContext, reviseMonitoredDraft, acceptMonitoredDraft, observeMonitoredEvent, assessMonitoredAction and the others) on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "owner Monitored structured-policy reducer > rejects unsupported recurring fixed objects while retaining freely chosen next-selector counts",
+      "reason": "builds no engine: it runs the monitored-contracts reducer functions (createMonitoredContext, reviseMonitoredDraft, acceptMonitoredDraft, observeMonitoredEvent, assessMonitoredAction and the others) on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "owner Monitored structured-policy reducer > entry-bounded expiry ends a lazy recurring contract without waiting for future periods",
+      "reason": "builds no engine: it runs the monitored-contracts reducer functions (createMonitoredContext, reviseMonitoredDraft, acceptMonitoredDraft, observeMonitoredEvent, assessMonitoredAction and the others) on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "owner Monitored structured-policy reducer > fulfills exact card commitment as an action, regardless of later source departure",
+      "reason": "builds no engine: it runs the monitored-contracts reducer functions (createMonitoredContext, reviseMonitoredDraft, acceptMonitoredDraft, observeMonitoredEvent, assessMonitoredAction and the others) on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "owner Monitored structured-policy reducer > permits sequential exact action promises for the same entry without inventing a ready or Multiple grant",
+      "reason": "builds no engine: it runs the monitored-contracts reducer functions (createMonitoredContext, reviseMonitoredDraft, acceptMonitoredDraft, observeMonitoredEvent, assessMonitoredAction and the others) on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "owner Monitored structured-policy reducer > does not substitute a returned entry or fake an action before acceptance",
+      "reason": "builds no engine: it runs the monitored-contracts reducer functions (createMonitoredContext, reviseMonitoredDraft, acceptMonitoredDraft, observeMonitoredEvent, assessMonitoredAction and the others) on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "owner Monitored structured-policy reducer > binds legal proxy-controlled ballot units and exact weight, without granting votes",
+      "reason": "builds no engine: it runs the monitored-contracts reducer functions (createMonitoredContext, reviseMonitoredDraft, acceptMonitoredDraft, observeMonitoredEvent, assessMonitoredAction and the others) on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "owner Monitored structured-policy reducer > measures the remaining whole ballot units separately for overlapping numeric promises",
+      "reason": "builds no engine: it runs the monitored-contracts reducer functions (createMonitoredContext, reviseMonitoredDraft, acceptMonitoredDraft, observeMonitoredEvent, assessMonitoredAction and the others) on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "owner Monitored structured-policy reducer > all-votes follows exact native whole-unit casts when weights change; numeric promises keep their count",
+      "reason": "builds no engine: it runs the monitored-contracts reducer functions (createMonitoredContext, reviseMonitoredDraft, acceptMonitoredDraft, observeMonitoredEvent, assessMonitoredAction and the others) on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "owner Monitored structured-policy reducer > preserves conditional activation independent of authored clause order",
+      "reason": "builds no engine: it runs the monitored-contracts reducer functions (createMonitoredContext, reviseMonitoredDraft, acceptMonitoredDraft, observeMonitoredEvent, assessMonitoredAction and the others) on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "owner Monitored structured-policy reducer > supports public-event activation, inclusive turn expiry and entry-bounded expiry",
+      "reason": "builds no engine: it runs the monitored-contracts reducer functions (createMonitoredContext, reviseMonitoredDraft, acceptMonitoredDraft, observeMonitoredEvent, assessMonitoredAction and the others) on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "owner Monitored structured-policy reducer > allows mandatory consequences but separately observes objective inability",
+      "reason": "builds no engine: it runs the monitored-contracts reducer functions (createMonitoredContext, reviseMonitoredDraft, acceptMonitoredDraft, observeMonitoredEvent, assessMonitoredAction and the others) on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "owner Monitored structured-policy reducer > source reversal removes enforcement and references actual loss receipts without erasing fulfilled actions",
+      "reason": "builds no engine: it runs the monitored-contracts reducer functions (createMonitoredContext, reviseMonitoredDraft, acceptMonitoredDraft, observeMonitoredEvent, assessMonitoredAction and the others) on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "owner Monitored structured-policy reducer > reversal preserves a completed independent commitment receipt and does not replay fulfillment",
+      "reason": "builds no engine: it runs the monitored-contracts reducer functions (createMonitoredContext, reviseMonitoredDraft, acceptMonitoredDraft, observeMonitoredEvent, assessMonitoredAction and the others) on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "owner Monitored structured-policy reducer > activates the exact public condition entry-left without inspecting private state",
+      "reason": "builds no engine: it runs the monitored-contracts reducer functions (createMonitoredContext, reviseMonitoredDraft, acceptMonitoredDraft, observeMonitoredEvent, assessMonitoredAction and the others) on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "owner Monitored structured-policy reducer > activates the exact public condition turn-started without inspecting private state",
+      "reason": "builds no engine: it runs the monitored-contracts reducer functions (createMonitoredContext, reviseMonitoredDraft, acceptMonitoredDraft, observeMonitoredEvent, assessMonitoredAction and the others) on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "owner Monitored structured-policy reducer > activates the exact public condition conflict-initiated without inspecting private state",
+      "reason": "builds no engine: it runs the monitored-contracts reducer functions (createMonitoredContext, reviseMonitoredDraft, acceptMonitoredDraft, observeMonitoredEvent, assessMonitoredAction and the others) on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "owner Monitored structured-policy reducer > restores only the current lazy recurring period without retroactively selecting an inactive conflict",
+      "reason": "builds no engine: it runs the monitored-contracts reducer functions (createMonitoredContext, reviseMonitoredDraft, acceptMonitoredDraft, observeMonitoredEvent, assessMonitoredAction and the others) on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "owner Monitored structured-policy reducer > ends the canceled selected instance during suspension without charging or selecting another match in that period",
+      "reason": "builds no engine: it runs the monitored-contracts reducer functions (createMonitoredContext, reviseMonitoredDraft, acceptMonitoredDraft, observeMonitoredEvent, assessMonitoredAction and the others) on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "owner Monitored structured-policy reducer > does not manufacture an activation event or resurrect a closed ballot during suspension",
+      "reason": "builds no engine: it runs the monitored-contracts reducer functions (createMonitoredContext, reviseMonitoredDraft, acceptMonitoredDraft, observeMonitoredEvent, assessMonitoredAction and the others) on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "owner Monitored structured-policy reducer > monitor departure is independent; elimination ends future duties without additional penalty",
+      "reason": "builds no engine: it runs the monitored-contracts reducer functions (createMonitoredContext, reviseMonitoredDraft, acceptMonitoredDraft, observeMonitoredEvent, assessMonitoredAction and the others) on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "owner Monitored structured-policy reducer > rejects unreviewed fields, unsafe amounts, cycles, illegal identities and exclusive overlap",
+      "reason": "builds no engine: it runs the monitored-contracts reducer functions (createMonitoredContext, reviseMonitoredDraft, acceptMonitoredDraft, observeMonitoredEvent, assessMonitoredAction and the others) on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "honors exact-entry departure expiry without treating it as voluntary forfeiture",
+      "reason": "builds no engine: it runs the monitored-contracts reducer functions (createMonitoredContext, reviseMonitoredDraft, acceptMonitoredDraft, observeMonitoredEvent, assessMonitoredAction and the others) on a plain MonitoredDealState object, not a rules Engine"
+    }
+  ]
+}

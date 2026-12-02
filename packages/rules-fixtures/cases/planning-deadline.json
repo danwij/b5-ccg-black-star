@@ -1,0 +1,19 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/engine-kernel/src/planning-deadline.test.ts",
+ "tests": [],
+ "outOfScope": [
+  {
+   "name": "synchronous planning deadline scopes > rejects partial results even when a native preview catches cancellation",
+   "reason": "Builds no engine: it exercises the synchronous planning-deadline scope (withPlanningDeadline, checkPlanningDeadline) directly and replaces performance.now with vi.spyOn to control the clock. Its assertions are about the JavaScript cancellation mechanism, not game behaviour, and the clock is expressible as spy object performance, so the blocker is the missing engine."
+  },
+  {
+   "name": "synchronous planning deadline scopes > inherits the earlier nested deadline and clears cancelled scopes",
+   "reason": "Builds no engine: it tests nested deadline inheritance and scope clearing in withPlanningDeadline, with performance.now replaced by vi.spyOn. A JavaScript implementation detail, not game behaviour, and the clock is expressible as spy object performance, so the blocker is the missing engine."
+  },
+  {
+   "name": "synchronous planning deadline scopes > interrupts a large clone and leaves ordinary cloning unaffected",
+   "reason": "Builds no engine: it runs cloneMatchData on a standalone 500-card object graph under a deadline, with performance.now stubbed by vi.spyOn to force the interruption. Tests a JavaScript cloning implementation detail, not a match state, and the clock is expressible as spy object performance, so the blocker is the missing engine."
+  }
+ ]
+}

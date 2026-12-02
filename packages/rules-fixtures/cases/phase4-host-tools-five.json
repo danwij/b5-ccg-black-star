@@ -1,0 +1,4287 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-host-tools-five.test.ts",
+  "tests": [
+    {
+      "name": "owner:505 complete native sponsor/action path and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#setup",
+          "args": [
+            "owner:505"
+          ],
+          "as": "outer"
+        },
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#prepareTool",
+          "args": [
+            "owner:505"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "srcGen",
+          "path": "state.instances.${source}.entryGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "host-tool:${source}:${srcGen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.destiny",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.marks.destiny",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "as": "vh",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vn",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vs",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vh}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vn}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vs}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1070 complete native sponsor/action path and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#setup",
+          "args": [
+            "owner:1070"
+          ],
+          "as": "outer"
+        },
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#prepareTool",
+          "args": [
+            "owner:1070"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "restingAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "intrigue"
+          ],
+          "as": "ra1"
+        },
+        {
+          "op": "expect",
+          "path": "$ra1",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "as": "srcGen",
+          "path": "state.instances.${source}.entryGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "host-tool:${source}:${srcGen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${bad}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "restingAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "intrigue"
+          ],
+          "as": "ra2"
+        },
+        {
+          "op": "expect",
+          "path": "$ra2",
+          "equals": 3
+        },
+        {
+          "op": "bind",
+          "as": "vh",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vn",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vs",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vh}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vn}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vs}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1089 complete native sponsor/action path and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#setup",
+          "args": [
+            "owner:1089"
+          ],
+          "as": "outer"
+        },
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#prepareTool",
+          "args": [
+            "owner:1089"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "restingAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "intrigue"
+          ],
+          "as": "ra1"
+        },
+        {
+          "op": "expect",
+          "path": "$ra1",
+          "equals": 5
+        },
+        {
+          "op": "bind",
+          "as": "t0",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${t0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "personalQuestExposed",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "pq"
+        },
+        {
+          "op": "expect",
+          "path": "$pq",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "vh",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vn",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vs",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vh}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vn}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vs}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1101 complete native sponsor/action path and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#setup",
+          "args": [
+            "owner:1101"
+          ],
+          "as": "outer"
+        },
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#prepareTool",
+          "args": [
+            "owner:1101"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "srcGen",
+          "path": "state.instances.${source}.entryGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "host-tool:${source}:${srcGen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "restingAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "military"
+          ],
+          "as": "ra1"
+        },
+        {
+          "op": "expect",
+          "path": "$ra1",
+          "equals": 11
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${c.id}].commitments",
+          "none": {
+            "instanceId": "${host}"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "vh",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vn",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vs",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vh}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vn}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vs}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1490 complete native sponsor/action path and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#setup",
+          "args": [
+            "owner:1490"
+          ],
+          "as": "outer"
+        },
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#prepareTool",
+          "args": [
+            "owner:1490"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "conspiracy"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 9
+        },
+        {
+          "op": "bind",
+          "as": "vh",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vn",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vs",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vh}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vn}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vs}"
+        }
+      ]
+    },
+    {
+      "name": "Fifth Column requires two marks and excludes Doom",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#prepareTool",
+          "args": [
+            "owner:505"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks",
+          "value": {
+            "destiny": 1,
+            "doom": 2
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "hostToolPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans1"
+        },
+        {
+          "op": "bind",
+          "as": "plan1",
+          "path": "$plans1[source.id=${source}]"
+        },
+        {
+          "op": "invoke",
+          "method": "hostToolTargets",
+          "args": [
+            {
+              "$path": "$plan1"
+            }
+          ],
+          "as": "rows1"
+        },
+        {
+          "op": "expect",
+          "path": "$rows1",
+          "equals": []
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "hostToolPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans2"
+        },
+        {
+          "op": "bind",
+          "as": "plan2",
+          "path": "$plans2[source.id=${source}]"
+        },
+        {
+          "op": "invoke",
+          "method": "hostToolTargets",
+          "args": [
+            {
+              "$path": "$plan2"
+            }
+          ],
+          "as": "rows2"
+        },
+        {
+          "op": "expect",
+          "path": "$rows2.$map:targetId",
+          "equals": [
+            "${host}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "srcGen",
+          "path": "state.instances.${source}.entryGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "host-tool:${source}:${srcGen}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "destiny"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.doom",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Fifth Column cannot purge a foreign host's marks",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#prepareTool",
+          "args": [
+            "owner:505"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "hostToolPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans1"
+        },
+        {
+          "op": "bind",
+          "as": "plan1",
+          "path": "$plans1[source.id=${source}]"
+        },
+        {
+          "op": "expect",
+          "path": "$plan1",
+          "absent": true
+        },
+        {
+          "op": "invoke",
+          "method": "hostToolPlans",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "plans2"
+        },
+        {
+          "op": "bind",
+          "as": "plan2",
+          "path": "$plans2[source.id=${source}]"
+        },
+        {
+          "op": "expect",
+          "path": "$plan2",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Fifth Column source departure removes the action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#prepareTool",
+          "args": [
+            "owner:505"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "hostToolPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans1"
+        },
+        {
+          "op": "bind",
+          "as": "plan1",
+          "path": "$plans1[source.id=${source}]"
+        },
+        {
+          "op": "expect",
+          "path": "$plan1",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Past Victories belongs to the host controller and allows a rotated host",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#prepareTool",
+          "args": [
+            "owner:1070"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "hostToolPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans1"
+        },
+        {
+          "op": "bind",
+          "as": "plan1",
+          "path": "$plans1[source.id=${source}]"
+        },
+        {
+          "op": "invoke",
+          "method": "hostToolTargets",
+          "args": [
+            {
+              "$path": "$plan1"
+            }
+          ],
+          "as": "rows1"
+        },
+        {
+          "op": "expect",
+          "path": "$rows1",
+          "length": 1
+        },
+        {
+          "op": "invoke",
+          "method": "hostToolPlans",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "plans2"
+        },
+        {
+          "op": "bind",
+          "as": "plan2",
+          "path": "$plans2[source.id=${source}]"
+        },
+        {
+          "op": "expect",
+          "path": "$plan2",
+          "absent": true
+        },
+        {
+          "op": "bind",
+          "as": "srcGen",
+          "path": "state.instances.${source}.entryGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "host-tool:${source}:${srcGen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${bad}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Past Victories cannot act while its host is neutralized",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#prepareTool",
+          "args": [
+            "owner:1070"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "hostToolPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans1"
+        },
+        {
+          "op": "bind",
+          "as": "plan1",
+          "path": "$plans1[source.id=${source}]"
+        },
+        {
+          "op": "expect",
+          "path": "$plan1",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Past Victories ignores unattached penalties",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#prepareTool",
+          "args": [
+            "owner:1070"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${bad}.attachedTo",
+          "value": "${target}"
+        },
+        {
+          "op": "invoke",
+          "method": "hostToolPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans1"
+        },
+        {
+          "op": "bind",
+          "as": "plan1",
+          "path": "$plans1[source.id=${source}]"
+        },
+        {
+          "op": "invoke",
+          "method": "hostToolTargets",
+          "args": [
+            {
+              "$path": "$plan1"
+            }
+          ],
+          "as": "rows1"
+        },
+        {
+          "op": "expect",
+          "path": "$rows1",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "Personal Quest chooses a non-highest nonzero ability",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#setup",
+          "args": [
+            "owner:1089"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "ser_host"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.host-tool-${ser_host}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.host-tool-${ser_host}",
+            "personalityKey": "fixture.host-tool-${ser_host}",
+            "primaryType": "character",
+            "printedMarks": {},
+            "printedCost": 3,
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 3,
+              "leadership": 10,
+              "psi": 0
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.host-tool-${ser_host}",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "diplomacy"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "restingAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "diplomacy"
+          ],
+          "as": "ra1"
+        },
+        {
+          "op": "expect",
+          "path": "$ra1",
+          "equals": 6
+        },
+        {
+          "op": "invoke",
+          "method": "restingAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "leadership"
+          ],
+          "as": "ra2"
+        },
+        {
+          "op": "expect",
+          "path": "$ra2",
+          "equals": 10
+        }
+      ]
+    },
+    {
+      "name": "Personal Quest exposes its host only on the following turn and only while attached",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#prepareTool",
+          "args": [
+            "owner:1089"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "personalQuestExposed",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "pq0"
+        },
+        {
+          "op": "expect",
+          "path": "$pq0",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "t0",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${t0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "personalQuestExposed",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "pq1"
+        },
+        {
+          "op": "expect",
+          "path": "$pq1",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${t0}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "personalQuestExposed",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "pq2"
+        },
+        {
+          "op": "expect",
+          "path": "$pq2",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${t0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "personalQuestExposed",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "pq3"
+        },
+        {
+          "op": "expect",
+          "path": "$pq3",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "restingAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "intrigue"
+          ],
+          "as": "ra"
+        },
+        {
+          "op": "expect",
+          "path": "$ra",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Personal Quest rejects hosts with all zero abilities",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#setup",
+          "args": [
+            "owner:1089"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "ser_host"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.host-tool-${ser_host}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.host-tool-${ser_host}",
+            "personalityKey": "fixture.host-tool-${ser_host}",
+            "primaryType": "character",
+            "printedMarks": {},
+            "printedCost": 3,
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 3,
+              "leadership": 10,
+              "psi": 0
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.host-tool-${ser_host}",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "bind",
+          "as": "hostDef",
+          "path": "state.instances.${host}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${hostDef}",
+          "set": {
+            "printedAbilities": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "bind",
+          "as": "spec",
+          "path": "$beh.enhancement"
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementHostLegal",
+          "args": [
+            {
+              "$path": "$spec"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "seat-human"
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Planetary Defenses accepts C49 own-card targets and foreign participating fleets",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#prepareTool",
+          "args": [
+            "owner:1101"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${c.id}].targetFactionSeat",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${c.id}].targetCardId",
+          "value": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "hostToolPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans1"
+        },
+        {
+          "op": "bind",
+          "as": "plan1",
+          "path": "$plans1[source.id=${source}]"
+        },
+        {
+          "op": "invoke",
+          "method": "hostToolTargets",
+          "args": [
+            {
+              "$path": "$plan1"
+            }
+          ],
+          "as": "rows1"
+        },
+        {
+          "op": "expect",
+          "path": "$rows1.$map:targetId",
+          "equals": [
+            "${target}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "srcGen",
+          "path": "state.instances.${source}.entryGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "host-tool:${source}:${srcGen}"
+        },
+        {
+          "op": "invoke",
+          "method": "restingAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "military"
+          ],
+          "as": "ra"
+        },
+        {
+          "op": "expect",
+          "path": "$ra",
+          "equals": 11
+        }
+      ]
+    },
+    {
+      "name": "Planetary Defenses rejects unrelated targets and non-Military conflicts",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#prepareTool",
+          "args": [
+            "owner:1101"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${c.id}].targetFactionSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "hostToolPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans1"
+        },
+        {
+          "op": "bind",
+          "as": "plan1",
+          "path": "$plans1[source.id=${source}]"
+        },
+        {
+          "op": "invoke",
+          "method": "hostToolTargets",
+          "args": [
+            {
+              "$path": "$plan1"
+            }
+          ],
+          "as": "rows1"
+        },
+        {
+          "op": "expect",
+          "path": "$rows1",
+          "equals": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${c.id}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${c.id}].type",
+          "value": "intrigue"
+        },
+        {
+          "op": "invoke",
+          "method": "hostToolPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans2"
+        },
+        {
+          "op": "bind",
+          "as": "plan2",
+          "path": "$plans2[source.id=${source}]"
+        },
+        {
+          "op": "invoke",
+          "method": "hostToolTargets",
+          "args": [
+            {
+              "$path": "$plan2"
+            }
+          ],
+          "as": "rows2"
+        },
+        {
+          "op": "expect",
+          "path": "$rows2",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "Planetary Defenses keeps actual support history after withdrawal",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#prepareTool",
+          "args": [
+            "owner:1101"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${c.id}].fleetRoleEntries",
+          "some": {
+            "id": "${target}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${c.id}].commitments",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "hostToolPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans1"
+        },
+        {
+          "op": "bind",
+          "as": "plan1",
+          "path": "$plans1[source.id=${source}]"
+        },
+        {
+          "op": "invoke",
+          "method": "hostToolTargets",
+          "args": [
+            {
+              "$path": "$plan1"
+            }
+          ],
+          "as": "rows1"
+        },
+        {
+          "op": "expect",
+          "path": "$rows1",
+          "length": 1
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${c.id}].fleetRoleEntries",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "hostToolPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans2"
+        },
+        {
+          "op": "bind",
+          "as": "plan2",
+          "path": "$plans2[source.id=${source}]"
+        },
+        {
+          "op": "invoke",
+          "method": "hostToolTargets",
+          "args": [
+            {
+              "$path": "$plan2"
+            }
+          ],
+          "as": "rows2"
+        },
+        {
+          "op": "expect",
+          "path": "$rows2",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "Planetary Defenses requires a ready location",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#prepareTool",
+          "args": [
+            "owner:1101"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "hostToolPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans1"
+        },
+        {
+          "op": "bind",
+          "as": "plan1",
+          "path": "$plans1[source.id=${source}]"
+        },
+        {
+          "op": "expect",
+          "path": "$plan1",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Growing Conspiracy chooses the babylon influence loss",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#setup",
+          "args": [
+            "owner:1490"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "ser_host"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.host-tool-${ser_host}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.host-tool-${ser_host}",
+            "personalityKey": "fixture.host-tool-${ser_host}",
+            "primaryType": "character",
+            "printedMarks": {},
+            "printedCost": 3,
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 3,
+              "leadership": 10,
+              "psi": 0
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.host-tool-${ser_host}",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 10
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "babylon"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "partial": {
+            "babylon5Influence": 9,
+            "shadowInfluence": 10,
+            "vorlonInfluence": 10
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "conspiracy"
+          ],
+          "as": "mt1"
+        },
+        {
+          "op": "expect",
+          "path": "$mt1",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "conspiracy"
+          ],
+          "as": "mt2"
+        },
+        {
+          "op": "expect",
+          "path": "$mt2",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Growing Conspiracy chooses the shadow influence loss",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#setup",
+          "args": [
+            "owner:1490"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "ser_host"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.host-tool-${ser_host}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.host-tool-${ser_host}",
+            "personalityKey": "fixture.host-tool-${ser_host}",
+            "primaryType": "character",
+            "printedMarks": {},
+            "printedCost": 3,
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 3,
+              "leadership": 10,
+              "psi": 0
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.host-tool-${ser_host}",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 10
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "shadow"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "partial": {
+            "babylon5Influence": 10,
+            "shadowInfluence": 9,
+            "vorlonInfluence": 10
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "conspiracy"
+          ],
+          "as": "mt1"
+        },
+        {
+          "op": "expect",
+          "path": "$mt1",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "conspiracy"
+          ],
+          "as": "mt2"
+        },
+        {
+          "op": "expect",
+          "path": "$mt2",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Growing Conspiracy chooses the vorlon influence loss",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#setup",
+          "args": [
+            "owner:1490"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "ser_host"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.host-tool-${ser_host}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.host-tool-${ser_host}",
+            "personalityKey": "fixture.host-tool-${ser_host}",
+            "primaryType": "character",
+            "printedMarks": {},
+            "printedCost": 3,
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 3,
+              "leadership": 10,
+              "psi": 0
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.host-tool-${ser_host}",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 10
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "vorlon"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "partial": {
+            "babylon5Influence": 10,
+            "shadowInfluence": 10,
+            "vorlonInfluence": 9
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "conspiracy"
+          ],
+          "as": "mt1"
+        },
+        {
+          "op": "expect",
+          "path": "$mt1",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "conspiracy"
+          ],
+          "as": "mt2"
+        },
+        {
+          "op": "expect",
+          "path": "$mt2",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "owner:505 rejects a stale source entry while choosing without paying",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#prepareTool",
+          "args": [
+            "owner:505"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "serial",
+          "as": "ser_t"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.host-tool-${ser_t}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.host-tool-${ser_t}",
+            "personalityKey": "fixture.host-tool-${ser_t}",
+            "primaryType": "character",
+            "printedMarks": {},
+            "printedCost": 3,
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 3,
+              "leadership": 10,
+              "psi": 0
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.host-tool-${ser_t}",
+          "zone": "support",
+          "as": "t"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${t}.marks.destiny",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "as": "srcGen",
+          "path": "state.instances.${source}.entryGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "host-tool:${source}:${srcGen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "host-tool-choice"
+        },
+        {
+          "op": "bind",
+          "as": "opt",
+          "path": "state.pending.options[0].id"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${source}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "hostRot",
+          "path": "state.instances.${host}.rotated",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "as": "facs",
+          "path": "state.factions"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${opt}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": "${hostRot}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions",
+          "equals": "${facs}"
+        }
+      ]
+    },
+    {
+      "name": "owner:505 rejects a stale host entry while choosing without paying",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#prepareTool",
+          "args": [
+            "owner:505"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "serial",
+          "as": "ser_t"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.host-tool-${ser_t}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.host-tool-${ser_t}",
+            "personalityKey": "fixture.host-tool-${ser_t}",
+            "primaryType": "character",
+            "printedMarks": {},
+            "printedCost": 3,
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 3,
+              "leadership": 10,
+              "psi": 0
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.host-tool-${ser_t}",
+          "zone": "support",
+          "as": "t"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${t}.marks.destiny",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "as": "srcGen",
+          "path": "state.instances.${source}.entryGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "host-tool:${source}:${srcGen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "host-tool-choice"
+        },
+        {
+          "op": "bind",
+          "as": "opt",
+          "path": "state.pending.options[0].id"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "hostRot",
+          "path": "state.instances.${host}.rotated",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "as": "facs",
+          "path": "state.factions"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${opt}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": "${hostRot}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions",
+          "equals": "${facs}"
+        }
+      ]
+    },
+    {
+      "name": "owner:505 rejects a stale target entry while choosing without paying",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#prepareTool",
+          "args": [
+            "owner:505"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "serial",
+          "as": "ser_t"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.host-tool-${ser_t}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.host-tool-${ser_t}",
+            "personalityKey": "fixture.host-tool-${ser_t}",
+            "primaryType": "character",
+            "printedMarks": {},
+            "printedCost": 3,
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 3,
+              "leadership": 10,
+              "psi": 0
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.host-tool-${ser_t}",
+          "zone": "support",
+          "as": "t"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${t}.marks.destiny",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "as": "srcGen",
+          "path": "state.instances.${source}.entryGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "host-tool:${source}:${srcGen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "host-tool-choice"
+        },
+        {
+          "op": "bind",
+          "as": "opt",
+          "path": "state.pending.options[0].id"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${target}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "hostRot",
+          "path": "state.instances.${host}.rotated",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "as": "facs",
+          "path": "state.factions"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${opt}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": "${hostRot}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions",
+          "equals": "${facs}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1070 rejects a stale source entry while choosing without paying",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#prepareTool",
+          "args": [
+            "owner:1070"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:381",
+          "zone": "support",
+          "as": "bad2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${bad2}.convertedCardType",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${bad2}.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${bad2}.conversionMargin",
+          "value": 10
+        },
+        {
+          "op": "bind",
+          "as": "srcGen",
+          "path": "state.instances.${source}.entryGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "host-tool:${source}:${srcGen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "host-tool-choice"
+        },
+        {
+          "op": "bind",
+          "as": "opt",
+          "path": "state.pending.options[0].id"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${source}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "hostRot",
+          "path": "state.instances.${host}.rotated",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "as": "facs",
+          "path": "state.factions"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${opt}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": "${hostRot}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions",
+          "equals": "${facs}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1070 rejects a stale host entry while choosing without paying",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#prepareTool",
+          "args": [
+            "owner:1070"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:381",
+          "zone": "support",
+          "as": "bad2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${bad2}.convertedCardType",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${bad2}.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${bad2}.conversionMargin",
+          "value": 10
+        },
+        {
+          "op": "bind",
+          "as": "srcGen",
+          "path": "state.instances.${source}.entryGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "host-tool:${source}:${srcGen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "host-tool-choice"
+        },
+        {
+          "op": "bind",
+          "as": "opt",
+          "path": "state.pending.options[0].id"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "hostRot",
+          "path": "state.instances.${host}.rotated",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "as": "facs",
+          "path": "state.factions"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${opt}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": "${hostRot}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions",
+          "equals": "${facs}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1070 rejects a stale target entry while choosing without paying",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#prepareTool",
+          "args": [
+            "owner:1070"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:381",
+          "zone": "support",
+          "as": "bad2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${bad2}.convertedCardType",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${bad2}.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${bad2}.conversionMargin",
+          "value": 10
+        },
+        {
+          "op": "bind",
+          "as": "srcGen",
+          "path": "state.instances.${source}.entryGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "host-tool:${source}:${srcGen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "host-tool-choice"
+        },
+        {
+          "op": "bind",
+          "as": "opt",
+          "path": "state.pending.options[0].id"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${bad}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${bad}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "hostRot",
+          "path": "state.instances.${host}.rotated",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "as": "facs",
+          "path": "state.factions"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${opt}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": "${hostRot}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions",
+          "equals": "${facs}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1101 rejects a stale source entry while choosing without paying",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#prepareTool",
+          "args": [
+            "owner:1101"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "serial",
+          "as": "ser_t"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.host-tool-${ser_t}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.host-tool-${ser_t}",
+            "personalityKey": "fixture.host-tool-${ser_t}",
+            "primaryType": "fleet",
+            "printedMarks": {},
+            "printedCost": 3,
+            "printedAbilities": {
+              "military": 8
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.host-tool-${ser_t}",
+          "zone": "support",
+          "as": "t"
+        },
+        {
+          "op": "bind",
+          "as": "tgen",
+          "path": "state.instances.${t}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${c.id}].fleetRoleEntries",
+          "value": {
+            "id": "${t}",
+            "generation": "${tgen}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "srcGen",
+          "path": "state.instances.${source}.entryGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "host-tool:${source}:${srcGen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "host-tool-choice"
+        },
+        {
+          "op": "bind",
+          "as": "opt",
+          "path": "state.pending.options[0].id"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${source}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "hostRot",
+          "path": "state.instances.${host}.rotated",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "as": "facs",
+          "path": "state.factions"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${opt}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": "${hostRot}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions",
+          "equals": "${facs}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1101 rejects a stale host entry while choosing without paying",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#prepareTool",
+          "args": [
+            "owner:1101"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "serial",
+          "as": "ser_t"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.host-tool-${ser_t}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.host-tool-${ser_t}",
+            "personalityKey": "fixture.host-tool-${ser_t}",
+            "primaryType": "fleet",
+            "printedMarks": {},
+            "printedCost": 3,
+            "printedAbilities": {
+              "military": 8
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.host-tool-${ser_t}",
+          "zone": "support",
+          "as": "t"
+        },
+        {
+          "op": "bind",
+          "as": "tgen",
+          "path": "state.instances.${t}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${c.id}].fleetRoleEntries",
+          "value": {
+            "id": "${t}",
+            "generation": "${tgen}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "srcGen",
+          "path": "state.instances.${source}.entryGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "host-tool:${source}:${srcGen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "host-tool-choice"
+        },
+        {
+          "op": "bind",
+          "as": "opt",
+          "path": "state.pending.options[0].id"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "hostRot",
+          "path": "state.instances.${host}.rotated",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "as": "facs",
+          "path": "state.factions"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${opt}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": "${hostRot}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions",
+          "equals": "${facs}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1101 rejects a stale target entry while choosing without paying",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#prepareTool",
+          "args": [
+            "owner:1101"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "serial",
+          "as": "ser_t"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.host-tool-${ser_t}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.host-tool-${ser_t}",
+            "personalityKey": "fixture.host-tool-${ser_t}",
+            "primaryType": "fleet",
+            "printedMarks": {},
+            "printedCost": 3,
+            "printedAbilities": {
+              "military": 8
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.host-tool-${ser_t}",
+          "zone": "support",
+          "as": "t"
+        },
+        {
+          "op": "bind",
+          "as": "tgen",
+          "path": "state.instances.${t}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${c.id}].fleetRoleEntries",
+          "value": {
+            "id": "${t}",
+            "generation": "${tgen}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "srcGen",
+          "path": "state.instances.${source}.entryGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "host-tool:${source}:${srcGen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "host-tool-choice"
+        },
+        {
+          "op": "bind",
+          "as": "opt",
+          "path": "state.pending.options[0].id"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${target}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "hostRot",
+          "path": "state.instances.${host}.rotated",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "as": "facs",
+          "path": "state.factions"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${opt}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": "${hostRot}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions",
+          "equals": "${facs}"
+        }
+      ]
+    },
+    {
+      "name": "Personal Quest provides a real outside attack with return damage and no participation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#prepareTool",
+          "args": [
+            "owner:1089"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "t0",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${t0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "hgen",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cs}].commitments",
+          "value": [
+            {
+              "instanceId": "${host}",
+              "seatId": "seat-human",
+              "sideSeat": "seat-human",
+              "role": "support",
+              "sourceAbility": "intrigue",
+              "asAbility": "intrigue",
+              "entryGeneration": "${hgen}"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${target}:${host}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts.$json",
+          "notContains": "\"instanceId\":\"${target}\""
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.normalDamage",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Planetary Defenses completed boost survives source departure and expires at end of turn",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#prepareTool",
+          "args": [
+            "owner:1101"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "srcGen",
+          "path": "state.instances.${source}.entryGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "host-tool:${source}:${srcGen}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "restingAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "military"
+          ],
+          "as": "ra1"
+        },
+        {
+          "op": "expect",
+          "path": "$ra1",
+          "equals": 11
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "restingAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "military"
+          ],
+          "as": "ra2"
+        },
+        {
+          "op": "expect",
+          "path": "$ra2",
+          "equals": 8
+        }
+      ]
+    },
+    {
+      "name": "owner:505 suppression turns off ongoing source permission",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#prepareTool",
+          "args": [
+            "owner:505"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "hostToolPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans1"
+        },
+        {
+          "op": "bind",
+          "as": "plan1",
+          "path": "$plans1[source.id=${source}]"
+        },
+        {
+          "op": "expect",
+          "path": "$plan1",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "owner:1070 suppression turns off ongoing source permission",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#prepareTool",
+          "args": [
+            "owner:1070"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "hostToolPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans1"
+        },
+        {
+          "op": "bind",
+          "as": "plan1",
+          "path": "$plans1[source.id=${source}]"
+        },
+        {
+          "op": "expect",
+          "path": "$plan1",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "owner:1089 suppression turns off ongoing source permission",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#prepareTool",
+          "args": [
+            "owner:1089"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.suppressed",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "t0",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${t0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "personalQuestExposed",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "pq"
+        },
+        {
+          "op": "expect",
+          "path": "$pq",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "restingAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "intrigue"
+          ],
+          "as": "ra"
+        },
+        {
+          "op": "expect",
+          "path": "$ra",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "owner:1101 suppression turns off ongoing source permission",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#prepareTool",
+          "args": [
+            "owner:1101"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "hostToolPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans1"
+        },
+        {
+          "op": "bind",
+          "as": "plan1",
+          "path": "$plans1[source.id=${source}]"
+        },
+        {
+          "op": "expect",
+          "path": "$plan1",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "owner:1490 suppression turns off ongoing source permission",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#prepareTool",
+          "args": [
+            "owner:1490"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "conspiracy"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Growing Conspiracy lowers both elder thresholds only while active",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#prepareTool",
+          "args": [
+            "owner:1490"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "call",
+          "function": "stats.shadowWarThreshold",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "t1"
+        },
+        {
+          "op": "expect",
+          "path": "$t1",
+          "equals": 19
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.shadowWarThreshold",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "t2"
+        },
+        {
+          "op": "expect",
+          "path": "$t2",
+          "equals": 20
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.suppressed",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.shadowWarThreshold",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "t3"
+        },
+        {
+          "op": "expect",
+          "path": "$t3",
+          "equals": 20
+        }
+      ]
+    },
+    {
+      "name": "Planetary Defenses cancellation and reversal change the boost without refunding rotation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#prepareTool",
+          "args": [
+            "owner:1101"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "srcGen",
+          "path": "state.instances.${source}.entryGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "host-tool:${source}:${srcGen}"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.setActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            false
+          ],
+          "as": "receipt"
+        },
+        {
+          "op": "expect",
+          "path": "$receipt",
+          "defined": true
+        },
+        {
+          "op": "invoke",
+          "method": "restingAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "military"
+          ],
+          "as": "ra1"
+        },
+        {
+          "op": "expect",
+          "path": "$ra1",
+          "equals": 8
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.reverseActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${receipt}"
+          ],
+          "as": "rev"
+        },
+        {
+          "op": "expect",
+          "path": "$rev",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "restingAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "military"
+          ],
+          "as": "ra2"
+        },
+        {
+          "op": "expect",
+          "path": "$ra2",
+          "equals": 11
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "owner:505 pending target survives restart and resumes identically",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#prepareTool",
+          "args": [
+            "owner:505"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "serial",
+          "as": "ser_t"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.host-tool-${ser_t}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.host-tool-${ser_t}",
+            "personalityKey": "fixture.host-tool-${ser_t}",
+            "primaryType": "character",
+            "printedMarks": {},
+            "printedCost": 3,
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 3,
+              "leadership": 10,
+              "psi": 0
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.host-tool-${ser_t}",
+          "zone": "support",
+          "as": "t"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${t}.marks.destiny",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "as": "srcGen",
+          "path": "state.instances.${source}.entryGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "host-tool:${source}:${srcGen}"
+        },
+        {
+          "op": "bind",
+          "as": "opt",
+          "path": "state.pending.options[0].id"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${opt}"
+        },
+        {
+          "op": "bind",
+          "as": "vh",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vn",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vs",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${opt}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vh}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vn}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vs}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1070 pending target survives restart and resumes identically",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#prepareTool",
+          "args": [
+            "owner:1070"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:381",
+          "zone": "support",
+          "as": "bad2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${bad2}.convertedCardType",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${bad2}.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${bad2}.conversionMargin",
+          "value": 10
+        },
+        {
+          "op": "bind",
+          "as": "srcGen",
+          "path": "state.instances.${source}.entryGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "host-tool:${source}:${srcGen}"
+        },
+        {
+          "op": "bind",
+          "as": "opt",
+          "path": "state.pending.options[0].id"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${opt}"
+        },
+        {
+          "op": "bind",
+          "as": "vh",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vn",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vs",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${opt}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vh}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vn}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vs}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1101 pending target survives restart and resumes identically",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#prepareTool",
+          "args": [
+            "owner:1101"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "serial",
+          "as": "ser_t"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.host-tool-${ser_t}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.host-tool-${ser_t}",
+            "personalityKey": "fixture.host-tool-${ser_t}",
+            "primaryType": "fleet",
+            "printedMarks": {},
+            "printedCost": 3,
+            "printedAbilities": {
+              "military": 8
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.host-tool-${ser_t}",
+          "zone": "support",
+          "as": "t"
+        },
+        {
+          "op": "bind",
+          "as": "tgen",
+          "path": "state.instances.${t}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${c.id}].fleetRoleEntries",
+          "value": {
+            "id": "${t}",
+            "generation": "${tgen}",
+            "role": "support"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "srcGen",
+          "path": "state.instances.${source}.entryGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "host-tool:${source}:${srcGen}"
+        },
+        {
+          "op": "bind",
+          "as": "opt",
+          "path": "state.pending.options[0].id"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${opt}"
+        },
+        {
+          "op": "bind",
+          "as": "vh",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vn",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vs",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${opt}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vh}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vn}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vs}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1089 sponsor selection survives restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#setup",
+          "args": [
+            "owner:1089"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "ser_host"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.host-tool-${ser_host}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.host-tool-${ser_host}",
+            "personalityKey": "fixture.host-tool-${ser_host}",
+            "primaryType": "character",
+            "printedMarks": {},
+            "printedCost": 3,
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 3,
+              "leadership": 10,
+              "psi": 0
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.host-tool-${ser_host}",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue"
+        },
+        {
+          "op": "bind",
+          "as": "vh",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vh}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1490 sponsor selection survives restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#setup",
+          "args": [
+            "owner:1490"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "ser_host"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.host-tool-${ser_host}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.host-tool-${ser_host}",
+            "personalityKey": "fixture.host-tool-${ser_host}",
+            "primaryType": "character",
+            "printedMarks": {},
+            "printedCost": 3,
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 3,
+              "leadership": 10,
+              "psi": 0
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.host-tool-${ser_host}",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "babylon"
+        },
+        {
+          "op": "bind",
+          "as": "vh",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "babylon"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vh}"
+        }
+      ]
+    },
+    {
+      "name": "Past Victories cannot discard Forced Impairment [R2:p87:e7]",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#prepareTool",
+          "args": [
+            "owner:1070"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:543",
+          "zone": "support",
+          "as": "imp"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${imp}.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "attachmentLowersAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$ref": "state.instances.${imp}"
+            }
+          ],
+          "as": "al"
+        },
+        {
+          "op": "expect",
+          "path": "$al",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "hostToolPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans1"
+        },
+        {
+          "op": "bind",
+          "as": "plan1",
+          "path": "$plans1[source.id=${source}]"
+        },
+        {
+          "op": "invoke",
+          "method": "hostToolTargets",
+          "args": [
+            {
+              "$path": "$plan1"
+            }
+          ],
+          "as": "rows1"
+        },
+        {
+          "op": "expect",
+          "path": "$rows1",
+          "none": {
+            "targetId": "${imp}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Fifth Column purges Growing Conspiracy's granted mark without recreating it",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-tools-five-fixtures#prepareTool",
+          "args": [
+            "owner:505"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1490",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "enhancement.the-growing-conspiracy"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1490",
+          "zone": "support",
+          "as": "grant"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${grant}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${grant}.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks",
+          "value": {
+            "conspiracy": 1
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "conspiracy"
+          ],
+          "as": "mt1"
+        },
+        {
+          "op": "expect",
+          "path": "$mt1",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "as": "srcGen",
+          "path": "state.instances.${source}.entryGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "host-tool:${source}:${srcGen}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "conspiracy"
+          ],
+          "as": "mt2"
+        },
+        {
+          "op": "expect",
+          "path": "$mt2",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "conspiracy"
+          ],
+          "as": "mt3"
+        },
+        {
+          "op": "expect",
+          "path": "$mt3",
+          "equals": 0
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "conspiracy"
+          ],
+          "as": "mt4"
+        },
+        {
+          "op": "expect",
+          "path": "$mt4",
+          "equals": 0
+        }
+      ]
+    }
+  ]
+}

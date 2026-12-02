@@ -1,0 +1,133 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/card-build-action.test.ts",
+  "tests": [
+    {
+      "name": "card-specific Build Influence > builds with the selected legal Inner Circle character",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "builder"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "options"
+        },
+        {
+          "op": "expect",
+          "path": "$options",
+          "some": {
+            "id": "build:${builder}"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "build:${builder}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${builder}.rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "ambassadorId",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ambassadorId}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "card-specific Build Influence > omits build for ineligible characters or a rating of ten",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "as": "ambassadorId",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassadorId}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "options"
+        },
+        {
+          "op": "expect",
+          "path": "$options",
+          "none": {
+            "id": "build:${ambassadorId}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassadorId}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "optionsAtTen"
+        },
+        {
+          "op": "expect",
+          "path": "$optionsAtTen",
+          "none": {
+            "id": {
+              "$matches": "^build"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

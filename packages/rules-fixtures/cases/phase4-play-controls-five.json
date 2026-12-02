@@ -1,0 +1,3286 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-play-controls-five.test.ts",
+  "tests": [
+    {
+      "name": "owner:897 complete native play and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:897"
+          ],
+          "as": "outer"
+        },
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:897"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.babylon5Influence"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "loseBabylonInfluence",
+                "amount": 2
+              }
+            ],
+            []
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": "${before}"
+        },
+        {
+          "op": "invoke",
+          "method": "nextCardSaving",
+          "args": [
+            "seat-human"
+          ],
+          "as": "sv"
+        },
+        {
+          "op": "expect",
+          "path": "$sv",
+          "equals": 2
+        },
+        {
+          "op": "bind",
+          "as": "vH1",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN1",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vL1",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "vS1",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${vL1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS1}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1518 complete native play and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:1518"
+          ],
+          "as": "outer"
+        },
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:1518"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:539",
+          "zone": "hand",
+          "as": "f"
+        },
+        {
+          "op": "invoke",
+          "method": "eventPlayLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${f}"
+            }
+          ],
+          "as": "x"
+        },
+        {
+          "op": "expect",
+          "path": "$x",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "vH2",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN2",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vL2",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "vS2",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap2"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH2}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN2}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${vL2}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS2}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1635 complete native play and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:1635"
+          ],
+          "as": "outer"
+        },
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:1635"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 7
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "name-vorlon-order"
+        },
+        {
+          "op": "bind",
+          "as": "vH3",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN3",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vL3",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "vS3",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap3"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH3}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN3}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${vL3}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS3}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "owner:1016"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "n"
+        },
+        {
+          "op": "invoke",
+          "method": "eventPlayLegal",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${n}"
+            }
+          ],
+          "as": "x"
+        },
+        {
+          "op": "expect",
+          "path": "$x",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "vH4",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN4",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vL4",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "vS4",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap4"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH4}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN4}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${vL4}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS4}"
+        }
+      ]
+    },
+    {
+      "name": "owner:377 complete native play and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:377"
+          ],
+          "as": "outer"
+        },
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:377"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1496",
+          "zone": "agenda",
+          "as": "agenda"
+        },
+        {
+          "op": "serial",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "as": "ctl",
+          "path": "state.instances.${host}.controllerSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cid}",
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "${ctl}",
+                  "sideSeat": "${ctl}",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": false,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "play-controls-aftermath",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Choose aftermath",
+            "publicPrompt": "Choose aftermath",
+            "min": 1,
+            "max": 1,
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "Disarray"
+              }
+            ],
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${otherAmb}"
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${agenda}"
+            }
+          ],
+          "as": "b"
+        },
+        {
+          "op": "expect",
+          "path": "$b",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "agendaDisrupted",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "ad"
+        },
+        {
+          "op": "expect",
+          "path": "$ad",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "vH5",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN5",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vL5",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "vS5",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap5"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH5}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN5}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${vL5}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS5}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1468 complete native play and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:1468"
+          ],
+          "as": "outer"
+        },
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:1468"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1331",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "enhancedFactionSeat": "seat-narn"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vH6",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN6",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vL6",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "vS6",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap6"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH6}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN6}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${vL6}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS6}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "blank"
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "b"
+        },
+        {
+          "op": "expect",
+          "path": "$b",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "vH7",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN7",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vL7",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "vS7",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap7"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH7}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN7}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${vL7}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS7}"
+        }
+      ]
+    },
+    {
+      "name": "Merchandising B5 discounts exactly the next played event, not its own cost or another player's card",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:897"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:539",
+          "zone": "hand",
+          "as": "one"
+        },
+        {
+          "op": "invoke",
+          "method": "eventInfluenceCost",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${one}"
+            },
+            "seat-human"
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": 4
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:539",
+          "zone": "hand",
+          "as": "foreign"
+        },
+        {
+          "op": "invoke",
+          "method": "eventInfluenceCost",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${foreign}"
+            },
+            "seat-narn"
+          ],
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2",
+          "equals": 6
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${one}"
+        },
+        {
+          "op": "bind",
+          "as": "opt1",
+          "path": "state.pending.options[0].id"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${opt1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:539",
+          "zone": "hand",
+          "as": "next"
+        },
+        {
+          "op": "invoke",
+          "method": "eventInfluenceCost",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${next}"
+            },
+            "seat-human"
+          ],
+          "as": "c3"
+        },
+        {
+          "op": "expect",
+          "path": "$c3",
+          "equals": 6
+        }
+      ]
+    },
+    {
+      "name": "Merchandising B5 savings floor at zero and do not discount promotion",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:897"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "c"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${c}"
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${c}"
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "e"
+        },
+        {
+          "op": "invoke",
+          "method": "eventInfluenceCost",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${e}"
+            },
+            null
+          ],
+          "as": "c"
+        },
+        {
+          "op": "expect",
+          "path": "$c",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Merchandising B5 protects ordinary losses and setting influence, but expires at end turn",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:897"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.babylon5Influence"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "setBabylonInfluence",
+                "amount": 0
+              },
+              {
+                "op": "gainBabylonInfluence",
+                "amount": -2
+              }
+            ],
+            []
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": "${before}"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "gainBabylonInfluence",
+                "amount": 1
+              }
+            ],
+            []
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "turn0",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "loseBabylonInfluence",
+                "amount": 2
+              }
+            ],
+            []
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": {
+            "$add": [
+              "${before}",
+              -1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Merchandising B5 reversal removes both policies without refunding its printed cost",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:897"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "invoke",
+          "method": "nextCardSaving",
+          "args": [
+            "seat-human"
+          ],
+          "as": "s1"
+        },
+        {
+          "op": "expect",
+          "path": "$s1",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "activeTurnRules",
+          "args": [
+            "protect-babylon-loss"
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "length": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        }
+      ]
+    },
+    {
+      "name": "Their Own Destiny equality does not prohibit either mark; comparisons are independent",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:1518"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "activeTurnRules",
+          "args": [
+            "ban-shadow-plays"
+          ],
+          "as": "a"
+        },
+        {
+          "op": "expect",
+          "path": "$a",
+          "length": 0
+        },
+        {
+          "op": "invoke",
+          "method": "activeTurnRules",
+          "args": [
+            "ban-vorlon-plays"
+          ],
+          "as": "b"
+        },
+        {
+          "op": "expect",
+          "path": "$b",
+          "length": 1
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 20
+        },
+        {
+          "op": "invoke",
+          "method": "activeTurnRules",
+          "args": [
+            "ban-vorlon-plays"
+          ],
+          "as": "c"
+        },
+        {
+          "op": "expect",
+          "path": "$c",
+          "length": 1
+        }
+      ]
+    },
+    {
+      "name": "Their Own Destiny bars actual sponsorship and mandatory purge events, not mere mark providers",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:1518"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 10
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 3
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:940",
+          "zone": "hand",
+          "as": "m"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${m}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1341",
+          "zone": "hand",
+          "as": "purge"
+        },
+        {
+          "op": "invoke",
+          "method": "eventPlayLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${purge}"
+            }
+          ],
+          "as": "d"
+        },
+        {
+          "op": "expect",
+          "path": "$d",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "copy",
+          "path": "catalog[\"fixture.human.diplomat\"]"
+        },
+        {
+          "op": "set",
+          "path": "$copy.marksGranted",
+          "value": {
+            "shadow": 1
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "playDefinitionAllowed",
+          "args": [
+            "${copy}"
+          ],
+          "as": "p"
+        },
+        {
+          "op": "expect",
+          "path": "$p",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Their Own Destiny reverses its entry prohibitions",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:1518"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 10
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "invoke",
+          "method": "activeTurnRules",
+          "args": [
+            "ban-shadow-plays"
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "length": 0
+        },
+        {
+          "op": "bind",
+          "as": "vH8",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN8",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vL8",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "vS8",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap8"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH8}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN8}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${vL8}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS8}"
+        }
+      ]
+    },
+    {
+      "name": "Vorlon Order cannot sponsor without seven marks or accept a Shadow-requiring event name",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:1635"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 6
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 7
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "name-vorlon-order"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "owner:1341"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "owner:759"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "bInst",
+          "path": "state.instances"
+        },
+        {
+          "op": "bind",
+          "as": "bFac",
+          "path": "state.factions"
+        },
+        {
+          "op": "bind",
+          "as": "bPend",
+          "path": "state.pending"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "owner:759",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances",
+          "equals": "${bInst}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions",
+          "equals": "${bFac}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending",
+          "equals": "${bPend}"
+        }
+      ]
+    },
+    {
+      "name": "Vorlon Order is a live title ban: blanking, departure and reentry generation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:1635"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 7
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "name-vorlon-order"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "owner:1016"
+        },
+        {
+          "op": "invoke",
+          "method": "playDefinitionAllowed",
+          "args": [
+            {
+              "$card": "published.not-meant-to-be"
+            }
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "expect",
+          "path": "$p1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "playDefinitionAllowed",
+          "args": [
+            {
+              "$card": "published.not-meant-to-be"
+            }
+          ],
+          "as": "p2"
+        },
+        {
+          "op": "expect",
+          "path": "$p2",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "playDefinitionAllowed",
+          "args": [
+            {
+              "$card": "published.not-meant-to-be"
+            }
+          ],
+          "as": "p3"
+        },
+        {
+          "op": "expect",
+          "path": "$p3",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "vH9",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN9",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vL9",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "vS9",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap9"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH9}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN9}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${vL9}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS9}"
+        }
+      ]
+    },
+    {
+      "name": "Tenuous Control owner may preserve live text until end turn then discard",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:1468"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1331",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "enhancedFactionSeat": "seat-narn"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "b"
+        },
+        {
+          "op": "expect",
+          "path": "$b",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "vH10",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN10",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vL10",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "vS10",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap10"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH10}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN10}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${vL10}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS10}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Tenuous Control blank choice expires and does not discard the enhancement",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:1468"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1331",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "enhancedFactionSeat": "seat-narn"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "blank"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "b"
+        },
+        {
+          "op": "expect",
+          "path": "$b",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Tenuous Control excludes own faction and unrelated cards; owner, not controller, chooses",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:1468"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1331",
+          "zone": "support",
+          "as": "own",
+          "set": {
+            "enhancedFactionSeat": "seat-human"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "eventAdditionalTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${subject}"
+                  }
+                ],
+                "path": "event"
+              }
+            },
+            {
+              "$ref": "state.instances.${own}"
+            }
+          ],
+          "as": "x1"
+        },
+        {
+          "op": "expect",
+          "path": "$x1",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "eventAdditionalTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${subject}"
+                  }
+                ],
+                "path": "event"
+              }
+            },
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "x2"
+        },
+        {
+          "op": "expect",
+          "path": "$x2",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${own}.enhancedFactionSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-human"
+        }
+      ]
+    },
+    {
+      "name": "Tenuous Control rejects a changed target generation atomically",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:1468"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1331",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "enhancedFactionSeat": "seat-narn"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${target}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "bInst",
+          "path": "state.instances"
+        },
+        {
+          "op": "bind",
+          "as": "bFac",
+          "path": "state.factions"
+        },
+        {
+          "op": "bind",
+          "as": "bPend",
+          "path": "state.pending"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "blank",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances",
+          "equals": "${bInst}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions",
+          "equals": "${bFac}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending",
+          "equals": "${bPend}"
+        }
+      ]
+    },
+    {
+      "name": "Tenuous Control reversal removes blank consequence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:1468"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1331",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "enhancedFactionSeat": "seat-narn"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "blank"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "b"
+        },
+        {
+          "op": "expect",
+          "path": "$b",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "activeTurnRules",
+          "args": [
+            "discard-enhancement-eot"
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "length": 0
+        }
+      ]
+    },
+    {
+      "name": "Tenuous Control reversal removes discard consequence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:1468"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1331",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "enhancedFactionSeat": "seat-narn"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "discard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "b"
+        },
+        {
+          "op": "expect",
+          "path": "$b",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "activeTurnRules",
+          "args": [
+            "discard-enhancement-eot"
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "length": 0
+        }
+      ]
+    },
+    {
+      "name": "Disarray removes agenda symbolic marks, blocks replacement and discarding, and expires next turn",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:377"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1496",
+          "zone": "agenda",
+          "as": "a"
+        },
+        {
+          "op": "bind",
+          "as": "ambId",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${ambId}"
+            },
+            "shadow"
+          ],
+          "as": "m1"
+        },
+        {
+          "op": "expect",
+          "path": "$m1",
+          "equals": 1
+        },
+        {
+          "op": "serial",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "as": "ctl",
+          "path": "state.instances.${host}.controllerSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cid}",
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "${ctl}",
+                  "sideSeat": "${ctl}",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": false,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "play-controls-aftermath",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Choose aftermath",
+            "publicPrompt": "Choose aftermath",
+            "min": 1,
+            "max": 1,
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "Disarray"
+              }
+            ],
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${otherAmb}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${ambId}"
+            },
+            "shadow"
+          ],
+          "as": "m2"
+        },
+        {
+          "op": "expect",
+          "path": "$m2",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${a}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${a}.zone",
+          "equals": "agenda"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1300",
+          "zone": "hand",
+          "as": "n"
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "state.instances.${n}"
+            }
+          ],
+          "as": "cs"
+        },
+        {
+          "op": "expect",
+          "path": "$cs",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "agendaDisrupted",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "ad"
+        },
+        {
+          "op": "expect",
+          "path": "$ad",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "turn0",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${ambId}"
+            },
+            "shadow"
+          ],
+          "as": "m3"
+        },
+        {
+          "op": "expect",
+          "path": "$m3",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Disarray scope follows its ambassador attachment and ends on source removal or blanking",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:377"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "as": "ctl",
+          "path": "state.instances.${host}.controllerSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cid}",
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "${ctl}",
+                  "sideSeat": "${ctl}",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": false,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "play-controls-aftermath",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Choose aftermath",
+            "publicPrompt": "Choose aftermath",
+            "min": 1,
+            "max": 1,
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "Disarray"
+              }
+            ],
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${otherAmb}"
+        },
+        {
+          "op": "invoke",
+          "method": "agendaDisrupted",
+          "args": [
+            "seat-human"
+          ],
+          "as": "x1"
+        },
+        {
+          "op": "expect",
+          "path": "$x1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "agendaDisrupted",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "x2"
+        },
+        {
+          "op": "expect",
+          "path": "$x2",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "agendaDisrupted",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "x3"
+        },
+        {
+          "op": "expect",
+          "path": "$x3",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Merchandising B5 discounts actual sponsorship and expires on a zero-cost contingency play",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:897"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "c"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            {
+              "$undefined": true
+            },
+            "${host}"
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${c}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              1,
+              "${cost}"
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "nextCardSaving",
+          "args": [
+            "seat-human"
+          ],
+          "as": "s1"
+        },
+        {
+          "op": "expect",
+          "path": "$s1",
+          "equals": 0
+        },
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:897"
+          ],
+          "as": "t"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1591",
+          "zone": "hand",
+          "as": "contingency"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${contingency}"
+        },
+        {
+          "op": "invoke",
+          "method": "nextCardSaving",
+          "args": [
+            "seat-human"
+          ],
+          "as": "s2"
+        },
+        {
+          "op": "expect",
+          "path": "$s2",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Merchandising B5 does not consume its saving on a non-card action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:897"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "invoke",
+          "method": "nextCardSaving",
+          "args": [
+            "seat-human"
+          ],
+          "as": "s"
+        },
+        {
+          "op": "expect",
+          "path": "$s",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Tenuous Control completed discard is reversed using native attachment receipts",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:1468"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1331",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "enhancedFactionSeat": "seat-narn"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.enhancedFactionSeat",
+          "equals": "seat-narn"
+        }
+      ]
+    },
+    {
+      "name": "Disarray cannot blank an Irrevocable agenda",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:377"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1496",
+          "zone": "agenda",
+          "as": "a"
+        },
+        {
+          "op": "bind",
+          "as": "ag",
+          "path": "state.instances.${a}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${a}.sponsoredIrrevocable",
+          "value": {
+            "sourceId": "${a}",
+            "sourceGeneration": "${ag}"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "as": "ctl",
+          "path": "state.instances.${host}.controllerSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cid}",
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "${ctl}",
+                  "sideSeat": "${ctl}",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": false,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "play-controls-aftermath",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Choose aftermath",
+            "publicPrompt": "Choose aftermath",
+            "min": 1,
+            "max": 1,
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "Disarray"
+              }
+            ],
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${otherAmb}"
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${a}"
+            }
+          ],
+          "as": "b"
+        },
+        {
+          "op": "expect",
+          "path": "$b",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "agendaDisrupted",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "ad"
+        },
+        {
+          "op": "expect",
+          "path": "$ad",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Disarray cannot target a non-ambassador character",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:377"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "c"
+        },
+        {
+          "op": "serial",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "as": "ctl",
+          "path": "state.instances.${host}.controllerSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cid}",
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "${ctl}",
+                  "sideSeat": "${ctl}",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": false,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "play-controls-aftermath",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Choose aftermath",
+            "publicPrompt": "Choose aftermath",
+            "min": 1,
+            "max": 1,
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "Disarray"
+              }
+            ],
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${otherAmb}"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathTargets",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[0]"
+            },
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${subject}"
+                  }
+                ],
+                "path": "aftermath.target"
+              }
+            },
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${subject}"
+                  }
+                ],
+                "path": "aftermath.requireBoldTrait"
+              }
+            },
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${subject}"
+                  }
+                ],
+                "path": "aftermath"
+              }
+            }
+          ],
+          "as": "at"
+        },
+        {
+          "op": "expect",
+          "path": "$at",
+          "notContains": "${c}"
+        }
+      ]
+    },
+    {
+      "name": "Tenuous Control scheduled target generation cannot follow a new entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:1468"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1331",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "enhancedFactionSeat": "seat-narn"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${target}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Vorlon Order title survives a reversible discard receipt",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:1468"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1331",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "enhancedFactionSeat": "seat-narn"
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1331",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "enhancement.vorlon-order"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.namedEvent",
+          "value": "Not Meant To Be"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.namedEvent",
+          "absent": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.namedEvent",
+          "equals": "Not Meant To Be"
+        }
+      ]
+    },
+    {
+      "name": "R1 Irrevocable cannot be targeted by Tenuous Control's direct discard instruction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:1468"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1331",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "enhancedFactionSeat": "seat-narn"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${target}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.sponsoredIrrevocable",
+          "value": {
+            "sourceId": "${target}",
+            "sourceGeneration": "${gen}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "foreignEnhancementTarget",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "f"
+        },
+        {
+          "op": "expect",
+          "path": "$f",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "eventAdditionalTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${subject}"
+                  }
+                ],
+                "path": "event"
+              }
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "x"
+        },
+        {
+          "op": "expect",
+          "path": "$x",
+          "equals": false
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

@@ -1,0 +1,2054 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/heuristic-control-search.test.ts",
+  "tests": [
+    {
+      "name": "search prerequisite previews > keeps Drake searchable but chooses an accessible Psi Cop, then values Drake after meeting the gate",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "requested-five-fixtures#fatherSetup",
+          "args": []
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:34",
+          "zone": "deck",
+          "as": "drake"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:748",
+          "zone": "deck",
+          "as": "kelsey"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${drake}"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${kelsey}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.legalActions[id=anytime-free:sponsor:${subject}:1:${subject}:1]",
+          "defined": true
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "freeCharacterEntry",
+          "args": {
+            "actionId": "anytime-free:sponsor:${subject}:1:${subject}:1"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${mother}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "hv"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "nv"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "sv"
+        },
+        {
+          "op": "restart",
+          "as": "snap"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${hv}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${nv}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${sv}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "corps-father-deck"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${agenda}"
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*controllerSeat=seat-human&zone=support||controllerSeat=seat-human&zone=innerCircle||controllerSeat=seat-human&zone=agenda].$map:id",
+          "path": "state.instances.${item}.marks",
+          "value": {}
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.conspiracy",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "path": "state.$json",
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "first"
+        },
+        {
+          "op": "expect",
+          "path": "$first.pending.decision.cardSearch.destination",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "$first.pending.decision.cardSearch.candidates[optionId=${drake}].sponsorship",
+          "partial": {
+            "requirementsMet": false,
+            "marks": {
+              "mark": "conspiracy",
+              "required": 4,
+              "available": 1
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$first.pending.decision.cardSearch.candidates[optionId=${kelsey}].sponsorship.requirementsMet",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.$json",
+          "equals": "${before}"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$first",
+          "as": "ranking"
+        },
+        {
+          "op": "bind",
+          "path": "$ranking[id=${kelsey}].score",
+          "as": "kelseyScore"
+        },
+        {
+          "op": "expect",
+          "path": "$ranking[id=${drake}].score",
+          "lessThan": "${kelseyScore}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.cardSearch",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.pending.decision.cardSearch",
+          "absent": true
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder.seat-human.$reversed",
+          "as": "rev"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": "${rev}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "second"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$second",
+          "as": "ranking2"
+        },
+        {
+          "op": "expect",
+          "path": "$ranking2",
+          "equals": "${ranking}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.conspiracy",
+          "value": 4
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "eligible"
+        },
+        {
+          "op": "expect",
+          "path": "$eligible.pending.decision.cardSearch.candidates[optionId=${drake}].sponsorship.requirementsMet",
+          "equals": true
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$eligible",
+          "as": "ranking3"
+        },
+        {
+          "op": "expect",
+          "path": "$ranking3[id=${drake}].factors.entryPrerequisites",
+          "equals": 0
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$eligible",
+          "as": "pick"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${pick.command.args.optionIds}"
+        }
+      ]
+    },
+    {
+      "name": "search prerequisite previews > keeps the ranking for a mandatory search when every candidate scores below zero",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "set",
+          "path": "$view.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "bind",
+          "path": "$view.hand[0]",
+          "as": "held"
+        },
+        {
+          "op": "set",
+          "path": "$held.viewRef",
+          "value": "held"
+        },
+        {
+          "op": "set",
+          "path": "$held.definitionId",
+          "value": "owner:748"
+        },
+        {
+          "op": "set",
+          "path": "$held.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "$view.hand",
+          "value": [
+            "${held}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$view.pending",
+          "value": {
+            "decisionId": "test",
+            "chooserSeat": "seat-human",
+            "youAreChooser": true,
+            "publicPrompt": "Choose",
+            "decision": {
+              "decisionId": "test",
+              "chooserSeat": "seat-human",
+              "kind": "list",
+              "min": 1,
+              "max": 1,
+              "optional": false,
+              "prompt": "Choose",
+              "options": [
+                {
+                  "id": "blocked",
+                  "label": "blocked"
+                },
+                {
+                  "id": "duplicate",
+                  "label": "duplicate"
+                }
+              ],
+              "cardSearch": {
+                "stage": "select",
+                "destination": "hand",
+                "candidates": [
+                  {
+                    "optionId": "blocked",
+                    "definitionId": "owner:34",
+                    "sponsorship": {
+                      "requirementsMet": false,
+                      "marks": {
+                        "mark": "conspiracy",
+                        "required": 4,
+                        "available": 1
+                      }
+                    }
+                  },
+                  {
+                    "optionId": "duplicate",
+                    "definitionId": "owner:748",
+                    "sponsorship": {
+                      "requirementsMet": true
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked",
+          "every": {
+            "score": {
+              "$lt": 0
+            }
+          }
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1.command.args.optionIds",
+          "equals": [
+            "duplicate"
+          ]
+        },
+        {
+          "op": "push",
+          "path": "$view.pending.decision.options",
+          "value": {
+            "id": "none",
+            "label": "Take nothing"
+          }
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2.command.args.optionIds",
+          "equals": [
+            "none"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "search prerequisite previews > does not disclose concealed in-play prerequisites, and never treats direct entry as sponsorship",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "requested-five-fixtures#fatherSetup",
+          "args": []
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.legalActions[id=anytime-free:sponsor:${subject}:1:${subject}:1]",
+          "defined": true
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "freeCharacterEntry",
+          "args": {
+            "actionId": "anytime-free:sponsor:${subject}:1:${subject}:1"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${mother}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "hv"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "nv"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "sv"
+        },
+        {
+          "op": "restart",
+          "as": "snap"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${hv}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${nv}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${sv}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "corps-father-deck"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "direct"
+        },
+        {
+          "op": "expect",
+          "path": "$direct.pending.decision.cardSearch.destination",
+          "equals": "play"
+        },
+        {
+          "op": "expect",
+          "path": "$direct.pending.decision.cardSearch.candidates",
+          "every": {
+            "sponsorship": {
+              "$absent": true
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${agenda}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:608",
+          "zone": "agenda",
+          "set": {
+            "faceDown": true
+          },
+          "as": "hidden"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "first"
+        },
+        {
+          "op": "expect",
+          "path": "$first.pending.decision.cardSearch.candidates",
+          "every": {
+            "sponsorship": {
+              "$absent": true
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hidden}.definitionId",
+          "value": "owner:1322"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "second"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$second",
+          "as": "rankNow"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$first",
+          "as": "rankFirst"
+        },
+        {
+          "op": "expect",
+          "path": "$rankNow",
+          "equals": "${rankFirst}"
+        }
+      ]
+    },
+    {
+      "name": "control conflict policy > declares Attacking Pawns for a reachable useful rival target and follows the legal target prompt",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:110",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.ambassador",
+          "zone": "support",
+          "set": {
+            "printedDelta": {
+              "intrigue": 40,
+              "psi": 40
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:748",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:34",
+          "zone": "support",
+          "as": "victim"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:265",
+          "zone": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turns"
+        },
+        {
+          "op": "bind",
+          "path": "$turns.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "initial"
+        },
+        {
+          "op": "expect",
+          "path": "$initial.pending.decision.options[id=declare:${source}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$initial.pending.decision.options[id=declare:${source}].targetRefs.length",
+          "greaterThan": 0
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$initial",
+          "as": "rankA"
+        },
+        {
+          "op": "expect",
+          "path": "$rankA[id=declare:${source}].score",
+          "greaterThan": 0
+        },
+        {
+          "op": "set",
+          "path": "$initial.pending.decision.options[id=declare:${source}].targetRefs",
+          "value": []
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$initial",
+          "as": "rankB"
+        },
+        {
+          "op": "expect",
+          "path": "$rankB[id=declare:${source}].score",
+          "lessThan": 0
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${source}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${source}].targetCardId",
+          "equals": "${victim}"
+        }
+      ]
+    },
+    {
+      "name": "control conflict policy > declares Forced Impairment for a reachable useful rival target and follows the legal target prompt",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:543",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.ambassador",
+          "zone": "support",
+          "set": {
+            "printedDelta": {
+              "intrigue": 40,
+              "psi": 40
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:748",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:34",
+          "zone": "support",
+          "as": "victim"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:265",
+          "zone": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turns"
+        },
+        {
+          "op": "bind",
+          "path": "$turns.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "initial"
+        },
+        {
+          "op": "expect",
+          "path": "$initial.pending.decision.options[id=declare:${source}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$initial.pending.decision.options[id=declare:${source}].targetRefs.length",
+          "greaterThan": 0
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$initial",
+          "as": "rankA"
+        },
+        {
+          "op": "expect",
+          "path": "$rankA[id=declare:${source}].score",
+          "greaterThan": 0
+        },
+        {
+          "op": "set",
+          "path": "$initial.pending.decision.options[id=declare:${source}].targetRefs",
+          "value": []
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$initial",
+          "as": "rankB"
+        },
+        {
+          "op": "expect",
+          "path": "$rankB[id=declare:${source}].score",
+          "lessThan": 0
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${source}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "targeting"
+        },
+        {
+          "op": "expect",
+          "path": "$targeting.pending.decision.sourceRef",
+          "equals": "${source}"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$targeting",
+          "as": "chosen"
+        },
+        {
+          "op": "bind",
+          "path": "$chosen.command.args.optionIds[0]",
+          "as": "selected"
+        },
+        {
+          "op": "expect",
+          "path": "$targeting.pending.decision.options",
+          "some": {
+            "id": "${selected}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$selected",
+          "contains": "${victim}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${chosen.command.args.optionIds}"
+        }
+      ]
+    },
+    {
+      "name": "control conflict policy > declares Sponsor Rebels for a reachable useful rival target and follows the legal target prompt",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1386",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.ambassador",
+          "zone": "support",
+          "set": {
+            "printedDelta": {
+              "intrigue": 40,
+              "psi": 40
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:748",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:34",
+          "zone": "support",
+          "as": "victim"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:265",
+          "zone": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turns"
+        },
+        {
+          "op": "bind",
+          "path": "$turns.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "initial"
+        },
+        {
+          "op": "expect",
+          "path": "$initial.pending.decision.options[id=declare:${source}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$initial.pending.decision.options[id=declare:${source}].targetRefs.length",
+          "greaterThan": 0
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$initial",
+          "as": "rankA"
+        },
+        {
+          "op": "expect",
+          "path": "$rankA[id=declare:${source}].score",
+          "greaterThan": 0
+        },
+        {
+          "op": "set",
+          "path": "$initial.pending.decision.options[id=declare:${source}].targetRefs",
+          "value": []
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$initial",
+          "as": "rankB"
+        },
+        {
+          "op": "expect",
+          "path": "$rankB[id=declare:${source}].score",
+          "lessThan": 0
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${source}]",
+          "defined": true
+        }
+      ]
+    },
+    {
+      "name": "control conflict policy > declares Telepathic Scan for a reachable useful rival target and follows the legal target prompt",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1464",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.ambassador",
+          "zone": "support",
+          "set": {
+            "printedDelta": {
+              "intrigue": 40,
+              "psi": 40
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:748",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:34",
+          "zone": "support",
+          "as": "victim"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:265",
+          "zone": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turns"
+        },
+        {
+          "op": "bind",
+          "path": "$turns.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "initial"
+        },
+        {
+          "op": "expect",
+          "path": "$initial.pending.decision.options[id=declare:${source}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$initial.pending.decision.options[id=declare:${source}].targetRefs.length",
+          "greaterThan": 0
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$initial",
+          "as": "rankA"
+        },
+        {
+          "op": "expect",
+          "path": "$rankA[id=declare:${source}].score",
+          "greaterThan": 0
+        },
+        {
+          "op": "set",
+          "path": "$initial.pending.decision.options[id=declare:${source}].targetRefs",
+          "value": []
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$initial",
+          "as": "rankB"
+        },
+        {
+          "op": "expect",
+          "path": "$rankB[id=declare:${source}].score",
+          "lessThan": 0
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${source}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${source}].targetFactionSeat",
+          "equals": "seat-narn"
+        }
+      ]
+    },
+    {
+      "name": "control conflict policy > declares Blackmail for a reachable useful rival target and follows the legal target prompt",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:143",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.ambassador",
+          "zone": "support",
+          "set": {
+            "printedDelta": {
+              "intrigue": 40,
+              "psi": 40
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:748",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:34",
+          "zone": "support",
+          "as": "victim"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:265",
+          "zone": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turns"
+        },
+        {
+          "op": "bind",
+          "path": "$turns.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "initial"
+        },
+        {
+          "op": "expect",
+          "path": "$initial.pending.decision.options[id=declare:${source}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$initial.pending.decision.options[id=declare:${source}].targetRefs.length",
+          "greaterThan": 0
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$initial",
+          "as": "rankA"
+        },
+        {
+          "op": "expect",
+          "path": "$rankA[id=declare:${source}].score",
+          "greaterThan": 0
+        },
+        {
+          "op": "set",
+          "path": "$initial.pending.decision.options[id=declare:${source}].targetRefs",
+          "value": []
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$initial",
+          "as": "rankB"
+        },
+        {
+          "op": "expect",
+          "path": "$rankB[id=declare:${source}].score",
+          "lessThan": 0
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${source}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "targeting"
+        },
+        {
+          "op": "expect",
+          "path": "$targeting.pending.decision.sourceRef",
+          "equals": "${source}"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$targeting",
+          "as": "chosen"
+        },
+        {
+          "op": "bind",
+          "path": "$chosen.command.args.optionIds[0]",
+          "as": "selected"
+        },
+        {
+          "op": "expect",
+          "path": "$targeting.pending.decision.options",
+          "some": {
+            "id": "${selected}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$selected",
+          "contains": "${victim}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${chosen.command.args.optionIds}"
+        }
+      ]
+    },
+    {
+      "name": "control conflict policy > declares Psi Attack for a reachable useful rival target and follows the legal target prompt",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1149",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.ambassador",
+          "zone": "support",
+          "set": {
+            "printedDelta": {
+              "intrigue": 40,
+              "psi": 40
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:748",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:34",
+          "zone": "support",
+          "as": "victim"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:265",
+          "zone": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turns"
+        },
+        {
+          "op": "bind",
+          "path": "$turns.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "initial"
+        },
+        {
+          "op": "expect",
+          "path": "$initial.pending.decision.options[id=declare:${source}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$initial.pending.decision.options[id=declare:${source}].targetRefs.length",
+          "greaterThan": 0
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$initial",
+          "as": "rankA"
+        },
+        {
+          "op": "expect",
+          "path": "$rankA[id=declare:${source}].score",
+          "greaterThan": 0
+        },
+        {
+          "op": "set",
+          "path": "$initial.pending.decision.options[id=declare:${source}].targetRefs",
+          "value": []
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$initial",
+          "as": "rankB"
+        },
+        {
+          "op": "expect",
+          "path": "$rankB[id=declare:${source}].score",
+          "lessThan": 0
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${source}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${source}].targetCardId",
+          "equals": "${victim}"
+        }
+      ]
+    },
+    {
+      "name": "control conflict policy > does not declare removal into overwhelming defense, or blank a textless friendly body",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:110",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:34",
+          "zone": "support",
+          "as": "victim"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${victim}.printedDelta.intrigue",
+          "value": 100
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turns"
+        },
+        {
+          "op": "bind",
+          "path": "$turns.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v0"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$v0",
+          "as": "r0"
+        },
+        {
+          "op": "expect",
+          "path": "$r0[id=declare:${source}].score",
+          "lessThan": 0
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "set",
+          "path": "$view.hand[viewRef=${source}].definitionId",
+          "value": "owner:543"
+        },
+        {
+          "op": "bind",
+          "path": "$view.factions[seatId=seat-human].ambassadorViewRef",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "$view.pending.decision.options[id=declare:${source}].targetRefs",
+          "value": [
+            "${amb}"
+          ]
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1[id=declare:${source}].score",
+          "lessThan": 0
+        },
+        {
+          "op": "set",
+          "path": "$view.cards[viewRef=${victim}].hidden",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "$view.pending.decision.options[id=declare:${source}].targetRefs",
+          "value": [
+            "${victim}"
+          ]
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2[id=declare:${source}].score",
+          "lessThan": 0
+        },
+        {
+          "op": "set",
+          "path": "$view.hand[viewRef=${source}].definitionId",
+          "value": "owner:622"
+        },
+        {
+          "op": "set",
+          "path": "$view.cards[viewRef=${victim}].hidden",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "$view.cards[viewRef=${victim}].abilities",
+          "value": {
+            "intrigue": 1
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$view.factions[seatId=seat-human].ambassadorViewRef",
+          "as": "ownAmb"
+        },
+        {
+          "op": "set",
+          "path": "$view.cards[viewRef=${ownAmb}].abilities",
+          "value": {
+            "intrigue": 100
+          }
+        },
+        {
+          "op": "set",
+          "path": "$view.cards[viewRef=${ownAmb}].rotated",
+          "value": false
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "r3"
+        },
+        {
+          "op": "expect",
+          "path": "$r3[id=declare:${source}].score",
+          "lessThan": 0
+        }
+      ]
+    },
+    {
+      "name": "Thought Police opposition > pursues a reachable loss and majority share, conserving readiness once earned or unreachable",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "bind",
+          "path": "$view.cards[0]",
+          "as": "copy"
+        },
+        {
+          "op": "set",
+          "path": "$copy.viewRef",
+          "value": "cop"
+        },
+        {
+          "op": "set",
+          "path": "$copy.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "$copy.abilities",
+          "value": {
+            "psi": 6
+          }
+        },
+        {
+          "op": "set",
+          "path": "$copy.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "$copy.neutralized",
+          "value": false
+        },
+        {
+          "op": "push",
+          "path": "$view.cards",
+          "value": "${copy}"
+        },
+        {
+          "op": "set",
+          "path": "$view.conflicts",
+          "value": [
+            {
+              "id": "rival",
+              "initiatorSeat": "seat-narn",
+              "type": "psi",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "currentStrength": {
+                "basis": "current-phase",
+                "support": 5,
+                "opposition": 0,
+                "requiredMargin": 5,
+                "oppositionBySeat": {},
+                "oppositionPowerSeats": [
+                  "seat-human"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$view.pending",
+          "value": {
+            "decisionId": "test",
+            "chooserSeat": "seat-human",
+            "youAreChooser": true,
+            "publicPrompt": "Choose",
+            "decision": {
+              "decisionId": "test",
+              "chooserSeat": "seat-human",
+              "kind": "action",
+              "min": 1,
+              "max": 1,
+              "optional": false,
+              "prompt": "Choose",
+              "options": [
+                {
+                  "id": "oppose:cop:rival",
+                  "label": "oppose:cop:rival"
+                },
+                {
+                  "id": "pass",
+                  "label": "pass"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "oppose:cop:rival"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$view.conflicts[id=rival].currentStrength.support",
+          "value": 9
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "pass"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$view.conflicts[id=rival].currentStrength.support",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "$view.conflicts[id=rival].currentStrength.opposition",
+          "value": 12
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "pass"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$view.conflicts[id=rival].currentStrength.oppositionBySeat.seat-human",
+          "value": 4
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "oppose:cop:rival"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$view.conflicts[id=rival].currentStrength.oppositionBySeat.seat-human",
+          "value": 6
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "pass"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$view.conflicts[id=rival].currentStrength.support",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "$view.conflicts[id=rival].currentStrength.opposition",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "$view.conflicts[id=rival].currentStrength.oppositionBySeat",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "$view.conflicts[id=rival].currentStrength.oppositionPowerSeats",
+          "value": []
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "pass"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$view.conflicts[id=rival].currentStrength.oppositionPowerSeats",
+          "value": [
+            "seat-human"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$view.conflicts[id=rival].faceDown",
+          "value": true
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "pass"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Thought Police opposition > projects authoritative public contributions but withholds them with concealed sources",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1534",
+          "zone": "agenda"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "live": true,
+          "as": "conflict",
+          "args": [
+            {
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "cardInstanceId": "${source}",
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 3
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$conflict.id",
+          "as": "conflictId"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflictId}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "bind",
+          "path": "state.$json",
+          "as": "before"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${conflictId}].currentStrength",
+          "partial": {
+            "opposition": 3,
+            "oppositionBySeat": {},
+            "oppositionPowerSeats": [
+              "seat-human"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.$json",
+          "equals": "${before}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:608",
+          "zone": "agenda",
+          "set": {
+            "faceDown": true
+          },
+          "as": "hidden"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[id=${conflictId}].currentStrength",
+          "absent": true
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

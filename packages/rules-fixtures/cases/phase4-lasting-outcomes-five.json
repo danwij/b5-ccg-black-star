@@ -1,0 +1,6116 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-lasting-outcomes-five.test.ts",
+  "tests": [
+    {
+      "name": "owner:3 native declaration, reveal, resolution and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:3"
+          ],
+          "as": "outer"
+        },
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:3"
+          ],
+          "as": "s"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.babylon5Influence"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "decl1"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "lasting-declare-${decl1}",
+            "chooserSeat": "seat-human",
+            "kind": "conflict",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${subject}",
+                "label": "Declare"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "revealConflicts",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "lasting-fixture-support",
+              "sourceInstanceId": "${host}",
+              "amount": 20,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.convertedCardType",
+          "equals": "enhancement"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "svp0",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "svp1",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "svp2",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "svp3",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "copyp"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${svp0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${svp1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${svp2}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${svp3}"
+        }
+      ]
+    },
+    {
+      "name": "owner:551 native declaration, reveal, resolution and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:551"
+          ],
+          "as": "outer"
+        },
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:551"
+          ],
+          "as": "s"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1379",
+          "zone": "support",
+          "as": "hunter"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.babylon5Influence"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "decl2"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "lasting-declare-${decl2}",
+            "chooserSeat": "seat-human",
+            "kind": "conflict",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${subject}",
+                "label": "Declare"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "revealConflicts",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "lasting-fixture-support",
+              "sourceInstanceId": "${host}",
+              "amount": 20,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hunter}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "destiny"
+          ],
+          "as": "dest"
+        },
+        {
+          "op": "expect",
+          "path": "$dest",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.convertedCardType",
+          "equals": "aftermath"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1379",
+          "zone": "hand",
+          "as": "sponsorCard"
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${sponsorCard}"
+            }
+          ],
+          "as": "cs"
+        },
+        {
+          "op": "expect",
+          "path": "$cs",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "svp0",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "svp1",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "svp2",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "svp3",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "copyp"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${svp0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${svp1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${svp2}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${svp3}"
+        }
+      ]
+    },
+    {
+      "name": "owner:387 native declaration, reveal, resolution and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:387"
+          ],
+          "as": "outer"
+        },
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:387"
+          ],
+          "as": "s"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.babylon5Influence"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "decl3"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "lasting-declare-${decl3}",
+            "chooserSeat": "seat-human",
+            "kind": "conflict",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${subject}",
+                "label": "Declare"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "faction-target:seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "revealConflicts",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "lasting-fixture-support",
+              "sourceInstanceId": "${host}",
+              "amount": 20,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].won",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].scheduledInfluence[-1]",
+          "partial": {
+            "turn": {
+              "$add": [
+                "${turn}",
+                1
+              ]
+            },
+            "amount": 4
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.readyPayments[-1]",
+          "partial": {
+            "seatId": "seat-narn",
+            "amount": 4,
+            "timing": "ready"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "svp0",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "svp1",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "svp2",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "svp3",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "copyp"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${svp0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${svp1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${svp2}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${svp3}"
+        }
+      ]
+    },
+    {
+      "name": "owner:515 native declaration, reveal, resolution and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:515"
+          ],
+          "as": "outer"
+        },
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:515"
+          ],
+          "as": "s"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.babylon5Influence"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "decl4"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "lasting-declare-${decl4}",
+            "chooserSeat": "seat-human",
+            "kind": "conflict",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${subject}",
+                "label": "Declare"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "faction-target:seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "revealConflicts",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "lasting-fixture-support",
+              "sourceInstanceId": "${host}",
+              "amount": 20,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 61
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 59
+        },
+        {
+          "op": "invoke",
+          "method": "activeTurnRules",
+          "args": [
+            "automatic-conflict-support"
+          ],
+          "as": "rules"
+        },
+        {
+          "op": "expect",
+          "path": "$rules",
+          "length": 0
+        },
+        {
+          "op": "bind",
+          "as": "turn5",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn5}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cx6"
+        },
+        {
+          "op": "bind",
+          "as": "hctl",
+          "path": "state.instances.${host}.controllerSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cx6}",
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "${hctl}",
+                  "sideSeat": "${hctl}",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "applyInitiationSupport",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${cx6}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=wave-conflict-${cx6}].initiationAutomaticSupport",
+          "equals": 10
+        },
+        {
+          "op": "bind",
+          "as": "svp0",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "svp1",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "svp2",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "svp3",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "copyp"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${svp0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${svp1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${svp2}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${svp3}"
+        }
+      ]
+    },
+    {
+      "name": "owner:463 native declaration, reveal, resolution and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:463"
+          ],
+          "as": "outer"
+        },
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:463"
+          ],
+          "as": "s"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.babylon5Influence"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:35",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "decl7"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "lasting-declare-${decl7}",
+            "chooserSeat": "seat-human",
+            "kind": "conflict",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${subject}",
+                "label": "Declare"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "revealConflicts",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "lasting-fixture-support",
+              "sourceInstanceId": "${host}",
+              "amount": 20,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.convertedCardType",
+          "equals": "aftermath"
+        },
+        {
+          "op": "bind",
+          "as": "turn8",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn8}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:35",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "state.instances.${copy}"
+            }
+          ],
+          "as": "cs"
+        },
+        {
+          "op": "expect",
+          "path": "$cs",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "svp0",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "svp1",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "svp2",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "svp3",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "copyp"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${svp0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${svp1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${svp2}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${svp3}"
+        }
+      ]
+    },
+    {
+      "name": "owner:3 failure gives no reward or persistent conversion",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:3"
+          ],
+          "as": "s"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "decl9"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "lasting-declare-${decl9}",
+            "chooserSeat": "seat-human",
+            "kind": "conflict",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${subject}",
+                "label": "Declare"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "revealConflicts",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "lasting-fixture-support",
+              "sourceInstanceId": "${host}",
+              "amount": 0,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].won",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.convertedCardType",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.readyPayments",
+          "none": {}
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].scheduledInfluence",
+          "none": {}
+        }
+      ]
+    },
+    {
+      "name": "owner:551 failure gives no reward or persistent conversion",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:551"
+          ],
+          "as": "s"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "decl10"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "lasting-declare-${decl10}",
+            "chooserSeat": "seat-human",
+            "kind": "conflict",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${subject}",
+                "label": "Declare"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "revealConflicts",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "lasting-fixture-support",
+              "sourceInstanceId": "${host}",
+              "amount": 0,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].won",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.convertedCardType",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.readyPayments",
+          "none": {}
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].scheduledInfluence",
+          "none": {}
+        }
+      ]
+    },
+    {
+      "name": "owner:387 failure gives no reward or persistent conversion",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:387"
+          ],
+          "as": "s"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "decl11"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "lasting-declare-${decl11}",
+            "chooserSeat": "seat-human",
+            "kind": "conflict",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${subject}",
+                "label": "Declare"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "faction-target:seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "revealConflicts",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "lasting-fixture-support",
+              "sourceInstanceId": "${host}",
+              "amount": 0,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].won",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.convertedCardType",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.readyPayments",
+          "none": {}
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].scheduledInfluence",
+          "none": {}
+        }
+      ]
+    },
+    {
+      "name": "owner:515 failure gives no reward or persistent conversion",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:515"
+          ],
+          "as": "s"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "decl12"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "lasting-declare-${decl12}",
+            "chooserSeat": "seat-human",
+            "kind": "conflict",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${subject}",
+                "label": "Declare"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "faction-target:seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "revealConflicts",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "lasting-fixture-support",
+              "sourceInstanceId": "${host}",
+              "amount": 0,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].won",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.convertedCardType",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.readyPayments",
+          "none": {}
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].scheduledInfluence",
+          "none": {}
+        }
+      ]
+    },
+    {
+      "name": "owner:463 failure gives no reward or persistent conversion",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:463"
+          ],
+          "as": "s"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:35",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "decl13"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "lasting-declare-${decl13}",
+            "chooserSeat": "seat-human",
+            "kind": "conflict",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${subject}",
+                "label": "Declare"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "revealConflicts",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "lasting-fixture-support",
+              "sourceInstanceId": "${host}",
+              "amount": 0,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].won",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.convertedCardType",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.readyPayments",
+          "none": {}
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].scheduledInfluence",
+          "none": {}
+        }
+      ]
+    },
+    {
+      "name": "A Brighter Future threshold 9",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:3"
+          ],
+          "as": "s"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.babylon5Influence"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "decl14"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "lasting-declare-${decl14}",
+            "chooserSeat": "seat-human",
+            "kind": "conflict",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${subject}",
+                "label": "Declare"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "revealConflicts",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "lasting-fixture-support",
+              "sourceInstanceId": "${host}",
+              "amount": 9,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": {
+            "$add": [
+              "${before}",
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A Brighter Future threshold 10",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:3"
+          ],
+          "as": "s"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.babylon5Influence"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "decl15"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "lasting-declare-${decl15}",
+            "chooserSeat": "seat-human",
+            "kind": "conflict",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${subject}",
+                "label": "Declare"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "revealConflicts",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "lasting-fixture-support",
+              "sourceInstanceId": "${host}",
+              "amount": 10,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A Brighter Future threshold 19",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:3"
+          ],
+          "as": "s"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.babylon5Influence"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "decl16"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "lasting-declare-${decl16}",
+            "chooserSeat": "seat-human",
+            "kind": "conflict",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${subject}",
+                "label": "Declare"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "revealConflicts",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "lasting-fixture-support",
+              "sourceInstanceId": "${host}",
+              "amount": 19,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A Brighter Future threshold 20",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:3"
+          ],
+          "as": "s"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.babylon5Influence"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "decl17"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "lasting-declare-${decl17}",
+            "chooserSeat": "seat-human",
+            "kind": "conflict",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${subject}",
+                "label": "Declare"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "revealConflicts",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "lasting-fixture-support",
+              "sourceInstanceId": "${host}",
+              "amount": 20,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A Brighter Future remembers a war that ended earlier in the turn",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:3"
+          ],
+          "as": "s"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "decl18"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "lasting-declare-${decl18}",
+            "chooserSeat": "seat-human",
+            "kind": "conflict",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${subject}",
+                "label": "Declare"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "revealConflicts",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "lasting-fixture-support",
+              "sourceInstanceId": "${host}",
+              "amount": 20,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "declareWar",
+          "args": [
+            "seat-human",
+            "seat-narn",
+            "forced"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.relations",
+          "value": []
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.babylon5Influence"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A Brighter Future tracks initiated Military conflicts even if canceled, not merely declarations",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:3"
+          ],
+          "as": "s"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "decl21"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "lasting-declare-${decl21}",
+            "chooserSeat": "seat-human",
+            "kind": "conflict",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${subject}",
+                "label": "Declare"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "revealConflicts",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "lasting-fixture-support",
+              "sourceInstanceId": "${host}",
+              "amount": 20,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "tt19",
+          "path": "state.turn"
+        },
+        {
+          "op": "serial",
+          "as": "c22"
+        },
+        {
+          "op": "bind",
+          "as": "hctl",
+          "path": "state.instances.${host}.controllerSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${c22}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "canceled",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "${hctl}",
+                  "sideSeat": "${hctl}",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "initiatedTurn": "${tt19}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.babylon5Influence"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:3"
+          ],
+          "as": "t"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "decl23"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "lasting-declare-${decl23}",
+            "chooserSeat": "seat-human",
+            "kind": "conflict",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${subject}",
+                "label": "Declare"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "revealConflicts",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "lasting-fixture-support",
+              "sourceInstanceId": "${host}",
+              "amount": 20,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "tt20",
+          "path": "state.turn"
+        },
+        {
+          "op": "serial",
+          "as": "c24"
+        },
+        {
+          "op": "bind",
+          "as": "hctl",
+          "path": "state.instances.${host}.controllerSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${c24}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": true,
+              "status": "declared",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "${hctl}",
+                  "sideSeat": "${hctl}",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "declaredTurn": "${tt20}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "n",
+          "path": "state.babylon5Influence"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": {
+            "$add": [
+              "${n}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A Brighter Future ticks once per turn and is disabled by blanking or departure",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:3"
+          ],
+          "as": "s"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "decl25"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "lasting-declare-${decl25}",
+            "chooserSeat": "seat-human",
+            "kind": "conflict",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${subject}",
+                "label": "Declare"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "revealConflicts",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "lasting-fixture-support",
+              "sourceInstanceId": "${host}",
+              "amount": 20,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.babylon5Influence"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "turn26",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn26}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Free the Souls below five still discards every Soul Hunter but grants no mark or aftermath",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:551"
+          ],
+          "as": "s"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1379",
+          "zone": "support",
+          "as": "one"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1259",
+          "zone": "support",
+          "as": "two"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "otherCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "decl27"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "lasting-declare-${decl27}",
+            "chooserSeat": "seat-human",
+            "kind": "conflict",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${subject}",
+                "label": "Declare"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "revealConflicts",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "lasting-fixture-support",
+              "sourceInstanceId": "${host}",
+              "amount": 4,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${one}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${two}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${otherCard}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "destiny"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Free the Souls at five adds exactly one Destiny and leaves a global sponsorship prohibition",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:551"
+          ],
+          "as": "s"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "decl28"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "lasting-declare-${decl28}",
+            "chooserSeat": "seat-human",
+            "kind": "conflict",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${subject}",
+                "label": "Declare"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "revealConflicts",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "lasting-fixture-support",
+              "sourceInstanceId": "${host}",
+              "amount": 25,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "destiny"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1259",
+          "zone": "hand",
+          "as": "h"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${h}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${h}"
+            }
+          ],
+          "as": "cs"
+        },
+        {
+          "op": "expect",
+          "path": "$cs",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Free the Souls does not prevent a native put-into-play effect or lose its fixed mark when discarded",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:551"
+          ],
+          "as": "s"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "decl29"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "lasting-declare-${decl29}",
+            "chooserSeat": "seat-human",
+            "kind": "conflict",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${subject}",
+                "label": "Declare"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "revealConflicts",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "lasting-fixture-support",
+              "sourceInstanceId": "${host}",
+              "amount": 5,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1379",
+          "zone": "hand",
+          "as": "h"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${h}"
+            },
+            "support",
+            "seat-human",
+            "putIntoPlay"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${h}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "destiny"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Divide and Conquer schedules floor margin/5 at 1",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:387"
+          ],
+          "as": "s"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "decl30"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "lasting-declare-${decl30}",
+            "chooserSeat": "seat-human",
+            "kind": "conflict",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${subject}",
+                "label": "Declare"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "faction-target:seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "revealConflicts",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "lasting-fixture-support",
+              "sourceInstanceId": "${host}",
+              "amount": 1,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].scheduledInfluence.$sum:amount",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.readyPayments.$sum:amount",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Divide and Conquer schedules floor margin/5 at 4",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:387"
+          ],
+          "as": "s"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "decl31"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "lasting-declare-${decl31}",
+            "chooserSeat": "seat-human",
+            "kind": "conflict",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${subject}",
+                "label": "Declare"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "faction-target:seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "revealConflicts",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "lasting-fixture-support",
+              "sourceInstanceId": "${host}",
+              "amount": 4,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].scheduledInfluence.$sum:amount",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.readyPayments.$sum:amount",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Divide and Conquer schedules floor margin/5 at 5",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:387"
+          ],
+          "as": "s"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "decl32"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "lasting-declare-${decl32}",
+            "chooserSeat": "seat-human",
+            "kind": "conflict",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${subject}",
+                "label": "Declare"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "faction-target:seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "revealConflicts",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "lasting-fixture-support",
+              "sourceInstanceId": "${host}",
+              "amount": 5,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].scheduledInfluence.$sum:amount",
+          "equals": 1,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.readyPayments.$sum:amount",
+          "equals": 1,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Divide and Conquer schedules floor margin/5 at 9",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:387"
+          ],
+          "as": "s"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "decl33"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "lasting-declare-${decl33}",
+            "chooserSeat": "seat-human",
+            "kind": "conflict",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${subject}",
+                "label": "Declare"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "faction-target:seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "revealConflicts",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "lasting-fixture-support",
+              "sourceInstanceId": "${host}",
+              "amount": 9,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].scheduledInfluence.$sum:amount",
+          "equals": 1,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.readyPayments.$sum:amount",
+          "equals": 1,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Divide and Conquer schedules floor margin/5 at 10",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:387"
+          ],
+          "as": "s"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "decl34"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "lasting-declare-${decl34}",
+            "chooserSeat": "seat-human",
+            "kind": "conflict",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${subject}",
+                "label": "Declare"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "faction-target:seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "revealConflicts",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "lasting-fixture-support",
+              "sourceInstanceId": "${host}",
+              "amount": 10,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].scheduledInfluence.$sum:amount",
+          "equals": 2,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.readyPayments.$sum:amount",
+          "equals": 2,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Divide and Conquer future payments apply exactly once and do not change power/rating",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:387"
+          ],
+          "as": "s"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "decl35"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "lasting-declare-${decl35}",
+            "chooserSeat": "seat-human",
+            "kind": "conflict",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${subject}",
+                "label": "Declare"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "faction-target:seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "revealConflicts",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "lasting-fixture-support",
+              "sourceInstanceId": "${host}",
+              "amount": 12,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "rating",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "invoke",
+          "method": "collectReadyPayments",
+          "args": [
+            "ready"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "as": "turn36",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn36}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "svd0",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "svd1",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "svd2",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "svd3",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "copyd"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${svd0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${svd1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${svd2}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${svd3}"
+        },
+        {
+          "op": "use",
+          "engine": "s"
+        },
+        {
+          "op": "invoke",
+          "method": "collectReadyPayments",
+          "args": [
+            "ready"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "collectReadyPayments",
+          "args": [
+            "ready"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${rating}"
+        }
+      ]
+    },
+    {
+      "name": "First Contact Protocols records use on the initiating player, not globally",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:515"
+          ],
+          "as": "s"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "decl37"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "lasting-declare-${decl37}",
+            "chooserSeat": "seat-human",
+            "kind": "conflict",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${subject}",
+                "label": "Declare"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "faction-target:seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "revealConflicts",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "lasting-fixture-support",
+              "sourceInstanceId": "${host}",
+              "amount": 20,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:515",
+          "zone": "hand",
+          "as": "card2"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "firstActionConflictAllowed",
+          "args": [
+            "seat-human",
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${card2}"
+                  }
+                ],
+                "path": "conflict"
+              }
+            }
+          ],
+          "as": "fa1"
+        },
+        {
+          "op": "expect",
+          "path": "$fa1",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "firstActionConflictAllowed",
+          "args": [
+            "seat-narn",
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${card2}"
+                  }
+                ],
+                "path": "conflict"
+              }
+            }
+          ],
+          "as": "fa2"
+        },
+        {
+          "op": "expect",
+          "path": "$fa2",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "First Contact Protocols adds automatic support to every next-turn conflict without participants",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:515"
+          ],
+          "as": "s"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "decl38"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "lasting-declare-${decl38}",
+            "chooserSeat": "seat-human",
+            "kind": "conflict",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${subject}",
+                "label": "Declare"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "faction-target:seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "revealConflicts",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "lasting-fixture-support",
+              "sourceInstanceId": "${host}",
+              "amount": 20,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "turn39",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn39}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "type": [
+              "diplomacy",
+              "military",
+              "psi"
+            ]
+          },
+          "steps": [
+            {
+              "op": "serial",
+              "as": "cx40"
+            },
+            {
+              "op": "bind",
+              "as": "hctl",
+              "path": "state.instances.${host}.controllerSeat"
+            },
+            {
+              "op": "set",
+              "path": "state.conflicts",
+              "value": [
+                {
+                  "id": "wave-conflict-${cx40}",
+                  "origin": "card",
+                  "initiatorSeat": "seat-narn",
+                  "type": "${type}",
+                  "cardInstanceId": null,
+                  "revealedCardId": null,
+                  "behaviorId": "conflict.${type}",
+                  "faceDown": false,
+                  "status": "initiated",
+                  "resolveFirst": false,
+                  "rewardMargin": null,
+                  "multiSide": false,
+                  "war": false,
+                  "automaticOpposition": 0,
+                  "targetLocationId": null,
+                  "targetFactionSeat": null,
+                  "targetCardId": null,
+                  "alternateParticipationAbilities": [],
+                  "participantHalfDamageSeats": [],
+                  "commitments": [],
+                  "won": null,
+                  "rewardThresholdMet": null,
+                  "contested": null,
+                  "support": 0,
+                  "opposition": 0,
+                  "sides": {},
+                  "declarationOrder": 0,
+                  "immediateAftermaths": [],
+                  "selectedFilter": null,
+                  "locationsCapturedIds": [],
+                  "locationsNeutralizedIds": []
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "applyInitiationSupport",
+              "args": [
+                {
+                  "$ref": "state.conflicts[id=wave-conflict-${cx40}]"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.conflicts[id=wave-conflict-${cx40}].initiationAutomaticSupport",
+              "equals": 10
+            },
+            {
+              "op": "expect",
+              "path": "state.conflicts[id=wave-conflict-${cx40}].commitments",
+              "length": 0
+            },
+            {
+              "op": "invoke",
+              "method": "applyInitiationSupport",
+              "args": [
+                {
+                  "$ref": "state.conflicts[id=wave-conflict-${cx40}]"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.conflicts[id=wave-conflict-${cx40}].initiationAutomaticSupport",
+              "equals": 10
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "turn41",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn41}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cf42"
+        },
+        {
+          "op": "bind",
+          "as": "hctl",
+          "path": "state.instances.${host}.controllerSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cf42}",
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "${hctl}",
+                  "sideSeat": "${hctl}",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "applyInitiationSupport",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${cf42}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=wave-conflict-${cf42}].initiationAutomaticSupport",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Evacuation returns a controlled foreign-owner fleet to its owner, detaches cards and clears leaders",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:463"
+          ],
+          "as": "s"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:35",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.ownerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.chaos",
+          "value": 4
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1331",
+          "zone": "support",
+          "as": "attachment"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachment}.attachedTo",
+          "value": "${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "old",
+          "path": "state.instances.${fleet}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "decl43"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "lasting-declare-${decl43}",
+            "chooserSeat": "seat-human",
+            "kind": "conflict",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${subject}",
+                "label": "Declare"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "revealConflicts",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "lasting-fixture-support",
+              "sourceInstanceId": "${host}",
+              "amount": 5,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.ownerSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.controllerSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.entryGeneration",
+          "equals": {
+            "$add": [
+              "${old}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.chaos",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachment}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.leaderOf",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.enhancedFactionSeat",
+          "equals": "seat-human"
+        }
+      ]
+    },
+    {
+      "name": "Evacuation bans only its owner's copies, only sponsorship, only next turn",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:463"
+          ],
+          "as": "s"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:35",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "decl44"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "lasting-declare-${decl44}",
+            "chooserSeat": "seat-human",
+            "kind": "conflict",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${subject}",
+                "label": "Declare"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "revealConflicts",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "lasting-fixture-support",
+              "sourceInstanceId": "${host}",
+              "amount": 5,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:35",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "state.instances.${copy}"
+            }
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "turn45",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn45}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "state.instances.${copy}"
+            }
+          ],
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2",
+          "equals": false
+        },
+        {
+          "op": "defineCard",
+          "id": "evac-other-fleet",
+          "from": "owner:35",
+          "set": {
+            "identityKey": "evac-other-fleet",
+            "name": "Other Fleet"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "evac-other-fleet",
+          "zone": "hand",
+          "as": "other2"
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "state.instances.${other2}"
+            }
+          ],
+          "as": "c3"
+        },
+        {
+          "op": "expect",
+          "path": "$c3",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "state.instances.${copy}"
+            }
+          ],
+          "as": "c4"
+        },
+        {
+          "op": "expect",
+          "path": "$c4",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "turn46",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn46}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "state.instances.${copy}"
+            }
+          ],
+          "as": "c5"
+        },
+        {
+          "op": "expect",
+          "path": "$c5",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Evacuation cannot return a stale target entry and cannot be played directly as an aftermath",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:463"
+          ],
+          "as": "s"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:35",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "decl47"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "lasting-declare-${decl47}",
+            "chooserSeat": "seat-human",
+            "kind": "conflict",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${subject}",
+                "label": "Declare"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "revealConflicts",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "evac-margin",
+              "sourceInstanceId": "${host}",
+              "amount": 10,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "inc48",
+          "path": "state.instances.${fleet}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.entryGeneration",
+          "value": {
+            "$add": [
+              "${inc48}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:463",
+          "zone": "hand",
+          "as": "handCard"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${handCard}"
+            },
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Divide and Conquer permits Diplomacy only for opposition, with native rotation and commitment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:387"
+          ],
+          "as": "s"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "decl49"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "lasting-declare-${decl49}",
+            "chooserSeat": "seat-human",
+            "kind": "conflict",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${subject}",
+                "label": "Declare"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "faction-target:seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "revealConflicts",
+          "args": []
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "n"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "h"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "invoke",
+          "method": "canParticipate",
+          "args": [
+            {
+              "$ref": "state.instances.${h}"
+            },
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            },
+            "support"
+          ],
+          "as": "cp"
+        },
+        {
+          "op": "expect",
+          "path": "$cp",
+          "equals": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "oppose:${n}:${cid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+          "some": {
+            "instanceId": "${n}",
+            "sourceAbility": "diplomacy",
+            "role": "oppose"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${n}.rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "svo0",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "svo1",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "svo2",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "svo3",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "copyo"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${svo0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${svo1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${svo2}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${svo3}"
+        }
+      ]
+    },
+    {
+      "name": "R1 ambassador protection survives Free the Souls' global discard",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:551"
+          ],
+          "as": "s"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1379",
+          "zone": "innerCircle",
+          "as": "hunter"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "value": "${hunter}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "decl50"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "lasting-declare-${decl50}",
+            "chooserSeat": "seat-human",
+            "kind": "conflict",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${subject}",
+                "label": "Declare"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "revealConflicts",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "lasting-fixture-support",
+              "sourceInstanceId": "${host}",
+              "amount": 5,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hunter}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${hunter}"
+            },
+            "destiny"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "A Brighter Future counts the type at initiation, not a later changed type",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:3"
+          ],
+          "as": "s"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "decl51"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "lasting-declare-${decl51}",
+            "chooserSeat": "seat-human",
+            "kind": "conflict",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${subject}",
+                "label": "Declare"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "revealConflicts",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "lasting-fixture-support",
+              "sourceInstanceId": "${host}",
+              "amount": 20,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].type",
+          "value": "military"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.babylon5Influence"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "An initiated Military conflict still counts after changing to Psi",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "lasting-outcomes-five-fixtures#setup",
+          "args": [
+            "owner:3"
+          ],
+          "as": "s"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "decl53"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "lasting-declare-${decl53}",
+            "chooserSeat": "seat-human",
+            "kind": "conflict",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${subject}",
+                "label": "Declare"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "revealConflicts",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+          "value": [
+            {
+              "id": "lasting-fixture-support",
+              "sourceInstanceId": "${host}",
+              "amount": 20,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "tt52",
+          "path": "state.turn"
+        },
+        {
+          "op": "serial",
+          "as": "cx54"
+        },
+        {
+          "op": "bind",
+          "as": "hctl",
+          "path": "state.instances.${host}.controllerSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cx54}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "${hctl}",
+                  "sideSeat": "${hctl}",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "initiatedTurn": "${tt52}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "applyInitiationSupport",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${cx54}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cx54}].type",
+          "value": "psi"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.babylon5Influence"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

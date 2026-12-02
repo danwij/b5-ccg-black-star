@@ -1,0 +1,337 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-owner-pool.test.ts",
+  "tests": [
+    {
+      "name": "Phase 4 owner-pool mapping > rejects sponsoring a blocked owner card",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.event.gain-one"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.unreviewed-owner-group",
+          "from": "owner:1148",
+          "set": {
+            "identityKey": "fixture.unreviewed-owner-group",
+            "coverageNote": "Blocked: intentionally unreviewed definition for the coverage gate.",
+            "coverageByRuleset": {
+              "published-original-v1": "blocked"
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"fixture.unreviewed-owner-group\"].coverageByRuleset.published-original-v1",
+          "notEquals": "enabled"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.unreviewed-owner-group",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "patchCard",
+          "id": "fixture.unreviewed-owner-group",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${card}"
+            }
+          ],
+          "as": "can"
+        },
+        {
+          "op": "expect",
+          "path": "$can",
+          "equals": true
+        },
+        {
+          "op": "patchCard",
+          "id": "fixture.unreviewed-owner-group",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "blocked"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${card}",
+          "as": "cardBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions",
+          "as": "factionsBefore"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sponsor:${card}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}",
+          "equals": "${cardBefore}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions",
+          "equals": "${factionsBefore}"
+        }
+      ]
+    },
+    {
+      "name": "Phase 4 wave spot checks > vanilla owner character has printed abilities available to the kernel",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.event.gain-one"
+            }
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "serial"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.van-${serial}",
+          "value": {
+            "linkedInstanceId": null,
+            "freeReplaceWithName": null,
+            "suppressedBoldTraits": [],
+            "suppressionClearedUntilEot": false,
+            "suppressedUntilTurn": null,
+            "id": "van-${serial}",
+            "definitionId": "owner:946",
+            "ownerSeat": "seat-human",
+            "controllerSeat": "seat-human",
+            "zone": "support",
+            "rotated": false,
+            "neutralized": false,
+            "neutralizedAtTurn": null,
+            "normalDamage": 0,
+            "severeDamage": 0,
+            "marks": {},
+            "entryGeneration": 1,
+            "secretKey": "v-${serial}",
+            "faceDown": false,
+            "attachedTo": null,
+            "leaderOf": null,
+            "sustainLeadership": false,
+            "continuous": [],
+            "printedDelta": {},
+            "zeroed": false,
+            "resolutionDouble": false,
+            "chaos": 0,
+            "suppressed": false,
+            "capturedFromSeat": null,
+            "captureMethod": null,
+            "controlUntilEotPriorSeat": null,
+            "temporaryUntilEndOfTurn": false,
+            "dustNeutralizeAtEot": false,
+            "dustStartedZeroPsi": false,
+            "storedInstanceIds": [],
+            "storedOnInstanceId": null,
+            "lastEntryMethod": null
+          }
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"owner:946\"]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"owner:946\"].printedAbilities.diplomacy",
+          "default": 0,
+          "as": "dip"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.van-${serial}"
+            },
+            {
+              "$card": "owner:946"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ability"
+        },
+        {
+          "op": "expect",
+          "path": "$ability",
+          "equals": "${dip}"
+        }
+      ]
+    },
+    {
+      "name": "Phase 4 wave spot checks > cannot-attack characters never offer attack options",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.event.gain-one",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "serial"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.talia-${serial}",
+          "value": {
+            "linkedInstanceId": null,
+            "freeReplaceWithName": null,
+            "suppressedBoldTraits": [],
+            "suppressionClearedUntilEot": false,
+            "suppressedUntilTurn": null,
+            "id": "talia-${serial}",
+            "definitionId": "owner:1447",
+            "ownerSeat": "seat-human",
+            "controllerSeat": "seat-human",
+            "zone": "support",
+            "rotated": false,
+            "neutralized": false,
+            "neutralizedAtTurn": null,
+            "normalDamage": 0,
+            "severeDamage": 0,
+            "marks": {},
+            "entryGeneration": 1,
+            "secretKey": "t-${serial}",
+            "faceDown": false,
+            "attachedTo": null,
+            "leaderOf": null,
+            "sustainLeadership": false,
+            "continuous": [],
+            "printedDelta": {},
+            "zeroed": false,
+            "resolutionDouble": false,
+            "chaos": 0,
+            "suppressed": false,
+            "capturedFromSeat": null,
+            "captureMethod": null,
+            "controlUntilEotPriorSeat": null,
+            "temporaryUntilEndOfTurn": false,
+            "dustNeutralizeAtEot": false,
+            "dustStartedZeroPsi": false,
+            "storedInstanceIds": [],
+            "storedOnInstanceId": null,
+            "lastEntryMethod": null
+          }
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"owner:1447\"]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"owner:1447\"].behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.cannot-attack"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": {
+              "$matches": "^attack:talia-${serial}:"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "Phase 4 owner-pool mapping > maps every owner printing to enabled, blocked, or overlay-linked",
+      "reason": "Builds no engine; checks the owner-pool coverage report and catalog counts only."
+    },
+    {
+      "name": "Phase 4 owner-pool mapping > resolves D01 D02 D05 D06 D07",
+      "reason": "Builds no engine; reads the decision records in the rules-original package."
+    },
+    {
+      "name": "Phase 4 owner-pool mapping > enables vanilla owner bodies while retaining explicit blocked-definition gates",
+      "reason": "Builds no engine; checks catalog definitions and isEnabled on a cloned literal."
+    },
+    {
+      "name": "Phase 4 owner-pool mapping > D02 no longer blocks targetless aftermath coverage",
+      "reason": "Builds no engine; reads a decision record and searches the owner pool for an aftermath."
+    },
+    {
+      "name": "Phase 4 wave spot checks > includes enabled owner aftermaths and simple events when heuristics match",
+      "reason": "Builds no engine; searches the owner pool for enabled aftermath and event definitions."
+    },
+    {
+      "name": "Phase 4 wave spot checks > enables Assigning Blame style aftermath via printed-ability template",
+      "reason": "Builds no engine; checks the coverage and behavior reference of one catalog definition."
+    },
+    {
+      "name": "Phase 4 wave spot checks > enables short character and aftermath templates without silent no-ops",
+      "reason": "Builds no engine; checks coverage and behavior references of catalog definitions."
+    },
+    {
+      "name": "Phase 4 wave spot checks > keeps published seed cards enabled beside owner pool",
+      "reason": "Builds no engine; checks published seed definitions and the normalized owner-pool count."
+    },
+    {
+      "name": "Phase 4 wave spot checks > enables the final reviewed owner family without changing normalized published seeds",
+      "reason": "Builds no engine; checks blocked-pool emptiness and coverage notes of catalog definitions."
+    }
+  ]
+}

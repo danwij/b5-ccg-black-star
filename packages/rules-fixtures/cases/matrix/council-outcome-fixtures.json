@@ -1,0 +1,1484 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/council-outcome-fixtures.ts",
+  "templates": [
+    {
+      "id": "b297be74cc39196a",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-outcome-fixtures#councilOutcomeSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "sourceCard"
+        },
+        {
+          "op": "serial",
+          "as": "serial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "council-aftermath-${serial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${sourceCard}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${sourceCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending",
+          "defined": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "yes"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceCard}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 51
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "id": "b297be74cc39196a-grievance-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-outcome-fixtures#councilOutcomeSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "sourceCard"
+        },
+        {
+          "op": "serial",
+          "as": "serial"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "council-aftermath-${serial}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${sourceCard}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${sourceCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending",
+          "defined": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "yes"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceCard}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 51
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "id": "b297be74cc39196a-spirit",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-outcome-fixtures#councilOutcomeSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "sourceCard"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${sponsor}.marks.destiny",
+          "as": "priorDestiny",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder.seat-human[0]",
+          "as": "humanDraw0"
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder.seat-human[1]",
+          "as": "humanDraw1"
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder.seat-narn[0]",
+          "as": "narnDraw0"
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder.seat-narn[1]",
+          "as": "narnDraw1"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${sourceCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending",
+          "defined": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "yes"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceCard}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sponsor}.marks.destiny",
+          "equals": {
+            "$add": [
+              "${priorDestiny}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${humanDraw0}.zone",
+          "as": "humanDrawZone0"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${humanDraw1}.zone",
+          "as": "humanDrawZone1"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${humanDrawZone0}",
+            "${humanDrawZone1}"
+          ],
+          "as": "humanDrawZones"
+        },
+        {
+          "op": "expect",
+          "path": "$humanDrawZones",
+          "equals": [
+            "hand",
+            "hand"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${narnDraw0}.zone",
+          "as": "narnDrawZone0"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${narnDraw1}.zone",
+          "as": "narnDrawZone1"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${narnDrawZone0}",
+            "${narnDrawZone1}"
+          ],
+          "as": "narnDrawZones"
+        },
+        {
+          "op": "expect",
+          "path": "$narnDrawZones",
+          "equals": [
+            "hand",
+            "hand"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b297be74cc39196a-spirit-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-outcome-fixtures#councilOutcomeSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "sourceCard"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${sponsor}.marks.destiny",
+          "as": "priorDestiny",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder.seat-human[0]",
+          "as": "humanDraw0"
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder.seat-human[1]",
+          "as": "humanDraw1"
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder.seat-narn[0]",
+          "as": "narnDraw0"
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder.seat-narn[1]",
+          "as": "narnDraw1"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${sourceCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending",
+          "defined": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "yes"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceCard}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sponsor}.marks.destiny",
+          "equals": {
+            "$add": [
+              "${priorDestiny}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${humanDraw0}.zone",
+          "as": "humanDrawZone0"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${humanDraw1}.zone",
+          "as": "humanDrawZone1"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${humanDrawZone0}",
+            "${humanDrawZone1}"
+          ],
+          "as": "humanDrawZones"
+        },
+        {
+          "op": "expect",
+          "path": "$humanDrawZones",
+          "equals": [
+            "hand",
+            "hand"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${narnDraw0}.zone",
+          "as": "narnDrawZone0"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${narnDraw1}.zone",
+          "as": "narnDrawZone1"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${narnDrawZone0}",
+            "${narnDrawZone1}"
+          ],
+          "as": "narnDrawZones"
+        },
+        {
+          "op": "expect",
+          "path": "$narnDrawZones",
+          "equals": [
+            "hand",
+            "hand"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "85a7a45cc1a5ea0a",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-outcome-fixtures#councilOutcomeSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "councilEvent"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${councilEvent}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending",
+          "notEquals": null
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "ballotDecision"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human",
+          "commandId": "council-${ballotDecision}-seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "ballotDecision"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes",
+          "commandId": "council-${ballotDecision}-yes"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "ballotDecision"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "yes",
+          "commandId": "council-${ballotDecision}-yes"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${councilEvent}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Human->Narn",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Narn->Human",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "85a7a45cc1a5ea0a-affirmation",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-outcome-fixtures#councilOutcomeSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "councilEvent"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${councilEvent}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending",
+          "notEquals": null
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "ballotDecision"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human",
+          "commandId": "council-${ballotDecision}-seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "ballotDecision"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes",
+          "commandId": "council-${ballotDecision}-yes"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "ballotDecision"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "yes",
+          "commandId": "council-${ballotDecision}-yes"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${councilEvent}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].strengthAdjustments",
+          "some": {
+            "amount": 4,
+            "role": "support",
+            "sideSeat": "seat-human"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "85a7a45cc1a5ea0a-affirmation-conflict",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-outcome-fixtures#councilOutcomeSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "councilEvent"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${councilEvent}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending",
+          "notEquals": null
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "ballotDecision"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human",
+          "commandId": "council-${ballotDecision}-seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "ballotDecision"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes",
+          "commandId": "council-${ballotDecision}-yes"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "ballotDecision"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "yes",
+          "commandId": "council-${ballotDecision}-yes"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${councilEvent}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].strengthAdjustments",
+          "some": {
+            "amount": 4,
+            "role": "support",
+            "sideSeat": "seat-human"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "85a7a45cc1a5ea0a-support-babylon",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-outcome-fixtures#councilOutcomeSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "councilEvent"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${councilEvent}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending",
+          "notEquals": null
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "ballotDecision"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human",
+          "commandId": "council-${ballotDecision}-seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "ballotDecision"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes",
+          "commandId": "council-${ballotDecision}-yes"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "ballotDecision"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "yes",
+          "commandId": "council-${ballotDecision}-yes"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${councilEvent}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sponsor}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 7
+        }
+      ]
+    },
+    {
+      "id": "85a7a45cc1a5ea0a-support-babylon-character",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "council-outcome-fixtures#councilOutcomeSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "councilEvent"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${councilEvent}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending",
+          "notEquals": null
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "ballotDecision"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human",
+          "commandId": "council-${ballotDecision}-seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "ballotDecision"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes",
+          "commandId": "council-${ballotDecision}-yes"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "ballotDecision"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "yes",
+          "commandId": "council-${ballotDecision}-yes"
+        },
+        {
+          "op": "expect",
+          "path": "state.councilVoteEffect",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${councilEvent}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sponsor}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 7
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "b297be74cc39196a",
+      "name": "enabled card: 'Grievance' ('owner:604') > layer mechanism — behavior:aftermath.grievance, op:councilVote",
+      "args": {
+        "subject": "owner:604"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-grievance-peer",
+      "name": "enabled card: 'Grievance' ('owner:604') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:604",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-grievance-peer",
+      "name": "enabled card: 'Grievance' ('owner:604') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:604",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-grievance-peer",
+      "name": "enabled card: 'Grievance' ('owner:604') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:604",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-grievance-peer",
+      "name": "enabled card: 'Grievance' ('owner:604') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:604",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-grievance-peer",
+      "name": "enabled card: 'Grievance' ('owner:604') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:604",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer mechanism — behavior:event.spirit-of-cooperation, op:councilVote",
+      "args": {
+        "subject": "owner:1385"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × contingency (sample≤5; 5/60) > vs No One Returns",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:1005"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × contingency (sample≤5; 5/60) > vs Shady Dealings",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:1343"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × contingency (sample≤5; 5/60) > vs Unity",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:1595"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × contingency (sample≤5; 5/60) > vs Double-cross",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:399"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × contingency (sample≤5; 5/60) > vs Hard Lessons",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:618"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × event (sample≤5; 5/353) > vs 50 Credits a Week",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:1"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × event (sample≤5; 5/353) > vs Play for Keeps",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:1104"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × event (sample≤5; 5/353) > vs Search for Direction",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:1282"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × event (sample≤5; 5/353) > vs Triple-cross",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:1563"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × event (sample≤5; 5/353) > vs Contact with Vorlons",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:274"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "b297be74cc39196a-spirit-peer",
+      "name": "enabled card: 'Spirit of Cooperation' ('owner:1385') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:1385",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "85a7a45cc1a5ea0a",
+      "name": "enabled card: 'Peace Accord' ('owner:1073') > layer mechanism — behavior:event.peace-accord, op:councilVote",
+      "args": {
+        "subject": "owner:1073"
+      }
+    },
+    {
+      "template": "85a7a45cc1a5ea0a-affirmation",
+      "name": "enabled card: 'Affirmation of Support' ('owner:40') > layer mechanism — behavior:event.affirmation-of-support, op:councilVote",
+      "args": {
+        "subject": "owner:40"
+      }
+    },
+    {
+      "template": "85a7a45cc1a5ea0a-affirmation-conflict",
+      "name": "enabled card: 'Affirmation of Support' ('owner:40') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:40",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "85a7a45cc1a5ea0a-affirmation-conflict",
+      "name": "enabled card: 'Affirmation of Support' ('owner:40') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:40",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "85a7a45cc1a5ea0a-affirmation-conflict",
+      "name": "enabled card: 'Affirmation of Support' ('owner:40') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:40",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "85a7a45cc1a5ea0a-affirmation-conflict",
+      "name": "enabled card: 'Affirmation of Support' ('owner:40') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:40",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "85a7a45cc1a5ea0a-affirmation-conflict",
+      "name": "enabled card: 'Affirmation of Support' ('owner:40') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:40",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "85a7a45cc1a5ea0a-support-babylon",
+      "name": "enabled card: 'Support Babylon 5' ('owner:1425') > layer mechanism — behavior:event.support-babylon-5, op:councilVote",
+      "args": {
+        "subject": "owner:1425"
+      }
+    },
+    {
+      "template": "85a7a45cc1a5ea0a-support-babylon-character",
+      "name": "enabled card: 'Support Babylon 5' ('owner:1425') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1425",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "85a7a45cc1a5ea0a-support-babylon-character",
+      "name": "enabled card: 'Support Babylon 5' ('owner:1425') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1425",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "85a7a45cc1a5ea0a-support-babylon-character",
+      "name": "enabled card: 'Support Babylon 5' ('owner:1425') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1425",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "85a7a45cc1a5ea0a-support-babylon-character",
+      "name": "enabled card: 'Support Babylon 5' ('owner:1425') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1425",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "85a7a45cc1a5ea0a-support-babylon-character",
+      "name": "enabled card: 'Support Babylon 5' ('owner:1425') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1425",
+        "peer": "owner:34"
+      }
+    }
+  ]
+}

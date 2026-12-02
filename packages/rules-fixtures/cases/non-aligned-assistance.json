@@ -1,0 +1,2053 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/non-aligned-assistance.test.ts",
+ "tests": [
+  {
+   "name": "R1 p27: Non-Aligned assistance within the same faction > offers the faction leader and other own Species Ambassadors, including supporting characters",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Non-Aligned"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "leader"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${leader}.definitionId",
+     "value": "owner:746"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:496",
+     "zone": "support",
+     "as": "assistant"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:765",
+     "zone": "innerCircle",
+     "as": "species"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:796",
+     "zone": "support",
+     "as": "supporting"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1628",
+     "zone": "innerCircle",
+     "as": "foreign"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "path": "$order.$indexOf:seat-human",
+     "as": "cursor"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "bind",
+     "value": [
+      "${leader}",
+      "${species}",
+      "${supporting}"
+     ],
+     "as": "ids"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.pending.decision.options[*id^=assist:${assistant}:][*assistant.ambassadorRef !in ${ids}]",
+     "length": 0
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.pending.decision.options[*id^=assist:${assistant}:]",
+     "some": {
+      "assistant": {
+       "ambassadorRef": "${leader}"
+      }
+     }
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.pending.decision.options[*id^=assist:${assistant}:]",
+     "some": {
+      "assistant": {
+       "ambassadorRef": "${species}"
+      }
+     }
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.pending.decision.options[*id^=assist:${assistant}:]",
+     "some": {
+      "assistant": {
+       "ambassadorRef": "${supporting}"
+      }
+     }
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.pending.decision.options[*id^=assist:${assistant}:]",
+     "length": 6
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.pending.decision.options[*id^=assist:${assistant}:]",
+     "some": {
+      "id": "assist:${assistant}:abilities"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.pending.decision.options[*id^=assist:${assistant}:][*assistant.ambassadorRef=${species}][0].label",
+     "contains": "Kullenbrak"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "equals": "${leader}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p27: Non-Aligned assistance within the same faction > applies Fashar's bonus only to the chosen supporting Species Ambassador and replays identically",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Non-Aligned"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "leader"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${leader}.definitionId",
+     "value": "owner:746"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:496",
+     "zone": "support",
+     "as": "assistant"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:765",
+     "zone": "innerCircle",
+     "as": "species"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:796",
+     "zone": "support",
+     "as": "supporting"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1628",
+     "zone": "innerCircle",
+     "as": "foreign"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "path": "$order.$indexOf:seat-human",
+     "as": "cursor"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human.pending.decision.options[*id^=assist:${assistant}:abilities&assistant.ambassadorRef=${supporting}][0].id",
+     "as": "chosen"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human.cards[viewRef=${supporting}].abilities.diplomacy",
+     "default": 0,
+     "as": "base"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human.cards[viewRef=${leader}].abilities.diplomacy",
+     "default": 0,
+     "as": "leaderBase"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${chosen}",
+     "commandId": "na-assist-replay"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards[viewRef=${supporting}].abilities.diplomacy",
+     "equals": {
+      "$add": [
+       "${base}",
+       2
+      ]
+     },
+     "default": 0
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards[viewRef=${leader}].abilities.diplomacy",
+     "equals": "${leaderBase}",
+     "default": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${assistant}.rotated",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "after"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${chosen}",
+     "commandId": "na-assist-replay"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "replayed"
+    },
+    {
+     "op": "expect",
+     "path": "$replayed",
+     "equals": "${after}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "equals": "${leader}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p27: Non-Aligned assistance within the same faction > revalidates a control change before rotating or granting a bonus",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Non-Aligned"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "leader"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${leader}.definitionId",
+     "value": "owner:746"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:496",
+     "zone": "support",
+     "as": "assistant"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:765",
+     "zone": "innerCircle",
+     "as": "species"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:796",
+     "zone": "support",
+     "as": "supporting"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1628",
+     "zone": "innerCircle",
+     "as": "foreign"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "path": "$order.$indexOf:seat-human",
+     "as": "cursor"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human.pending.decision.options[*id^=assist:${assistant}:abilities&assistant.ambassadorRef=${species}][0].id",
+     "as": "chosen"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${species}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "before"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${chosen}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "now"
+    },
+    {
+     "op": "bind",
+     "path": "$now",
+     "as": "copy"
+    },
+    {
+     "op": "bind",
+     "path": "$before.receipts",
+     "as": "receipts"
+    },
+    {
+     "op": "set",
+     "path": "$copy.receipts",
+     "value": "${receipts}"
+    },
+    {
+     "op": "expect",
+     "path": "$copy",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p27: Non-Aligned assistance within the same faction > revalidates a departure change before rotating or granting a bonus",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Non-Aligned"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "leader"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${leader}.definitionId",
+     "value": "owner:746"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:496",
+     "zone": "support",
+     "as": "assistant"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:765",
+     "zone": "innerCircle",
+     "as": "species"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:796",
+     "zone": "support",
+     "as": "supporting"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1628",
+     "zone": "innerCircle",
+     "as": "foreign"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "path": "$order.$indexOf:seat-human",
+     "as": "cursor"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human.pending.decision.options[*id^=assist:${assistant}:abilities&assistant.ambassadorRef=${species}][0].id",
+     "as": "chosen"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${species}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "before"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${chosen}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "now"
+    },
+    {
+     "op": "bind",
+     "path": "$now",
+     "as": "copy"
+    },
+    {
+     "op": "bind",
+     "path": "$before.receipts",
+     "as": "receipts"
+    },
+    {
+     "op": "set",
+     "path": "$copy.receipts",
+     "value": "${receipts}"
+    },
+    {
+     "op": "expect",
+     "path": "$copy",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p27: Non-Aligned assistance within the same faction > revalidates a generation change before rotating or granting a bonus",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Non-Aligned"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "leader"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${leader}.definitionId",
+     "value": "owner:746"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:496",
+     "zone": "support",
+     "as": "assistant"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:765",
+     "zone": "innerCircle",
+     "as": "species"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:796",
+     "zone": "support",
+     "as": "supporting"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1628",
+     "zone": "innerCircle",
+     "as": "foreign"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "path": "$order.$indexOf:seat-human",
+     "as": "cursor"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human.pending.decision.options[*id^=assist:${assistant}:abilities&assistant.ambassadorRef=${species}][0].id",
+     "as": "chosen"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${species}.entryGeneration",
+     "as": "generation"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${species}.entryGeneration",
+     "value": {
+      "$add": [
+       "${generation}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "before"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${chosen}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "now"
+    },
+    {
+     "op": "bind",
+     "path": "$now",
+     "as": "copy"
+    },
+    {
+     "op": "bind",
+     "path": "$before.receipts",
+     "as": "receipts"
+    },
+    {
+     "op": "set",
+     "path": "$copy.receipts",
+     "value": "${receipts}"
+    },
+    {
+     "op": "expect",
+     "path": "$copy",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p27: Non-Aligned assistance within the same faction > revalidates a title change before rotating or granting a bonus",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Non-Aligned"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "leader"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${leader}.definitionId",
+     "value": "owner:746"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:496",
+     "zone": "support",
+     "as": "assistant"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:765",
+     "zone": "innerCircle",
+     "as": "species"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:796",
+     "zone": "support",
+     "as": "supporting"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1628",
+     "zone": "innerCircle",
+     "as": "foreign"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "path": "$order.$indexOf:seat-human",
+     "as": "cursor"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human.pending.decision.options[*id^=assist:${assistant}:abilities&assistant.ambassadorRef=${species}][0].id",
+     "as": "chosen"
+    },
+    {
+     "op": "bind",
+     "path": "catalog.owner:765.boldTraits",
+     "as": "traits"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${species}.suppressedBoldTraits",
+     "value": "${traits}"
+    },
+    {
+     "op": "push",
+     "path": "state.instances.${species}.suppressedBoldTraits",
+     "value": "Species Ambassador"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "before"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${chosen}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "now"
+    },
+    {
+     "op": "bind",
+     "path": "$now",
+     "as": "copy"
+    },
+    {
+     "op": "bind",
+     "path": "$before.receipts",
+     "as": "receipts"
+    },
+    {
+     "op": "set",
+     "path": "$copy.receipts",
+     "value": "${receipts}"
+    },
+    {
+     "op": "expect",
+     "path": "$copy",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p27: Non-Aligned assistance within the same faction > does not borrow another faction's Non-Aligned assistant or use the exception for another faction race",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Non-Aligned"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "leader"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${leader}.definitionId",
+     "value": "owner:746"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:496",
+     "zone": "support",
+     "as": "assistant"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:765",
+     "zone": "innerCircle",
+     "as": "species"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:796",
+     "zone": "support",
+     "as": "supporting"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1628",
+     "zone": "innerCircle",
+     "as": "foreign"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Non-Aligned"
+    },
+    {
+     "op": "invoke",
+     "method": "canAssist",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${assistant}"
+      }
+     ],
+     "as": "can"
+    },
+    {
+     "op": "expect",
+     "path": "$can",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${assistant}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "path": "$order.$indexOf:seat-human",
+     "as": "cursor"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.pending.decision.options[*id^=assist:${assistant}:]",
+     "length": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${assistant}.controllerSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "path": "$order.$indexOf:seat-human",
+     "as": "cursor"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.pending.decision.options[*id^=assist:${assistant}:]",
+     "length": 0
+    }
+   ]
+  },
+  {
+   "name": "R1 p27: Non-Aligned assistance within the same faction > limits the discount to the chosen species sponsor and consumes it on that sponsorship",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Non-Aligned"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "leader"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${leader}.definitionId",
+     "value": "owner:746"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:496",
+     "zone": "support",
+     "as": "assistant"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:765",
+     "zone": "innerCircle",
+     "as": "species"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:796",
+     "zone": "support",
+     "as": "supporting"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1628",
+     "zone": "innerCircle",
+     "as": "foreign"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:659",
+     "zone": "hand",
+     "as": "recruit"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:659"
+      },
+      {
+       "$undefined": true
+      },
+      "${species}"
+     ],
+     "as": "base"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:659"
+      },
+      {
+       "$undefined": true
+      },
+      "${leader}"
+     ],
+     "as": "leaderBase"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:659"
+      },
+      {
+       "$undefined": true
+      },
+      "faction"
+     ],
+     "as": "factionBase"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "path": "$order.$indexOf:seat-human",
+     "as": "cursor"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human.pending.decision.options[*id^=assist:${assistant}:discount&assistant.ambassadorRef=${species}][0].id",
+     "as": "discount"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${discount}"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:659"
+      },
+      {
+       "$undefined": true
+      },
+      "${species}"
+     ],
+     "as": "c1"
+    },
+    {
+     "op": "expect",
+     "path": "$c1",
+     "equals": {
+      "$add": [
+       "${base}",
+       -1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:659"
+      },
+      {
+       "$undefined": true
+      },
+      "${leader}"
+     ],
+     "as": "c2"
+    },
+    {
+     "op": "expect",
+     "path": "$c2",
+     "equals": "${leaderBase}"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:659"
+      },
+      {
+       "$undefined": true
+      },
+      "faction"
+     ],
+     "as": "c3"
+    },
+    {
+     "op": "expect",
+     "path": "$c3",
+     "equals": "${factionBase}"
+    },
+    {
+     "op": "call",
+     "function": "public-world-state.exportPublicWorld",
+     "args": [
+      {
+       "$ref": "state"
+      }
+     ],
+     "as": "world"
+    },
+    {
+     "op": "expect",
+     "path": "$world.factions[seatId=seat-human].assistantDiscounts[0].anySponsor",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].assistantDiscounts",
+     "value": []
+    },
+    {
+     "op": "call",
+     "function": "public-world-state.restorePublicWorld",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "${world}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:659"
+      },
+      {
+       "$undefined": true
+      },
+      "${species}"
+     ],
+     "as": "c4"
+    },
+    {
+     "op": "expect",
+     "path": "$c4",
+     "equals": {
+      "$add": [
+       "${base}",
+       -1
+      ]
+     }
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "path": "$order.$indexOf:seat-human",
+     "as": "cursor"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "sponsor:${recruit}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "sponsor-pick"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human.pending.decision.options[id=${species}]",
+     "as": "quote"
+    },
+    {
+     "op": "expect",
+     "path": "$quote.influenceCost",
+     "equals": {
+      "$add": [
+       "${base}",
+       -1
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "applied"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${species}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${applied}",
+       {
+        "$add": [
+         "${base}",
+         -1
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].assistantDiscounts[*ambassadorId=${species}&!consumed]",
+     "length": 0,
+     "default": []
+    },
+    {
+     "op": "invoke",
+     "method": "assistantSponsorshipDiscount",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      "${species}"
+     ],
+     "as": "discount"
+    },
+    {
+     "op": "expect",
+     "path": "$discount",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${recruit}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "R1 p27: Non-Aligned assistance within the same faction > lets the computer choose the species recipient that closes an Intrigue deficit",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Non-Aligned"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "leader"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${leader}.definitionId",
+     "value": "owner:746"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:496",
+     "zone": "support",
+     "as": "assistant"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:765",
+     "zone": "innerCircle",
+     "as": "species"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:796",
+     "zone": "support",
+     "as": "supporting"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1628",
+     "zone": "innerCircle",
+     "as": "foreign"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 3,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "conflictId"
+    },
+    {
+     "op": "agent",
+     "create": "h",
+     "kind": "heuristic"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "path": "$order.$indexOf:seat-human",
+     "as": "cursor"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "offered"
+    },
+    {
+     "op": "bind",
+     "path": "$offered.pending.decision.options[*id^=assist:${assistant}:abilities:&assistant.ambassadorRef=${species}][0].id",
+     "as": "chosenId"
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "agent",
+     "rank": "h",
+     "observation": "$offered",
+     "as": "ranked"
+    },
+    {
+     "op": "expect",
+     "path": "$ranked[0].id",
+     "equals": "${chosenId}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:894",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-narn.$reversed",
+     "as": "rev"
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.seat-narn",
+     "value": "${rev}"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "view2"
+    },
+    {
+     "op": "agent",
+     "rank": "h",
+     "observation": "$view2",
+     "as": "ranked2"
+    },
+    {
+     "op": "expect",
+     "path": "$ranked2",
+     "equals": "${ranked}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "view3"
+    },
+    {
+     "op": "agent",
+     "decide": "h",
+     "observation": "$view3",
+     "as": "decision"
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "submitChoice",
+     "args": "${decision.command.args}",
+     "commandId": "${decision.command.commandId}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards[viewRef=${species}].abilities.intrigue",
+     "equals": 4,
+     "default": 0
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "path": "$order.$indexOf:seat-human",
+     "as": "cursor"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "view4"
+    },
+    {
+     "op": "agent",
+     "decide": "h",
+     "observation": "$view4",
+     "as": "participation"
+    },
+    {
+     "op": "expect",
+     "path": "$participation.command.args.optionIds",
+     "equals": [
+      "support:${species}:${conflictId}"
+     ]
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "submitChoice",
+     "args": "${participation.command.args}",
+     "commandId": "${participation.command.commandId}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p27: Non-Aligned assistance within the same faction > lets the computer arrange and use a cheaper sponsorship by a non-leader Species Ambassador",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Non-Aligned"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "leader"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${leader}.definitionId",
+     "value": "owner:746"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:496",
+     "zone": "support",
+     "as": "assistant"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:765",
+     "zone": "innerCircle",
+     "as": "species"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:796",
+     "zone": "support",
+     "as": "supporting"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1628",
+     "zone": "innerCircle",
+     "as": "foreign"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:659",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "recruit"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${leader}.rotated",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "innerCircle",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "agent",
+     "create": "h",
+     "kind": "heuristic"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "path": "$order.$indexOf:seat-human",
+     "as": "cursor"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.pending.options[*id=pass||id=sponsor:${recruit}||id^=assist:${assistant}:]",
+     "as": "keep"
+    },
+    {
+     "op": "set",
+     "path": "state.pending.options",
+     "value": "${keep}"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "view1"
+    },
+    {
+     "op": "bind",
+     "path": "$view1.pending.decision.options[*id^=assist:${assistant}:discount:&assistant.ambassadorRef=${species}][0].id",
+     "as": "expectedId"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "view2"
+    },
+    {
+     "op": "agent",
+     "decide": "h",
+     "observation": "$view2",
+     "as": "choice"
+    },
+    {
+     "op": "expect",
+     "path": "$choice.command.args.optionIds",
+     "equals": [
+      "${expectedId}"
+     ]
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "submitChoice",
+     "args": "${choice.command.args}",
+     "commandId": "${choice.command.commandId}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "path": "$order.$indexOf:seat-human",
+     "as": "cursor"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "sponsor:${recruit}"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "view3"
+    },
+    {
+     "op": "agent",
+     "decide": "h",
+     "observation": "$view3",
+     "as": "sponsor"
+    },
+    {
+     "op": "expect",
+     "path": "$sponsor.command.args.optionIds",
+     "equals": [
+      "${species}"
+     ]
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "submitChoice",
+     "args": "${sponsor.command.args}",
+     "commandId": "${sponsor.command.commandId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${recruit}.zone",
+     "equals": "support"
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

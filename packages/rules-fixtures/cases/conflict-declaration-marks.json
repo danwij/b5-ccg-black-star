@@ -1,0 +1,39 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/conflict-declaration-marks.test.ts",
+  "tests": [
+    {
+      "name": "offers On All Fronts only when the declaration's Shadow-mark requirement is met",
+      "steps": [
+        { "op": "base", "base": "multiplayer/human-diplomacy-centauri-shadows-1103" },
+        { "op": "inject", "seat": "seat-2", "definition": "owner:1036", "zone": "hand", "as": "conflict" },
+        { "op": "bind", "as": "ambassador", "path": "state.factions[seatId=seat-2].ambassadorInstanceId" },
+        { "op": "set", "path": "state.instances.${ambassador}.marks.shadow", "value": 2 },
+        { "op": "save", "name": "refresh" },
+        { "op": "restore", "name": "refresh" },
+        { "op": "set", "path": "state.factions[seatId=seat-2].conflictDeclared", "value": false },
+        { "op": "set", "path": "state.phase", "value": "conflict" },
+        { "op": "set", "path": "state.pending", "value": null },
+        { "op": "invoke", "method": "turnOrder", "args": [], "as": "order" },
+        { "op": "bind", "as": "cursor", "path": "$order.$indexOf:seat-2" },
+        { "op": "set", "path": "state.cursor", "value": "${cursor}" },
+        { "op": "invoke", "method": "promptConflict", "args": [] },
+        { "op": "expect", "path": "view.seat-2.pending.decision.options", "none": { "id": "declare:${conflict}" } },
+        { "op": "set", "path": "state.instances.${ambassador}.marks.shadow", "value": 3 },
+        { "op": "save", "name": "refresh" },
+        { "op": "restore", "name": "refresh" },
+        { "op": "set", "path": "state.factions[seatId=seat-2].conflictDeclared", "value": false },
+        { "op": "set", "path": "state.phase", "value": "conflict" },
+        { "op": "set", "path": "state.pending", "value": null },
+        { "op": "invoke", "method": "turnOrder", "args": [], "as": "order" },
+        { "op": "bind", "as": "cursor", "path": "$order.$indexOf:seat-2" },
+        { "op": "set", "path": "state.cursor", "value": "${cursor}" },
+        { "op": "invoke", "method": "promptConflict", "args": [] },
+        { "op": "expect", "path": "view.seat-2.pending.decision.options", "some": { "id": "declare:${conflict}" } },
+        { "op": "choose", "actor": "seat-2", "option": "declare:${conflict}", "commandId": "marks-declare" },
+        { "op": "expect", "path": "result.ok", "equals": true }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

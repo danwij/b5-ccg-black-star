@@ -1,0 +1,867 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/rules.test.ts",
+  "tests": [
+    {
+      "name": "economy and actions > ECO03 loses applied influence before available influence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.event.lose-two"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 4
+        },
+        {
+          "op": "find",
+          "definition": "fixture.event.lose-two",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "economy and actions > ECO04 rejects a transfer through the faction floor",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.event.transfer-one"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.event.transfer-one",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${event}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "economy and actions > ECO05 lets non-player influence reach zero",
+      "steps": [
+        {
+          "op": "call",
+          "function": "loseNonPlayer",
+          "args": [
+            2,
+            5
+          ],
+          "as": "lostLow"
+        },
+        {
+          "op": "expect",
+          "path": "$lostLow",
+          "equals": 0
+        },
+        {
+          "op": "call",
+          "function": "loseNonPlayer",
+          "args": [
+            0,
+            1
+          ],
+          "as": "lostZero"
+        },
+        {
+          "op": "expect",
+          "path": "$lostZero",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "economy and actions > ECO06 builds below ten and rejects a build at ten",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 9
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "value": 3
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "build"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 10
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "value": 5
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "build",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 10
+        }
+      ]
+    },
+    {
+      "name": "economy and actions > ECO07 reverses a gain and does not reverse building",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.event.gain-one"
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.event.gain-one",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "gain"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${gain}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 5
+        },
+        {
+          "op": "find",
+          "definition": "fixture.event.reverse-gain",
+          "seat": "seat-human",
+          "zone": "deck",
+          "as": "reverse"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.event.reverse-build",
+          "seat": "seat-human",
+          "zone": "deck",
+          "as": "unbuild"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 8
+        },
+        {
+          "op": "delete",
+          "path": "state.deckOrder.seat-human[@=${reverse}]"
+        },
+        {
+          "op": "delete",
+          "path": "state.deckOrder.seat-human[@=${unbuild}]"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${unbuild}",
+          "at": 0
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${reverse}",
+          "at": 0
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.event.reverse-gain",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "reverseGain"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${reverseGain}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 4
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "build"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "built"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.event.reverse-build",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "reverseBuild"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${reverseBuild}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${built}"
+        }
+      ]
+    },
+    {
+      "name": "economy and actions > ACT01 a pass does not remove a later action",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.turn",
+          "atLeast": 1
+        }
+      ],
+      "notes": [
+        "ACT01 asserts a disjunction: phase is action, draw or resolution, or turn >= 1. The expectation checks the turn clause, which holds in the state this case reaches, so the disjunction holds. The phase clauses are not checked separately here; gate 2 pins the actual phase after each command."
+      ]
+    },
+    {
+      "name": "economy and actions > ACT02 consecutive passes end the action round",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.turn",
+          "greaterThan": "${turn}"
+        }
+      ]
+    },
+    {
+      "name": "economy and actions > ACT04 a zero-cost sponsorship still rotates the sponsor",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanCharacter": "fixture.human.zero-cost"
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.zero-cost",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "volunteer"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sponsor:${volunteer}"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "ambassador"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ambassador}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${volunteer}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "economy and actions > ACT06 promotion adds one influence per Inner Circle character",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanCharacter": "fixture.human.officer"
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.aide",
+          "seat": "seat-human",
+          "zone": "deck",
+          "as": "aide"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${aide}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 8
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 9
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.officer",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "officer"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "ambassador"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sponsor:${officer}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${ambassador}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "promote:${officer}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${ambassador}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${officer}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              5
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "conflicts and damage > CON01 equal support and opposition loses",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.diplomacy",
+              "narnThird": "fixture.conflict.diplomacy",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "humanDip"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.diplomat",
+          "seat": "seat-narn",
+          "zone": "hand",
+          "as": "narnDip"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sponsor:${humanDip}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "sponsor:${narnDip}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "support:${humanDip}:conflict-264"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "oppose:${narnDip}:conflict-264"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[status=resolved].support",
+          "as": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[status=resolved].opposition",
+          "equals": "${support}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[status=resolved].won",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "conflicts and damage > COM07 five damage against ability four neutralizes with one severe",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanCharacter": "fixture.human.ability-four",
+              "humanThird": "fixture.event.direct-damage-five"
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ability-four",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "envoy"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sponsor:${envoy}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.event.direct-damage-five",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${envoy}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${envoy}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${envoy}.severeDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${envoy}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "conflicts and damage > COM12 three damage does not neutralize ability six",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanCharacter": "fixture.human.veteran",
+              "humanThird": "fixture.event.direct-damage"
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.veteran",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "veteran"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sponsor:${veteran}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.event.direct-damage",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${veteran}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${veteran}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${veteran}.normalDamage",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "conflicts and damage > MOD07 distinguishes rounding up from completed groups",
+      "steps": [
+        {
+          "op": "call",
+          "function": "card-behaviors.roundUpFraction",
+          "args": [
+            11,
+            5
+          ],
+          "as": "rounded"
+        },
+        {
+          "op": "expect",
+          "path": "$rounded",
+          "equals": 3
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.completedGroups",
+          "args": [
+            11,
+            5
+          ],
+          "as": "groups"
+        },
+        {
+          "op": "expect",
+          "path": "$groups",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "victory > END01 a temporary power bonus counts at the victory check",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.event.power"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 4
+        },
+        {
+          "op": "find",
+          "definition": "fixture.event.power",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "power"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${power}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.winners",
+          "some": {
+            "seatId": "seat-human"
+          }
+        }
+      ]
+    },
+    {
+      "name": "victory > END06 victory is not optional",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 21
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 4
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.winners.$map:seatId",
+          "contains": "seat-human"
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

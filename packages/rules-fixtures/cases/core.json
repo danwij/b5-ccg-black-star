@@ -1,0 +1,252 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/core.test.ts",
+ "tests": [
+  {
+   "name": "setup and economy > SET01 rejects 44 and accepts 45",
+   "steps": [
+    {
+     "op": "base",
+     "base": "new/human-narn"
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "acknowledge"
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "submitDeck",
+     "args": {
+      "deck": {
+       "factionRace": "Human",
+       "cards": [
+        { "definitionId": "fixture.human.ambassador", "count": 1 },
+        { "definitionId": "fixture.human.diplomat", "count": 1 },
+        { "definitionId": "fixture.human.cruiser", "count": 2 },
+        { "definitionId": "fixture.human.officer", "count": 2 },
+        { "definitionId": "fixture.human.veteran", "count": 2 },
+        { "definitionId": "fixture.human.zero-cost", "count": 2 },
+        { "definitionId": "fixture.human.ability-four", "count": 2 },
+        { "definitionId": "fixture.human.outpost", "count": 2 },
+        { "definitionId": "fixture.human.ministry", "count": 1 },
+        { "definitionId": "fixture.human.aide", "count": 1 },
+        { "definitionId": "fixture.human.training", "count": 1 },
+        { "definitionId": "fixture.event.gain-one", "count": 1 },
+        { "definitionId": "fixture.event.spend-three", "count": 1 },
+        { "definitionId": "fixture.event.lose-two", "count": 1 },
+        { "definitionId": "fixture.event.transfer-one", "count": 1 },
+        { "definitionId": "fixture.event.direct-damage", "count": 1 },
+        { "definitionId": "fixture.event.direct-damage-five", "count": 1 },
+        { "definitionId": "fixture.event.boost", "count": 1 },
+        { "definitionId": "fixture.event.double", "count": 1 },
+        { "definitionId": "fixture.event.strife", "count": 1 },
+        { "definitionId": "fixture.event.reverse-gain", "count": 1 },
+        { "definitionId": "fixture.event.reverse-build", "count": 1 },
+        { "definitionId": "fixture.event.power", "count": 1 },
+        { "definitionId": "fixture.event.babylon", "count": 1 },
+        { "definitionId": "fixture.event.shadow-war", "count": 1 },
+        { "definitionId": "fixture.event.war", "count": 1 },
+        { "definitionId": "fixture.event.trade", "count": 1 },
+        { "definitionId": "fixture.event.vote", "count": 1 },
+        { "definitionId": "fixture.event.isa", "count": 1 },
+        { "definitionId": "fixture.event.civil-war", "count": 1 },
+        { "definitionId": "fixture.event.end-civil-war", "count": 1 },
+        { "definitionId": "fixture.event.force-war", "count": 1 },
+        { "definitionId": "fixture.event.replace", "count": 1 },
+        { "definitionId": "fixture.event.cancel", "count": 1 },
+        { "definitionId": "fixture.conflict.diplomacy", "count": 1 },
+        { "definitionId": "fixture.conflict.military", "count": 1 },
+        { "definitionId": "fixture.conflict.first", "count": 1 },
+        { "definitionId": "fixture.aftermath.won", "count": 1 }
+       ]
+      }
+     },
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "submitDeck",
+     "args": {
+      "deck": {
+       "factionRace": "Human",
+       "cards": [
+        { "definitionId": "fixture.human.ambassador", "count": 1 },
+        { "definitionId": "fixture.human.diplomat", "count": 2 },
+        { "definitionId": "fixture.human.cruiser", "count": 2 },
+        { "definitionId": "fixture.human.officer", "count": 2 },
+        { "definitionId": "fixture.human.veteran", "count": 2 },
+        { "definitionId": "fixture.human.zero-cost", "count": 2 },
+        { "definitionId": "fixture.human.ability-four", "count": 2 },
+        { "definitionId": "fixture.human.outpost", "count": 2 },
+        { "definitionId": "fixture.human.ministry", "count": 1 },
+        { "definitionId": "fixture.human.aide", "count": 1 },
+        { "definitionId": "fixture.human.training", "count": 1 },
+        { "definitionId": "fixture.event.gain-one", "count": 1 },
+        { "definitionId": "fixture.event.spend-three", "count": 1 },
+        { "definitionId": "fixture.event.lose-two", "count": 1 },
+        { "definitionId": "fixture.event.transfer-one", "count": 1 },
+        { "definitionId": "fixture.event.direct-damage", "count": 1 },
+        { "definitionId": "fixture.event.direct-damage-five", "count": 1 },
+        { "definitionId": "fixture.event.boost", "count": 1 },
+        { "definitionId": "fixture.event.double", "count": 1 },
+        { "definitionId": "fixture.event.strife", "count": 1 },
+        { "definitionId": "fixture.event.reverse-gain", "count": 1 },
+        { "definitionId": "fixture.event.reverse-build", "count": 1 },
+        { "definitionId": "fixture.event.power", "count": 1 },
+        { "definitionId": "fixture.event.babylon", "count": 1 },
+        { "definitionId": "fixture.event.shadow-war", "count": 1 },
+        { "definitionId": "fixture.event.war", "count": 1 },
+        { "definitionId": "fixture.event.trade", "count": 1 },
+        { "definitionId": "fixture.event.vote", "count": 1 },
+        { "definitionId": "fixture.event.isa", "count": 1 },
+        { "definitionId": "fixture.event.civil-war", "count": 1 },
+        { "definitionId": "fixture.event.end-civil-war", "count": 1 },
+        { "definitionId": "fixture.event.force-war", "count": 1 },
+        { "definitionId": "fixture.event.replace", "count": 1 },
+        { "definitionId": "fixture.event.cancel", "count": 1 },
+        { "definitionId": "fixture.conflict.diplomacy", "count": 1 },
+        { "definitionId": "fixture.conflict.military", "count": 1 },
+        { "definitionId": "fixture.conflict.first", "count": 1 },
+        { "definitionId": "fixture.aftermath.won", "count": 1 }
+       ]
+      }
+     },
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "setup and economy > SET05 starts in the Conflict round before any Ready round",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.turn",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.readyRounds",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.initiative[0]",
+     "equals": "seat-human"
+    }
+   ]
+  },
+  {
+   "name": "setup and economy > ECO01 applying three leaves rating unchanged",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn-spend-three"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.event.spend-three",
+     "seat": "seat-human",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "setup and economy > ECO02 a gain raises rating without erasing applied influence",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "build"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 3
+    },
+    {
+     "op": "find",
+     "definition": "fixture.event.gain-one",
+     "seat": "seat-narn",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "play:${event}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  }
+ ],
+ "outOfScope": [
+  {
+   "name": "phase 0 contracts > records D01-D08 and the original profile",
+   "reason": "Checks the DECISIONS registry and productManifest() package resolution only; builds no engine."
+  },
+  {
+   "name": "phase 0 contracts > rejects unsourced and conflicting packages",
+   "reason": "Checks resolvePackages composition errors against the package registry only; builds no engine."
+  },
+  {
+   "name": "phase 0 contracts > claims fullPublishedPool once every owner printing is mapped",
+   "reason": "Checks card-catalog coverageReport and isEnabled only; builds no engine."
+  }
+ ]
+}

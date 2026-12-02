@@ -1,0 +1,3782 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-drakh-search-five.test.ts",
+  "tests": [
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > Offers conversion only with payable costs and reveals search candidates only to the chooser",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:286",
+            false
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1607",
+          "zone": "deck",
+          "as": "candidate"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${candidate}"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts[id=drakh:${subject}].sponsorshipQuotes[0].cost",
+          "equals": 7
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts2"
+        },
+        {
+          "op": "expect",
+          "path": "$opts2[id=drakh:${subject}]",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts3"
+        },
+        {
+          "op": "expect",
+          "path": "$opts3[id=drakh:${subject}]",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "drakh:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.cardSearch.stage",
+          "equals": "offer"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.cardSearch",
+          "absent": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "search"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.cardSearch.candidates",
+          "contains": {
+            "optionId": "${candidate}",
+            "definitionId": "owner:1607",
+            "sponsorship": {
+              "requirementsMet": true
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.cards",
+          "none": {
+            "definitionId": "owner:1607"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > owner:286 issues optional search only after actual paid sponsorship",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:286",
+            false
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:967",
+          "zone": "deck",
+          "as": "candidate"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${candidate}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "drakh:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "character-search-offer"
+        },
+        {
+          "op": "bind",
+          "as": "cost",
+          "path": "catalog.owner:286.printedCost"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${cost}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "search"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${candidate}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${candidate}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "support",
+            "seat-human",
+            "putIntoPlay"
+          ],
+          "throws": true
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > owner:1252 issues optional search only after actual paid sponsorship",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1252",
+            false
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:967",
+          "zone": "deck",
+          "as": "candidate"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${candidate}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "drakh:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "character-search-offer"
+        },
+        {
+          "op": "bind",
+          "as": "cost",
+          "path": "catalog.owner:1252.printedCost"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${cost}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "search"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${candidate}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${candidate}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "support",
+            "seat-human",
+            "putIntoPlay"
+          ],
+          "throws": true
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > owner:1348 issues optional search only after actual paid sponsorship",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1348",
+            false
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:459",
+          "zone": "deck",
+          "as": "candidate"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${candidate}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "drakh:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "character-search-offer"
+        },
+        {
+          "op": "bind",
+          "as": "cost",
+          "path": "catalog.owner:1348.printedCost"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${cost}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "search"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${candidate}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${candidate}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "support",
+            "seat-human",
+            "putIntoPlay"
+          ],
+          "throws": true
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > owner:1355 issues optional search only after actual paid sponsorship",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1355",
+            false
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:967",
+          "zone": "deck",
+          "as": "candidate"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${candidate}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "drakh:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "character-search-offer"
+        },
+        {
+          "op": "bind",
+          "as": "cost",
+          "path": "catalog.owner:1355.printedCost"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${cost}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "search"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${candidate}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${candidate}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "support",
+            "seat-human",
+            "putIntoPlay"
+          ],
+          "throws": true
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > owner:286 duplicate hand action pays the card, survives its departure and finds a different Ambassador",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:286",
+            false
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:286",
+          "zone": "innerCircle",
+          "as": "opp"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1252",
+          "zone": "deck",
+          "as": "candidate"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${candidate}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:286",
+          "zone": "deck",
+          "as": "same"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${same}"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "duplicate-drakh-search:${subject}:${gen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "search"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${same}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${candidate}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${candidate}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${opp}.zone",
+          "equals": "innerCircle"
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > owner:1252 duplicate hand action pays the card, survives its departure and finds a different Ambassador",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1252",
+            false
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1252",
+          "zone": "innerCircle",
+          "as": "opp"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:286",
+          "zone": "deck",
+          "as": "candidate"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${candidate}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1252",
+          "zone": "deck",
+          "as": "same"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${same}"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "duplicate-drakh-search:${subject}:${gen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "search"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${same}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${candidate}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${candidate}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${opp}.zone",
+          "equals": "innerCircle"
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > owner:1348 duplicate hand action pays the card, survives its departure and finds a different Ambassador",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1348",
+            false
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1348",
+          "zone": "innerCircle",
+          "as": "opp"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:286",
+          "zone": "deck",
+          "as": "candidate"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${candidate}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1348",
+          "zone": "deck",
+          "as": "same"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${same}"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "duplicate-drakh-search:${subject}:${gen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "search"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${same}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${candidate}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${candidate}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${opp}.zone",
+          "equals": "innerCircle"
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > owner:1355 duplicate hand action pays the card, survives its departure and finds a different Ambassador",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1355",
+            false
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1355",
+          "zone": "innerCircle",
+          "as": "opp"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:286",
+          "zone": "deck",
+          "as": "candidate"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${candidate}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1355",
+          "zone": "deck",
+          "as": "same"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${same}"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "duplicate-drakh-search:${subject}:${gen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "search"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${same}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${candidate}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${candidate}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${opp}.zone",
+          "equals": "innerCircle"
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > owner:286 rejects duplicate hand search without another faction's live copy",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:286",
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "duplicate-drakh-search:${subject}:${gen}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > owner:1252 rejects duplicate hand search without another faction's live copy",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1252",
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "duplicate-drakh-search:${subject}:${gen}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > owner:1348 rejects duplicate hand search without another faction's live copy",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1348",
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "duplicate-drakh-search:${subject}:${gen}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > owner:1355 rejects duplicate hand search without another faction's live copy",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1355",
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "duplicate-drakh-search:${subject}:${gen}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > Accepted sponsorship search chooses privately, preserves costs and resumes after restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:286",
+            false
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:967",
+          "zone": "deck",
+          "as": "one"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${one}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1607",
+          "zone": "deck",
+          "as": "two"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${two}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "drakh:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "search"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.visibility",
+          "equals": "chooser"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision",
+          "equals": null
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${two}"
+        },
+        {
+          "op": "bind",
+          "as": "rv",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${two}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${rv}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${one}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 7
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > A stale deck reference rejects without repeating sponsorship costs",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:286",
+            false
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:967",
+          "zone": "deck",
+          "as": "card"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${card}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "drakh:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "search"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${card}.secretKey",
+          "value": "stale"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${card}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 7
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > La'shan survives automatic neutralization of the fleet he leads",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:286"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "fleetDef"
+        },
+        {
+          "op": "serial",
+          "as": "fleetKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.drakh-search-${fleetDef}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.drakh-search-${fleetKey}",
+            "personalityKey": null,
+            "primaryType": "fleet",
+            "printedRace": "Drakh",
+            "printedCost": 5,
+            "boldTraits": [],
+            "printedAbilities": {
+              "military": 6
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.drakh-search-${fleetDef}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "serial",
+          "as": "otherDef"
+        },
+        {
+          "op": "serial",
+          "as": "otherKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.drakh-search-${otherDef}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.drakh-search-${otherKey}",
+            "personalityKey": null,
+            "primaryType": "character",
+            "printedRace": "Drakh",
+            "printedCost": 5,
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 12,
+              "leadership": 4
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.drakh-search-${otherDef}",
+          "zone": "support",
+          "as": "other"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${other}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${other}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "damage",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            30,
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${other}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > Rimush pays printed Leadership and chooses only a led fleet while already rotated",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1252"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "fleetDef"
+        },
+        {
+          "op": "serial",
+          "as": "fleetKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.drakh-search-${fleetDef}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.drakh-search-${fleetKey}",
+            "personalityKey": null,
+            "primaryType": "fleet",
+            "printedRace": "Drakh",
+            "printedCost": 5,
+            "boldTraits": [],
+            "printedAbilities": {
+              "military": 6
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.drakh-search-${fleetDef}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "serial",
+          "as": "wrongDef"
+        },
+        {
+          "op": "serial",
+          "as": "wrongKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.drakh-search-${wrongDef}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.drakh-search-${wrongKey}",
+            "personalityKey": null,
+            "primaryType": "fleet",
+            "printedRace": "Drakh",
+            "printedCost": 5,
+            "boldTraits": [],
+            "printedAbilities": {
+              "military": 6
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.drakh-search-${wrongDef}",
+          "zone": "support",
+          "as": "wrong"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "fixture.drakh-search-${fleetDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.printedDelta.leadership",
+          "equals": -1
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "fixture.drakh-search-${fleetDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        },
+        {
+          "op": "invoke",
+          "method": "activationChoices",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "abilities"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$path": "$abilities[0]"
+            },
+            {
+              "$ref": "state.instances.${wrong}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > Rimush cannot pay with a temporary bonus when printed Leadership is zero",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1252"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "fleetDef"
+        },
+        {
+          "op": "serial",
+          "as": "fleetKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.drakh-search-${fleetDef}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.drakh-search-${fleetKey}",
+            "personalityKey": null,
+            "primaryType": "fleet",
+            "printedRace": "Drakh",
+            "printedCost": 5,
+            "boldTraits": [],
+            "printedAbilities": {
+              "military": 6
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.drakh-search-${fleetDef}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.printedDelta.leadership",
+          "value": -7
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > Shar'kali's half-current-Psi resistance is defensive and Psi-specific",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1348"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "oppDef"
+        },
+        {
+          "op": "serial",
+          "as": "oppKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.drakh-search-${oppDef}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.drakh-search-${oppKey}",
+            "personalityKey": null,
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedCost": 5,
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 12,
+              "leadership": 4
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.drakh-search-${oppDef}",
+          "zone": "support",
+          "as": "opp"
+        },
+        {
+          "op": "invoke",
+          "method": "dynamicAttackResistance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            true,
+            {
+              "$ref": "state.instances.${opp}"
+            },
+            "psi"
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": 8
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "dynamicAttackResistance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            true,
+            {
+              "$ref": "state.instances.${opp}"
+            },
+            "psi"
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": 7
+        },
+        {
+          "op": "invoke",
+          "method": "dynamicAttackResistance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            false,
+            {
+              "$ref": "state.instances.${opp}"
+            },
+            "psi"
+          ],
+          "as": "r3"
+        },
+        {
+          "op": "expect",
+          "path": "$r3",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "dynamicAttackResistance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            true,
+            {
+              "$ref": "state.instances.${opp}"
+            },
+            "intrigue"
+          ],
+          "as": "r4"
+        },
+        {
+          "op": "expect",
+          "path": "$r4",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > Any Drakh player may rotate Shiv'kala to lower that player's own unrest [R2:p109:e9]",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1355"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].drakh",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > Shiv'kala rejects non-Drakh players and unrest one without rotation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1355"
+          ],
+          "as": "first"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].drakh",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1355"
+          ],
+          "as": "second"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].drakh",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > Neutralized Sh'Sak retrieves one copy of each retained aftermath before Draw cleanup [R2:p110:e1-e2]",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1324"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1402",
+          "zone": "deck",
+          "as": "one"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${one}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1023",
+          "zone": "deck",
+          "as": "two"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${two}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1402",
+          "zone": "deck",
+          "as": "duplicate"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${duplicate}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.retainedAftermathHistory",
+          "value": [
+            {
+              "actor": "seat-human",
+              "turn": "${turn}",
+              "definitionId": "fixture.history",
+              "name": "Stim Addiction"
+            },
+            {
+              "actor": "seat-human",
+              "turn": "${turn}",
+              "definitionId": "fixture.history",
+              "name": "Nowhere But Down"
+            },
+            {
+              "actor": "seat-human",
+              "turn": "${turn}",
+              "definitionId": "fixture.history",
+              "name": "Stim Addiction"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "search"
+        },
+        {
+          "op": "bind",
+          "as": "dec",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${dec}",
+            "optionIds": [
+              "${one}",
+              "${two}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${one}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${two}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${duplicate}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.drawRoundStart.turn",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > Sh'Sak cannot select two copies of one aftermath",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1324"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1402",
+          "zone": "deck",
+          "as": "one"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${one}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1402",
+          "zone": "deck",
+          "as": "two"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${two}"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.retainedAftermathHistory",
+          "value": [
+            {
+              "actor": "seat-human",
+              "turn": "${turn}",
+              "definitionId": "fixture.history",
+              "name": "Stim Addiction"
+            },
+            {
+              "actor": "seat-human",
+              "turn": "${turn}",
+              "definitionId": "fixture.history",
+              "name": "Nowhere But Down"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "search"
+        },
+        {
+          "op": "bind",
+          "as": "dec",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${dec}",
+            "optionIds": [
+              "${one}",
+              "${two}"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${one}.zone",
+          "equals": "deck"
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > Native retained aftermath play is recorded, while immediate discard-after-play is excluded",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1324"
+          ],
+          "as": "iterA"
+        },
+        {
+          "op": "serial",
+          "as": "targetDef"
+        },
+        {
+          "op": "serial",
+          "as": "targetKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.drakh-search-${targetDef}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.drakh-search-${targetKey}",
+            "personalityKey": null,
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedCost": 5,
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 12,
+              "leadership": 4
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.drakh-search-${targetDef}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1402",
+          "zone": "hand",
+          "as": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cs}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cs}].won",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cs}].commitments[0].role",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${cs}"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${aftermath}"
+        },
+        {
+          "op": "expect",
+          "path": "state.retainedAftermathHistory",
+          "some": {
+            "definitionId": "owner:1402"
+          },
+          "default": []
+        },
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1324"
+          ],
+          "as": "iterB"
+        },
+        {
+          "op": "serial",
+          "as": "targetDef"
+        },
+        {
+          "op": "serial",
+          "as": "targetKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.drakh-search-${targetDef}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.drakh-search-${targetKey}",
+            "personalityKey": null,
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedCost": 5,
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 12,
+              "leadership": 4
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.drakh-search-${targetDef}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1165",
+          "zone": "hand",
+          "as": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cs}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cs}].won",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cs}].commitments[0].role",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${cs}"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${aftermath}"
+        },
+        {
+          "op": "expect",
+          "path": "state.retainedAftermathHistory",
+          "none": {
+            "definitionId": "owner:1402"
+          },
+          "default": []
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > First Drakh sponsorship offers a real sponsor choice and rechecks its entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:286",
+            false
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "extraDef"
+        },
+        {
+          "op": "serial",
+          "as": "extraKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.drakh-search-${extraDef}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.drakh-search-${extraKey}",
+            "personalityKey": null,
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedCost": 5,
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 12,
+              "leadership": 4
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.drakh-search-${extraDef}",
+          "zone": "support",
+          "as": "extra"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${extra}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "drakh:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.mode",
+          "equals": "drakh"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${extra}"
+        },
+        {
+          "op": "bind",
+          "as": "rv",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${extra}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${rv}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${extra}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > Normal sponsorship in an existing Drakh faction uses a Drakh sponsor at normal cost",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:286"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1252",
+          "zone": "hand",
+          "as": "next"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1252"
+            },
+            null,
+            "${subject}"
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "$cost",
+          "equals": 8
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${next}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${next}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              8
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "equals": "${subject}"
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > owner:286 rejects unaffordable entry without costs",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:286",
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "drakh:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > owner:1252 rejects unaffordable entry without costs",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1252",
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "drakh:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > owner:1324 rejects unaffordable entry without costs",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1324",
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > owner:1348 rejects unaffordable entry without costs",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1348",
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "drakh:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > owner:1355 rejects unaffordable entry without costs",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1355",
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "drakh:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > A first Drakh installation rejects opposed Vorlon marks and a stale hand choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:286",
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "drakh:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:286",
+            false
+          ],
+          "as": "t"
+        },
+        {
+          "op": "serial",
+          "as": "extraDef"
+        },
+        {
+          "op": "serial",
+          "as": "extraKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.drakh-search-${extraDef}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.drakh-search-${extraKey}",
+            "personalityKey": null,
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedCost": 5,
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 12,
+              "leadership": 4
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.drakh-search-${extraDef}",
+          "zone": "support",
+          "as": "extra"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${extra}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "drakh:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.secretKey",
+          "value": "changed-hand-entry"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${extra}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > Rimush's scoped cancellation/reversal never refunds the printed payment or later damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1252"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "fleetDef"
+        },
+        {
+          "op": "serial",
+          "as": "fleetKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.drakh-search-${fleetDef}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.drakh-search-${fleetKey}",
+            "personalityKey": null,
+            "primaryType": "fleet",
+            "printedRace": "Drakh",
+            "printedCost": 5,
+            "boldTraits": [],
+            "printedAbilities": {
+              "military": 6
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.drakh-search-${fleetDef}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "fixture.drakh-search-${fleetDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "boosted"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.setActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            false
+          ],
+          "as": "receipt"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "fixture.drakh-search-${fleetDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "disposed"
+        },
+        {
+          "op": "expect",
+          "path": "$disposed",
+          "equals": {
+            "$add": [
+              "${boosted}",
+              -3
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.reverseActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$path": "$receipt"
+            }
+          ],
+          "as": "reversed"
+        },
+        {
+          "op": "expect",
+          "path": "$reversed",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "fixture.drakh-search-${fleetDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "$restored",
+          "equals": {
+            "$add": [
+              "${boosted}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.printedDelta.leadership",
+          "equals": -1
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > Blanked Sh'Sak and an aftermath played by a different controller do not offer searches",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1324"
+          ],
+          "as": "blanked"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.retainedAftermathHistory",
+          "value": [
+            {
+              "actor": "seat-human",
+              "turn": "${turn}",
+              "definitionId": "owner:1402",
+              "name": "Stim Addiction"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.characterSearches",
+          "length": 0,
+          "default": []
+        },
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1324"
+          ],
+          "as": "other"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.retainedAftermathHistory",
+          "value": [
+            {
+              "actor": "seat-narn",
+              "turn": "${turn}",
+              "definitionId": "owner:1402",
+              "name": "Stim Addiction"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.characterSearches",
+          "length": 0,
+          "default": []
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > Native Psi attack applies Shar'kali's rounded resistance before simultaneous damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1348"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "attackerDef"
+        },
+        {
+          "op": "serial",
+          "as": "attackerKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.drakh-search-${attackerDef}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.drakh-search-${attackerKey}",
+            "personalityKey": null,
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedCost": 5,
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 12,
+              "leadership": 4
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.drakh-search-${attackerDef}",
+          "zone": "support",
+          "as": "attacker"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${subject}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cs}].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${subject}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > Sh'Sak may accept a search but select no cards and still shuffle",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1324"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1402",
+          "zone": "deck",
+          "as": "card"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${card}"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.retainedAftermathHistory",
+          "value": [
+            {
+              "actor": "seat-human",
+              "turn": "${turn}",
+              "definitionId": "fixture.history",
+              "name": "Stim Addiction"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "search"
+        },
+        {
+          "op": "bind",
+          "as": "dec",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.randomState"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${dec}",
+            "optionIds": []
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.randomState",
+          "notEquals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > owner:286 whole printing native paid entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:286"
+          ],
+          "as": "definitionOnly"
+        },
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:286"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].race",
+          "equals": "Human"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "equals": "${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:967",
+          "zone": "deck",
+          "as": "target"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${target}"
+        },
+        {
+          "op": "invoke",
+          "method": "characterSearchMatches",
+          "args": [
+            {
+              "actor": "seat-human",
+              "sourceId": "${subject}",
+              "filter": "any"
+            }
+          ],
+          "as": "res"
+        },
+        {
+          "op": "expect",
+          "path": "$res[id=${target}]",
+          "defined": true
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > owner:1252 whole printing native paid entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1252"
+          ],
+          "as": "definitionOnly"
+        },
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1252"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 8
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].race",
+          "equals": "Human"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "equals": "${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:967",
+          "zone": "deck",
+          "as": "target"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${target}"
+        },
+        {
+          "op": "invoke",
+          "method": "characterSearchMatches",
+          "args": [
+            {
+              "actor": "seat-human",
+              "sourceId": "${subject}",
+              "filter": "any"
+            }
+          ],
+          "as": "res"
+        },
+        {
+          "op": "expect",
+          "path": "$res[id=${target}]",
+          "defined": true
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > owner:1324 whole printing native paid entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1324"
+          ],
+          "as": "definitionOnly"
+        },
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1324"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:247",
+          "zone": "deck",
+          "as": "target"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${target}"
+        },
+        {
+          "op": "invoke",
+          "method": "characterSearchMatches",
+          "args": [
+            {
+              "actor": "seat-human",
+              "sourceId": "${subject}",
+              "filter": "aftermath-copies",
+              "names": [
+                "Combat Experience"
+              ]
+            }
+          ],
+          "as": "res"
+        },
+        {
+          "op": "expect",
+          "path": "$res[id=${target}]",
+          "defined": true
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > owner:1348 whole printing native paid entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1348"
+          ],
+          "as": "definitionOnly"
+        },
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1348"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].race",
+          "equals": "Human"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "equals": "${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:967",
+          "zone": "deck",
+          "as": "target"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${target}"
+        },
+        {
+          "op": "invoke",
+          "method": "characterSearchMatches",
+          "args": [
+            {
+              "actor": "seat-human",
+              "sourceId": "${subject}",
+              "filter": "group"
+            }
+          ],
+          "as": "res"
+        },
+        {
+          "op": "expect",
+          "path": "$res[id=${target}]",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > owner:1355 whole printing native paid entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1355"
+          ],
+          "as": "definitionOnly"
+        },
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1355"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].race",
+          "equals": "Human"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "equals": "${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:967",
+          "zone": "deck",
+          "as": "target"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${target}"
+        },
+        {
+          "op": "invoke",
+          "method": "characterSearchMatches",
+          "args": [
+            {
+              "actor": "seat-human",
+              "sourceId": "${subject}",
+              "filter": "non-ambassador"
+            }
+          ],
+          "as": "res"
+        },
+        {
+          "op": "expect",
+          "path": "$res[id=${target}]",
+          "defined": true
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > Declining does not shuffle; accepting a failed search does",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:286",
+            false
+          ],
+          "as": "accept"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[*printedRace=Drakh].$map:id",
+          "as": "drakhIds"
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=deck&definitionId in ${drakhIds}].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "removed"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "drakh:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state.randomState",
+          "as": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "search"
+        },
+        {
+          "op": "expect",
+          "path": "state.randomState",
+          "notEquals": "${before}"
+        },
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:286",
+            false
+          ],
+          "as": "decline"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[*printedRace=Drakh].$map:id",
+          "as": "drakhIds"
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=deck&definitionId in ${drakhIds}].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "removed"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "drakh:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state.randomState",
+          "as": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.randomState",
+          "equals": "${before}"
+        }
+      ]
+    }
+  ]
+}

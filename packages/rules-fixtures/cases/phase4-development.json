@@ -1,0 +1,7434 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-development.test.ts",
+ "tests": [
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:124: full legal command path",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:124"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_pb_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_pb_def}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_pb"
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_pa_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_pa_def}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_pa"
+    },
+    {
+     "op": "expect",
+     "path": "$r_pa",
+     "equals": {
+      "$add": [
+       "${r_pb}",
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:124: rejected after cancellation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:124"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "value": "canceled"
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:124: target departure leaves card unplayed",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:124"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:124: snapshot/replay preserves state and all recipient views",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:124"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-snapshot",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "commandId": "development-fixed-aftermath:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "exp_human"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "exp_narn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "exp_spectator"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "exp_state"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "commandId": "development-fixed-aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${exp_human}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${exp_narn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${exp_spectator}"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${exp_state}"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:170: full legal command path",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:170"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.normalDamage",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.severeDamage",
+     "value": 3
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}",
+     "partial": {
+      "normalDamage": 0,
+      "severeDamage": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:170: rejected after cancellation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:170"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "value": "canceled"
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:170: target departure leaves card unplayed",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:170"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:170: snapshot/replay preserves state and all recipient views",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:170"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-snapshot",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "commandId": "development-fixed-aftermath:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "exp_human"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "exp_narn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "exp_spectator"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "exp_state"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "commandId": "development-fixed-aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${exp_human}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${exp_narn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${exp_spectator}"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${exp_state}"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:976: full legal command path",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:976"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "diplomacy"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.aftermathDevelopment.amount",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:976: rejected after cancellation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:976"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "value": "canceled"
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:976: target departure leaves card unplayed",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:976"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:976: snapshot/replay preserves state and all recipient views",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:976"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "diplomacy",
+     "commandId": "development-fixed-diplomacy"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "exp_human"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "exp_narn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "exp_spectator"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "exp_state"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "diplomacy",
+     "commandId": "development-fixed-diplomacy"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${exp_human}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${exp_narn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${exp_spectator}"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${exp_state}"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:990: full legal command path",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:990"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:990: rejected after cancellation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:990"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "value": "canceled"
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:990: target departure leaves card unplayed",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:990"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:990: snapshot/replay preserves state and all recipient views",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:990"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-snapshot",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "commandId": "development-fixed-aftermath:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "exp_human"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "exp_narn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "exp_spectator"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "exp_state"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "commandId": "development-fixed-aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${exp_human}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${exp_narn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${exp_spectator}"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${exp_state}"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:1090: full legal command path",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:1090"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_pb_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_pb_def}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_pb"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[id=${conflict.id}].commitments[instanceId=${host}]",
+     "as": "commitment"
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_pa_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_pa_def}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_pa"
+    },
+    {
+     "op": "expect",
+     "path": "$r_pa",
+     "equals": "${r_pb}"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$path": "$commitment"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "r_pc"
+    },
+    {
+     "op": "expect",
+     "path": "$r_pc",
+     "equals": {
+      "$add": [
+       "${r_pb}",
+       2
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:1090: rejected after cancellation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:1090"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "value": "canceled"
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:1090: target departure leaves card unplayed",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:1090"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:1090: snapshot/replay preserves state and all recipient views",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:1090"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-snapshot",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "commandId": "development-fixed-aftermath:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "exp_human"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "exp_narn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "exp_spectator"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "exp_state"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "commandId": "development-fixed-aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${exp_human}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${exp_narn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${exp_spectator}"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${exp_state}"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > Battle Tested: leaders count, standalone supporters do not",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:124"
+     ]
+    },
+    {
+     "op": "delete",
+     "path": "state.conflicts[id=${conflict.id}].commitments[role=leader]"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": {
+      "instanceId": "${host}",
+      "seatId": "seat-human",
+      "sideSeat": "seat-human",
+      "role": "support",
+      "sourceAbility": "leadership",
+      "asAbility": "leadership"
+     }
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > Battle Tested: support / won=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:124"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments[instanceId=${fleet}].role",
+     "value": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].won",
+     "value": false
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.aftermathDevelopment.thresholdReduction",
+     "equals": 2
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_l_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_l_def}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_l"
+    },
+    {
+     "op": "expect",
+     "path": "$r_l",
+     "equals": 6
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.normalDamage",
+     "value": 6
+    },
+    {
+     "op": "invoke",
+     "method": "checkNeutralization",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.neutralized",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > Battle Tested: support / won=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:124"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments[instanceId=${fleet}].role",
+     "value": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].won",
+     "value": true
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.aftermathDevelopment.thresholdReduction",
+     "equals": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_l_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_l_def}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_l"
+    },
+    {
+     "op": "expect",
+     "path": "$r_l",
+     "equals": 6
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.normalDamage",
+     "value": 6
+    },
+    {
+     "op": "invoke",
+     "method": "checkNeutralization",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.neutralized",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > Battle Tested: oppose / won=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:124"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments[instanceId=${fleet}].role",
+     "value": "oppose"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].won",
+     "value": true
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.aftermathDevelopment.thresholdReduction",
+     "equals": 2
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_l_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_l_def}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_l"
+    },
+    {
+     "op": "expect",
+     "path": "$r_l",
+     "equals": 6
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.normalDamage",
+     "value": 6
+    },
+    {
+     "op": "invoke",
+     "method": "checkNeutralization",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.neutralized",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > Battle Tested: oppose / won=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:124"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments[instanceId=${fleet}].role",
+     "value": "oppose"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].won",
+     "value": false
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.aftermathDevelopment.thresholdReduction",
+     "equals": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_l_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_l_def}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_l"
+    },
+    {
+     "op": "expect",
+     "path": "$r_l",
+     "equals": 6
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.normalDamage",
+     "value": 6
+    },
+    {
+     "op": "invoke",
+     "method": "checkNeutralization",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.neutralized",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > Battle Tested: attack / won=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:124"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments[instanceId=${fleet}].role",
+     "value": "attack"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].won",
+     "value": true
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.aftermathDevelopment.thresholdReduction",
+     "equals": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_l_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_l_def}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_l"
+    },
+    {
+     "op": "expect",
+     "path": "$r_l",
+     "equals": 6
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.normalDamage",
+     "value": 6
+    },
+    {
+     "op": "invoke",
+     "method": "checkNeutralization",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.neutralized",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:124: source removal withdraws the attached effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:124"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_pb_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_pb_def}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_pb"
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_pa_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_pa_def}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_pa"
+    },
+    {
+     "op": "expect",
+     "path": "$r_pa",
+     "equals": {
+      "$add": [
+       "${r_pb}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_b_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_b_def}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_b"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_a_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_a_def}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_a"
+    },
+    {
+     "op": "expect",
+     "path": "$r_a",
+     "equals": {
+      "$add": [
+       "${r_b}",
+       -1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.normalDamage",
+     "value": 6
+    },
+    {
+     "op": "invoke",
+     "method": "checkNeutralization",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.neutralized",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:976: source removal withdraws the attached effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:976"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "diplomacy"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.aftermathDevelopment.amount",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_b_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_b_def}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_b"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_a_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_a_def}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_a"
+    },
+    {
+     "op": "expect",
+     "path": "$r_a",
+     "equals": {
+      "$add": [
+       "${r_b}",
+       -1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.normalDamage",
+     "value": 6
+    },
+    {
+     "op": "invoke",
+     "method": "checkNeutralization",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.neutralized",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:1090: source removal withdraws the attached effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:1090"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_pb_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_pb_def}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_pb"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[id=${conflict.id}].commitments[instanceId=${host}]",
+     "as": "commitment"
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_pa_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_pa_def}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_pa"
+    },
+    {
+     "op": "expect",
+     "path": "$r_pa",
+     "equals": "${r_pb}"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$path": "$commitment"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "r_pc"
+    },
+    {
+     "op": "expect",
+     "path": "$r_pc",
+     "equals": {
+      "$add": [
+       "${r_pb}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_b_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_b_def}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_b"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_a_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_a_def}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_a"
+    },
+    {
+     "op": "expect",
+     "path": "$r_a",
+     "equals": {
+      "$add": [
+       "${r_b}",
+       0
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.normalDamage",
+     "value": 6
+    },
+    {
+     "op": "invoke",
+     "method": "checkNeutralization",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.neutralized",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:124: duplicate attachment is illegal",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:124"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_pb_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_pb_def}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_pb"
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_pa_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_pa_def}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_pa"
+    },
+    {
+     "op": "expect",
+     "path": "$r_pa",
+     "equals": {
+      "$add": [
+       "${r_pb}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}",
+     "as": "dup"
+    },
+    {
+     "op": "set",
+     "path": "state.instances[\"development-duplicate\"]",
+     "value": "${dup}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances[\"development-duplicate\"].id",
+     "value": "development-duplicate"
+    },
+    {
+     "op": "set",
+     "path": "state.instances[\"development-duplicate\"].zone",
+     "value": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.instances[\"development-duplicate\"].attachedTo",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances[\"development-duplicate\"]"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "r_legal"
+    },
+    {
+     "op": "expect",
+     "path": "$r_legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:976: duplicate attachment is illegal",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:976"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "diplomacy"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.aftermathDevelopment.amount",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}",
+     "as": "dup"
+    },
+    {
+     "op": "set",
+     "path": "state.instances[\"development-duplicate\"]",
+     "value": "${dup}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances[\"development-duplicate\"].id",
+     "value": "development-duplicate"
+    },
+    {
+     "op": "set",
+     "path": "state.instances[\"development-duplicate\"].zone",
+     "value": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.instances[\"development-duplicate\"].attachedTo",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances[\"development-duplicate\"]"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "r_legal"
+    },
+    {
+     "op": "expect",
+     "path": "$r_legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:1090: duplicate attachment is illegal",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:1090"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_pb_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_pb_def}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_pb"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[id=${conflict.id}].commitments[instanceId=${host}]",
+     "as": "commitment"
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_pa_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_pa_def}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_pa"
+    },
+    {
+     "op": "expect",
+     "path": "$r_pa",
+     "equals": "${r_pb}"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$path": "$commitment"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "r_pc"
+    },
+    {
+     "op": "expect",
+     "path": "$r_pc",
+     "equals": {
+      "$add": [
+       "${r_pb}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}",
+     "as": "dup"
+    },
+    {
+     "op": "set",
+     "path": "state.instances[\"development-duplicate\"]",
+     "value": "${dup}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances[\"development-duplicate\"].id",
+     "value": "development-duplicate"
+    },
+    {
+     "op": "set",
+     "path": "state.instances[\"development-duplicate\"].zone",
+     "value": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.instances[\"development-duplicate\"].attachedTo",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances[\"development-duplicate\"]"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "r_legal"
+    },
+    {
+     "op": "expect",
+     "path": "$r_legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > Breaking News: neutralized Media is promoted and cleared but remains neutralized/rotated",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:170"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.normalDamage",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.severeDamage",
+     "value": 4
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}",
+     "partial": {
+      "zone": "innerCircle",
+      "normalDamage": 0,
+      "severeDamage": 0,
+      "neutralized": true,
+      "rotated": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > Breaking News: Media is mandatory",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:170"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-267",
+     "set": {
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:170: cannot-promote restrictions survive free promotion",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:170"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-267",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.cannot-promote"
+      }
+     }
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:170: only supporting row can be promoted",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:170"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:170: promotion is an immediate benefit with a reversal record",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:170"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.normalDamage",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.severeDamage",
+     "value": 3
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}",
+     "partial": {
+      "normalDamage": 0,
+      "severeDamage": 0
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.operations[kind=eventZoneChange]",
+     "as": "op"
+    },
+    {
+     "op": "expect",
+     "path": "$op.zoneBefore",
+     "equals": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[kind=eventZoneChange]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:990: cannot-promote restrictions survive free promotion",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:990"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-267",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.cannot-promote"
+      }
+     }
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:990: only supporting row can be promoted",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:990"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:990: promotion is an immediate benefit with a reversal record",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:990"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "path": "state.operations[kind=eventZoneChange]",
+     "as": "op"
+    },
+    {
+     "op": "expect",
+     "path": "$op.zoneBefore",
+     "equals": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[kind=eventZoneChange]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > Natural Born Leader: one ability and one point per faction, not per supporter",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:976"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nbl_a_n"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${nbl_a_n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${nbl_a_n}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 4,
+       "intrigue": 4,
+       "psi": 4,
+       "leadership": 4
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${nbl_a_n}",
+     "zone": "support",
+     "as": "nbl_a"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": {
+      "instanceId": "${nbl_a}",
+      "seatId": "seat-narn",
+      "sideSeat": "seat-human",
+      "role": "support",
+      "sourceAbility": "diplomacy",
+      "asAbility": "diplomacy"
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nbl_b_n"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${nbl_b_n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${nbl_b_n}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 4,
+       "intrigue": 4,
+       "psi": 4,
+       "leadership": 4
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${nbl_b_n}",
+     "zone": "support",
+     "as": "nbl_b"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": {
+      "instanceId": "${nbl_b}",
+      "seatId": "seat-narn",
+      "sideSeat": "seat-human",
+      "role": "support",
+      "sourceAbility": "diplomacy",
+      "asAbility": "diplomacy"
+     }
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "notContains": "psi"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "intrigue"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_i_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_i_def}"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_i"
+    },
+    {
+     "op": "expect",
+     "path": "$r_i",
+     "equals": 8
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_d_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_d_def}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_d"
+    },
+    {
+     "op": "expect",
+     "path": "$r_d",
+     "equals": 8
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": []
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_i2_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_i2_def}"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_i2"
+    },
+    {
+     "op": "expect",
+     "path": "$r_i2",
+     "equals": 8
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > Natural Born Leader: non-opposable conflicts are illegal",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:976"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].multiSide",
+     "value": true
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > Natural Born Leader: two Destiny marks are required",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:976"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.destiny",
+     "value": 1
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > Natural Born Leader: stale target choice is rejected",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:976"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.entryGeneration",
+     "as": "r_gen"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.entryGeneration",
+     "value": {
+      "$add": [
+       "${r_gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "diplomacy",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > New Team: matching Crusade pair",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:990"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-267",
+     "set": {
+      "boldTraits": [
+       "Crusade"
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].initiatingCardTraits",
+     "value": [
+      "Crusade"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.zone",
+     "equals": "innerCircle"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > New Team: matching Explorer pair",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:990"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-267",
+     "set": {
+      "boldTraits": [
+       "Explorer"
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].initiatingCardTraits",
+     "value": [
+      "Explorer"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.zone",
+     "equals": "innerCircle"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > New Team: matching Legacy pair",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:990"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-267",
+     "set": {
+      "boldTraits": [
+       "Legacy"
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].initiatingCardTraits",
+     "value": [
+      "Legacy"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.zone",
+     "equals": "innerCircle"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > New Team: mismatched pairs cannot combine",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:990"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].initiatingCardTraits",
+     "value": [
+      "Explorer"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > New Team: leader or opponent did not support",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:990"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments[instanceId=${host}].role",
+     "value": "leader"
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > Personal Sacrifice: contribution bonus is neither ability nor attack increase",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:1090"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_pb_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_pb_def}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_pb"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[id=${conflict.id}].commitments[instanceId=${host}]",
+     "as": "commitment"
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_pa_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_pa_def}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_pa"
+    },
+    {
+     "op": "expect",
+     "path": "$r_pa",
+     "equals": "${r_pb}"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$path": "$commitment"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "r_pc"
+    },
+    {
+     "op": "expect",
+     "path": "$r_pc",
+     "equals": {
+      "$add": [
+       "${r_pb}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_ps_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_ps_def}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_ps"
+    },
+    {
+     "op": "expect",
+     "path": "$r_ps",
+     "equals": 8
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "instanceId": "${host}",
+       "entryGeneration": {
+        "$path": "state.instances.${host}.entryGeneration"
+       },
+       "seatId": "seat-human",
+       "sideSeat": "seat-human",
+       "role": "oppose",
+       "sourceAbility": "diplomacy",
+       "asAbility": "diplomacy"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "r_c1"
+    },
+    {
+     "op": "expect",
+     "path": "$r_c1",
+     "equals": 8
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "instanceId": "${host}",
+       "entryGeneration": {
+        "$path": "state.instances.${host}.entryGeneration"
+       },
+       "seatId": "seat-human",
+       "sideSeat": "seat-human",
+       "role": "support",
+       "sourceAbility": "psi",
+       "asAbility": "diplomacy"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "r_c2"
+    },
+    {
+     "op": "expect",
+     "path": "$r_c2",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.normalDamage",
+     "value": 6
+    },
+    {
+     "op": "invoke",
+     "method": "checkNeutralization",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.neutralized",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:124: another controller cannot use an own-target aftermath",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:124"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.entryGeneration",
+     "as": "r_gen"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments[instanceId=${host}].entryGeneration",
+     "value": {
+      "$add": [
+       "${r_gen}",
+       -1
+      ]
+     }
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:170: another controller cannot use an own-target aftermath",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:170"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:976: another controller cannot use an own-target aftermath",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:976"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:990: another controller cannot use an own-target aftermath",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:990"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:1090: another controller cannot use an own-target aftermath",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:1090"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:124: blank source withdraws derived effects, blank host retains granted effects",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:124"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_pb_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_pb_def}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_pb"
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_pa_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_pa_def}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_pa"
+    },
+    {
+     "op": "expect",
+     "path": "$r_pa",
+     "equals": {
+      "$add": [
+       "${r_pb}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_b_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_b_def}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_b"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_a_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_a_def}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_a"
+    },
+    {
+     "op": "expect",
+     "path": "$r_a",
+     "equals": {
+      "$add": [
+       "${r_b}",
+       -1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.normalDamage",
+     "value": 6
+    },
+    {
+     "op": "invoke",
+     "method": "checkNeutralization",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.neutralized",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.suppressed",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_c_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_c_def}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_c"
+    },
+    {
+     "op": "expect",
+     "path": "$r_c",
+     "equals": {
+      "$add": [
+       "${r_b}",
+       -6
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.normalDamage",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_d_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_d_def}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_d"
+    },
+    {
+     "op": "expect",
+     "path": "$r_d",
+     "equals": "${r_b}"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:124: target removal discards the attached aftermath",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:124"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_pb_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_pb_def}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_pb"
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_pa_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_pa_def}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_pa"
+    },
+    {
+     "op": "expect",
+     "path": "$r_pa",
+     "equals": {
+      "$add": [
+       "${r_pb}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "inPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "r_inplay"
+    },
+    {
+     "op": "expect",
+     "path": "$r_inplay",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:976: blank source withdraws derived effects, blank host retains granted effects",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:976"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "diplomacy"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.aftermathDevelopment.amount",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_b_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_b_def}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_b"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_a_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_a_def}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_a"
+    },
+    {
+     "op": "expect",
+     "path": "$r_a",
+     "equals": {
+      "$add": [
+       "${r_b}",
+       -1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.normalDamage",
+     "value": 6
+    },
+    {
+     "op": "invoke",
+     "method": "checkNeutralization",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.neutralized",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.suppressed",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_c_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_c_def}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_c"
+    },
+    {
+     "op": "expect",
+     "path": "$r_c",
+     "equals": {
+      "$add": [
+       "${r_b}",
+       -6
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.normalDamage",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_d_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_d_def}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_d"
+    },
+    {
+     "op": "expect",
+     "path": "$r_d",
+     "equals": "${r_b}"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:976: target removal discards the attached aftermath",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:976"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "diplomacy"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.aftermathDevelopment.amount",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "inPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "r_inplay"
+    },
+    {
+     "op": "expect",
+     "path": "$r_inplay",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:1090: blank source withdraws derived effects, blank host retains granted effects",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:1090"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_pb_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_pb_def}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_pb"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[id=${conflict.id}].commitments[instanceId=${host}]",
+     "as": "commitment"
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_pa_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_pa_def}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_pa"
+    },
+    {
+     "op": "expect",
+     "path": "$r_pa",
+     "equals": "${r_pb}"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$path": "$commitment"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "r_pc"
+    },
+    {
+     "op": "expect",
+     "path": "$r_pc",
+     "equals": {
+      "$add": [
+       "${r_pb}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_b_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_b_def}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_b"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_a_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_a_def}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_a"
+    },
+    {
+     "op": "expect",
+     "path": "$r_a",
+     "equals": {
+      "$add": [
+       "${r_b}",
+       0
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.normalDamage",
+     "value": 6
+    },
+    {
+     "op": "invoke",
+     "method": "checkNeutralization",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.neutralized",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.suppressed",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_c_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_c_def}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_c"
+    },
+    {
+     "op": "expect",
+     "path": "$r_c",
+     "equals": {
+      "$add": [
+       "${r_b}",
+       -6
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.normalDamage",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_d_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_d_def}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_d"
+    },
+    {
+     "op": "expect",
+     "path": "$r_d",
+     "equals": "${r_b}"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:1090: target removal discards the attached aftermath",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:1090"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_pb_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_pb_def}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_pb"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[id=${conflict.id}].commitments[instanceId=${host}]",
+     "as": "commitment"
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_pa_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_pa_def}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_pa"
+    },
+    {
+     "op": "expect",
+     "path": "$r_pa",
+     "equals": "${r_pb}"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$path": "$commitment"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "r_pc"
+    },
+    {
+     "op": "expect",
+     "path": "$r_pc",
+     "equals": {
+      "$add": [
+       "${r_pb}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "inPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "r_inplay"
+    },
+    {
+     "op": "expect",
+     "path": "$r_inplay",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:170: free promotion spends no influence and rotates no sponsor",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:170"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.inst-1.rotated",
+     "value": false
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.inst-1.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:170: target choice rejects a departed card entry atomically",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:170"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "other_n"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${other_n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${other_n}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 8,
+       "intrigue": 8,
+       "psi": 8,
+       "leadership": 8
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${other_n}",
+     "zone": "support",
+     "as": "other"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${other_n}",
+     "set": {
+      "boldTraits": [
+       "Media"
+      ]
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": {
+      "instanceId": "${other}",
+      "seatId": "seat-human",
+      "sideSeat": "seat-human",
+      "role": "support",
+      "sourceAbility": "diplomacy",
+      "asAbility": "diplomacy",
+      "entryGeneration": 1
+     }
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "aftermath-target"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.entryGeneration",
+     "as": "r_gen"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.entryGeneration",
+     "value": {
+      "$add": [
+       "${r_gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "r_before"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "r_after"
+    },
+    {
+     "op": "delete",
+     "path": "$r_before.receipts"
+    },
+    {
+     "op": "delete",
+     "path": "$r_after.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$r_after",
+     "equals": "${r_before}"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:170: duplicate immediate effects are scoped to their target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:170"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "other_n"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${other_n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${other_n}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 8,
+       "intrigue": 8,
+       "psi": 8,
+       "leadership": 8
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${other_n}",
+     "zone": "support",
+     "as": "other"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${other_n}",
+     "set": {
+      "boldTraits": [
+       "Media"
+      ]
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": {
+      "instanceId": "${other}",
+      "seatId": "seat-human",
+      "sideSeat": "seat-human",
+      "role": "support",
+      "sourceAbility": "diplomacy",
+      "asAbility": "diplomacy",
+      "entryGeneration": 1
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "push",
+     "path": "state.aftermathPlays",
+     "value": {
+      "id": "prior-development",
+      "definitionId": "${definition.id}",
+      "playerSeat": "seat-human",
+      "conflictId": "${conflict.id}",
+      "sequence": 0,
+      "turn": "${turn}",
+      "operationIds": [],
+      "targets": [
+       "${host}"
+      ],
+      "opsJson": "[]",
+      "reversed": false
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=${conflict.id}].immediateAftermaths",
+     "value": "${definition.id}:${conflict.id}"
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "beh",
+     "live": true
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathTargets",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      },
+      "any-participant",
+      "Media",
+      {
+       "$ref": "$beh.aftermath"
+      }
+     ],
+     "as": "r_targets"
+    },
+    {
+     "op": "expect",
+     "path": "$r_targets",
+     "equals": [
+      "${other}"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${other}.zone",
+     "equals": "innerCircle"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:990: free promotion spends no influence and rotates no sponsor",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:990"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.inst-1.rotated",
+     "value": false
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.inst-1.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:990: target choice rejects a departed card entry atomically",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:990"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "other_n"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${other_n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${other_n}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 8,
+       "intrigue": 8,
+       "psi": 8,
+       "leadership": 8
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${other_n}",
+     "zone": "support",
+     "as": "other"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${other_n}",
+     "set": {
+      "boldTraits": [
+       "Crusade"
+      ]
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": {
+      "instanceId": "${other}",
+      "seatId": "seat-human",
+      "sideSeat": "seat-human",
+      "role": "support",
+      "sourceAbility": "diplomacy",
+      "asAbility": "diplomacy",
+      "entryGeneration": 1
+     }
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "aftermath-target"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.entryGeneration",
+     "as": "r_gen"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.entryGeneration",
+     "value": {
+      "$add": [
+       "${r_gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "r_before"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "r_after"
+    },
+    {
+     "op": "delete",
+     "path": "$r_before.receipts"
+    },
+    {
+     "op": "delete",
+     "path": "$r_after.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$r_after",
+     "equals": "${r_before}"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > owner:990: duplicate immediate effects are scoped to their target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:990"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "other_n"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${other_n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${other_n}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 8,
+       "intrigue": 8,
+       "psi": 8,
+       "leadership": 8
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${other_n}",
+     "zone": "support",
+     "as": "other"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${other_n}",
+     "set": {
+      "boldTraits": [
+       "Crusade"
+      ]
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": {
+      "instanceId": "${other}",
+      "seatId": "seat-human",
+      "sideSeat": "seat-human",
+      "role": "support",
+      "sourceAbility": "diplomacy",
+      "asAbility": "diplomacy",
+      "entryGeneration": 1
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "push",
+     "path": "state.aftermathPlays",
+     "value": {
+      "id": "prior-development",
+      "definitionId": "${definition.id}",
+      "playerSeat": "seat-human",
+      "conflictId": "${conflict.id}",
+      "sequence": 0,
+      "turn": "${turn}",
+      "operationIds": [],
+      "targets": [
+       "${host}"
+      ],
+      "opsJson": "[]",
+      "reversed": false
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=${conflict.id}].immediateAftermaths",
+     "value": "${definition.id}:${conflict.id}"
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "beh",
+     "live": true
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathTargets",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      },
+      "any-participant",
+      null,
+      {
+       "$ref": "$beh.aftermath"
+      }
+     ],
+     "as": "r_targets"
+    },
+    {
+     "op": "expect",
+     "path": "$r_targets",
+     "equals": [
+      "${other}"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${other}.zone",
+     "equals": "innerCircle"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > Breaking News: reversing damage removal restores both sorts without reversing unrelated damage",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:170"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.normalDamage",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.severeDamage",
+     "value": 3
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.normalDamage",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[*kind=damageRemoval][0]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[*kind=damageRemoval][1]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}",
+     "partial": {
+      "normalDamage": 3,
+      "severeDamage": 3
+     }
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > Natural Born Leader: source generation and live non-zero ability are rechecked",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:976"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.entryGeneration",
+     "as": "r_gen"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.entryGeneration",
+     "value": {
+      "$add": [
+       "${r_gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "diplomacy",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > Natural Born Leader: provided support through a card counts without becoming a participant",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:976"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "src_n"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${src_n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${src_n}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 3,
+       "intrigue": 3,
+       "psi": 3,
+       "leadership": 3
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${src_n}",
+     "zone": "support",
+     "as": "src"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].strengthAdjustments",
+     "value": [
+      {
+       "id": "development-card-support",
+       "sourceInstanceId": "${src}",
+       "amount": 4,
+       "role": "support"
+      }
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "diplomacy"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.aftermathDevelopment.amount",
+     "equals": 2
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_h_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_h_def}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_h"
+    },
+    {
+     "op": "expect",
+     "path": "$r_h",
+     "equals": 10
+    }
+   ]
+  },
+  {
+   "name": "Aftermath development batch / R1 pp18-22, C18 C20 C23 > Personal Sacrifice: additional strength survives a ban on ability increases",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "development-fixtures#developmentSetup",
+     "args": [
+      "owner:1090"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_pb_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_pb_def}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_pb"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[id=${conflict.id}].commitments[instanceId=${host}]",
+     "as": "commitment"
+    },
+    {
+     "op": "serial",
+     "as": "dev"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "development-${dev}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${definition.name}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_pa_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_pa_def}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_pa"
+    },
+    {
+     "op": "expect",
+     "path": "$r_pa",
+     "equals": "${r_pb}"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$path": "$commitment"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "r_pc"
+    },
+    {
+     "op": "expect",
+     "path": "$r_pc",
+     "equals": {
+      "$add": [
+       "${r_pb}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}",
+     "as": "blocker"
+    },
+    {
+     "op": "defineCard",
+     "id": "development-blocker",
+     "from": "owner:1090",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "aftermath.nowhere-but-down"
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances[\"development-blocker\"]",
+     "value": "${blocker}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances[\"development-blocker\"].id",
+     "value": "development-blocker"
+    },
+    {
+     "op": "set",
+     "path": "state.instances[\"development-blocker\"].definitionId",
+     "value": "development-blocker"
+    },
+    {
+     "op": "invoke",
+     "method": "hostBlocksAbilityIncreases",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "r_blocks"
+    },
+    {
+     "op": "expect",
+     "path": "$r_blocks",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.definitionId",
+     "as": "r_h_def"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${r_h_def}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r_h"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "instanceId": "${host}",
+       "entryGeneration": {
+        "$path": "state.instances.${host}.entryGeneration"
+       },
+       "seatId": "seat-human",
+       "sideSeat": "seat-human",
+       "role": "support",
+       "sourceAbility": "diplomacy",
+       "asAbility": "diplomacy"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "r_contrib"
+    },
+    {
+     "op": "expect",
+     "path": "$r_contrib",
+     "equals": {
+      "$add": [
+       "${r_h}",
+       2
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

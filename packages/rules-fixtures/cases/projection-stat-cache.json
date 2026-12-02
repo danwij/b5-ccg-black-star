@@ -1,0 +1,7209 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/projection-stat-cache.test.ts",
+  "tests": [
+    {
+      "name": "projection-scoped derived values > refreshes the Rangers policy between read-only scopes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "as": "host",
+          "path": "state.instances[zone=innerCircle].id"
+        },
+        {
+          "op": "bind",
+          "as": "definition",
+          "path": "catalog[*behaviorRefsByRuleset.published-original-v1 in enhancement.the-rangers][0]"
+        },
+        {
+          "op": "expect",
+          "path": "$definition",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "as": "srcCopy",
+          "path": "state.instances.${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.rangers-cache-source",
+          "value": "${srcCopy}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.rangers-cache-source.id",
+          "value": "rangers-cache-source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.rangers-cache-source.definitionId",
+          "value": "${definition.id}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.rangers-cache-source.zone",
+          "value": "hand"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.rangers-cache-source.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.rangers-cache-source.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "stats.activeRangers",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r0"
+        },
+        {
+          "op": "expect",
+          "path": "$r0",
+          "equals": false
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.activeRangers",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "r1"
+            },
+            {
+              "op": "expect",
+              "path": "$r1",
+              "equals": false
+            },
+            {
+              "op": "call",
+              "function": "stats.activeRangers",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "r2"
+            },
+            {
+              "op": "expect",
+              "path": "$r2",
+              "equals": false
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.rangers-cache-source.zone",
+          "value": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "stats.activeRangers",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r0"
+        },
+        {
+          "op": "expect",
+          "path": "$r0",
+          "equals": true
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.activeRangers",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "r1"
+            },
+            {
+              "op": "expect",
+              "path": "$r1",
+              "equals": true
+            },
+            {
+              "op": "call",
+              "function": "stats.activeRangers",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "r2"
+            },
+            {
+              "op": "expect",
+              "path": "$r2",
+              "equals": true
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.rangers-cache-source.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "stats.activeRangers",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r0"
+        },
+        {
+          "op": "expect",
+          "path": "$r0",
+          "equals": false
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.activeRangers",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "r1"
+            },
+            {
+              "op": "expect",
+              "path": "$r1",
+              "equals": false
+            },
+            {
+              "op": "call",
+              "function": "stats.activeRangers",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "r2"
+            },
+            {
+              "op": "expect",
+              "path": "$r2",
+              "equals": false
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.rangers-cache-source.suppressed",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.rangers-cache-source.faceDown",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "stats.activeRangers",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r0"
+        },
+        {
+          "op": "expect",
+          "path": "$r0",
+          "equals": false
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.activeRangers",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "r1"
+            },
+            {
+              "op": "expect",
+              "path": "$r1",
+              "equals": false
+            },
+            {
+              "op": "call",
+              "function": "stats.activeRangers",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "r2"
+            },
+            {
+              "op": "expect",
+              "path": "$r2",
+              "equals": false
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.rangers-cache-source.faceDown",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "stats.activeRangers",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r0"
+        },
+        {
+          "op": "expect",
+          "path": "$r0",
+          "equals": true
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.activeRangers",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "r1"
+            },
+            {
+              "op": "expect",
+              "path": "$r1",
+              "equals": true
+            },
+            {
+              "op": "call",
+              "function": "stats.activeRangers",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "r2"
+            },
+            {
+              "op": "expect",
+              "path": "$r2",
+              "equals": true
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.rangers-cache-source.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "stats.activeRangers",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r0"
+        },
+        {
+          "op": "expect",
+          "path": "$r0",
+          "equals": false
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.activeRangers",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "r1"
+            },
+            {
+              "op": "expect",
+              "path": "$r1",
+              "equals": false
+            },
+            {
+              "op": "call",
+              "function": "stats.activeRangers",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "r2"
+            },
+            {
+              "op": "expect",
+              "path": "$r2",
+              "equals": false
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "projection-scoped derived values > refreshes scoped promotion costs after attachment, suppression and pricing changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "as": "host",
+          "path": "state.instances[zone=innerCircle&controllerSeat=seat-human].id"
+        },
+        {
+          "op": "bind",
+          "as": "definition",
+          "path": "catalog[*behaviorRefsByRuleset.published-original-v1 in aftermath.tip-top-shape,aftermath.debt-of-gratitude][0]"
+        },
+        {
+          "op": "expect",
+          "path": "$definition",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "as": "attachSrc",
+          "path": "state.instances.${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.promotion-cache-attachment",
+          "value": "${attachSrc}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.promotion-cache-attachment.id",
+          "value": "promotion-cache-attachment"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.promotion-cache-attachment.definitionId",
+          "value": "${definition.id}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.promotion-cache-attachment.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.promotion-cache-attachment.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "calculatePromotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "expected"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "expect",
+          "path": "$p1",
+          "equals": "${expected}"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "p2"
+        },
+        {
+          "op": "expect",
+          "path": "$p2",
+          "equals": "${expected}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.promotion-cache-attachment.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "calculatePromotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "expected"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "expect",
+          "path": "$p1",
+          "equals": "${expected}"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "p2"
+        },
+        {
+          "op": "expect",
+          "path": "$p2",
+          "equals": "${expected}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.promotion-cache-attachment.neutralized",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.promotion-cache-attachment.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "calculatePromotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "expected"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "expect",
+          "path": "$p1",
+          "equals": "${expected}"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "p2"
+        },
+        {
+          "op": "expect",
+          "path": "$p2",
+          "equals": "${expected}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.promotion-cache-attachment.attachedTo",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "calculatePromotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "expected"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "expect",
+          "path": "$p1",
+          "equals": "${expected}"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "p2"
+        },
+        {
+          "op": "expect",
+          "path": "$p2",
+          "equals": "${expected}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "calculatePromotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "expected"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "expect",
+          "path": "$p1",
+          "equals": "${expected}"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "p2"
+        },
+        {
+          "op": "expect",
+          "path": "$p2",
+          "equals": "${expected}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.sponsorActionMode",
+          "value": "affirm-alliance"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "calculatePromotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "expected"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "expect",
+          "path": "$p1",
+          "equals": "${expected}"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "p2"
+        },
+        {
+          "op": "expect",
+          "path": "$p2",
+          "equals": "${expected}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.promotion-cache-attachment.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "calculatePromotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "expected"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "expect",
+          "path": "$p1",
+          "equals": "${expected}"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "p2"
+        },
+        {
+          "op": "expect",
+          "path": "$p2",
+          "equals": "${expected}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "projection-scoped derived values > rebuilds relationship indexes after leadership, attachment and zone changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "as": "host",
+          "path": "state.instances[zone=innerCircle].id"
+        },
+        {
+          "op": "bind",
+          "as": "hostCopy",
+          "path": "state.instances.${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.indexed-fleet",
+          "value": "${hostCopy}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.indexed-fleet.id",
+          "value": "indexed-fleet"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.indexed-fleet.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.indexed-leader",
+          "value": "${hostCopy}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.indexed-leader.id",
+          "value": "indexed-leader"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.indexed-leader.leaderOf",
+          "value": "indexed-fleet"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.indexed-leader.additionalLeaderOf",
+          "value": [
+            "indexed-fleet"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.indexed-leader.attachedTo",
+          "value": "indexed-fleet"
+        },
+        {
+          "op": "bind",
+          "as": "leaderCopy",
+          "path": "state.instances.indexed-leader"
+        },
+        {
+          "op": "call",
+          "function": "stats.leadersForFleet",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "indexed-fleet"
+          ],
+          "as": "initial"
+        },
+        {
+          "op": "expect",
+          "path": "$initial",
+          "equals": [
+            "${leaderCopy}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "stats.leadersForFleet",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "indexed-fleet"
+          ],
+          "as": "expLeaders"
+        },
+        {
+          "op": "call",
+          "function": "stats.attachedCards",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "indexed-fleet"
+          ],
+          "as": "expAttached"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "i": [
+                  0,
+                  1
+                ]
+              },
+              "steps": [
+                {
+                  "op": "call",
+                  "function": "stats.leadersForFleet",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    "indexed-fleet"
+                  ],
+                  "as": "gl"
+                },
+                {
+                  "op": "expect",
+                  "path": "$gl",
+                  "equals": "${expLeaders}"
+                },
+                {
+                  "op": "call",
+                  "function": "stats.attachedCards",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    "indexed-fleet"
+                  ],
+                  "as": "ga"
+                },
+                {
+                  "op": "expect",
+                  "path": "$ga",
+                  "equals": "${expAttached}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.indexed-leader.leaderOf",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "stats.leadersForFleet",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "indexed-fleet"
+          ],
+          "as": "expLeaders"
+        },
+        {
+          "op": "call",
+          "function": "stats.attachedCards",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "indexed-fleet"
+          ],
+          "as": "expAttached"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "i": [
+                  0,
+                  1
+                ]
+              },
+              "steps": [
+                {
+                  "op": "call",
+                  "function": "stats.leadersForFleet",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    "indexed-fleet"
+                  ],
+                  "as": "gl"
+                },
+                {
+                  "op": "expect",
+                  "path": "$gl",
+                  "equals": "${expLeaders}"
+                },
+                {
+                  "op": "call",
+                  "function": "stats.attachedCards",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    "indexed-fleet"
+                  ],
+                  "as": "ga"
+                },
+                {
+                  "op": "expect",
+                  "path": "$ga",
+                  "equals": "${expAttached}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.indexed-leader.additionalLeaderOf",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.instances.indexed-leader.attachedTo",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "stats.leadersForFleet",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "indexed-fleet"
+          ],
+          "as": "expLeaders"
+        },
+        {
+          "op": "call",
+          "function": "stats.attachedCards",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "indexed-fleet"
+          ],
+          "as": "expAttached"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "i": [
+                  0,
+                  1
+                ]
+              },
+              "steps": [
+                {
+                  "op": "call",
+                  "function": "stats.leadersForFleet",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    "indexed-fleet"
+                  ],
+                  "as": "gl"
+                },
+                {
+                  "op": "expect",
+                  "path": "$gl",
+                  "equals": "${expLeaders}"
+                },
+                {
+                  "op": "call",
+                  "function": "stats.attachedCards",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    "indexed-fleet"
+                  ],
+                  "as": "ga"
+                },
+                {
+                  "op": "expect",
+                  "path": "$ga",
+                  "equals": "${expAttached}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.indexed-leader.additionalLeaderOf",
+          "value": [
+            "indexed-fleet"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "stats.leadersForFleet",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "indexed-fleet"
+          ],
+          "as": "expLeaders"
+        },
+        {
+          "op": "call",
+          "function": "stats.attachedCards",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "indexed-fleet"
+          ],
+          "as": "expAttached"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "i": [
+                  0,
+                  1
+                ]
+              },
+              "steps": [
+                {
+                  "op": "call",
+                  "function": "stats.leadersForFleet",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    "indexed-fleet"
+                  ],
+                  "as": "gl"
+                },
+                {
+                  "op": "expect",
+                  "path": "$gl",
+                  "equals": "${expLeaders}"
+                },
+                {
+                  "op": "call",
+                  "function": "stats.attachedCards",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    "indexed-fleet"
+                  ],
+                  "as": "ga"
+                },
+                {
+                  "op": "expect",
+                  "path": "$ga",
+                  "equals": "${expAttached}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.indexed-fleet.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "stats.leadersForFleet",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "indexed-fleet"
+          ],
+          "as": "expLeaders"
+        },
+        {
+          "op": "call",
+          "function": "stats.attachedCards",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "indexed-fleet"
+          ],
+          "as": "expAttached"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "i": [
+                  0,
+                  1
+                ]
+              },
+              "steps": [
+                {
+                  "op": "call",
+                  "function": "stats.leadersForFleet",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    "indexed-fleet"
+                  ],
+                  "as": "gl"
+                },
+                {
+                  "op": "expect",
+                  "path": "$gl",
+                  "equals": "${expLeaders}"
+                },
+                {
+                  "op": "call",
+                  "function": "stats.attachedCards",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    "indexed-fleet"
+                  ],
+                  "as": "ga"
+                },
+                {
+                  "op": "expect",
+                  "path": "$ga",
+                  "equals": "${expAttached}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "delete",
+          "path": "state.instances.indexed-leader"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "stats.leadersForFleet",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "indexed-fleet"
+          ],
+          "as": "expLeaders"
+        },
+        {
+          "op": "call",
+          "function": "stats.attachedCards",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "indexed-fleet"
+          ],
+          "as": "expAttached"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "i": [
+                  0,
+                  1
+                ]
+              },
+              "steps": [
+                {
+                  "op": "call",
+                  "function": "stats.leadersForFleet",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    "indexed-fleet"
+                  ],
+                  "as": "gl"
+                },
+                {
+                  "op": "expect",
+                  "path": "$gl",
+                  "equals": "${expLeaders}"
+                },
+                {
+                  "op": "call",
+                  "function": "stats.attachedCards",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    "indexed-fleet"
+                  ],
+                  "as": "ga"
+                },
+                {
+                  "op": "expect",
+                  "path": "$ga",
+                  "equals": "${expAttached}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "projection-scoped derived values > matches uncached recipient views after suppression, control, removal and restore",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "save",
+          "name": "original"
+        },
+        {
+          "op": "bind",
+          "as": "host",
+          "path": "state.instances[zone=innerCircle].id"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn",
+              "spectator"
+            ]
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "projectView",
+              "args": [
+                "${seat}"
+              ],
+              "as": "uncached"
+            },
+            {
+              "op": "expect",
+              "path": "view.${seat}",
+              "equals": "${uncached}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn",
+              "spectator"
+            ]
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "projectView",
+              "args": [
+                "${seat}"
+              ],
+              "as": "uncached"
+            },
+            {
+              "op": "expect",
+              "path": "view.${seat}",
+              "equals": "${uncached}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.suppressed",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn",
+              "spectator"
+            ]
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "projectView",
+              "args": [
+                "${seat}"
+              ],
+              "as": "uncached"
+            },
+            {
+              "op": "expect",
+              "path": "view.${seat}",
+              "equals": "${uncached}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn",
+              "spectator"
+            ]
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "projectView",
+              "args": [
+                "${seat}"
+              ],
+              "as": "uncached"
+            },
+            {
+              "op": "expect",
+              "path": "view.${seat}",
+              "equals": "${uncached}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "restore",
+          "name": "original"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn",
+              "spectator"
+            ]
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "projectView",
+              "args": [
+                "${seat}"
+              ],
+              "as": "uncached"
+            },
+            {
+              "op": "expect",
+              "path": "view.${seat}",
+              "equals": "${uncached}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "projection-scoped derived values > refreshes indexed policies and traits after visibility, control, attachment and zone changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "as": "host",
+          "path": "state.instances[zone=innerCircle].id"
+        },
+        {
+          "op": "bind",
+          "as": "agendaDef",
+          "path": "catalog[*behaviorRefsByRuleset.published-original-v1 in agenda.power-supreme,agenda.terror-tactics,agenda.steal-babylon4,agenda.path-of-conquest,agenda.telepath-colony,agenda.gather-rebels,agenda.meddling-with-others,agenda.maintain-the-peace,agenda.subvert-nexus,agenda.higher-calling,agenda.come-join-us,agenda.master-of-all,agenda.manifest-destiny,agenda.our-own-people-first,agenda.feast-of-strife,agenda.onslaught,agenda.search-for-a-home,agenda.chosen-of-god,agenda.forging-alliances,agenda.full-mobilization,agenda.seeds-of-destruction,agenda.seizing-advantage,agenda.hunting-the-blips,agenda.infiltrate-and-exploit,agenda.eyes-and-ears,agenda.local-supremacy,agenda.eye-of-the-storm,agenda.defend-the-races,agenda.forced-evolution,agenda.order-above-all,agenda.playing-both-sides,agenda.challenge-psi-corps,agenda.hand-of-valen,agenda.media-mogul,agenda.force-majeure,agenda.foment-discord,agenda.rise-of-the-republic,agenda.transcendence,agenda.disciple-of-light,agenda.the-lure-of-shadow,agenda.growth-in-chaos,agenda.secure-the-home-front,agenda.finish-the-war,agenda.not-without-a-fight,agenda.servants-of-order,agenda.to-make-a-stand,agenda.courtly-intrigue,agenda.the-conspiracy-deepens,agenda.the-path-to-peace,agenda.warriors-council,agenda.defense-in-depth,fixture.agenda.blank-protected,agenda.peace-in-our-time,agenda.power-politics,agenda.revenge,agenda.terra-firma,agenda.strength-in-adversity,agenda.altruism,agenda.against-the-first-ones,agenda.alliance-of-races,agenda.a-rising-power,fixture.agenda.ready-diplomacy,agenda.vorlon-universe,agenda.as-it-was-meant-to-be,agenda.empire-builder,agenda.leading-the-races,agenda.never-again,agenda.build-infrastructure,agenda.managed-growth,agenda.military-buildup,agenda.muster-support,agenda.support-of-the-mighty,agenda.hope-of-peace,agenda.the-secret-masters,agenda.nobody-can-stop-us,agenda.the-corps-is-mother,agenda.thought-police,agenda.safety-in-numbers,agenda.knowledge-is-power,agenda.war-footing,agenda.fulcrum-of-power,agenda.peaceful-unification,agenda.total-war,agenda.generate,agenda.hidden-major,agenda.invalid-reveal,agenda.rule-by-the-masses,agenda.let-the-galaxy-burn,agenda.imperialism][0]"
+        },
+        {
+          "op": "bind",
+          "as": "enhancementDef",
+          "path": "catalog[*behaviorRefsByRuleset.published-original-v1 in enhancement.isa-president,enhancement.whos-your-pak,enhancement.greed,enhancement.join-the-corps,enhancement.attache,enhancement.executive-aide,enhancement.quartermaster,enhancement.rising-star][0]"
+        },
+        {
+          "op": "expect",
+          "path": "$agendaDef",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$enhancementDef",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "as": "hostCopy",
+          "path": "state.instances.${host}"
+        },
+        {
+          "op": "bind",
+          "as": "hostDef",
+          "path": "state.instances.${host}.definitionId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.cache-agenda",
+          "value": "${hostCopy}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.cache-agenda.id",
+          "value": "cache-agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.cache-agenda.definitionId",
+          "value": "${agendaDef.id}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.cache-agenda.zone",
+          "value": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.cache-agenda.attachedTo",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.instances.cache-enhancement",
+          "value": "${hostCopy}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.cache-enhancement.id",
+          "value": "cache-enhancement"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.cache-enhancement.definitionId",
+          "value": "${enhancementDef.id}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.cache-enhancement.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.cache-enhancement.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "stats.activeAgendaPolicies",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "eAgH"
+        },
+        {
+          "op": "call",
+          "function": "stats.activeAgendaPolicies",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-narn",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "eAgN"
+        },
+        {
+          "op": "call",
+          "function": "stats.tableEnhancements",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "eEnh"
+        },
+        {
+          "op": "call",
+          "function": "stats.effectiveTraits",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${hostDef}"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "eTr"
+        },
+        {
+          "op": "bind",
+          "as": "eObj",
+          "value": {
+            "agendas": [
+              "${eAgH}",
+              "${eAgN}"
+            ],
+            "enhancements": "${eEnh}",
+            "traits": "${eTr}"
+          }
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.activeAgendaPolicies",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                "seat-human",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "gAgH"
+            },
+            {
+              "op": "call",
+              "function": "stats.activeAgendaPolicies",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                "seat-narn",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "gAgN"
+            },
+            {
+              "op": "call",
+              "function": "stats.tableEnhancements",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "gEnh"
+            },
+            {
+              "op": "call",
+              "function": "stats.effectiveTraits",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${host}"
+                },
+                {
+                  "$card": "${hostDef}"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "gTr"
+            },
+            {
+              "op": "bind",
+              "as": "gObj",
+              "value": {
+                "agendas": [
+                  "${gAgH}",
+                  "${gAgN}"
+                ],
+                "enhancements": "${gEnh}",
+                "traits": "${gTr}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "$gObj",
+              "equals": "${eObj}"
+            },
+            {
+              "op": "call",
+              "function": "stats.activeAgendaPolicies",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                "seat-human",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "hAgH"
+            },
+            {
+              "op": "call",
+              "function": "stats.activeAgendaPolicies",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                "seat-narn",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "hAgN"
+            },
+            {
+              "op": "call",
+              "function": "stats.tableEnhancements",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "hEnh"
+            },
+            {
+              "op": "call",
+              "function": "stats.effectiveTraits",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${host}"
+                },
+                {
+                  "$card": "${hostDef}"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "hTr"
+            },
+            {
+              "op": "bind",
+              "as": "hObj",
+              "value": {
+                "agendas": [
+                  "${hAgH}",
+                  "${hAgN}"
+                ],
+                "enhancements": "${hEnh}",
+                "traits": "${hTr}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "$hObj",
+              "equals": "${eObj}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.cache-agenda.faceDown",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.cache-enhancement.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "stats.activeAgendaPolicies",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "eAgH"
+        },
+        {
+          "op": "call",
+          "function": "stats.activeAgendaPolicies",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-narn",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "eAgN"
+        },
+        {
+          "op": "call",
+          "function": "stats.tableEnhancements",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "eEnh"
+        },
+        {
+          "op": "call",
+          "function": "stats.effectiveTraits",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${hostDef}"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "eTr"
+        },
+        {
+          "op": "bind",
+          "as": "eObj",
+          "value": {
+            "agendas": [
+              "${eAgH}",
+              "${eAgN}"
+            ],
+            "enhancements": "${eEnh}",
+            "traits": "${eTr}"
+          }
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.activeAgendaPolicies",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                "seat-human",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "gAgH"
+            },
+            {
+              "op": "call",
+              "function": "stats.activeAgendaPolicies",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                "seat-narn",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "gAgN"
+            },
+            {
+              "op": "call",
+              "function": "stats.tableEnhancements",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "gEnh"
+            },
+            {
+              "op": "call",
+              "function": "stats.effectiveTraits",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${host}"
+                },
+                {
+                  "$card": "${hostDef}"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "gTr"
+            },
+            {
+              "op": "bind",
+              "as": "gObj",
+              "value": {
+                "agendas": [
+                  "${gAgH}",
+                  "${gAgN}"
+                ],
+                "enhancements": "${gEnh}",
+                "traits": "${gTr}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "$gObj",
+              "equals": "${eObj}"
+            },
+            {
+              "op": "call",
+              "function": "stats.activeAgendaPolicies",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                "seat-human",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "hAgH"
+            },
+            {
+              "op": "call",
+              "function": "stats.activeAgendaPolicies",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                "seat-narn",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "hAgN"
+            },
+            {
+              "op": "call",
+              "function": "stats.tableEnhancements",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "hEnh"
+            },
+            {
+              "op": "call",
+              "function": "stats.effectiveTraits",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${host}"
+                },
+                {
+                  "$card": "${hostDef}"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "hTr"
+            },
+            {
+              "op": "bind",
+              "as": "hObj",
+              "value": {
+                "agendas": [
+                  "${hAgH}",
+                  "${hAgN}"
+                ],
+                "enhancements": "${hEnh}",
+                "traits": "${hTr}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "$hObj",
+              "equals": "${eObj}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.cache-agenda.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.cache-enhancement.neutralized",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "stats.activeAgendaPolicies",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "eAgH"
+        },
+        {
+          "op": "call",
+          "function": "stats.activeAgendaPolicies",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-narn",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "eAgN"
+        },
+        {
+          "op": "call",
+          "function": "stats.tableEnhancements",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "eEnh"
+        },
+        {
+          "op": "call",
+          "function": "stats.effectiveTraits",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${hostDef}"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "eTr"
+        },
+        {
+          "op": "bind",
+          "as": "eObj",
+          "value": {
+            "agendas": [
+              "${eAgH}",
+              "${eAgN}"
+            ],
+            "enhancements": "${eEnh}",
+            "traits": "${eTr}"
+          }
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.activeAgendaPolicies",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                "seat-human",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "gAgH"
+            },
+            {
+              "op": "call",
+              "function": "stats.activeAgendaPolicies",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                "seat-narn",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "gAgN"
+            },
+            {
+              "op": "call",
+              "function": "stats.tableEnhancements",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "gEnh"
+            },
+            {
+              "op": "call",
+              "function": "stats.effectiveTraits",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${host}"
+                },
+                {
+                  "$card": "${hostDef}"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "gTr"
+            },
+            {
+              "op": "bind",
+              "as": "gObj",
+              "value": {
+                "agendas": [
+                  "${gAgH}",
+                  "${gAgN}"
+                ],
+                "enhancements": "${gEnh}",
+                "traits": "${gTr}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "$gObj",
+              "equals": "${eObj}"
+            },
+            {
+              "op": "call",
+              "function": "stats.activeAgendaPolicies",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                "seat-human",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "hAgH"
+            },
+            {
+              "op": "call",
+              "function": "stats.activeAgendaPolicies",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                "seat-narn",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "hAgN"
+            },
+            {
+              "op": "call",
+              "function": "stats.tableEnhancements",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "hEnh"
+            },
+            {
+              "op": "call",
+              "function": "stats.effectiveTraits",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${host}"
+                },
+                {
+                  "$card": "${hostDef}"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "hTr"
+            },
+            {
+              "op": "bind",
+              "as": "hObj",
+              "value": {
+                "agendas": [
+                  "${hAgH}",
+                  "${hAgN}"
+                ],
+                "enhancements": "${hEnh}",
+                "traits": "${hTr}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "$hObj",
+              "equals": "${eObj}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.cache-agenda.suppressed",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.cache-enhancement.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "stats.activeAgendaPolicies",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "eAgH"
+        },
+        {
+          "op": "call",
+          "function": "stats.activeAgendaPolicies",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-narn",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "eAgN"
+        },
+        {
+          "op": "call",
+          "function": "stats.tableEnhancements",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "eEnh"
+        },
+        {
+          "op": "call",
+          "function": "stats.effectiveTraits",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${hostDef}"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "eTr"
+        },
+        {
+          "op": "bind",
+          "as": "eObj",
+          "value": {
+            "agendas": [
+              "${eAgH}",
+              "${eAgN}"
+            ],
+            "enhancements": "${eEnh}",
+            "traits": "${eTr}"
+          }
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.activeAgendaPolicies",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                "seat-human",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "gAgH"
+            },
+            {
+              "op": "call",
+              "function": "stats.activeAgendaPolicies",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                "seat-narn",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "gAgN"
+            },
+            {
+              "op": "call",
+              "function": "stats.tableEnhancements",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "gEnh"
+            },
+            {
+              "op": "call",
+              "function": "stats.effectiveTraits",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${host}"
+                },
+                {
+                  "$card": "${hostDef}"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "gTr"
+            },
+            {
+              "op": "bind",
+              "as": "gObj",
+              "value": {
+                "agendas": [
+                  "${gAgH}",
+                  "${gAgN}"
+                ],
+                "enhancements": "${gEnh}",
+                "traits": "${gTr}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "$gObj",
+              "equals": "${eObj}"
+            },
+            {
+              "op": "call",
+              "function": "stats.activeAgendaPolicies",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                "seat-human",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "hAgH"
+            },
+            {
+              "op": "call",
+              "function": "stats.activeAgendaPolicies",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                "seat-narn",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "hAgN"
+            },
+            {
+              "op": "call",
+              "function": "stats.tableEnhancements",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "hEnh"
+            },
+            {
+              "op": "call",
+              "function": "stats.effectiveTraits",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${host}"
+                },
+                {
+                  "$card": "${hostDef}"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "hTr"
+            },
+            {
+              "op": "bind",
+              "as": "hObj",
+              "value": {
+                "agendas": [
+                  "${hAgH}",
+                  "${hAgN}"
+                ],
+                "enhancements": "${hEnh}",
+                "traits": "${hTr}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "$hObj",
+              "equals": "${eObj}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.cache-agenda.suppressed",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.cache-enhancement.suppressed",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.cache-agenda.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.cache-enhancement.attachedTo",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "stats.activeAgendaPolicies",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "eAgH"
+        },
+        {
+          "op": "call",
+          "function": "stats.activeAgendaPolicies",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-narn",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "eAgN"
+        },
+        {
+          "op": "call",
+          "function": "stats.tableEnhancements",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "eEnh"
+        },
+        {
+          "op": "call",
+          "function": "stats.effectiveTraits",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${hostDef}"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "eTr"
+        },
+        {
+          "op": "bind",
+          "as": "eObj",
+          "value": {
+            "agendas": [
+              "${eAgH}",
+              "${eAgN}"
+            ],
+            "enhancements": "${eEnh}",
+            "traits": "${eTr}"
+          }
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.activeAgendaPolicies",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                "seat-human",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "gAgH"
+            },
+            {
+              "op": "call",
+              "function": "stats.activeAgendaPolicies",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                "seat-narn",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "gAgN"
+            },
+            {
+              "op": "call",
+              "function": "stats.tableEnhancements",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "gEnh"
+            },
+            {
+              "op": "call",
+              "function": "stats.effectiveTraits",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${host}"
+                },
+                {
+                  "$card": "${hostDef}"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "gTr"
+            },
+            {
+              "op": "bind",
+              "as": "gObj",
+              "value": {
+                "agendas": [
+                  "${gAgH}",
+                  "${gAgN}"
+                ],
+                "enhancements": "${gEnh}",
+                "traits": "${gTr}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "$gObj",
+              "equals": "${eObj}"
+            },
+            {
+              "op": "call",
+              "function": "stats.activeAgendaPolicies",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                "seat-human",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "hAgH"
+            },
+            {
+              "op": "call",
+              "function": "stats.activeAgendaPolicies",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                "seat-narn",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "hAgN"
+            },
+            {
+              "op": "call",
+              "function": "stats.tableEnhancements",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "hEnh"
+            },
+            {
+              "op": "call",
+              "function": "stats.effectiveTraits",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${host}"
+                },
+                {
+                  "$card": "${hostDef}"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "hTr"
+            },
+            {
+              "op": "bind",
+              "as": "hObj",
+              "value": {
+                "agendas": [
+                  "${hAgH}",
+                  "${hAgN}"
+                ],
+                "enhancements": "${hEnh}",
+                "traits": "${hTr}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "$hObj",
+              "equals": "${eObj}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.cache-agenda.zone",
+          "value": "discard"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.cache-enhancement.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "stats.activeAgendaPolicies",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "eAgH"
+        },
+        {
+          "op": "call",
+          "function": "stats.activeAgendaPolicies",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-narn",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "eAgN"
+        },
+        {
+          "op": "call",
+          "function": "stats.tableEnhancements",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "eEnh"
+        },
+        {
+          "op": "call",
+          "function": "stats.effectiveTraits",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${hostDef}"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "eTr"
+        },
+        {
+          "op": "bind",
+          "as": "eObj",
+          "value": {
+            "agendas": [
+              "${eAgH}",
+              "${eAgN}"
+            ],
+            "enhancements": "${eEnh}",
+            "traits": "${eTr}"
+          }
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.activeAgendaPolicies",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                "seat-human",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "gAgH"
+            },
+            {
+              "op": "call",
+              "function": "stats.activeAgendaPolicies",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                "seat-narn",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "gAgN"
+            },
+            {
+              "op": "call",
+              "function": "stats.tableEnhancements",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "gEnh"
+            },
+            {
+              "op": "call",
+              "function": "stats.effectiveTraits",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${host}"
+                },
+                {
+                  "$card": "${hostDef}"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "gTr"
+            },
+            {
+              "op": "bind",
+              "as": "gObj",
+              "value": {
+                "agendas": [
+                  "${gAgH}",
+                  "${gAgN}"
+                ],
+                "enhancements": "${gEnh}",
+                "traits": "${gTr}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "$gObj",
+              "equals": "${eObj}"
+            },
+            {
+              "op": "call",
+              "function": "stats.activeAgendaPolicies",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                "seat-human",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "hAgH"
+            },
+            {
+              "op": "call",
+              "function": "stats.activeAgendaPolicies",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                "seat-narn",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "hAgN"
+            },
+            {
+              "op": "call",
+              "function": "stats.tableEnhancements",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "hEnh"
+            },
+            {
+              "op": "call",
+              "function": "stats.effectiveTraits",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${host}"
+                },
+                {
+                  "$card": "${hostDef}"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "hTr"
+            },
+            {
+              "op": "bind",
+              "as": "hObj",
+              "value": {
+                "agendas": [
+                  "${hAgH}",
+                  "${hAgN}"
+                ],
+                "enhancements": "${hEnh}",
+                "traits": "${hTr}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "$hObj",
+              "equals": "${eObj}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "delete",
+          "path": "state.instances.cache-agenda"
+        },
+        {
+          "op": "delete",
+          "path": "state.instances.cache-enhancement"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "stats.activeAgendaPolicies",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "eAgH"
+        },
+        {
+          "op": "call",
+          "function": "stats.activeAgendaPolicies",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-narn",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "eAgN"
+        },
+        {
+          "op": "call",
+          "function": "stats.tableEnhancements",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "eEnh"
+        },
+        {
+          "op": "call",
+          "function": "stats.effectiveTraits",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${hostDef}"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "eTr"
+        },
+        {
+          "op": "bind",
+          "as": "eObj",
+          "value": {
+            "agendas": [
+              "${eAgH}",
+              "${eAgN}"
+            ],
+            "enhancements": "${eEnh}",
+            "traits": "${eTr}"
+          }
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.activeAgendaPolicies",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                "seat-human",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "gAgH"
+            },
+            {
+              "op": "call",
+              "function": "stats.activeAgendaPolicies",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                "seat-narn",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "gAgN"
+            },
+            {
+              "op": "call",
+              "function": "stats.tableEnhancements",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "gEnh"
+            },
+            {
+              "op": "call",
+              "function": "stats.effectiveTraits",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${host}"
+                },
+                {
+                  "$card": "${hostDef}"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "gTr"
+            },
+            {
+              "op": "bind",
+              "as": "gObj",
+              "value": {
+                "agendas": [
+                  "${gAgH}",
+                  "${gAgN}"
+                ],
+                "enhancements": "${gEnh}",
+                "traits": "${gTr}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "$gObj",
+              "equals": "${eObj}"
+            },
+            {
+              "op": "call",
+              "function": "stats.activeAgendaPolicies",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                "seat-human",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "hAgH"
+            },
+            {
+              "op": "call",
+              "function": "stats.activeAgendaPolicies",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                "seat-narn",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "hAgN"
+            },
+            {
+              "op": "call",
+              "function": "stats.tableEnhancements",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "hEnh"
+            },
+            {
+              "op": "call",
+              "function": "stats.effectiveTraits",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${host}"
+                },
+                {
+                  "$card": "${hostDef}"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "hTr"
+            },
+            {
+              "op": "bind",
+              "as": "hObj",
+              "value": {
+                "agendas": [
+                  "${hAgH}",
+                  "${hAgN}"
+                ],
+                "enhancements": "${hEnh}",
+                "traits": "${hTr}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "$hObj",
+              "equals": "${eObj}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "projection-scoped derived values > refreshes ability-source indexes after rotation, suppression, controller and definition changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "as": "tpl",
+          "path": "state.instances[zone=innerCircle]"
+        },
+        {
+          "op": "bind",
+          "as": "tplDef",
+          "path": "state.instances[zone=innerCircle].definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "sourceDef",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=character.minister-virini]"
+        },
+        {
+          "op": "expect",
+          "path": "$sourceDef",
+          "defined": true
+        },
+        {
+          "op": "defineCard",
+          "id": "cache-centauri-target",
+          "from": "${tplDef}",
+          "set": {
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "intrigue": 5
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.aura-target",
+          "value": "${tpl}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.aura-target.id",
+          "value": "aura-target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.aura-target.definitionId",
+          "value": "cache-centauri-target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.aura-target.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.aura-target.continuous",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.instances.aura-target.normalDamage",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.aura-source",
+          "value": "${tpl}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.aura-source.id",
+          "value": "aura-source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.aura-source.definitionId",
+          "value": "${sourceDef.id}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.aura-source.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.aura-source.rotated",
+          "value": false
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.aura-target"
+                },
+                {
+                  "$card": "cache-centauri-target"
+                },
+                "intrigue",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "first"
+            },
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.aura-target"
+                },
+                {
+                  "$card": "cache-centauri-target"
+                },
+                "intrigue",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "second"
+            },
+            {
+              "op": "expect",
+              "path": "$second",
+              "equals": "${first}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$first",
+          "equals": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.aura-source.rotated",
+          "value": true
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.aura-target"
+                },
+                {
+                  "$card": "cache-centauri-target"
+                },
+                "intrigue",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "first"
+            },
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.aura-target"
+                },
+                {
+                  "$card": "cache-centauri-target"
+                },
+                "intrigue",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "second"
+            },
+            {
+              "op": "expect",
+              "path": "$second",
+              "equals": "${first}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$first",
+          "equals": 5
+        },
+        {
+          "op": "set",
+          "path": "state.instances.aura-source.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.aura-source.suppressed",
+          "value": true
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.aura-target"
+                },
+                {
+                  "$card": "cache-centauri-target"
+                },
+                "intrigue",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "first"
+            },
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.aura-target"
+                },
+                {
+                  "$card": "cache-centauri-target"
+                },
+                "intrigue",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "second"
+            },
+            {
+              "op": "expect",
+              "path": "$second",
+              "equals": "${first}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$first",
+          "equals": 5
+        },
+        {
+          "op": "set",
+          "path": "state.instances.aura-source.suppressed",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.aura-source.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.aura-target"
+                },
+                {
+                  "$card": "cache-centauri-target"
+                },
+                "intrigue",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "first"
+            },
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.aura-target"
+                },
+                {
+                  "$card": "cache-centauri-target"
+                },
+                "intrigue",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "second"
+            },
+            {
+              "op": "expect",
+              "path": "$second",
+              "equals": "${first}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$first",
+          "equals": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.aura-source.zone",
+          "value": "discard"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.aura-target"
+                },
+                {
+                  "$card": "cache-centauri-target"
+                },
+                "intrigue",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "first"
+            },
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.aura-target"
+                },
+                {
+                  "$card": "cache-centauri-target"
+                },
+                "intrigue",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "second"
+            },
+            {
+              "op": "expect",
+              "path": "$second",
+              "equals": "${first}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$first",
+          "equals": 5
+        },
+        {
+          "op": "set",
+          "path": "state.instances.aura-source.zone",
+          "value": "support"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.aura-target"
+                },
+                {
+                  "$card": "cache-centauri-target"
+                },
+                "intrigue",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "first"
+            },
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.aura-target"
+                },
+                {
+                  "$card": "cache-centauri-target"
+                },
+                "intrigue",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "second"
+            },
+            {
+              "op": "expect",
+              "path": "$second",
+              "equals": "${first}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$first",
+          "equals": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.aura-source.definitionId",
+          "value": "cache-centauri-target"
+        },
+        {
+          "op": "bind",
+          "as": "srcGen",
+          "path": "state.instances.aura-source.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.aura-source.entryGeneration",
+          "value": {
+            "$add": [
+              "${srcGen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.aura-target"
+                },
+                {
+                  "$card": "cache-centauri-target"
+                },
+                "intrigue",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "first"
+            },
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.aura-target"
+                },
+                {
+                  "$card": "cache-centauri-target"
+                },
+                "intrigue",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "second"
+            },
+            {
+              "op": "expect",
+              "path": "$second",
+              "equals": "${first}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$first",
+          "equals": 5
+        },
+        {
+          "op": "set",
+          "path": "state.instances.aura-source.definitionId",
+          "value": "${sourceDef.id}"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.aura-target"
+                },
+                {
+                  "$card": "cache-centauri-target"
+                },
+                "intrigue",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "first"
+            },
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.aura-target"
+                },
+                {
+                  "$card": "cache-centauri-target"
+                },
+                "intrigue",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "second"
+            },
+            {
+              "op": "expect",
+              "path": "$second",
+              "equals": "${first}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$first",
+          "equals": 4
+        },
+        {
+          "op": "delete",
+          "path": "state.instances.aura-source"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.aura-target"
+                },
+                {
+                  "$card": "cache-centauri-target"
+                },
+                "intrigue",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "first"
+            },
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.aura-target"
+                },
+                {
+                  "$card": "cache-centauri-target"
+                },
+                "intrigue",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "second"
+            },
+            {
+              "op": "expect",
+              "path": "$second",
+              "equals": "${first}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$first",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "projection-scoped derived values > greatest ability shares only a read scope and refreshes after modifiers and restore",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "save",
+          "name": "original"
+        },
+        {
+          "op": "bind",
+          "as": "host",
+          "path": "state.instances[zone=innerCircle].id"
+        },
+        {
+          "op": "bind",
+          "as": "defId",
+          "path": "state.instances.${host}.definitionId"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "stats.preDamageAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${defId}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "pre_diplomacy"
+        },
+        {
+          "op": "call",
+          "function": "stats.preDamageAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${defId}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "pre_intrigue"
+        },
+        {
+          "op": "call",
+          "function": "stats.preDamageAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${defId}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "pre_psi"
+        },
+        {
+          "op": "call",
+          "function": "stats.preDamageAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${defId}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "pre_military"
+        },
+        {
+          "op": "call",
+          "function": "stats.preDamageAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${defId}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "pre_leadership"
+        },
+        {
+          "op": "bind",
+          "as": "expected",
+          "value": {
+            "$max": [
+              0,
+              {
+                "$max": [
+                  "${pre_military}",
+                  {
+                    "$max": [
+                      "${pre_psi}",
+                      {
+                        "$max": [
+                          "${pre_intrigue}",
+                          {
+                            "$max": [
+                              "${pre_diplomacy}",
+                              "${pre_leadership}"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.greatestPreDamage",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${defId}"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "g"
+        },
+        {
+          "op": "expect",
+          "path": "$g",
+          "equals": "${expected}"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.greatestPreDamage",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${host}"
+                },
+                {
+                  "$card": "${defId}"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "gs"
+            },
+            {
+              "op": "expect",
+              "path": "$gs",
+              "equals": "${expected}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.abilityZeroUntilTurn",
+          "value": {
+            "diplomacy": "${turn}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "stats.preDamageAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${defId}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "pre_diplomacy"
+        },
+        {
+          "op": "call",
+          "function": "stats.preDamageAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${defId}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "pre_intrigue"
+        },
+        {
+          "op": "call",
+          "function": "stats.preDamageAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${defId}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "pre_psi"
+        },
+        {
+          "op": "call",
+          "function": "stats.preDamageAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${defId}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "pre_military"
+        },
+        {
+          "op": "call",
+          "function": "stats.preDamageAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${defId}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "pre_leadership"
+        },
+        {
+          "op": "bind",
+          "as": "expected",
+          "value": {
+            "$max": [
+              0,
+              {
+                "$max": [
+                  "${pre_military}",
+                  {
+                    "$max": [
+                      "${pre_psi}",
+                      {
+                        "$max": [
+                          "${pre_intrigue}",
+                          {
+                            "$max": [
+                              "${pre_diplomacy}",
+                              "${pre_leadership}"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.greatestPreDamage",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${defId}"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "g"
+        },
+        {
+          "op": "expect",
+          "path": "$g",
+          "equals": "${expected}"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.greatestPreDamage",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${host}"
+                },
+                {
+                  "$card": "${defId}"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "gs"
+            },
+            {
+              "op": "expect",
+              "path": "$gs",
+              "equals": "${expected}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "stats.preDamageAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${defId}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "pre_diplomacy"
+        },
+        {
+          "op": "call",
+          "function": "stats.preDamageAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${defId}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "pre_intrigue"
+        },
+        {
+          "op": "call",
+          "function": "stats.preDamageAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${defId}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "pre_psi"
+        },
+        {
+          "op": "call",
+          "function": "stats.preDamageAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${defId}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "pre_military"
+        },
+        {
+          "op": "call",
+          "function": "stats.preDamageAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${defId}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "pre_leadership"
+        },
+        {
+          "op": "bind",
+          "as": "expected",
+          "value": {
+            "$max": [
+              0,
+              {
+                "$max": [
+                  "${pre_military}",
+                  {
+                    "$max": [
+                      "${pre_psi}",
+                      {
+                        "$max": [
+                          "${pre_intrigue}",
+                          {
+                            "$max": [
+                              "${pre_diplomacy}",
+                              "${pre_leadership}"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.greatestPreDamage",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${defId}"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "g"
+        },
+        {
+          "op": "expect",
+          "path": "$g",
+          "equals": "${expected}"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.greatestPreDamage",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${host}"
+                },
+                {
+                  "$card": "${defId}"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "gs"
+            },
+            {
+              "op": "expect",
+              "path": "$gs",
+              "equals": "${expected}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "stats.preDamageAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${defId}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "pre_diplomacy"
+        },
+        {
+          "op": "call",
+          "function": "stats.preDamageAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${defId}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "pre_intrigue"
+        },
+        {
+          "op": "call",
+          "function": "stats.preDamageAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${defId}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "pre_psi"
+        },
+        {
+          "op": "call",
+          "function": "stats.preDamageAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${defId}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "pre_military"
+        },
+        {
+          "op": "call",
+          "function": "stats.preDamageAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${defId}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "pre_leadership"
+        },
+        {
+          "op": "bind",
+          "as": "expected",
+          "value": {
+            "$max": [
+              0,
+              {
+                "$max": [
+                  "${pre_military}",
+                  {
+                    "$max": [
+                      "${pre_psi}",
+                      {
+                        "$max": [
+                          "${pre_intrigue}",
+                          {
+                            "$max": [
+                              "${pre_diplomacy}",
+                              "${pre_leadership}"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.greatestPreDamage",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${defId}"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "g"
+        },
+        {
+          "op": "expect",
+          "path": "$g",
+          "equals": "${expected}"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.greatestPreDamage",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${host}"
+                },
+                {
+                  "$card": "${defId}"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "gs"
+            },
+            {
+              "op": "expect",
+              "path": "$gs",
+              "equals": "${expected}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "restore",
+          "name": "original"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "stats.preDamageAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${defId}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "pre_diplomacy"
+        },
+        {
+          "op": "call",
+          "function": "stats.preDamageAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${defId}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "pre_intrigue"
+        },
+        {
+          "op": "call",
+          "function": "stats.preDamageAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${defId}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "pre_psi"
+        },
+        {
+          "op": "call",
+          "function": "stats.preDamageAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${defId}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "pre_military"
+        },
+        {
+          "op": "call",
+          "function": "stats.preDamageAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${defId}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "pre_leadership"
+        },
+        {
+          "op": "bind",
+          "as": "expected",
+          "value": {
+            "$max": [
+              0,
+              {
+                "$max": [
+                  "${pre_military}",
+                  {
+                    "$max": [
+                      "${pre_psi}",
+                      {
+                        "$max": [
+                          "${pre_intrigue}",
+                          {
+                            "$max": [
+                              "${pre_diplomacy}",
+                              "${pre_leadership}"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.greatestPreDamage",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${defId}"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "g"
+        },
+        {
+          "op": "expect",
+          "path": "$g",
+          "equals": "${expected}"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.greatestPreDamage",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${host}"
+                },
+                {
+                  "$card": "${defId}"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "gs"
+            },
+            {
+              "op": "expect",
+              "path": "$gs",
+              "equals": "${expected}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "projection-scoped derived values > drops completed values between reads, including exceptional and nested scopes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "as": "card",
+          "path": "state.instances[zone=innerCircle].id"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.cardTextBlanked",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${card}"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "a"
+            },
+            {
+              "op": "expect",
+              "path": "$a",
+              "equals": false
+            },
+            {
+              "op": "scope",
+              "function": "stats.withProjectionStatCache",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "steps": [
+                {
+                  "op": "call",
+                  "function": "stats.cardTextBlanked",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    {
+                      "$ref": "state.instances.${card}"
+                    },
+                    {
+                      "$catalog": true
+                    }
+                  ],
+                  "as": "b"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$b",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${card}.suppressed",
+          "value": true
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.cardTextBlanked",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${card}"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "c"
+            },
+            {
+              "op": "expect",
+              "path": "$c",
+              "equals": true
+            }
+          ]
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.cardTextBlanked",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${card}"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "d"
+            },
+            {
+              "op": "expect",
+              "path": "$d",
+              "equals": true
+            },
+            {
+              "op": "raise",
+              "message": "projection failed"
+            }
+          ],
+          "throws": "projection failed"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${card}.suppressed",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "stats.cardTextBlanked",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${card}"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "e"
+        },
+        {
+          "op": "expect",
+          "path": "$e",
+          "equals": false
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.cardTextBlanked",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${card}"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "f"
+            },
+            {
+              "op": "expect",
+              "path": "$f",
+              "equals": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "projection-scoped derived values > recomputes attached blanking when a source is neutralized or leaves play",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "as": "host",
+          "path": "state.instances[zone=innerCircle].id"
+        },
+        {
+          "op": "bind",
+          "as": "definition",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=conflict.forced-impairment]"
+        },
+        {
+          "op": "expect",
+          "path": "$definition",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "as": "hostCopy",
+          "path": "state.instances.${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.blanking-source",
+          "value": "${hostCopy}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.blanking-source.id",
+          "value": "blanking-source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.blanking-source.definitionId",
+          "value": "${definition.id}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.blanking-source.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.blanking-source.zone",
+          "value": "support"
+        },
+        {
+          "op": "call",
+          "function": "stats.cardTextBlanked",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "u"
+        },
+        {
+          "op": "expect",
+          "path": "$u",
+          "equals": true
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.cardTextBlanked",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${host}"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "s"
+            },
+            {
+              "op": "expect",
+              "path": "$s",
+              "equals": true
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "projectView",
+          "args": [
+            "seat-human"
+          ],
+          "as": "uncachedHuman"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${uncachedHuman}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.blanking-source.neutralized",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.cardTextBlanked",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "u"
+        },
+        {
+          "op": "expect",
+          "path": "$u",
+          "equals": false
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.cardTextBlanked",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${host}"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "s"
+            },
+            {
+              "op": "expect",
+              "path": "$s",
+              "equals": false
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "projectView",
+          "args": [
+            "seat-human"
+          ],
+          "as": "uncachedHuman"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${uncachedHuman}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.blanking-source.neutralized",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "stats.cardTextBlanked",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "u"
+        },
+        {
+          "op": "expect",
+          "path": "$u",
+          "equals": true
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.cardTextBlanked",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${host}"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "s"
+            },
+            {
+              "op": "expect",
+              "path": "$s",
+              "equals": true
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "projectView",
+          "args": [
+            "seat-human"
+          ],
+          "as": "uncachedHuman"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${uncachedHuman}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.blanking-source.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.cardTextBlanked",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "u"
+        },
+        {
+          "op": "expect",
+          "path": "$u",
+          "equals": false
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.cardTextBlanked",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${host}"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "s"
+            },
+            {
+              "op": "expect",
+              "path": "$s",
+              "equals": false
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "projectView",
+          "args": [
+            "seat-human"
+          ],
+          "as": "uncachedHuman"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${uncachedHuman}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.blanking-source.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.blanking-source.attachedTo",
+          "value": "another-host"
+        },
+        {
+          "op": "call",
+          "function": "stats.cardTextBlanked",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "u"
+        },
+        {
+          "op": "expect",
+          "path": "$u",
+          "equals": false
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.cardTextBlanked",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${host}"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "s"
+            },
+            {
+              "op": "expect",
+              "path": "$s",
+              "equals": false
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "projectView",
+          "args": [
+            "seat-human"
+          ],
+          "as": "uncachedHuman"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${uncachedHuman}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.blanking-source.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "call",
+          "function": "stats.cardTextBlanked",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "u"
+        },
+        {
+          "op": "expect",
+          "path": "$u",
+          "equals": true
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.cardTextBlanked",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${host}"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "s"
+            },
+            {
+              "op": "expect",
+              "path": "$s",
+              "equals": true
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "projectView",
+          "args": [
+            "seat-human"
+          ],
+          "as": "uncachedHuman"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${uncachedHuman}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.blanking-source.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.cardTextBlanked",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "u"
+        },
+        {
+          "op": "expect",
+          "path": "$u",
+          "equals": false
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.cardTextBlanked",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${host}"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "s"
+            },
+            {
+              "op": "expect",
+              "path": "$s",
+              "equals": false
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "projectView",
+          "args": [
+            "seat-human"
+          ],
+          "as": "uncachedHuman"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${uncachedHuman}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.blanking-source.suppressed",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "stats.cardTextBlanked",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "u"
+        },
+        {
+          "op": "expect",
+          "path": "$u",
+          "equals": true
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.cardTextBlanked",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${host}"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "s"
+            },
+            {
+              "op": "expect",
+              "path": "$s",
+              "equals": true
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "projectView",
+          "args": [
+            "seat-human"
+          ],
+          "as": "uncachedHuman"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${uncachedHuman}"
+        },
+        {
+          "op": "delete",
+          "path": "state.instances.blanking-source"
+        },
+        {
+          "op": "call",
+          "function": "stats.cardTextBlanked",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "u"
+        },
+        {
+          "op": "expect",
+          "path": "$u",
+          "equals": false
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.cardTextBlanked",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${host}"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "s"
+            },
+            {
+              "op": "expect",
+              "path": "$s",
+              "equals": false
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "projectView",
+          "args": [
+            "seat-human"
+          ],
+          "as": "uncachedHuman"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${uncachedHuman}"
+        }
+      ]
+    },
+    {
+      "name": "projection-scoped derived values > ends derived-stat scopes before leader suppression, damage, attachment and zone changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "as": "host",
+          "path": "state.instances[zone=innerCircle].id"
+        },
+        {
+          "op": "bind",
+          "as": "leaderDef",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=character.natoth-strife]"
+        },
+        {
+          "op": "expect",
+          "path": "$leaderDef",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "as": "hostCopy",
+          "path": "state.instances.${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.mark-leader",
+          "value": "${hostCopy}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.mark-leader.id",
+          "value": "mark-leader"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.mark-leader.definitionId",
+          "value": "${leaderDef.id}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.mark-leader.leaderOf",
+          "value": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.mark-leader.zone",
+          "value": "support"
+        },
+        {
+          "op": "call",
+          "function": "stats.conditionalAttachedMarkTotal",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "m"
+        },
+        {
+          "op": "expect",
+          "path": "$m",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.mark-leader.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.conditionalAttachedMarkTotal",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "m"
+        },
+        {
+          "op": "expect",
+          "path": "$m",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.mark-leader.suppressed",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "stats.conditionalAttachedMarkTotal",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "m"
+        },
+        {
+          "op": "expect",
+          "path": "$m",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.mark-leader.neutralized",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.conditionalAttachedMarkTotal",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "m"
+        },
+        {
+          "op": "expect",
+          "path": "$m",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.mark-leader.neutralized",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.mark-leader.leaderOf",
+          "value": null
+        },
+        {
+          "op": "call",
+          "function": "stats.conditionalAttachedMarkTotal",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "m"
+        },
+        {
+          "op": "expect",
+          "path": "$m",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.mark-leader.leaderOf",
+          "value": "${host}"
+        },
+        {
+          "op": "call",
+          "function": "stats.conditionalAttachedMarkTotal",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "m"
+        },
+        {
+          "op": "expect",
+          "path": "$m",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "as": "hostDef",
+          "path": "state.instances.${host}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${hostDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${hostDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "damaged"
+        },
+        {
+          "op": "expect",
+          "path": "$damaged",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${before}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.normalDamage",
+          "value": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${hostDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "$restored",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.conditionalAttachedMarkTotal",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "m"
+        },
+        {
+          "op": "expect",
+          "path": "$m",
+          "equals": 0
+        }
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "projection-scoped derived values > shares attachment lookups only within nested read-only queries",
+      "reason": "Tests the projection stat cache's JavaScript object identity, copy-on-read and prototype handling: an implementation detail, not game behaviour."
+    },
+    {
+      "name": "projection-scoped derived values > does not include inherited instance properties in unscoped attachment lookups",
+      "reason": "Tests the projection stat cache's JavaScript object identity, copy-on-read and prototype handling: an implementation detail, not game behaviour."
+    },
+    {
+      "name": "projection-scoped derived values > preserves sparse attachment order and nullable lookup semantics",
+      "reason": "Tests the projection stat cache's JavaScript object identity, copy-on-read and prototype handling: an implementation detail, not game behaviour."
+    },
+    {
+      "name": "projection-scoped derived values > keeps aftermath printing names separate and refreshes wrappers between scopes",
+      "reason": "Tests the projection stat cache's JavaScript object identity, copy-on-read and prototype handling: an implementation detail, not game behaviour."
+    },
+    {
+      "name": "projection-scoped derived values > keeps race, marks and controlled queries consistent across read-only scopes",
+      "reason": "Tests the projection stat cache's JavaScript object identity, copy-on-read and prototype handling: an implementation detail, not game behaviour."
+    }
+  ]
+}

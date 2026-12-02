@@ -1,0 +1,3354 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-entry-economy-five.test.ts",
+ "tests": [
+  {
+   "name": "Business reversal returns its entry and the matching printed-text discards",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "entry-economy-five-fixtures#economySetup",
+     "args": [
+      "owner:658"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "economy"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "inst-3",
+      "inst-7"
+     ]
+    },
+    {
+     "op": "choose",
+     "options": [
+      "inst-3"
+     ]
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.lastEntryMethod",
+     "equals": "sponsor"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.discardCounts.seat-human",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.operations",
+     "length": 3
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reverser"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${reverser}",
+     "prefix": "economy"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.inst-3.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.inst-7.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Knowledge reversal returns its entry to the owner's discard",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "entry-economy-five-fixtures#economySetup",
+     "args": [
+      "owner:760"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "economy"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.ownerSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.controllerSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.lastEntryMethod",
+     "equals": "returnToPlay"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hunter}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.borrowedDiscardCharacters",
+     "some": {
+      "instanceId": "${target}",
+      "ownerSeat": "seat-narn"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.operations",
+     "length": 2
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reverser"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${reverser}",
+     "prefix": "economy"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.ownerSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hunter}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "For the Good reversal cancels the scheduled grant and later neutralizations",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "entry-economy-five-fixtures#economySetup",
+     "args": [
+      "owner:535"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "economy"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reverser"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${reverser}",
+     "prefix": "economy"
+    },
+    {
+     "op": "invoke",
+     "method": "markNeutralized",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].scheduledInfluence",
+     "none": {
+      "id": {
+       "$matches": "^for-good"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Business distinguishes zero printed cost from undefined cost",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "entry-economy-five-fixtures#economySetup",
+     "args": [
+      "owner:658"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.economy.corporate",
+     "set": {
+      "printedCost": 0
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "economy"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.discardCounts.seat-human",
+     "equals": 1
+    },
+    {
+     "op": "base",
+     "fixture": "entry-economy-five-fixtures#economySetup",
+     "args": [
+      "owner:658"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.economy.corporate",
+     "set": {
+      "printedCost": null
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "entryEconomyTargets",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "business"
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "expect",
+     "path": "$targets",
+     "none": {
+      "id": "${target}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Knowledge ignores replacement-only entry marks but preserves prohibited mark acquisition",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "entry-economy-five-fixtures#economySetup",
+     "args": [
+      "owner:760"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.economy.corporate",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.economy.return-marks"
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "economy"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.ownerSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.controllerSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.lastEntryMethod",
+     "equals": "returnToPlay"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hunter}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.borrowedDiscardCharacters",
+     "some": {
+      "instanceId": "${target}",
+      "ownerSeat": "seat-narn"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.operations",
+     "length": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "base",
+     "fixture": "entry-economy-five-fixtures#economySetup",
+     "args": [
+      "owner:760"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.economy.corporate",
+     "set": {
+      "printedMarks": {
+       "shadow": 1
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:336",
+     "zone": "agenda",
+     "as": "agendaCard",
+     "set": {
+      "faceDown": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "economy",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hunter}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Liberating may target the same historical gain twice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "entry-economy-five-fixtures#economySetup",
+     "args": [
+      "owner:800"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${gainId}",
+     "prefix": "economy"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 21
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "economy"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 41
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 20
+    },
+    {
+     "op": "expect",
+     "path": "state.operations",
+     "length": 4
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:800",
+     "zone": "hand",
+     "as": "second"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${second}",
+     "prefix": "economy"
+    },
+    {
+     "op": "choose",
+     "option": "inst-91"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 10
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 42
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 19
+    }
+   ]
+  },
+  {
+   "name": "Visitor reversal of reversal restores the same entry without duplicating the discount",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "entry-economy-five-fixtures#economySetup",
+     "args": [
+      "owner:682"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "economy"
+    },
+    {
+     "op": "choose",
+     "option": "${targetId}"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.lastEntryMethod",
+     "equals": "sponsor"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.combatRestrictions",
+     "some": {
+      "kind": "no-attack"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.temporaryUntilEndOfTurn",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.visitorDiscounts",
+     "contains": {
+      "identityKey": "fixture.economy.corporate",
+      "turn": 2,
+      "amount": 3
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.operations",
+     "length": 2
+    },
+    {
+     "op": "bind",
+     "as": "generation",
+     "path": "state.instances.${target}.entryGeneration"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reverser"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${reverser}",
+     "prefix": "economy"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${c}",
+     "prefix": "economy"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.entryGeneration",
+     "equals": "${generation}"
+    },
+    {
+     "op": "expect",
+     "path": "state.visitorDiscounts",
+     "length": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.temporaryUntilEndOfTurn",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "owner:535 completes its printed effect through native commands",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "entry-economy-five-fixtures#economySetup",
+     "args": [
+      "owner:535"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "economy"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].scheduledInfluence[id=for-good-272].amount",
+     "equals": 4
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].scheduledInfluence[id=for-good-272].amount",
+     "equals": 6
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 40
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.operations",
+     "length": 1
+    }
+   ]
+  },
+  {
+   "name": "owner:800 completes its printed effect through native commands",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "entry-economy-five-fixtures#economySetup",
+     "args": [
+      "owner:800"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${gainId}",
+     "prefix": "economy"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 21
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "economy"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 41
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 20
+    },
+    {
+     "op": "expect",
+     "path": "state.operations",
+     "length": 4
+    }
+   ]
+  },
+  {
+   "name": "owner:658 completes its printed effect through native commands",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "entry-economy-five-fixtures#economySetup",
+     "args": [
+      "owner:658"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "economy"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "inst-3",
+      "inst-7"
+     ]
+    },
+    {
+     "op": "choose",
+     "options": [
+      "inst-3"
+     ]
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.lastEntryMethod",
+     "equals": "sponsor"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.discardCounts.seat-human",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.operations",
+     "length": 3
+    }
+   ]
+  },
+  {
+   "name": "owner:682 completes its printed effect through native commands",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "entry-economy-five-fixtures#economySetup",
+     "args": [
+      "owner:682"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "economy"
+    },
+    {
+     "op": "choose",
+     "option": "${targetId}"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.lastEntryMethod",
+     "equals": "sponsor"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.combatRestrictions",
+     "some": {
+      "kind": "no-attack"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.temporaryUntilEndOfTurn",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.visitorDiscounts",
+     "contains": {
+      "identityKey": "fixture.economy.corporate",
+      "turn": 2,
+      "amount": 3
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.operations",
+     "length": 2
+    }
+   ]
+  },
+  {
+   "name": "owner:760 completes its printed effect through native commands",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "entry-economy-five-fixtures#economySetup",
+     "args": [
+      "owner:760"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "economy"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.ownerSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.controllerSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.lastEntryMethod",
+     "equals": "returnToPlay"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hunter}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.borrowedDiscardCharacters",
+     "some": {
+      "instanceId": "${target}",
+      "ownerSeat": "seat-narn"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.operations",
+     "length": 2
+    }
+   ]
+  },
+  {
+   "name": "owner:658 completes serialized entry choices",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "entry-economy-five-fixtures#economySetup",
+     "args": [
+      "owner:658"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "economy"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "inst-3",
+      "inst-7"
+     ]
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "inst-3"
+     ]
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.lastEntryMethod",
+     "equals": "sponsor"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.discardCounts.seat-human",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.operations",
+     "length": 3
+    }
+   ]
+  },
+  {
+   "name": "owner:682 completes serialized entry choices",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "entry-economy-five-fixtures#economySetup",
+     "args": [
+      "owner:682"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "economy"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "option": "${targetId}"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.lastEntryMethod",
+     "equals": "sponsor"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.combatRestrictions",
+     "some": {
+      "kind": "no-attack"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.temporaryUntilEndOfTurn",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.visitorDiscounts",
+     "contains": {
+      "identityKey": "fixture.economy.corporate",
+      "turn": 2,
+      "amount": 3
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.operations",
+     "length": 2
+    }
+   ]
+  },
+  {
+   "name": "owner:760 completes serialized entry choices",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "entry-economy-five-fixtures#economySetup",
+     "args": [
+      "owner:760"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "economy"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.ownerSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.controllerSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.lastEntryMethod",
+     "equals": "returnToPlay"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hunter}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.borrowedDiscardCharacters",
+     "some": {
+      "instanceId": "${target}",
+      "ownerSeat": "seat-narn"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.operations",
+     "length": 2
+    }
+   ]
+  },
+  {
+   "name": "For the Good includes later neutralizations and counts a physical card once",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "entry-economy-five-fixtures#economySetup",
+     "args": [
+      "owner:535"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "economy"
+    },
+    {
+     "op": "invoke",
+     "method": "markNeutralized",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.neutralized",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "markNeutralized",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "markNeutralized",
+     "args": [
+      {
+       "$ref": "state.instances.inst-91"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].scheduledInfluence[id=for-good-272].amount",
+     "equals": 8
+    }
+   ]
+  },
+  {
+   "name": "For the Good's allowance is temporary and expires after the following turn",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "entry-economy-five-fixtures#economySetup",
+     "args": [
+      "owner:535"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "economy"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].scheduledInfluence[id=for-good-272].amount",
+     "equals": 4
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].scheduledInfluence[id=for-good-272].amount",
+     "equals": 6
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 40
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.operations",
+     "length": 1
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": 2
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 6
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 40
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Liberating Resources rejects zero and two physical gain sources",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "entry-economy-five-fixtures#economySetup",
+     "args": [
+      "owner:800"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "economy",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${gainId}",
+     "prefix": "economy"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 21
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.event.gain-one",
+     "zone": "hand",
+     "as": "secondGain"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${secondGain}",
+     "prefix": "economy"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "economy",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Liberating Resources aggregates repeated gains from one physical agenda",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "entry-economy-five-fixtures#economySetup",
+     "args": [
+      "owner:800"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.economy.agenda",
+     "from": "owner:91",
+     "set": {
+      "identityKey": "fixture.economy.agenda",
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.economy.agenda",
+     "zone": "agenda",
+     "as": "agendaCard"
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${agendaCard}"
+      },
+      [
+       {
+        "op": "gainInfluence",
+        "amount": 1
+       },
+       {
+        "op": "gainInfluence",
+        "amount": 1
+       }
+      ],
+      []
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "liberatingAmount",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "amt"
+    },
+    {
+     "op": "expect",
+     "path": "$amt",
+     "equals": 2
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "economy"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 10
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 42
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 20
+    }
+   ]
+  },
+  {
+   "name": "Business sponsorship needs the printed number of other hand cards",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "entry-economy-five-fixtures#economySetup",
+     "args": [
+      "owner:658"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.inst-3"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.inst-7"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.inst-37"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "economy",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Business discard selection revalidates physical entries after restart",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "entry-economy-five-fixtures#economySetup",
+     "args": [
+      "owner:658"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "economy"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.inst-3.entryGeneration",
+     "value": 2
+    },
+    {
+     "op": "choose",
+     "options": [
+      "inst-3",
+      "inst-7"
+     ],
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Important Visitor discards at end of turn and grants every player's next-turn copy discount",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "entry-economy-five-fixtures#economySetup",
+     "args": [
+      "owner:682"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "economy"
+    },
+    {
+     "op": "choose",
+     "option": "${targetId}"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.lastEntryMethod",
+     "equals": "sponsor"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.combatRestrictions",
+     "some": {
+      "kind": "no-attack"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.temporaryUntilEndOfTurn",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.visitorDiscounts",
+     "contains": {
+      "identityKey": "fixture.economy.corporate",
+      "turn": 2,
+      "amount": 3
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.operations",
+     "length": 2
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": 2
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.economy.corporate"
+      }
+     ],
+     "as": "c1"
+    },
+    {
+     "op": "expect",
+     "path": "$c1",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-narn]"
+      },
+      {
+       "$card": "fixture.economy.corporate"
+      }
+     ],
+     "as": "c2"
+    },
+    {
+     "op": "expect",
+     "path": "$c2",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Important Visitor reversal returns the character and preserves the next-turn discount",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "entry-economy-five-fixtures#economySetup",
+     "args": [
+      "owner:682"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "economy"
+    },
+    {
+     "op": "choose",
+     "option": "${targetId}"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.lastEntryMethod",
+     "equals": "sponsor"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.combatRestrictions",
+     "some": {
+      "kind": "no-attack"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.temporaryUntilEndOfTurn",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.visitorDiscounts",
+     "contains": {
+      "identityKey": "fixture.economy.corporate",
+      "turn": 2,
+      "amount": 3
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.operations",
+     "length": 2
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reverser"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${reverser}",
+     "prefix": "economy"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.visitorDiscounts",
+     "length": 1
+    }
+   ]
+  },
+  {
+   "name": "Important Visitor cannot sponsor a starting ambassador or a foreign limited character",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "entry-economy-five-fixtures#economySetup",
+     "args": [
+      "owner:682"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.inst-3"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:565",
+     "zone": "hand",
+     "as": "blocked"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "economy",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Knowledge returns the borrowed entry to its original discard pile at end of turn",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "entry-economy-five-fixtures#economySetup",
+     "args": [
+      "owner:760"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "economy"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.ownerSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.controllerSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.lastEntryMethod",
+     "equals": "returnToPlay"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hunter}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.borrowedDiscardCharacters",
+     "some": {
+      "instanceId": "${target}",
+      "ownerSeat": "seat-narn"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.operations",
+     "length": 2
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.ownerSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.controllerSeat",
+     "equals": "seat-narn"
+    }
+   ]
+  },
+  {
+   "name": "Knowledge rejects an in-play copy even for a Multiple character",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "entry-economy-five-fixtures#economySetup",
+     "args": [
+      "owner:760"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.economy.corporate",
+     "set": {
+      "identityClass": "multiple"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.economy.corporate",
+     "zone": "support",
+     "as": "inPlayCopy"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "economy",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hunter}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Knowledge cannot use an already rotated Soul Hunter",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "entry-economy-five-fixtures#economySetup",
+     "args": [
+      "owner:760"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${hunter}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "economy",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Knowledge reversal of reversal restores foreign control and the original end-of-turn return",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "entry-economy-five-fixtures#economySetup",
+     "args": [
+      "owner:760"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "economy"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.ownerSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.controllerSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.lastEntryMethod",
+     "equals": "returnToPlay"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hunter}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.borrowedDiscardCharacters",
+     "some": {
+      "instanceId": "${target}",
+      "ownerSeat": "seat-narn"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.operations",
+     "length": 2
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reverser"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${reverser}",
+     "prefix": "economy"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${c}",
+     "prefix": "economy"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.controllerSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hunter}.rotated",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.ownerSeat",
+     "equals": "seat-narn"
+    }
+   ]
+  },
+  {
+   "name": "Liberating reversal refunds its printed-text influence payment and restores both actual deltas",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "entry-economy-five-fixtures#economySetup",
+     "args": [
+      "owner:800"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${gainId}",
+     "prefix": "economy"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 21
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "economy"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 41
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 20
+    },
+    {
+     "op": "expect",
+     "path": "state.operations",
+     "length": 4
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reverser"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${reverser}",
+     "prefix": "economy"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 40
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 21
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Visitor preserves required additional payments and records the whole action's paid influence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "entry-economy-five-fixtures#economySetup",
+     "args": [
+      "owner:682"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.turnRules",
+     "value": [
+      {
+       "id": "visitor-tax",
+       "kind": "unrest-play-surcharge",
+       "actorSeat": "seat-narn",
+       "targetSeat": "seat-human",
+       "sourceId": "${gainSource}",
+       "startTurn": 1,
+       "endTurn": 1,
+       "passedSeats": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 32
+    },
+    {
+     "op": "invoke",
+     "method": "eventPlayLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "economy"
+    },
+    {
+     "op": "choose",
+     "option": "${targetId}"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 9
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].influencePaid",
+     "equals": 9
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reverser"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${reverser}",
+     "prefix": "economy"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 9
+    }
+   ]
+  },
+  {
+   "name": "Knowledge preserves named must-replace requirements under R2:p111:e6",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "entry-economy-five-fixtures#economySetup",
+     "args": [
+      "owner:760"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "outside"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:562",
+     "zone": "discard",
+     "as": "c"
+    },
+    {
+     "op": "invoke",
+     "method": "borrowSoulLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${c}"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "economy",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hunter}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Business discard choices remain private across restart",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "entry-economy-five-fixtures#economySetup",
+     "args": [
+      "owner:658"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "economy"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.pending.decision.options",
+     "length": 3
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.pending.decision",
+     "equals": null
+    }
+   ]
+  },
+  {
+   "name": "Knowledge's old rotation reversal cannot ready a later action's rotation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "entry-economy-five-fixtures#economySetup",
+     "args": [
+      "owner:760"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "economy"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.ownerSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.controllerSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.lastEntryMethod",
+     "equals": "returnToPlay"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hunter}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.borrowedDiscardCharacters",
+     "some": {
+      "instanceId": "${target}",
+      "ownerSeat": "seat-narn"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.operations",
+     "length": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${hunter}.rotated",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "markRotated",
+     "args": [
+      {
+       "$ref": "state.instances.${hunter}"
+      }
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reverser"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${reverser}",
+     "prefix": "economy"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hunter}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Business reversal of reversal re-discards only its matching direct payment entries",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "entry-economy-five-fixtures#economySetup",
+     "args": [
+      "owner:658"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "economy"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "inst-3",
+      "inst-7"
+     ]
+    },
+    {
+     "op": "choose",
+     "options": [
+      "inst-3"
+     ]
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.lastEntryMethod",
+     "equals": "sponsor"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.discardCounts.seat-human",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.operations",
+     "length": 3
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reverser"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${reverser}",
+     "prefix": "economy"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${c}",
+     "prefix": "economy"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.inst-3.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.inst-7.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "A reversal's restored influence is a second event source for Liberating Resources",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "entry-economy-five-fixtures#economySetup",
+     "args": [
+      "owner:800"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${gainId}",
+     "prefix": "economy"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 21
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "economy"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 41
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 20
+    },
+    {
+     "op": "expect",
+     "path": "state.operations",
+     "length": 4
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reverser"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${reverser}",
+     "prefix": "economy"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 21
+    },
+    {
+     "op": "invoke",
+     "method": "liberatingAmount",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "amt"
+    },
+    {
+     "op": "expect",
+     "path": "$amt",
+     "equals": 0
+    }
+   ]
+  }
+ ]
+}

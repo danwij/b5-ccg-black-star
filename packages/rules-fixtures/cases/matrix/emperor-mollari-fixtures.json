@@ -1,0 +1,2951 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/emperor-mollari-fixtures.ts",
+  "templates": [
+    {
+      "id": "9519e2b55735575a",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "emperor-mollari-fixtures#emperorSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "emperor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${prior}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "attachment"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachment}.attachedTo",
+          "value": "${prior}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${emperor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${prior}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${emperor}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "equals": "${emperor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${emperor}"
+            },
+            "destiny"
+          ],
+          "as": "destiny"
+        },
+        {
+          "op": "expect",
+          "path": "$destiny",
+          "atLeast": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachment}.attachedTo",
+          "equals": "${emperor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachment}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:920",
+          "zone": "hand",
+          "as": "minister"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.legalActions[id^=anytime-free:sponsor:&id~=:${minister}:].id",
+          "as": "entryAction"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "freeCharacterEntry",
+          "args": {
+            "actionId": "${entryAction}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.chooserSeat",
+          "as": "respondingSeat"
+        },
+        {
+          "op": "choose",
+          "actor": "${respondingSeat}",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${minister}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${emperor}.rotated",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "snapshotView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "snapshotView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "snapshotView2"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${snapshotView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${snapshotView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${snapshotView2}"
+        }
+      ]
+    },
+    {
+      "id": "c261ec0df542bb98",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "emperor-mollari-fixtures#emperorSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "emperor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${prior}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "attachment"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachment}.attachedTo",
+          "value": "${prior}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${emperor}"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options.$map:id",
+          "as": "emperorTransferOptions"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${emperorTransferOptions}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${prior}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${emperor}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "equals": "${emperor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${emperor}"
+            },
+            "destiny"
+          ],
+          "as": "destiny"
+        },
+        {
+          "op": "expect",
+          "path": "$destiny",
+          "atLeast": 2
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${attachment}\"].zone",
+          "as": "emperorAttachmentZone"
+        },
+        {
+          "op": "bind",
+          "as": "emperorAttachmentExceptions",
+          "value": {
+            "hand": {
+              "zone": "hand",
+              "host": null
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "emperorExpectedAttachment",
+          "path": "$emperorAttachmentExceptions.${emperorAttachmentZone}",
+          "default": {
+            "zone": "support",
+            "host": "${emperor}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${attachment}\"].attachedTo",
+          "equals": "${emperorExpectedAttachment.host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${attachment}\"].zone",
+          "equals": "${emperorExpectedAttachment.zone}"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].powerBonus",
+          "as": "powerBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${emperor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].powerBonus",
+          "equals": {
+            "$add": [
+              "${powerBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "standardVictoryBlocked",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            }
+          ],
+          "as": "emperorVictoryBlocked"
+        },
+        {
+          "op": "expect",
+          "path": "$emperorVictoryBlocked",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "snapshotView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "snapshotView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "snapshotView2"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${snapshotView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${snapshotView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${snapshotView2}"
+        }
+      ]
+    },
+    {
+      "id": "1188e2e24cba939a",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "emperor-mollari-fixtures#emperorSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "emperor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${prior}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${emperor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${prior}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${emperor}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "equals": "${emperor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${emperor}"
+            },
+            "destiny"
+          ],
+          "as": "destiny"
+        },
+        {
+          "op": "expect",
+          "path": "$destiny",
+          "atLeast": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:920",
+          "zone": "hand",
+          "as": "minister"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.legalActions[id^=anytime-free:sponsor:&id~=:${minister}:].id",
+          "as": "entryAction"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "freeCharacterEntry",
+          "args": {
+            "actionId": "${entryAction}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.chooserSeat",
+          "as": "respondingSeat"
+        },
+        {
+          "op": "choose",
+          "actor": "${respondingSeat}",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${minister}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${emperor}.rotated",
+          "equals": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "zone": "agenda",
+          "definition": "${peer}",
+          "as": "sampledAgenda",
+          "set": {
+            "faceDown": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${sampledAgenda}"
+            }
+          ],
+          "as": "agendaBehavior"
+        },
+        {
+          "op": "bind",
+          "path": "$agendaBehavior.agenda.major",
+          "as": "expectedVictoryBlocked",
+          "default": false
+        },
+        {
+          "op": "invoke",
+          "method": "standardVictoryBlocked",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            }
+          ],
+          "as": "isVictoryBlocked"
+        },
+        {
+          "op": "expect",
+          "path": "$isVictoryBlocked",
+          "equals": "${expectedVictoryBlocked}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "snapshotView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "snapshotView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "snapshotView2"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${snapshotView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${snapshotView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${snapshotView2}"
+        }
+      ]
+    },
+    {
+      "id": "e9e9cf834524becf",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "emperor-mollari-fixtures#emperorSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "emperor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${prior}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${emperor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${prior}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${emperor}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "equals": "${emperor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${emperor}"
+            },
+            "destiny"
+          ],
+          "as": "destiny"
+        },
+        {
+          "op": "expect",
+          "path": "$destiny",
+          "atLeast": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "hand",
+          "as": "minister"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.legalActions[*id^=anytime-free:sponsor:&id~=:${minister}:]",
+          "length": 0
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "snapshotView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "snapshotView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "snapshotView2"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${snapshotView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${snapshotView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${snapshotView2}"
+        }
+      ]
+    },
+    {
+      "id": "2292c29ae12b7830",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "emperor-mollari-fixtures#emperorSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "emperor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${prior}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${emperor}"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options.$map:id",
+          "as": "emperorTransferOptions"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${emperorTransferOptions}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${prior}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${emperor}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "equals": "${emperor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${emperor}"
+            },
+            "destiny"
+          ],
+          "as": "destiny"
+        },
+        {
+          "op": "expect",
+          "path": "$destiny",
+          "atLeast": 2
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].powerBonus",
+          "as": "powerBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${emperor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].powerBonus",
+          "equals": {
+            "$add": [
+              "${powerBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "standardVictoryBlocked",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            }
+          ],
+          "as": "emperorVictoryBlocked"
+        },
+        {
+          "op": "expect",
+          "path": "$emperorVictoryBlocked",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "snapshotView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "snapshotView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "snapshotView2"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${snapshotView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${snapshotView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${snapshotView2}"
+        }
+      ]
+    },
+    {
+      "id": "fe2c5c8828935d2f",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "emperor-mollari-fixtures#emperorSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "emperor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${prior}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${emperor}"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options.$map:id",
+          "as": "emperorTransferOptions"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${emperorTransferOptions}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${prior}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${emperor}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "equals": "${emperor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${emperor}"
+            },
+            "destiny"
+          ],
+          "as": "destiny"
+        },
+        {
+          "op": "expect",
+          "path": "$destiny",
+          "atLeast": 2
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].powerBonus",
+          "as": "powerBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${emperor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].powerBonus",
+          "equals": {
+            "$add": [
+              "${powerBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "standardVictoryBlocked",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            }
+          ],
+          "as": "emperorVictoryBlocked"
+        },
+        {
+          "op": "expect",
+          "path": "$emperorVictoryBlocked",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "snapshotView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "snapshotView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "snapshotView2"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${snapshotView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${snapshotView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${snapshotView2}"
+        }
+      ]
+    },
+    {
+      "id": "cc129b8abe70dcea",
+      "params": [
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "emperor-mollari-fixtures#emperorSetup",
+          "args": [
+            "owner:447"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "emperor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${prior}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${emperor}"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options.$map:id",
+          "as": "emperorTransferOptions"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${emperorTransferOptions}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${prior}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${emperor}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "equals": "${emperor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${emperor}"
+            },
+            "destiny"
+          ],
+          "as": "destiny"
+        },
+        {
+          "op": "expect",
+          "path": "$destiny",
+          "atLeast": 2
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].powerBonus",
+          "as": "powerBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${emperor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].powerBonus",
+          "equals": {
+            "$add": [
+              "${powerBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "standardVictoryBlocked",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            }
+          ],
+          "as": "emperorVictoryBlocked"
+        },
+        {
+          "op": "expect",
+          "path": "$emperorVictoryBlocked",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "agenda",
+          "as": "emperorPeerAgenda",
+          "set": {
+            "faceDown": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "standardVictoryBlocked",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            }
+          ],
+          "as": "emperorAgendaVictoryBlocked"
+        },
+        {
+          "op": "expect",
+          "path": "$emperorAgendaVictoryBlocked",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "snapshotView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "snapshotView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "snapshotView2"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${snapshotView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${snapshotView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${snapshotView2}"
+        }
+      ]
+    },
+    {
+      "id": "1ae2da0f417ec15c",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "emperor-mollari-fixtures#emperorSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "emperor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${prior}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "attachment"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].behaviorRefsByRuleset.published-original-v1",
+          "as": "emperorAttachmentBehaviorId"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${emperorAttachmentBehaviorId}"
+          ],
+          "as": "emperorAttachmentBehavior"
+        },
+        {
+          "op": "expect",
+          "path": "$emperorAttachmentBehavior.enhancement.targetFaction",
+          "equals": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${emperor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${prior}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${emperor}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "equals": "${emperor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${emperor}"
+            },
+            "destiny"
+          ],
+          "as": "destiny"
+        },
+        {
+          "op": "expect",
+          "path": "$destiny",
+          "atLeast": 2
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${attachment}\"].zone",
+          "as": "emperorAttachmentZone"
+        },
+        {
+          "op": "bind",
+          "as": "emperorAttachmentExceptions",
+          "value": {
+            "hand": {
+              "zone": "hand",
+              "host": null
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "emperorExpectedAttachment",
+          "path": "$emperorAttachmentExceptions.${emperorAttachmentZone}",
+          "default": {
+            "zone": "support",
+            "host": "${emperor}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${attachment}\"].attachedTo",
+          "equals": "${emperorExpectedAttachment.host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${attachment}\"].zone",
+          "equals": "${emperorExpectedAttachment.zone}"
+        },
+        {
+          "op": "inject",
+          "definition": "owner:920",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "emperorMinister"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${emperor}.entryGeneration",
+          "as": "emperorGeneration"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${emperorMinister}.entryGeneration",
+          "as": "emperorMinisterGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "emperorSponsorActionId",
+          "value": "anytime-free:sponsor:${emperor}:${emperorGeneration}:${emperorMinister}:${emperorMinisterGeneration}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.legalActions[id=${emperorSponsorActionId}].id",
+          "as": "emperorOfferedSponsorAction"
+        },
+        {
+          "op": "command",
+          "kind": "freeCharacterEntry",
+          "actor": "seat-human",
+          "args": {
+            "actionId": "${emperorOfferedSponsorAction}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${emperorMinister}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${emperor}.rotated",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "snapshotView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "snapshotView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "snapshotView2"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${snapshotView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${snapshotView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${snapshotView2}"
+        }
+      ]
+    },
+    {
+      "id": "3f01eb17fcb1ae93",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "emperor-mollari-fixtures#emperorSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "emperor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${prior}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${emperor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${prior}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${emperor}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "equals": "${emperor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${emperor}"
+            },
+            "destiny"
+          ],
+          "as": "destiny"
+        },
+        {
+          "op": "expect",
+          "path": "$destiny",
+          "atLeast": 2
+        },
+        {
+          "op": "inject",
+          "definition": "owner:920",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "emperorMinister"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${emperor}.entryGeneration",
+          "as": "emperorGeneration"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${emperorMinister}.entryGeneration",
+          "as": "emperorMinisterGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "emperorSponsorActionId",
+          "value": "anytime-free:sponsor:${emperor}:${emperorGeneration}:${emperorMinister}:${emperorMinisterGeneration}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.legalActions[id=${emperorSponsorActionId}].id",
+          "as": "emperorOfferedSponsorAction"
+        },
+        {
+          "op": "command",
+          "kind": "freeCharacterEntry",
+          "actor": "seat-human",
+          "args": {
+            "actionId": "${emperorOfferedSponsorAction}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${emperorMinister}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${emperor}.rotated",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "snapshotView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "snapshotView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "snapshotView2"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${snapshotView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${snapshotView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${snapshotView2}"
+        }
+      ]
+    },
+    {
+      "id": "8a392b4ab25c4dfe",
+      "params": [
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "emperor-mollari-fixtures#emperorSetup",
+          "args": [
+            "owner:447"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "emperor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${prior}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "attachment"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].behaviorRefsByRuleset.published-original-v1",
+          "as": "emperorAttachmentBehaviorId"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${emperorAttachmentBehaviorId}"
+          ],
+          "as": "emperorAttachmentBehavior"
+        },
+        {
+          "op": "expect",
+          "path": "$emperorAttachmentBehavior.enhancement.targetFaction",
+          "equals": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${emperor}"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options.$map:id",
+          "as": "emperorTransferOptions"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${emperorTransferOptions}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${prior}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${emperor}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "equals": "${emperor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${emperor}"
+            },
+            "destiny"
+          ],
+          "as": "destiny"
+        },
+        {
+          "op": "expect",
+          "path": "$destiny",
+          "atLeast": 2
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${attachment}\"].zone",
+          "as": "emperorAttachmentZone"
+        },
+        {
+          "op": "bind",
+          "as": "emperorAttachmentExceptions",
+          "value": {
+            "hand": {
+              "zone": "hand",
+              "host": null
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "emperorExpectedAttachment",
+          "path": "$emperorAttachmentExceptions.${emperorAttachmentZone}",
+          "default": {
+            "zone": "support",
+            "host": "${emperor}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${attachment}\"].attachedTo",
+          "equals": "${emperorExpectedAttachment.host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${attachment}\"].zone",
+          "equals": "${emperorExpectedAttachment.zone}"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].powerBonus",
+          "as": "powerBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${emperor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].powerBonus",
+          "equals": {
+            "$add": [
+              "${powerBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "standardVictoryBlocked",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            }
+          ],
+          "as": "emperorVictoryBlocked"
+        },
+        {
+          "op": "expect",
+          "path": "$emperorVictoryBlocked",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "snapshotView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "snapshotView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "snapshotView2"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${snapshotView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${snapshotView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${snapshotView2}"
+        }
+      ]
+    },
+    {
+      "id": "dff144d06cb3c0c5",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "emperor-mollari-fixtures#emperorSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "emperor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${prior}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${emperor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${prior}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${emperor}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "equals": "${emperor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${emperor}"
+            },
+            "destiny"
+          ],
+          "as": "destiny"
+        },
+        {
+          "op": "expect",
+          "path": "$destiny",
+          "atLeast": 2
+        },
+        {
+          "op": "inject",
+          "definition": "owner:920",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "emperorMinister"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${emperor}.entryGeneration",
+          "as": "emperorGeneration"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${emperorMinister}.entryGeneration",
+          "as": "emperorMinisterGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "emperorSponsorActionId",
+          "value": "anytime-free:sponsor:${emperor}:${emperorGeneration}:${emperorMinister}:${emperorMinisterGeneration}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.legalActions[id=${emperorSponsorActionId}].id",
+          "as": "emperorOfferedSponsorAction"
+        },
+        {
+          "op": "command",
+          "kind": "freeCharacterEntry",
+          "actor": "seat-human",
+          "args": {
+            "actionId": "${emperorOfferedSponsorAction}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${emperorMinister}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${emperor}.rotated",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "snapshotView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "snapshotView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "snapshotView2"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${snapshotView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${snapshotView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${snapshotView2}"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "9519e2b55735575a",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:448') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:448",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "9519e2b55735575a",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:448') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:448",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "9519e2b55735575a",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:448') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:448",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "9519e2b55735575a",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:448') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:448",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "9519e2b55735575a",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:448') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:448",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "9519e2b55735575a",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:448') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:448",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "9519e2b55735575a",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:448') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:448",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "9519e2b55735575a",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:448') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:448",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "9519e2b55735575a",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:448') > layer type-interaction × contingency (sample≤5; 5/60) > vs No One Returns",
+      "args": {
+        "subject": "owner:448",
+        "peer": "owner:1005"
+      }
+    },
+    {
+      "template": "9519e2b55735575a",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:448') > layer type-interaction × contingency (sample≤5; 5/60) > vs Shady Dealings",
+      "args": {
+        "subject": "owner:448",
+        "peer": "owner:1343"
+      }
+    },
+    {
+      "template": "9519e2b55735575a",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:448') > layer type-interaction × contingency (sample≤5; 5/60) > vs Unity",
+      "args": {
+        "subject": "owner:448",
+        "peer": "owner:1595"
+      }
+    },
+    {
+      "template": "9519e2b55735575a",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:448') > layer type-interaction × contingency (sample≤5; 5/60) > vs Double-cross",
+      "args": {
+        "subject": "owner:448",
+        "peer": "owner:399"
+      }
+    },
+    {
+      "template": "9519e2b55735575a",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:448') > layer type-interaction × contingency (sample≤5; 5/60) > vs Hard Lessons",
+      "args": {
+        "subject": "owner:448",
+        "peer": "owner:618"
+      }
+    },
+    {
+      "template": "9519e2b55735575a",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:449') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:449",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "9519e2b55735575a",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:449') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:449",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "9519e2b55735575a",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:449') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:449",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "9519e2b55735575a",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:449') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:449",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "9519e2b55735575a",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:449') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:449",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "9519e2b55735575a",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:449') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:449",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "9519e2b55735575a",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:449') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:449",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "9519e2b55735575a",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:449') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:449",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "9519e2b55735575a",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:449') > layer type-interaction × contingency (sample≤5; 5/60) > vs No One Returns",
+      "args": {
+        "subject": "owner:449",
+        "peer": "owner:1005"
+      }
+    },
+    {
+      "template": "9519e2b55735575a",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:449') > layer type-interaction × contingency (sample≤5; 5/60) > vs Shady Dealings",
+      "args": {
+        "subject": "owner:449",
+        "peer": "owner:1343"
+      }
+    },
+    {
+      "template": "9519e2b55735575a",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:449') > layer type-interaction × contingency (sample≤5; 5/60) > vs Unity",
+      "args": {
+        "subject": "owner:449",
+        "peer": "owner:1595"
+      }
+    },
+    {
+      "template": "9519e2b55735575a",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:449') > layer type-interaction × contingency (sample≤5; 5/60) > vs Double-cross",
+      "args": {
+        "subject": "owner:449",
+        "peer": "owner:399"
+      }
+    },
+    {
+      "template": "9519e2b55735575a",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:449') > layer type-interaction × contingency (sample≤5; 5/60) > vs Hard Lessons",
+      "args": {
+        "subject": "owner:449",
+        "peer": "owner:618"
+      }
+    },
+    {
+      "template": "c261ec0df542bb98",
+      "name": "enabled card: 'Emperor Mollari' ('owner:447') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:447",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "c261ec0df542bb98",
+      "name": "enabled card: 'Emperor Mollari' ('owner:447') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:447",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "c261ec0df542bb98",
+      "name": "enabled card: 'Emperor Mollari' ('owner:447') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:447",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "c261ec0df542bb98",
+      "name": "enabled card: 'Emperor Mollari' ('owner:447') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:447",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "c261ec0df542bb98",
+      "name": "enabled card: 'Emperor Mollari' ('owner:447') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:447",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "c261ec0df542bb98",
+      "name": "enabled card: 'Emperor Mollari' ('owner:447') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:447",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "c261ec0df542bb98",
+      "name": "enabled card: 'Emperor Mollari' ('owner:447') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:447",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "c261ec0df542bb98",
+      "name": "enabled card: 'Emperor Mollari' ('owner:447') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:447",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "c261ec0df542bb98",
+      "name": "enabled card: 'Emperor Mollari' ('owner:447') > layer type-interaction × contingency (sample≤5; 5/60) > vs No One Returns",
+      "args": {
+        "subject": "owner:447",
+        "peer": "owner:1005"
+      }
+    },
+    {
+      "template": "c261ec0df542bb98",
+      "name": "enabled card: 'Emperor Mollari' ('owner:447') > layer type-interaction × contingency (sample≤5; 5/60) > vs Shady Dealings",
+      "args": {
+        "subject": "owner:447",
+        "peer": "owner:1343"
+      }
+    },
+    {
+      "template": "c261ec0df542bb98",
+      "name": "enabled card: 'Emperor Mollari' ('owner:447') > layer type-interaction × contingency (sample≤5; 5/60) > vs Unity",
+      "args": {
+        "subject": "owner:447",
+        "peer": "owner:1595"
+      }
+    },
+    {
+      "template": "c261ec0df542bb98",
+      "name": "enabled card: 'Emperor Mollari' ('owner:447') > layer type-interaction × contingency (sample≤5; 5/60) > vs Double-cross",
+      "args": {
+        "subject": "owner:447",
+        "peer": "owner:399"
+      }
+    },
+    {
+      "template": "c261ec0df542bb98",
+      "name": "enabled card: 'Emperor Mollari' ('owner:447') > layer type-interaction × contingency (sample≤5; 5/60) > vs Hard Lessons",
+      "args": {
+        "subject": "owner:447",
+        "peer": "owner:618"
+      }
+    },
+    {
+      "template": "1188e2e24cba939a",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:448') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:448",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "1188e2e24cba939a",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:448') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:448",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "1188e2e24cba939a",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:448') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:448",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "1188e2e24cba939a",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:448') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:448",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "1188e2e24cba939a",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:448') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:448",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "1188e2e24cba939a",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:449') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:449",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "1188e2e24cba939a",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:449') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:449",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "1188e2e24cba939a",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:449') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:449",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "1188e2e24cba939a",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:449') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:449",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "1188e2e24cba939a",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:449') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:449",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "e9e9cf834524becf",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:448') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:448",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "e9e9cf834524becf",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:448') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:448",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "e9e9cf834524becf",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:448') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:448",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "e9e9cf834524becf",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:448') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:448",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "e9e9cf834524becf",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:448') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:448",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "e9e9cf834524becf",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:449') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:449",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "e9e9cf834524becf",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:449') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:449",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "e9e9cf834524becf",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:449') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:449",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "e9e9cf834524becf",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:449') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:449",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "e9e9cf834524becf",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:449') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:449",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "2292c29ae12b7830",
+      "name": "enabled card: 'Emperor Mollari' ('owner:447') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:447"
+      }
+    },
+    {
+      "template": "2292c29ae12b7830",
+      "name": "enabled card: 'Emperor Mollari' ('owner:447') > layer mechanism — behavior:character.emperor-mollari, flag:canReplaceNamed, op:powerBonus",
+      "args": {
+        "subject": "owner:447"
+      }
+    },
+    {
+      "template": "2292c29ae12b7830",
+      "name": "enabled card: 'Emperor Mollari' ('owner:447') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:447"
+      }
+    },
+    {
+      "template": "2292c29ae12b7830",
+      "name": "enabled card: 'Emperor Mollari' ('owner:447') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:447"
+      }
+    },
+    {
+      "template": "2292c29ae12b7830",
+      "name": "enabled card: 'Emperor Mollari' ('owner:447') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:447"
+      }
+    },
+    {
+      "template": "2292c29ae12b7830",
+      "name": "enabled card: 'Emperor Mollari' ('owner:447') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:447"
+      }
+    },
+    {
+      "template": "2292c29ae12b7830",
+      "name": "enabled card: 'Emperor Mollari' ('owner:447') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:447"
+      }
+    },
+    {
+      "template": "fe2c5c8828935d2f",
+      "name": "enabled card: 'Emperor Mollari' ('owner:447') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:447"
+      }
+    },
+    {
+      "template": "cc129b8abe70dcea",
+      "name": "enabled card: 'Emperor Mollari' ('owner:447') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "cc129b8abe70dcea",
+      "name": "enabled card: 'Emperor Mollari' ('owner:447') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "cc129b8abe70dcea",
+      "name": "enabled card: 'Emperor Mollari' ('owner:447') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "cc129b8abe70dcea",
+      "name": "enabled card: 'Emperor Mollari' ('owner:447') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "cc129b8abe70dcea",
+      "name": "enabled card: 'Emperor Mollari' ('owner:447') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "1ae2da0f417ec15c",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:448') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:448",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "1ae2da0f417ec15c",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:448') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:448",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "1ae2da0f417ec15c",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:449') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:449",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "1ae2da0f417ec15c",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:449') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:449",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "3f01eb17fcb1ae93",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:448') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:448"
+      }
+    },
+    {
+      "template": "3f01eb17fcb1ae93",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:448') > layer mechanism — behavior:character.emperor-mollari-ii, flag:canReplaceNamed",
+      "args": {
+        "subject": "owner:448"
+      }
+    },
+    {
+      "template": "3f01eb17fcb1ae93",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:449') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:449"
+      }
+    },
+    {
+      "template": "3f01eb17fcb1ae93",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:449') > layer mechanism — behavior:character.emperor-mollari-ii, flag:canReplaceNamed",
+      "args": {
+        "subject": "owner:449"
+      }
+    },
+    {
+      "template": "8a392b4ab25c4dfe",
+      "name": "enabled card: 'Emperor Mollari' ('owner:447') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "8a392b4ab25c4dfe",
+      "name": "enabled card: 'Emperor Mollari' ('owner:447') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "dff144d06cb3c0c5",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:448') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:448"
+      }
+    },
+    {
+      "template": "dff144d06cb3c0c5",
+      "name": "enabled card: 'Emperor Mollari II' ('owner:449') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:449"
+      }
+    }
+  ]
+}

@@ -1,0 +1,373 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/cosmic-power-regressions.test.ts",
+  "tests": [
+    {
+      "name": "owner:336 rejects sponsorship and direct entry with a printed Shadow mark",
+      "steps": [
+        { "op": "base", "fixture": "cosmic-power-agendas-fixtures#cosmicTable", "args": ["owner:336"] },
+        { "op": "serial", "as": "seedSerial" },
+        {
+          "op": "defineCard",
+          "id": "cosmic-destiny-${seedSerial}",
+          "from": "owner:735",
+          "set": {
+            "printingIds": ["cosmic-destiny-${seedSerial}"],
+            "name": "cosmic-destiny-${seedSerial}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": { "diplomacy": 1 },
+            "printedMarks": {},
+            "identityKey": "cosmic-destiny-${seedSerial}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": { "published-original-v1": "enabled" }
+          }
+        },
+        { "op": "inject", "seat": "seat-human", "definition": "cosmic-destiny-${seedSerial}", "zone": "support", "as": "seed", "set": { "faceDown": false, "marks": { "destiny": 0 } } },
+        {
+          "op": "defineCard",
+          "id": "cosmic-printed-mark",
+          "from": "owner:735",
+          "set": {
+            "printingIds": ["cosmic-printed-mark"],
+            "name": "cosmic-destiny-${seedSerial}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": { "diplomacy": 1 },
+            "printedMarks": { "shadow": 1 },
+            "identityKey": "cosmic-printed-mark",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": { "published-original-v1": "enabled" },
+            "printedCost": 1,
+            "marksGranted": {},
+            "startingAmbassador": false
+          }
+        },
+        { "op": "inject", "seat": "seat-human", "definition": "cosmic-printed-mark", "zone": "hand", "as": "incoming", "set": { "marks": {} } },
+        { "op": "invoke", "method": "canSponsor", "args": [{ "$ref": "state.factions[seatId=seat-human]" }, { "$ref": "state.instances.${incoming}" }], "as": "can" },
+        { "op": "expect", "path": "$can", "equals": false },
+        { "op": "action", "actor": "seat-human", "option": "sponsor:${incoming}", "allowError": true },
+        { "op": "expect", "path": "result.ok", "equals": false },
+        { "op": "expect", "path": "state.instances.${incoming}.zone", "equals": "hand" },
+        { "op": "expect", "path": "state.factions[seatId=seat-human].appliedInfluence", "equals": 0 },
+        { "op": "invoke", "method": "enterPlay", "args": [{ "$ref": "state.instances.${incoming}" }, "support", "seat-human"], "throws": "prohibited faction mark" }
+      ]
+    },
+    {
+      "name": "owner:542 pays full printed cost despite a sponsorship discount after restoring its payment choice",
+      "steps": [
+        { "op": "base", "fixture": "cosmic-power-agendas-fixtures#cosmicTable", "args": ["owner:542"] },
+        { "op": "serial", "as": "seedSerial" },
+        {
+          "op": "defineCard",
+          "id": "cosmic-shadow-${seedSerial}",
+          "from": "owner:735",
+          "set": {
+            "printingIds": ["cosmic-shadow-${seedSerial}"],
+            "name": "cosmic-shadow-${seedSerial}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": { "diplomacy": 1 },
+            "printedMarks": {},
+            "identityKey": "cosmic-shadow-${seedSerial}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": { "published-original-v1": "enabled" }
+          }
+        },
+        { "op": "inject", "seat": "seat-human", "definition": "cosmic-shadow-${seedSerial}", "zone": "support", "set": { "faceDown": false, "marks": { "shadow": 5 } } },
+        { "op": "set", "path": "state.shadowInfluence", "value": 6 },
+        { "op": "bind", "as": "fleetBase", "path": "catalog[primaryType=fleet].id" },
+        { "op": "serial", "as": "fleetSerial" },
+        {
+          "op": "defineCard",
+          "id": "cosmic-fleet-${fleetSerial}",
+          "from": "${fleetBase}",
+          "set": {
+            "printingIds": ["cosmic-fleet-${fleetSerial}"],
+            "name": "cosmic-fleet-${fleetSerial}",
+            "primaryType": "fleet",
+            "printedCost": 4,
+            "undefinedInfluenceCost": false,
+            "printedMarks": {},
+            "identityKey": "cosmic-fleet-${fleetSerial}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": { "published-original-v1": "enabled" }
+          }
+        },
+        { "op": "patchCard", "id": "cosmic-fleet-${fleetSerial}", "merge": { "printedAbilities": { "military": 2 } } },
+        { "op": "inject", "seat": "seat-narn", "definition": "cosmic-fleet-${fleetSerial}", "zone": "support", "as": "fleet", "set": { "faceDown": false } },
+        { "op": "set", "path": "state.factions[seatId=seat-human].bankedSponsorshipDiscount", "value": 2 },
+        { "op": "action", "actor": "seat-human", "option": "activate:${card}" },
+        { "op": "choose", "actor": "seat-human", "option": "neutralize" },
+        { "op": "expect", "path": "state.pending.resume.flow", "equals": "activated-mark-payment" },
+        { "op": "save", "name": "saved" },
+        { "op": "restore", "name": "saved" },
+        { "op": "bind", "as": "payOption", "path": "state.pending.options[0].id" },
+        { "op": "choose", "actor": "seat-human", "option": "${payOption}" },
+        { "op": "expect", "path": "result.ok", "equals": true },
+        { "op": "expect", "path": "state.instances.${fleet}.neutralized", "equals": true },
+        { "op": "expect", "path": "state.factions[seatId=seat-human].appliedInfluence", "equals": 4 },
+        { "op": "expect", "path": "state.factions[seatId=seat-human].bankedSponsorshipDiscount", "equals": 2 }
+      ]
+    },
+    {
+      "name": "owner:1105 removal while blanked does not create a Vorlon mark",
+      "steps": [
+        { "op": "base", "fixture": "cosmic-power-agendas-fixtures#cosmicTable", "args": ["owner:1105"] },
+        {
+          "op": "defineCard",
+          "id": "review-ulkesh",
+          "from": "owner:735",
+          "set": {
+            "printingIds": ["review-ulkesh"],
+            "identityKey": "review-ulkesh",
+            "identityClass": "multiple",
+            "behaviorRefsByRuleset": { "published-original-v1": "character.ulkesh-kosh" }
+          }
+        },
+        { "op": "inject", "seat": "seat-narn", "definition": "review-ulkesh", "zone": "support", "as": "blocker" },
+        { "op": "bind", "as": "ambassador", "path": "state.factions[seatId=seat-human].ambassadorInstanceId" },
+        { "op": "set", "path": "state.instances.${card}.suppressed", "value": true },
+        { "op": "invoke", "method": "markTotal", "args": [{ "$ref": "state.instances.${ambassador}" }, "vorlon"], "as": "before" },
+        { "op": "expect", "path": "$before", "equals": 0 },
+        { "op": "inject", "seat": "seat-human", "definition": "fixture.event.remove-agenda", "zone": "hand", "as": "event" },
+        { "op": "action", "actor": "seat-human", "option": "play:${event}" },
+        { "op": "expect", "path": "result.ok", "equals": true },
+        { "op": "expect", "path": "state.instances.${card}.zone", "equals": "removed" },
+        { "op": "invoke", "method": "markTotal", "args": [{ "$ref": "state.instances.${ambassador}" }, "vorlon"], "as": "after" },
+        { "op": "expect", "path": "$after", "equals": 0 }
+      ]
+    },
+    {
+      "name": "owner:1105 discard from hand does not grant a Vorlon mark",
+      "steps": [
+        { "op": "base", "fixture": "cosmic-power-agendas-fixtures#cosmicTable", "args": ["owner:1105", "hand"] },
+        {
+          "op": "defineCard",
+          "id": "review-ulkesh",
+          "from": "owner:735",
+          "set": {
+            "printingIds": ["review-ulkesh"],
+            "identityKey": "review-ulkesh",
+            "identityClass": "multiple",
+            "behaviorRefsByRuleset": { "published-original-v1": "character.ulkesh-kosh" }
+          }
+        },
+        { "op": "inject", "seat": "seat-narn", "definition": "review-ulkesh", "zone": "support", "as": "blocker" },
+        { "op": "bind", "as": "ambassador", "path": "state.factions[seatId=seat-human].ambassadorInstanceId" },
+        { "op": "invoke", "method": "markTotal", "args": [{ "$ref": "state.instances.${ambassador}" }, "vorlon"], "as": "before" },
+        { "op": "expect", "path": "$before", "equals": 0 },
+        { "op": "invoke", "method": "removeInstance", "args": [{ "$ref": "state.instances.${card}" }, "discard"] },
+        { "op": "invoke", "method": "markTotal", "args": [{ "$ref": "state.instances.${ambassador}" }, "vorlon"], "as": "after" },
+        { "op": "expect", "path": "$after", "equals": 0 }
+      ]
+    },
+    {
+      "name": "owner:1105 retains exactly one Vorlon mark for Sheridan",
+      "steps": [
+        { "op": "base", "fixture": "cosmic-power-agendas-fixtures#cosmicTable", "args": ["owner:1105"] },
+        {
+          "op": "defineCard",
+          "id": "review-ulkesh",
+          "from": "owner:735",
+          "set": {
+            "printingIds": ["review-ulkesh"],
+            "identityKey": "review-ulkesh",
+            "identityClass": "multiple",
+            "behaviorRefsByRuleset": { "published-original-v1": "character.ulkesh-kosh" }
+          }
+        },
+        { "op": "inject", "seat": "seat-narn", "definition": "review-ulkesh", "zone": "support", "as": "blocker" },
+        { "op": "bind", "as": "ambassador", "path": "state.factions[seatId=seat-human].ambassadorInstanceId" },
+        { "op": "bind", "as": "ambassadorDefinition", "path": "state.instances.${ambassador}.definitionId" },
+        { "op": "patchCard", "id": "${ambassadorDefinition}", "set": { "behaviorRefsByRuleset": { "published-original-v1": "character.john-sheridan" } } },
+        { "op": "invoke", "method": "markTotal", "args": [{ "$ref": "state.instances.${ambassador}" }, "vorlon"], "as": "before" },
+        { "op": "expect", "path": "$before", "equals": 1 },
+        { "op": "invoke", "method": "removeInstance", "args": [{ "$ref": "state.instances.${card}" }, "discard"] },
+        { "op": "invoke", "method": "markTotal", "args": [{ "$ref": "state.instances.${ambassador}" }, "vorlon"], "as": "after" },
+        { "op": "expect", "path": "$after", "equals": 1 }
+      ]
+    },
+    {
+      "name": "owner:336 allows printed Vorlon marks while blanked, and keeps acquired marks when unblanked",
+      "steps": [
+        { "op": "base", "fixture": "cosmic-power-agendas-fixtures#cosmicTable", "args": ["owner:336"] },
+        { "op": "serial", "as": "seedSerial" },
+        {
+          "op": "defineCard",
+          "id": "cosmic-destiny-${seedSerial}",
+          "from": "owner:735",
+          "set": {
+            "printingIds": ["cosmic-destiny-${seedSerial}"],
+            "name": "cosmic-destiny-${seedSerial}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": { "diplomacy": 1 },
+            "printedMarks": {},
+            "identityKey": "cosmic-destiny-${seedSerial}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": { "published-original-v1": "enabled" }
+          }
+        },
+        { "op": "inject", "seat": "seat-human", "definition": "cosmic-destiny-${seedSerial}", "zone": "support", "set": { "faceDown": false, "marks": { "destiny": 0 } } },
+        {
+          "op": "defineCard",
+          "id": "cosmic-printed-vorlon",
+          "from": "owner:735",
+          "set": {
+            "printingIds": ["cosmic-printed-vorlon"],
+            "name": "cosmic-destiny-${seedSerial}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": { "diplomacy": 1 },
+            "printedMarks": { "vorlon": 1 },
+            "identityKey": "cosmic-printed-vorlon",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": { "published-original-v1": "enabled" },
+            "printedCost": 1,
+            "marksGranted": {},
+            "startingAmbassador": false
+          }
+        },
+        { "op": "inject", "seat": "seat-human", "definition": "cosmic-printed-vorlon", "zone": "hand", "as": "incoming", "set": { "marks": {} } },
+        { "op": "action", "actor": "seat-human", "option": "sponsor:${incoming}", "allowError": true },
+        { "op": "expect", "path": "result.ok", "equals": false },
+        { "op": "set", "path": "state.instances.${card}.suppressed", "value": true },
+        { "op": "action", "actor": "seat-human", "option": "sponsor:${incoming}" },
+        { "op": "expect", "path": "result.ok", "equals": true },
+        { "op": "expect", "path": "state.instances.${incoming}.zone", "equals": "support" },
+        { "op": "invoke", "method": "factionMarkTotal", "args": [{ "$ref": "state.factions[seatId=seat-human]" }, "vorlon"], "as": "blanked" },
+        { "op": "expect", "path": "$blanked", "equals": 1 },
+        { "op": "set", "path": "state.instances.${card}.suppressed", "value": false },
+        { "op": "invoke", "method": "factionMarkTotal", "args": [{ "$ref": "state.factions[seatId=seat-human]" }, "vorlon"], "as": "unblanked" },
+        { "op": "expect", "path": "$unblanked", "equals": 1 }
+      ]
+    },
+    {
+      "name": "owner:542 cannot use a sponsorship discount to afford a neutralization",
+      "steps": [
+        { "op": "base", "fixture": "cosmic-power-agendas-fixtures#cosmicTable", "args": ["owner:542"] },
+        { "op": "serial", "as": "seedSerial" },
+        {
+          "op": "defineCard",
+          "id": "cosmic-shadow-${seedSerial}",
+          "from": "owner:735",
+          "set": {
+            "printingIds": ["cosmic-shadow-${seedSerial}"],
+            "name": "cosmic-shadow-${seedSerial}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": { "diplomacy": 1 },
+            "printedMarks": {},
+            "identityKey": "cosmic-shadow-${seedSerial}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": { "published-original-v1": "enabled" }
+          }
+        },
+        { "op": "inject", "seat": "seat-human", "definition": "cosmic-shadow-${seedSerial}", "zone": "support", "set": { "faceDown": false, "marks": { "shadow": 5 } } },
+        { "op": "set", "path": "state.shadowInfluence", "value": 6 },
+        { "op": "bind", "as": "fleetBase", "path": "catalog[primaryType=fleet].id" },
+        { "op": "serial", "as": "fleetSerial" },
+        {
+          "op": "defineCard",
+          "id": "cosmic-fleet-${fleetSerial}",
+          "from": "${fleetBase}",
+          "set": {
+            "printingIds": ["cosmic-fleet-${fleetSerial}"],
+            "name": "cosmic-fleet-${fleetSerial}",
+            "primaryType": "fleet",
+            "printedCost": 4,
+            "undefinedInfluenceCost": false,
+            "printedMarks": {},
+            "identityKey": "cosmic-fleet-${fleetSerial}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": { "published-original-v1": "enabled" }
+          }
+        },
+        { "op": "patchCard", "id": "cosmic-fleet-${fleetSerial}", "merge": { "printedAbilities": { "military": 2 } } },
+        { "op": "inject", "seat": "seat-narn", "definition": "cosmic-fleet-${fleetSerial}", "zone": "support", "set": { "faceDown": false } },
+        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 3 },
+        { "op": "set", "path": "state.factions[seatId=seat-human].bankedSponsorshipDiscount", "value": 2 },
+        { "op": "action", "actor": "seat-human", "option": "activate:${card}", "allowError": true },
+        { "op": "expect", "path": "result.ok", "equals": false },
+        { "op": "expect", "path": "state.instances.${card}.rotated", "equals": false },
+        { "op": "expect", "path": "state.factions[seatId=seat-human].appliedInfluence", "equals": 0 }
+      ]
+    },
+    {
+      "name": "owner:1105 replacement retains one Vorlon mark for Sheridan across a snapshot",
+      "steps": [
+        { "op": "base", "fixture": "cosmic-power-agendas-fixtures#cosmicTable", "args": ["owner:1105"] },
+        {
+          "op": "defineCard",
+          "id": "review-ulkesh",
+          "from": "owner:735",
+          "set": {
+            "printingIds": ["review-ulkesh"],
+            "identityKey": "review-ulkesh",
+            "identityClass": "multiple",
+            "behaviorRefsByRuleset": { "published-original-v1": "character.ulkesh-kosh" }
+          }
+        },
+        { "op": "inject", "seat": "seat-narn", "definition": "review-ulkesh", "zone": "support", "as": "blocker" },
+        { "op": "bind", "as": "ambassador", "path": "state.factions[seatId=seat-human].ambassadorInstanceId" },
+        { "op": "bind", "as": "ambassadorDefinition", "path": "state.instances.${ambassador}.definitionId" },
+        { "op": "patchCard", "id": "${ambassadorDefinition}", "set": { "behaviorRefsByRuleset": { "published-original-v1": "character.john-sheridan" } } },
+        { "op": "inject", "seat": "seat-human", "definition": "fixture.agenda.generate", "zone": "hand", "as": "replacement" },
+        { "op": "action", "actor": "seat-human", "option": "sponsor:${replacement}" },
+        { "op": "expect", "path": "result.ok", "equals": true },
+        { "op": "expect", "path": "state.instances.${replacement}.zone", "equals": "agenda" },
+        { "op": "expect", "path": "state.instances.${card}.zone", "notEquals": "agenda" },
+        { "op": "invoke", "method": "markTotal", "args": [{ "$ref": "state.instances.${ambassador}" }, "vorlon"], "as": "vorlonBefore" },
+        { "op": "expect", "path": "$vorlonBefore", "equals": 1 },
+        { "op": "invoke", "method": "markTotal", "args": [{ "$ref": "state.instances.${ambassador}" }, "shadow"], "as": "shadowBefore" },
+        { "op": "expect", "path": "$shadowBefore", "equals": 0 },
+        { "op": "save", "name": "saved" },
+        { "op": "restore", "name": "saved" },
+        { "op": "invoke", "method": "markTotal", "args": [{ "$ref": "state.instances.${ambassador}" }, "vorlon"], "as": "vorlonAfter" },
+        { "op": "expect", "path": "$vorlonAfter", "equals": 1 }
+      ]
+    },
+    {
+      "name": "owner:1105 departure without active Ulkesh removes both symbolic marks",
+      "steps": [
+        { "op": "base", "fixture": "cosmic-power-agendas-fixtures#cosmicTable", "args": ["owner:1105"] },
+        {
+          "op": "defineCard",
+          "id": "review-ulkesh",
+          "from": "owner:735",
+          "set": {
+            "printingIds": ["review-ulkesh"],
+            "identityKey": "review-ulkesh",
+            "identityClass": "multiple",
+            "behaviorRefsByRuleset": { "published-original-v1": "character.ulkesh-kosh" }
+          }
+        },
+        { "op": "inject", "seat": "seat-narn", "definition": "review-ulkesh", "zone": "support", "as": "blocker" },
+        { "op": "set", "path": "state.instances.${blocker}.suppressed", "value": true },
+        { "op": "bind", "as": "ambassador", "path": "state.factions[seatId=seat-human].ambassadorInstanceId" },
+        { "op": "invoke", "method": "removeInstance", "args": [{ "$ref": "state.instances.${card}" }, "discard"] },
+        { "op": "invoke", "method": "markTotal", "args": [{ "$ref": "state.instances.${ambassador}" }, "vorlon"], "as": "vorlon" },
+        { "op": "expect", "path": "$vorlon", "equals": 0 },
+        { "op": "invoke", "method": "markTotal", "args": [{ "$ref": "state.instances.${ambassador}" }, "shadow"], "as": "shadow" },
+        { "op": "expect", "path": "$shadow", "equals": 0 }
+      ]
+    }
+  ]
+}

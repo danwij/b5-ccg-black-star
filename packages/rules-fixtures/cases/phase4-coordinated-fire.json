@@ -1,0 +1,2217 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-coordinated-fire.test.ts",
+ "tests": [
+  {
+   "name": "Coordinated Fire / owner:280 / owner timing ruling 2026-11-01 > ordinary damage is a simultaneous two-attacker exchange; defender chooses one return recipient",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+     "args": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${a}",
+      "${b}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "coordinated-return"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "options": [
+      "${b}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.severeDamage",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${a}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${b}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${b}.severeDamage",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[*completed=true]",
+     "length": 2
+    }
+   ]
+  },
+  {
+   "name": "Coordinated Fire / owner:280 / owner timing ruling 2026-11-01 > two independent first-strikers apply both packets before a normal defender can return damage",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+     "args": [
+      [
+       4,
+       3,
+       6
+      ],
+      [
+       true,
+       true,
+       false
+      ]
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${a}",
+      "${b}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "coordinated-return"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "options": [
+      "${a}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.severeDamage",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${a}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${b}.normalDamage",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Coordinated Fire / owner:280 / owner timing ruling 2026-11-01 > only the first-striking attacker deals early damage; normal return uses post-strike current ability",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+     "args": [
+      [
+       4,
+       3,
+       6
+      ],
+      [
+       true,
+       false,
+       false
+      ]
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${a}",
+      "${b}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "coordinated-return"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "options": [
+      "${a}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${a}.normalDamage",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${b}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.neutralized",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Coordinated Fire / owner:280 / owner timing ruling 2026-11-01 > a target neutralized by one first-striker neither returns nor receives later normal damage",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+     "args": [
+      [
+       4,
+       3,
+       3
+      ],
+      [
+       true,
+       false,
+       false
+      ]
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${a}",
+      "${b}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "coordinated-return"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "options": [
+      "${b}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.severeDamage",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${b}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[attackerId=${b}].damage",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Coordinated Fire / owner:280 / owner timing ruling 2026-11-01 > a first-striking defender neutralizes the selected normal attacker before its damage",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+     "args": [
+      [
+       4,
+       3,
+       6
+      ],
+      [
+       false,
+       false,
+       true
+      ]
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${a}",
+      "${b}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "coordinated-return"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "options": [
+      "${a}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${a}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${b}.normalDamage",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Coordinated Fire / owner:280 / owner timing ruling 2026-11-01 > simultaneous first-strikers retain their pre-damage packets",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+     "args": [
+      [
+       4,
+       3,
+       6
+      ],
+      [
+       true,
+       true,
+       true
+      ]
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${a}",
+      "${b}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "coordinated-return"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "options": [
+      "${a}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${a}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${b}.normalDamage",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Coordinated Fire / owner:280 / owner timing ruling 2026-11-01 > both rotations are paid before the defender chooses, and all attacks use one ordinary action",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "state.actionOrdinal.seat-human",
+     "as": "before",
+     "default": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${a}",
+      "${b}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "coordinated-return"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${a}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${b}.rotated",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vH"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vN"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vS"
+    },
+    {
+     "op": "restart",
+     "as": "snap"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "options": [
+      "${a}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.actionOrdinal.seat-human",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.coordinatedAttack",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Coordinated Fire / owner:280 / owner timing ruling 2026-11-01 > the attacker cannot submit the defender's return-damage choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+     "args": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${a}",
+      "${b}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "coordinated-return"
+    },
+    {
+     "op": "bind",
+     "path": "state.pending.decisionId",
+     "as": "dec"
+    },
+    {
+     "op": "bind",
+     "path": "state.coordinatedAttack",
+     "as": "before"
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "submitChoice",
+     "args": {
+      "decisionId": "${dec}",
+      "optionIds": [
+       "${a}"
+      ]
+     },
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.coordinatedAttack",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Coordinated Fire / owner:280 / owner timing ruling 2026-11-01 > rotated fleet cannot supply a mandatory rotation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${a}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${event}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${b}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Coordinated Fire / owner:280 / owner timing ruling 2026-11-01 > neutralized fleet cannot supply a mandatory rotation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${a}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${event}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${b}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Coordinated Fire / owner:280 / owner timing ruling 2026-11-01 > foreign fleet cannot supply a mandatory rotation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${a}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${event}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${b}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Coordinated Fire / owner:280 / owner timing ruling 2026-11-01 > zero fleet cannot supply a mandatory rotation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${a}.printedDelta.military",
+     "value": -4
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${event}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${b}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Coordinated Fire / owner:280 / owner timing ruling 2026-11-01 > resistance is applied to each attacking packet, with return damage occurring only once",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+     "args": [
+      [
+       4,
+       3,
+       10
+      ]
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.attackDamageResistUntilEot",
+     "value": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${a}",
+      "${b}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "coordinated-return"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "options": [
+      "${a}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${a}.severeDamage",
+     "equals": 6
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${b}.normalDamage",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Coordinated Fire / owner:280 / owner timing ruling 2026-11-01 > both attack histories retain their actual individual damage and native participation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+     "args": [
+      [
+       4,
+       3,
+       20
+      ]
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${a}",
+      "${b}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "coordinated-return"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "options": [
+      "${b}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[*targetId=${target}].$map:damage",
+     "equals": [
+      4,
+      3
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[*targetId=${target}&completed=true]",
+     "length": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].commitments[*role=attack].$map:instanceId",
+     "equals": [
+      "${a}",
+      "${b}"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Coordinated Fire / owner:280 / owner timing ruling 2026-11-01 > return choice and settled state replay identically after JSON restart",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+     "args": [
+      [
+       4,
+       3,
+       6
+      ],
+      [
+       true,
+       false,
+       false
+      ]
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${a}",
+      "${b}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "coordinated-return"
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "options": [
+      "${b}"
+     ],
+     "commandId": "coordinated-replay"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "expState"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "eH"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "eN"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "eS"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "options": [
+      "${b}"
+     ],
+     "commandId": "coordinated-replay"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${expState}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${eH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${eN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${eS}"
+    }
+   ]
+  },
+  {
+   "name": "Coordinated Fire / owner:280 / owner timing ruling 2026-11-01 > wrong number and repeated fleet selections reject without paying either rotation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+     "args": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${a}"
+     ],
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${a}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${b}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${event}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${a}",
+      "${a}"
+     ],
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${a}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${b}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${event}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${a}",
+      "${b}",
+      "${target}"
+     ],
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${a}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${b}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${event}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Coordinated Fire / owner:280 / owner timing ruling 2026-11-01 > a selected source entry cannot leave and re-enter before the target choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${a}.entryGeneration",
+     "as": "ag"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${a}.entryGeneration",
+     "value": {
+      "$add": [
+       "${ag}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${a}",
+      "${b}"
+     ],
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${b}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Coordinated Fire / owner:280 / owner timing ruling 2026-11-01 > a participant leader is neutralized through the ordinary fleet damage pipeline",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+     "args": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.ambassador",
+     "zone": "support",
+     "as": "leader"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${leader}.leaderOf",
+     "value": "${target}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${a}",
+      "${b}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "coordinated-return"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "options": [
+      "${a}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${leader}.neutralized",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Coordinated Fire / owner:280 / owner timing ruling 2026-11-01 > first-strike timing is frozen for the exchange instead of letting a fleet hit twice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+     "args": [
+      [
+       4,
+       3,
+       20
+      ],
+      [
+       true,
+       false,
+       false
+      ]
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${a}",
+      "${b}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "coordinated-return"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "options": [
+      "${b}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[attackerId=${a}].damage",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Coordinated Fire / owner:280 / owner timing ruling 2026-11-01 > event negation retains both required fleet rotations and creates no attack",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=character.jadoc].id",
+     "as": "jadocId"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${jadocId}",
+     "zone": "support",
+     "as": "guard"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${guard}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.seat-narn",
+     "value": {
+      "autoDeclineOptional": false
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${a}",
+      "${b}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "card-play-negation"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "options": [
+      "${guard}|jadoc"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${a}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${b}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory",
+     "length": 0,
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${event}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Coordinated Fire / owner:280 / owner timing ruling 2026-11-01 > Not Meant to Be does not restore paid rotations or replay completed attacks",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+     "args": [
+      [
+       4,
+       3,
+       20
+      ]
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${a}",
+      "${b}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "coordinated-return"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "options": [
+      "${a}"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "nmtb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${nmtb}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${a}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${b}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[*completed=true]",
+     "length": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 7
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${event}].reversed",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Coordinated Fire / owner:280 / owner timing ruling 2026-11-01 > the native Ramming event can select the surviving attacker after the defender and other attacker neutralize",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.ramming].id",
+     "as": "ramId"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${ramId}",
+     "zone": "hand",
+     "as": "ram"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${narnAmb}.marks.destiny",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${a}",
+      "${b}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "coordinated-return"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "options": [
+      "${a}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${a}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${b}.neutralized",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "state.attackHistory[attackerId=${b}].id",
+     "as": "historyB"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${ram}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "options": [
+      "${historyB}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${b}.neutralized",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Coordinated Fire / owner:280 / owner timing ruling 2026-11-01 > optional packet protection persists through a JSON restart without changing the other attack packet",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+     "args": [
+      [
+       4,
+       3,
+       20
+      ],
+      [
+       true,
+       false,
+       false
+      ]
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=contingency.screened].id",
+     "as": "screenId"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${screenId}",
+     "zone": "support",
+     "as": "screen"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.cruiser",
+     "zone": "support",
+     "as": "spare"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${spare}.printedDelta.military",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${screen}.faceDown",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${screen}.attachedTo",
+     "value": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.entryGeneration",
+     "as": "tgen"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${screen}.contingencyHostGeneration",
+     "value": "${tgen}"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.seat-narn",
+     "value": {
+      "autoDeclineOptional": false
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${a}",
+      "${b}"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "options": [
+      "decline"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "coordinated-return"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "options": [
+      "${a}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "damage-protection"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vH"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vN"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vS"
+    },
+    {
+     "op": "restart",
+     "as": "snap"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options[id=reveal:${screen}|${spare}]",
+     "defined": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "options": [
+      "reveal:${screen}|${spare}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${spare}.normalDamage",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Coordinated Fire / owner:280 / owner timing ruling 2026-11-01 > native Na'Kal withdrawal prevents the shared exchange after both rotations were paid",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+     "args": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:962",
+     "zone": "support",
+     "as": "nakal"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.seat-narn",
+     "value": {
+      "autoDeclineOptional": false
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${a}",
+      "${b}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "fleet-withdrawal"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vH"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vN"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vS"
+    },
+    {
+     "op": "restart",
+     "as": "snap"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "options": [
+      "${nakal}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${a}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${b}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${nakal}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${a}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${b}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.coordinatedAttack",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "none": {
+      "instanceId": "${target}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Coordinated Fire / owner:280 / owner timing ruling 2026-11-01 > a re-entered target cannot accept the old defender choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+     "args": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${a}",
+      "${b}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "coordinated-return"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.entryGeneration",
+     "as": "tg"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.entryGeneration",
+     "value": {
+      "$add": [
+       "${tg}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "options": [
+      "${a}"
+     ],
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${a}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${b}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Coordinated Fire / owner:280 / owner timing ruling 2026-11-01 > a shared neutralization is credited exactly once to each contributing native attack",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+     "args": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${a}",
+      "${b}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "coordinated-return"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "options": [
+      "${a}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[attackerId=${a}].neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[attackerId=${a}].neutralizedTargets[*id=${target}]",
+     "length": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[attackerId=${b}].neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[attackerId=${b}].neutralizedTargets[*id=${target}]",
+     "length": 1
+    }
+   ]
+  },
+  {
+   "name": "Coordinated Fire / owner:280 / owner timing ruling 2026-11-01 > both Conquest Fleet attack sources receive their native shared-neutralization Chaos reward once",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${a}.definitionId",
+     "as": "aDef"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${b}.definitionId",
+     "as": "bDef"
+    },
+    {
+     "op": "patchCard",
+     "id": "${aDef}",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fleet.conquest-fleet"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "${bDef}",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fleet.conquest-fleet"
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${a}",
+      "${b}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "coordinated-return"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "options": [
+      "${a}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${a}.chaos",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${b}.chaos",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Coordinated Fire / owner:280 / owner timing ruling 2026-11-01 > two fleets cannot jointly enter Border Raid's one-fleet slot; an ordinary conflict permits the pair",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[id=${conflict.id}].behaviorId",
+     "as": "original"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:161",
+     "zone": "support",
+     "as": "raid"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].cardInstanceId",
+     "value": "${raid}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].behaviorId",
+     "value": "conflict.border-raid"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].targetFactionSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "attackTargets",
+     "args": [
+      {
+       "$ref": "state.instances.${a}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "tA"
+    },
+    {
+     "op": "expect",
+     "path": "$tA",
+     "some": {
+      "id": "${target}"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "attackTargets",
+     "args": [
+      {
+       "$ref": "state.instances.${b}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "tB"
+    },
+    {
+     "op": "expect",
+     "path": "$tB",
+     "some": {
+      "id": "${target}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${a}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${b}.rotated",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].cardInstanceId",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].behaviorId",
+     "value": "${original}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${a}",
+      "${b}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "coordinated-return"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "options": [
+      "${a}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[*completed=true]",
+     "length": 2
+    }
+   ]
+  },
+  {
+   "name": "Coordinated Fire / owner:280 / owner timing ruling 2026-11-01 > joint eligibility counts both fleets' leaders against Internal Disruptions' participant cap",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.internal-disruptions].id",
+     "as": "disId"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${disId}",
+     "zone": "support",
+     "as": "disruption"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "humanAmb"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "support",
+     "as": "two"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${humanAmb}.leaderOf",
+     "value": "${a}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${two}.leaderOf",
+     "value": "${b}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 4
+    },
+    {
+     "op": "invoke",
+     "method": "attackTargets",
+     "args": [
+      {
+       "$ref": "state.instances.${a}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "tA"
+    },
+    {
+     "op": "expect",
+     "path": "$tA",
+     "some": {
+      "id": "${target}"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "attackTargets",
+     "args": [
+      {
+       "$ref": "state.instances.${b}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "tB"
+    },
+    {
+     "op": "expect",
+     "path": "$tB",
+     "some": {
+      "id": "${target}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${a}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${b}.rotated",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${disruption}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${a}",
+      "${b}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "coordinated-return"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "options": [
+      "${a}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[*completed=true]",
+     "length": 2
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

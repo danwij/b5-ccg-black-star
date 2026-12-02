@@ -1,0 +1,197 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/planning-context.test.ts",
+  "tests": [
+    {
+      "name": "public planning boundary > is invariant under unseen hands and deck order and cannot mutate the observation",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "as": "view",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "budget",
+          "value": {
+            "maxSteps": 20,
+            "deadlineMs": 1000
+          }
+        },
+        {
+          "op": "call",
+          "function": "createPlanningContext",
+          "args": [
+            "${view}",
+            "${budget}"
+          ],
+          "as": "before",
+          "live": true
+        },
+        {
+          "op": "bind",
+          "as": "hiddenId",
+          "path": "state.instances[*ownerSeat=seat-narn&zone=hand][0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hiddenId}.definitionId",
+          "value": "fixture.event.power"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-narn",
+          "value": [
+            "inst-127",
+            "inst-123",
+            "inst-137",
+            "inst-153",
+            "inst-121",
+            "inst-109",
+            "inst-159",
+            "inst-141",
+            "inst-177",
+            "inst-161",
+            "inst-129",
+            "inst-169",
+            "inst-113",
+            "inst-149",
+            "inst-167",
+            "inst-163",
+            "inst-107",
+            "inst-119",
+            "inst-147",
+            "inst-95",
+            "inst-179",
+            "inst-151",
+            "inst-101",
+            "inst-117",
+            "inst-173",
+            "inst-139",
+            "inst-157",
+            "inst-175",
+            "inst-115",
+            "inst-133",
+            "inst-125",
+            "inst-143",
+            "inst-155",
+            "inst-131",
+            "inst-135",
+            "inst-145",
+            "inst-97",
+            "inst-171",
+            "inst-111",
+            "inst-103",
+            "inst-165"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "createPlanningContext",
+          "args": [
+            {
+              "$invoke": {
+                "method": "project",
+                "args": [
+                  "seat-human"
+                ]
+              }
+            },
+            "${budget}"
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "$before.cards[0].marks.destiny",
+          "value": 999
+        },
+        {
+          "op": "expect",
+          "path": "$view.cards[0].marks.destiny",
+          "notEquals": 999
+        },
+        {
+          "op": "expect",
+          "path": "$before.engineRollout.supported",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "public planning boundary > bounds expansions, rejects foreign decisions and excludes concealed identities",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "as": "view",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "set",
+          "path": "$view.cards[0].hidden",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "createPlanningContext",
+          "args": [
+            "${view}",
+            {
+              "maxSteps": 10000,
+              "deadlineMs": 1000
+            }
+          ],
+          "as": "context"
+        },
+        {
+          "op": "expect",
+          "path": "$context.maxExpansions",
+          "equals": 256
+        },
+        {
+          "op": "bind",
+          "as": "viewRef",
+          "path": "$view.cards[0].viewRef"
+        },
+        {
+          "op": "expect",
+          "path": "$context.cards",
+          "none": {
+            "ref": "${viewRef}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "$view.pending.decision.chooserSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "call",
+          "function": "createPlanningContext",
+          "args": [
+            "${view}",
+            {
+              "maxSteps": 1,
+              "deadlineMs": 1000
+            }
+          ],
+          "throws": "authorized"
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

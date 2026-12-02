@@ -1,0 +1,4571 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-turn-rules.test.ts",
+  "tests": [
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > owner:112 full paid behavior",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:112",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.owner:112.printedCost",
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${cost}"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${hamb}"
+            },
+            [
+              {
+                "op": "adjustTension",
+                "amount": 1
+              }
+            ],
+            [
+              "${hamb}"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Narn->Human",
+          "equals": 2
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "namb"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${hamb}"
+            },
+            [
+              {
+                "op": "adjustTension",
+                "amount": 1
+              }
+            ],
+            [
+              "${namb}"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Human->Narn",
+          "equals": 3
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > owner:147 full paid behavior",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:147",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.owner:147.printedCost",
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${cost}"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "namb"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${hamb}"
+            },
+            [
+              {
+                "op": "transferInfluence",
+                "amount": 1
+              },
+              {
+                "op": "gainInfluence",
+                "amount": 1
+              }
+            ],
+            [
+              "${namb}"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > owner:157 full paid behavior",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:157",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.owner:157.printedCost",
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${cost}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "ao"
+        },
+        {
+          "op": "expect",
+          "path": "$ao.$map:id",
+          "equals": [
+            "pass"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "mercenaryOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "mo"
+        },
+        {
+          "op": "expect",
+          "path": "$mo",
+          "some": {
+            "id": {
+              "$matches": "^(?!pass$)"
+            }
+          }
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > owner:684 full paid behavior",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:684",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.owner:684.printedCost",
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${cost}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.aftermath.won",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${hamb}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": {
+                "type": "diplomacy",
+                "won": true
+              },
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${card}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "expected"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].won",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${card}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "again"
+        },
+        {
+          "op": "expect",
+          "path": "$again",
+          "equals": "${expected}"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > owner:993 full paid behavior",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:993",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.owner:993.printedCost",
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${cost}"
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "agenda",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "behaviorId": "agenda.generate",
+              "faceDown": false,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "alternateParticipationAbilities": [],
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "revealedCardId": null
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "t1"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${t1}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "agenda",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "behaviorId": "agenda.generate",
+              "faceDown": false,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "alternateParticipationAbilities": [],
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "revealedCardId": null
+            }
+          ],
+          "throws": "No conflicts"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "t2"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${t2}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "agenda",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "behaviorId": "agenda.generate",
+              "faceDown": false,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "alternateParticipationAbilities": [],
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "revealedCardId": null
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "The original's `expect(() => …).not.toThrow()` has no expectation of its own: the invoke step runs the call and fails the case if it throws. (first call, turn of the play)",
+        "The original's `expect(() => …).not.toThrow()` has no expectation of its own: the invoke step runs the call and fails the case if it throws. (after the turn advances past News)"
+      ]
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > owner:112 rejects unaffordable play before changing a rule",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:112",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "default": [],
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > owner:147 rejects unaffordable play before changing a rule",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:147",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "default": [],
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > owner:157 rejects unaffordable play before changing a rule",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:157",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "default": [],
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > owner:684 rejects unaffordable play before changing a rule",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:684",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "default": [],
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > owner:993 rejects unaffordable play before changing a rule",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:993",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "default": [],
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > owner:112 JSON snapshot reproduces effects and the next action",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:112",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "save",
+          "name": "snapshot"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "firstSnap"
+        },
+        {
+          "op": "delete",
+          "path": "$firstSnap.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snapshot"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "secondSnap"
+        },
+        {
+          "op": "delete",
+          "path": "$secondSnap.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$secondSnap",
+          "equals": "${firstSnap}"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > owner:147 JSON snapshot reproduces effects and the next action",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:147",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "save",
+          "name": "snapshot"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "firstSnap"
+        },
+        {
+          "op": "delete",
+          "path": "$firstSnap.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snapshot"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "secondSnap"
+        },
+        {
+          "op": "delete",
+          "path": "$secondSnap.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$secondSnap",
+          "equals": "${firstSnap}"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > owner:157 JSON snapshot reproduces effects and the next action",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:157",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "save",
+          "name": "snapshot"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "firstSnap"
+        },
+        {
+          "op": "delete",
+          "path": "$firstSnap.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snapshot"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "secondSnap"
+        },
+        {
+          "op": "delete",
+          "path": "$secondSnap.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$secondSnap",
+          "equals": "${firstSnap}"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > owner:684 JSON snapshot reproduces effects and the next action",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:684",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "save",
+          "name": "snapshot"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "firstSnap"
+        },
+        {
+          "op": "delete",
+          "path": "$firstSnap.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snapshot"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "secondSnap"
+        },
+        {
+          "op": "delete",
+          "path": "$secondSnap.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$secondSnap",
+          "equals": "${firstSnap}"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > owner:993 JSON snapshot reproduces effects and the next action",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:993",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "save",
+          "name": "snapshot"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "firstSnap"
+        },
+        {
+          "op": "delete",
+          "path": "$firstSnap.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snapshot"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "secondSnap"
+        },
+        {
+          "op": "delete",
+          "path": "$secondSnap.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$secondSnap",
+          "equals": "${firstSnap}"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > owner:112 persists after the source event leaves discard",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:112",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state.turnRules",
+          "as": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "equals": "${before}"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > owner:147 persists after the source event leaves discard",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:147",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state.turnRules",
+          "as": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "equals": "${before}"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > owner:157 persists after the source event leaves discard",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:157",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state.turnRules",
+          "as": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "equals": "${before}"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > owner:684 persists after the source event leaves discard",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:684",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state.turnRules",
+          "as": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "equals": "${before}"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > owner:993 persists after the source event leaves discard",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:993",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state.turnRules",
+          "as": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "equals": "${before}"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > owner:112 reversal removes only that event's timed rule",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:112",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:112",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${copy}"
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "length": 2
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "bind",
+          "path": "state.eventPlays[definitionId=owner:112&!reversed].id",
+          "as": "playId"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${playId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "length": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules[0].sourceId",
+          "equals": "${copy}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.owner:112.printedCost",
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$mul": [
+              "${cost}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": "${cost}"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > owner:147 reversal removes only that event's timed rule",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:147",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:147",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${copy}"
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "length": 2
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "bind",
+          "path": "state.eventPlays[definitionId=owner:147&!reversed].id",
+          "as": "playId"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${playId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "length": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules[0].sourceId",
+          "equals": "${copy}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.owner:147.printedCost",
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$mul": [
+              "${cost}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": "${cost}"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > owner:157 reversal removes only that event's timed rule",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:157",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:157",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${copy}"
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "length": 2
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "bind",
+          "path": "state.eventPlays[definitionId=owner:157&!reversed].id",
+          "as": "playId"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${playId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "length": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules[0].sourceId",
+          "equals": "${copy}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.owner:157.printedCost",
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$mul": [
+              "${cost}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": "${cost}"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > owner:684 reversal removes only that event's timed rule",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:684",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:684",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${copy}"
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "length": 2
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "bind",
+          "path": "state.eventPlays[definitionId=owner:684&!reversed].id",
+          "as": "playId"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${playId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "length": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules[0].sourceId",
+          "equals": "${copy}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.owner:684.printedCost",
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$mul": [
+              "${cost}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${cost}",
+              4
+            ]
+          }
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > owner:993 reversal removes only that event's timed rule",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:993",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:993",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${copy}"
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "length": 2
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "bind",
+          "path": "state.eventPlays[definitionId=owner:993&!reversed].id",
+          "as": "playId"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${playId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "length": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules[0].sourceId",
+          "equals": "${copy}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.owner:993.printedCost",
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$mul": [
+              "${cost}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": "${cost}"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > owner:112 expires in its stated turn without resetting other rule effects",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:112",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "start"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "length": 0
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${start}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "length": 0
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > owner:147 expires in its stated turn without resetting other rule effects",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:147",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "start"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "length": 0
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${start}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "length": 0
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > owner:157 expires in its stated turn without resetting other rule effects",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:157",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "start"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "length": 0
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${start}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "length": 0
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > owner:684 expires in its stated turn without resetting other rule effects",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:684",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "start"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "length": 0
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${start}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "length": 0
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > owner:993 expires in its stated turn without resetting other rule effects",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:993",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "start"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "length": 1
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${start}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "length": 0
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > Avert Incident permits reductions and protects only tension toward its snapshotted race",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:112",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "setTension",
+          "args": [
+            "Narn->Human",
+            5
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Narn->Human",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "setTension",
+          "args": [
+            "Narn->Human",
+            1
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Narn->Human",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "setTension",
+          "args": [
+            "Human->Narn",
+            5
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Human->Narn",
+          "equals": 5
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Minbari"
+        },
+        {
+          "op": "invoke",
+          "method": "setTension",
+          "args": [
+            "Narn->Human",
+            4
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Narn->Human",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "setTension",
+          "args": [
+            "Narn->Minbari",
+            4
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Narn->Minbari",
+          "equals": 4
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > Avert Incident blocks war-driven tension and records no fictitious increase",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:112",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-narn",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${hamb}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.changeLog.length",
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "bumpWarTension",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Narn->Human",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.changeLog.length",
+          "equals": "${before}"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > Avert Incident does not prevent its own race resenting a foreign war initiator",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:112",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-human",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${hamb}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.changeLog.length",
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "bumpWarTension",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Human->Narn",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Narn->Human",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.changeLog.length",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > Block Progress suppresses transfers in both directions while retaining independent mark effects",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:147",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "namb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${namb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "own"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "as": "other"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "transferInfluenceFromTarget",
+                "amount": 1
+              },
+              {
+                "op": "purgeMark",
+                "mark": "shadow",
+                "amount": 1
+              }
+            ],
+            [
+              "${namb}"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${own}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": "${other}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${namb}.marks.shadow",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "transferInfluence",
+                "amount": 1
+              }
+            ],
+            [
+              "${namb}"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${own}"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > Bogged Down does not count passes before play; a later action does not release a passed seat",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:157",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "boggedDown",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "bgNarn"
+        },
+        {
+          "op": "expect",
+          "path": "$bgNarn",
+          "equals": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:112",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${other}"
+        },
+        {
+          "op": "invoke",
+          "method": "boggedDown",
+          "args": [
+            "seat-human"
+          ],
+          "as": "bgHuman"
+        },
+        {
+          "op": "expect",
+          "path": "$bgHuman",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:112",
+          "zone": "hand",
+          "as": "other2"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${other2}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > Bogged Down permits the exceptional mercenary action for a passed player",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:157",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:112",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "mercenary-last",
+            "chooserSeat": "seat-human",
+            "kind": "mercenary-action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Mercenary action",
+            "publicPrompt": "Mercenary action",
+            "options": [
+              {
+                "id": "play:${event}",
+                "label": "Play"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "mercenary-action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${event}.zone",
+          "equals": "discard"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > In Chaos Uncertainty ignores only outcome eligibility, without changing the result or participant requirements",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:684",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": false,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.aftermath.won",
+          "zone": "hand",
+          "as": "won"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.aftermath.supported",
+          "zone": "hand",
+          "as": "participant"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${won}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "legalWon"
+        },
+        {
+          "op": "expect",
+          "path": "$legalWon",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${participant}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "legalPart"
+        },
+        {
+          "op": "expect",
+          "path": "$legalPart",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].won",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "wave-conflict-${cserial}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "openAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${won}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 51
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].won",
+          "equals": false
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > In Chaos Uncertainty requires two Shadow Marks and affects other players",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:684",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "fresh"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb2}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:684",
+          "zone": "hand",
+          "as": "subject2",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject2}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${hamb2}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": false,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.aftermath.won",
+          "zone": "hand",
+          "as": "won2"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${won2}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "legalNarn"
+        },
+        {
+          "op": "expect",
+          "path": "$legalNarn",
+          "equals": true
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > News blocks declarations, generated conflicts and itself next turn, then releases them",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:993",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "t0"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${t0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:993",
+          "zone": "hand",
+          "as": "news"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${news}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "resolveDeclare",
+          "args": [
+            "seat-human",
+            "declare-war"
+          ],
+          "throws": "No conflicts"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "generateConflict",
+                "conflictType": "intrigue"
+              }
+            ],
+            []
+          ],
+          "throws": "No conflicts"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "t3"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${t3}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "agenda",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "behaviorId": "agenda.generate",
+              "faceDown": false,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "alternateParticipationAbilities": [],
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "revealedCardId": null
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "The original's `expect(() => …).not.toThrow()` has no expectation of its own: the invoke step runs the call and fails the case if it throws."
+      ]
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > Block Progress / Attack the Underlings retains the mark purge on a won conflict",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:147",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:109",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "namb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${namb}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            {
+              "$path": "catalog.owner:109.behaviorRefsByRuleset.published-original-v1"
+            }
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$path": "$beh.conflict.onWin"
+            },
+            [
+              "${namb}"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${namb}.marks.shadow",
+          "equals": 0
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > Avert Incident does not reverse an increase from before it was played",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:112",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Narn->Human",
+          "value": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Narn->Human",
+          "equals": 4
+        },
+        {
+          "op": "invoke",
+          "method": "setTension",
+          "args": [
+            "Narn->Human",
+            5
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Narn->Human",
+          "equals": 4
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > In Chaos Uncertainty retains selected conflict type and participant side restrictions",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:684",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${hamb}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": false,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": {
+                "type": "military",
+                "won": true
+              },
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.aftermath.destined",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${card}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].selectedFilter.type",
+          "value": "diplomacy"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${card}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].status",
+          "value": "canceled"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${card}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "a3"
+        },
+        {
+          "op": "expect",
+          "path": "$a3",
+          "equals": false
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > News keeps declaration menus and generated-ability menus legal next turn",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:993",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "t0"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${t0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": {
+              "$matches": "^declare:"
+            }
+          }
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Timed rule events / R1 duration and R2 scoped prohibitions > In Chaos Uncertainty preserves faction-target scope while enabling an otherwise legal foreign participant aftermath",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:684",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${hamb}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": false,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.aftermath.won",
+          "zone": "hand",
+          "as": "factionOnly"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${factionOnly}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "f1"
+        },
+        {
+          "op": "expect",
+          "path": "$f1",
+          "equals": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.aftermath.supported",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "namb"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[0].commitments",
+          "value": {
+            "instanceId": "${namb}",
+            "seatId": "seat-narn",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${card}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "f2"
+        },
+        {
+          "op": "expect",
+          "path": "$f2",
+          "equals": true
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "outOfScope": []
+}

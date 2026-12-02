@@ -1,0 +1,148 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/engine-kernel/src/lab-install.test.ts",
+  "tests": [
+    {
+      "name": "mechanic lab install > refuses install on a normal match",
+      "steps": [
+        { "op": "base", "base": "lab-install/human-narn" },
+        { "op": "invoke", "method": "installLab", "args": [{ "extraInfluence": 0, "note": "", "placements": [] }], "throws": "mechanic lab" },
+        { "op": "expect", "path": "state.status", "equals": "setup" }
+      ]
+    },
+    {
+      "name": "mechanic lab install > puts cards into play through putIntoPlay and keeps hand and discard",
+      "steps": [
+        { "op": "base", "base": "lab-install/human-narn-lab" },
+        {
+          "op": "invoke",
+          "method": "installLab",
+          "args": [
+            {
+              "extraInfluence": 30,
+              "note": "event.dust · enabled",
+              "placements": [
+                { "key": "diplomat", "definitionId": "fixture.human.diplomat", "seatId": "seat-1", "zone": "play" },
+                { "key": "dust", "definitionId": "published.dust", "seatId": "seat-1", "zone": "hand" },
+                { "key": "cruiser", "definitionId": "fixture.human.cruiser", "seatId": "seat-1", "zone": "discard" },
+                { "key": "narn", "definitionId": "fixture.narn.diplomat", "seatId": "seat-2", "zone": "play" }
+              ]
+            }
+          ]
+        },
+        { "op": "bind", "as": "ambassador", "path": "state.factions[0].ambassadorInstanceId", "default": "" },
+        { "op": "expect", "path": "state.instances[definitionId=fixture.human.diplomat].zone", "equals": "support" },
+        { "op": "expect", "path": "state.instances[definitionId=fixture.human.diplomat].lastEntryMethod", "equals": "putIntoPlay" },
+        { "op": "expect", "path": "state.instances[definitionId=fixture.human.diplomat].faceDown", "equals": false },
+        { "op": "expect", "path": "state.instances[definitionId=published.dust].zone", "equals": "hand" },
+        { "op": "expect", "path": "state.instances[definitionId=published.dust].faceDown", "equals": true },
+        { "op": "expect", "path": "state.instances[definitionId=published.dust].lastEntryMethod", "equals": null },
+        { "op": "expect", "path": "state.instances[definitionId=fixture.human.cruiser].zone", "equals": "discard" },
+        { "op": "expect", "path": "state.instances[definitionId=fixture.human.cruiser].faceDown", "equals": false },
+        { "op": "expect", "path": "state.instances.${ambassador}.zone", "equals": "innerCircle" },
+        { "op": "expect", "path": "state.instances.${ambassador}.definitionId", "equals": "fixture.human.ambassador" },
+        { "op": "expect", "path": "state.factions[0].influenceRating", "equals": 4 },
+        { "op": "expect", "path": "state.factions[0].temporaryInfluence", "equals": 30 },
+        { "op": "expect", "path": "state.phase", "equals": "action" },
+        { "op": "expect", "path": "state.status", "equals": "playing" },
+        { "op": "expect", "path": "state.pending.chooserSeat", "equals": "seat-1" },
+        { "op": "expect", "path": "state.pending.options", "some": { "id": { "$matches": "^play:" } } },
+        { "op": "expect", "path": "state.deckOrder.seat-1", "length": 8 },
+        { "op": "expect", "path": "state.instances[*ownerSeat=seat-1&zone=deck]", "length": 8 },
+        { "op": "expect", "path": "state.lab", "equals": true },
+        { "op": "expect", "path": "state.labInstalled", "equals": true },
+        { "op": "invoke", "method": "installLab", "args": [{ "extraInfluence": 0, "note": "", "placements": [] }], "throws": "already been installed" }
+      ]
+    },
+    {
+      "name": "mechanic lab install > rejects an enhancement without a host and leaves the match uninstalled",
+      "steps": [
+        { "op": "base", "base": "lab-install/human-narn-lab" },
+        {
+          "op": "invoke",
+          "method": "installLab",
+          "args": [
+            {
+              "extraInfluence": 0,
+              "note": "",
+              "placements": [{ "key": "waste", "definitionId": "published.wastelands", "seatId": "seat-1", "zone": "play" }]
+            }
+          ],
+          "throws": "host"
+        },
+        { "op": "expect", "path": "state.labInstalled", "equals": false },
+        { "op": "expect", "path": "state.status", "equals": "setup" },
+        { "op": "expect", "path": "state.instances.$size", "equals": 0 }
+      ]
+    },
+    {
+      "name": "mechanic lab install > attaches an enhancement to an in-play host on the same seat",
+      "steps": [
+        { "op": "base", "base": "lab-install/human-narn-lab" },
+        {
+          "op": "invoke",
+          "method": "installLab",
+          "args": [
+            {
+              "extraInfluence": 0,
+              "note": "",
+              "placements": [
+                { "key": "diplomat", "definitionId": "fixture.human.diplomat", "seatId": "seat-1", "zone": "play" },
+                { "key": "waste", "definitionId": "published.wastelands", "seatId": "seat-1", "zone": "play", "hostKey": "diplomat" }
+              ]
+            }
+          ]
+        },
+        { "op": "bind", "as": "diplomat", "path": "state.instances[definitionId=fixture.human.diplomat].id" },
+        { "op": "expect", "path": "state.instances[definitionId=published.wastelands].attachedTo", "equals": "${diplomat}" },
+        { "op": "expect", "path": "state.instances[definitionId=published.wastelands].lastEntryMethod", "equals": "putIntoPlay" },
+        { "op": "expect", "path": "state.instances[definitionId=published.wastelands].zone", "equals": "support" }
+      ]
+    },
+    {
+      "name": "mechanic lab install > rejects a blocked card",
+      "steps": [
+        { "op": "base", "base": "lab-install/human-narn-lab" },
+        {
+          "op": "defineCard",
+          "id": "fixture.unreviewed-lab-group",
+          "from": "owner:1148",
+          "set": {
+            "identityKey": "fixture.unreviewed-lab-group",
+            "coverageNote": "Blocked: explicitly unreviewed test definition."
+          }
+        },
+        { "op": "patchCard", "id": "fixture.unreviewed-lab-group", "merge": { "coverageByRuleset": { "published-original-v1": "blocked" } } },
+        {
+          "op": "invoke",
+          "method": "installLab",
+          "args": [
+            {
+              "extraInfluence": 0,
+              "note": "",
+              "placements": [{ "key": "blocked", "definitionId": "fixture.unreviewed-lab-group", "seatId": "seat-1", "zone": "hand" }]
+            }
+          ],
+          "throws": "cannot be placed"
+        },
+        { "op": "expect", "path": "state.status", "equals": "setup" },
+        { "op": "patchCard", "id": "fixture.unreviewed-lab-group", "merge": { "coverageByRuleset": { "published-original-v1": "enabled" } } },
+        {
+          "op": "invoke",
+          "method": "installLab",
+          "args": [
+            {
+              "extraInfluence": 0,
+              "note": "",
+              "placements": [{ "key": "reviewed", "definitionId": "fixture.unreviewed-lab-group", "seatId": "seat-1", "zone": "hand" }]
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "The original's last assertion, expect(() => installLab(...)).not.toThrow(), is the plain invoke above with no throws: a throw fails the step at gate 1."
+      ]
+    }
+  ],
+  "outOfScope": []
+}

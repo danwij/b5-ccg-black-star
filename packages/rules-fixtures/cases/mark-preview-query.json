@@ -1,0 +1,1114 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/mark-preview-query.test.ts",
+  "tests": [
+    {
+      "name": "Contact with Shadows builds one complete mark-preview set for a large target menu and replays its choice",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:273",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "t0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "t1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "t2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "t3"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "t4"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "t5"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "t6"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "t7"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "t8"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "t9"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "t10"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "t11"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "initial"
+        },
+        {
+          "op": "invoke",
+          "method": "markDevelopmentPreviewsUncached",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "expected"
+        },
+        {
+          "op": "invoke",
+          "method": "markDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "cached"
+        },
+        {
+          "op": "expect",
+          "path": "$cached",
+          "equals": "${expected}"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${initial}"
+        },
+        {
+          "op": "expect",
+          "path": "$expected.length",
+          "atLeast": 12
+        },
+        {
+          "op": "expect",
+          "path": "$expected",
+          "every": {
+            "mark": "shadow",
+            "amount": 1
+          }
+        },
+        {
+          "op": "spy",
+          "method": "markDevelopmentPreviews",
+          "as": "scan"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "$scan",
+          "length": 1
+        },
+        {
+          "op": "unspy",
+          "method": "markDevelopmentPreviews"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.kind",
+          "equals": "target"
+        },
+        {
+          "op": "for",
+          "over": {
+            "o": "state.pending.options"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "path": "$expected[*targetRef=${o.id}]",
+              "as": "exp"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options[id=${o.id}].markDevelopmentChoices",
+              "equals": "${exp}"
+            }
+          ]
+        },
+        {
+          "op": "save",
+          "name": "snapshot"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${t0}",
+          "commandId": "mark-menu-replay"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t0}.marks.shadow",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t1}.marks.shadow",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t2}.marks.shadow",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t3}.marks.shadow",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t4}.marks.shadow",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t5}.marks.shadow",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t6}.marks.shadow",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t7}.marks.shadow",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t8}.marks.shadow",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t9}.marks.shadow",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t10}.marks.shadow",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t11}.marks.shadow",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "settled"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "v2"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "v3"
+        },
+        {
+          "op": "restore",
+          "name": "snapshot"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${t0}",
+          "commandId": "mark-menu-replay"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${settled}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "w1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "w2"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "w3"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${w1}",
+            "${w2}",
+            "${w3}"
+          ],
+          "as": "views2"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${v1}",
+            "${v2}",
+            "${v3}"
+          ],
+          "as": "views"
+        },
+        {
+          "op": "expect",
+          "path": "$views2",
+          "equals": "${views}"
+        }
+      ]
+    },
+    {
+      "name": "Contact with Vorlons builds one complete mark-preview set for a large target menu and replays its choice",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:274",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "t0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "t1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "t2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "t3"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "t4"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "t5"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "t6"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "t7"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "t8"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "t9"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "t10"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "t11"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "initial"
+        },
+        {
+          "op": "invoke",
+          "method": "markDevelopmentPreviewsUncached",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "expected"
+        },
+        {
+          "op": "invoke",
+          "method": "markDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "cached"
+        },
+        {
+          "op": "expect",
+          "path": "$cached",
+          "equals": "${expected}"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${initial}"
+        },
+        {
+          "op": "expect",
+          "path": "$expected.length",
+          "atLeast": 12
+        },
+        {
+          "op": "expect",
+          "path": "$expected",
+          "every": {
+            "mark": "vorlon",
+            "amount": 1
+          }
+        },
+        {
+          "op": "spy",
+          "method": "markDevelopmentPreviews",
+          "as": "scan"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "$scan",
+          "length": 1
+        },
+        {
+          "op": "unspy",
+          "method": "markDevelopmentPreviews"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.kind",
+          "equals": "target"
+        },
+        {
+          "op": "for",
+          "over": {
+            "o": "state.pending.options"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "path": "$expected[*targetRef=${o.id}]",
+              "as": "exp"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options[id=${o.id}].markDevelopmentChoices",
+              "equals": "${exp}"
+            }
+          ]
+        },
+        {
+          "op": "save",
+          "name": "snapshot"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${t0}",
+          "commandId": "mark-menu-replay"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t0}.marks.vorlon",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t1}.marks.vorlon",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t2}.marks.vorlon",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t3}.marks.vorlon",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t4}.marks.vorlon",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t5}.marks.vorlon",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t6}.marks.vorlon",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t7}.marks.vorlon",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t8}.marks.vorlon",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t9}.marks.vorlon",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t10}.marks.vorlon",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t11}.marks.vorlon",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "settled"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "v2"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "v3"
+        },
+        {
+          "op": "restore",
+          "name": "snapshot"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${t0}",
+          "commandId": "mark-menu-replay"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${settled}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "w1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "w2"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "w3"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${w1}",
+            "${w2}",
+            "${w3}"
+          ],
+          "as": "views2"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${v1}",
+            "${v2}",
+            "${v3}"
+          ],
+          "as": "views"
+        },
+        {
+          "op": "expect",
+          "path": "$views2",
+          "equals": "${views}"
+        }
+      ]
+    },
+    {
+      "name": "refreshes standalone mark previews when a prohibition is blanked, control changes, or a target leaves",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:273",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "for",
+          "over": {
+            "n": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ]
+          },
+          "steps": [
+            {
+              "op": "inject",
+              "seat": "seat-human",
+              "definition": "fixture.human.diplomat",
+              "zone": "support"
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:818",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "markDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "invoke",
+          "method": "markDevelopmentPreviewsUncached",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "u1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": "${u1}"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${before1}"
+        },
+        {
+          "op": "expect",
+          "path": "$r1[targetRef=${target}].amount",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.suppressed",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before2"
+        },
+        {
+          "op": "invoke",
+          "method": "markDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "invoke",
+          "method": "markDevelopmentPreviewsUncached",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "u2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": "${u2}"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${before2}"
+        },
+        {
+          "op": "expect",
+          "path": "$r2[targetRef=${target}].amount",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.suppressed",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before3"
+        },
+        {
+          "op": "invoke",
+          "method": "markDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "r3"
+        },
+        {
+          "op": "invoke",
+          "method": "markDevelopmentPreviewsUncached",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "u3"
+        },
+        {
+          "op": "expect",
+          "path": "$r3",
+          "equals": "${u3}"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${before3}"
+        },
+        {
+          "op": "expect",
+          "path": "$r3[targetRef=${target}].amount",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before4"
+        },
+        {
+          "op": "invoke",
+          "method": "markDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "r4"
+        },
+        {
+          "op": "invoke",
+          "method": "markDevelopmentPreviewsUncached",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "u4"
+        },
+        {
+          "op": "expect",
+          "path": "$r4",
+          "equals": "${u4}"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${before4}"
+        },
+        {
+          "op": "expect",
+          "path": "$r4[targetRef=${target}]",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before5"
+        },
+        {
+          "op": "invoke",
+          "method": "markDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "r5"
+        },
+        {
+          "op": "invoke",
+          "method": "markDevelopmentPreviewsUncached",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "u5"
+        },
+        {
+          "op": "expect",
+          "path": "$r5",
+          "equals": "${u5}"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${before5}"
+        },
+        {
+          "op": "expect",
+          "path": "$r5[targetRef=${target}]",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "still validates the chosen target after opening the menu",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:273",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "t0"
+        },
+        {
+          "op": "for",
+          "over": {
+            "n": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11
+            ]
+          },
+          "steps": [
+            {
+              "op": "inject",
+              "seat": "seat-human",
+              "definition": "fixture.human.diplomat",
+              "zone": "support"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${source}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${t0}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${t0}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "now"
+        },
+        {
+          "op": "set",
+          "path": "$now.receipts",
+          "value": "${before.receipts}"
+        },
+        {
+          "op": "expect",
+          "path": "$now",
+          "equals": "${before}"
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

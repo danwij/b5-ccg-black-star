@@ -1,0 +1,3093 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/generic-event-costs.test.ts",
+  "tests": [
+    {
+      "name": "printed event costs survive shared behavior compilation > owner:26 quotes and pays 3 influence, and rejects insufficient influence",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.conspiracy",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:54",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:54",
+          "zone": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:26",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}]",
+          "partial": {
+            "influenceCost": 3
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}].label",
+          "contains": "Influence 3."
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 28
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.legalActions",
+          "none": {
+            "id": "play:${source}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${source}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "after"
+        },
+        {
+          "op": "delete",
+          "path": "$before.receipts"
+        },
+        {
+          "op": "delete",
+          "path": "$after.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "inst-1"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${source}].influencePaid",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "printed event costs survive shared behavior compilation > owner:100 quotes and pays 4 influence, and rejects insufficient influence",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.conspiracy",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:54",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:54",
+          "zone": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:100",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}]",
+          "partial": {
+            "influenceCost": 4
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}].label",
+          "contains": "Influence 4."
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 27
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.legalActions",
+          "none": {
+            "id": "play:${source}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${source}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "after"
+        },
+        {
+          "op": "delete",
+          "path": "$before.receipts"
+        },
+        {
+          "op": "delete",
+          "path": "$after.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${source}].influencePaid",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "printed event costs survive shared behavior compilation > owner:273 quotes and pays 1 influence, and rejects insufficient influence",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.conspiracy",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:54",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:54",
+          "zone": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:273",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}]",
+          "partial": {
+            "influenceCost": 1
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}].label",
+          "contains": "Influence 1."
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.legalActions",
+          "none": {
+            "id": "play:${source}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${source}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "after"
+        },
+        {
+          "op": "delete",
+          "path": "$before.receipts"
+        },
+        {
+          "op": "delete",
+          "path": "$after.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "inst-1"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${source}].influencePaid",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "printed event costs survive shared behavior compilation > owner:274 quotes and pays 1 influence, and rejects insufficient influence",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.conspiracy",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:54",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:54",
+          "zone": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:274",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}]",
+          "partial": {
+            "influenceCost": 1
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}].label",
+          "contains": "Influence 1."
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.legalActions",
+          "none": {
+            "id": "play:${source}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${source}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "after"
+        },
+        {
+          "op": "delete",
+          "path": "$before.receipts"
+        },
+        {
+          "op": "delete",
+          "path": "$after.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "inst-1"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${source}].influencePaid",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "printed event costs survive shared behavior compilation > owner:278 quotes and pays 2 influence, and rejects insufficient influence",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.conspiracy",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:54",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:54",
+          "zone": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:278",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}]",
+          "partial": {
+            "influenceCost": 2
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}].label",
+          "contains": "Influence 2."
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 29
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.legalActions",
+          "none": {
+            "id": "play:${source}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${source}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "after"
+        },
+        {
+          "op": "delete",
+          "path": "$before.receipts"
+        },
+        {
+          "op": "delete",
+          "path": "$after.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "inst-1"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${source}].influencePaid",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "printed event costs survive shared behavior compilation > owner:320 quotes and pays 1 influence, and rejects insufficient influence",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.conspiracy",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:54",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:54",
+          "zone": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:320",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}]",
+          "partial": {
+            "influenceCost": 1
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}].label",
+          "contains": "Influence 1."
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.legalActions",
+          "none": {
+            "id": "play:${source}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${source}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "after"
+        },
+        {
+          "op": "delete",
+          "path": "$before.receipts"
+        },
+        {
+          "op": "delete",
+          "path": "$after.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "inst-1"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${source}].influencePaid",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "printed event costs survive shared behavior compilation > owner:430 quotes and pays 1 influence, and rejects insufficient influence",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.conspiracy",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:54",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:54",
+          "zone": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:430",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}]",
+          "partial": {
+            "influenceCost": 1
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}].label",
+          "contains": "Influence 1."
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.legalActions",
+          "none": {
+            "id": "play:${source}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${source}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "after"
+        },
+        {
+          "op": "delete",
+          "path": "$before.receipts"
+        },
+        {
+          "op": "delete",
+          "path": "$after.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "inst-1"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${source}].influencePaid",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "printed event costs survive shared behavior compilation > owner:638 quotes and pays 2 influence, and rejects insufficient influence",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.conspiracy",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:54",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:54",
+          "zone": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:638",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}]",
+          "partial": {
+            "influenceCost": 2
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}].label",
+          "contains": "Influence 2."
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 29
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.legalActions",
+          "none": {
+            "id": "play:${source}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${source}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "after"
+        },
+        {
+          "op": "delete",
+          "path": "$before.receipts"
+        },
+        {
+          "op": "delete",
+          "path": "$after.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "inst-1"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${source}].influencePaid",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "printed event costs survive shared behavior compilation > owner:704 quotes and pays 1 influence, and rejects insufficient influence",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.conspiracy",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:54",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:54",
+          "zone": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:704",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}]",
+          "partial": {
+            "influenceCost": 1
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}].label",
+          "contains": "Influence 1."
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.legalActions",
+          "none": {
+            "id": "play:${source}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${source}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "after"
+        },
+        {
+          "op": "delete",
+          "path": "$before.receipts"
+        },
+        {
+          "op": "delete",
+          "path": "$after.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "inst-1"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${source}].influencePaid",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "printed event costs survive shared behavior compilation > owner:894 quotes and pays 1 influence, and rejects insufficient influence",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.conspiracy",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:54",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:54",
+          "zone": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:894",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}]",
+          "partial": {
+            "influenceCost": 1
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}].label",
+          "contains": "Influence 1."
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.legalActions",
+          "none": {
+            "id": "play:${source}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${source}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "after"
+        },
+        {
+          "op": "delete",
+          "path": "$before.receipts"
+        },
+        {
+          "op": "delete",
+          "path": "$after.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${source}].influencePaid",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "printed event costs survive shared behavior compilation > owner:1111 quotes and pays 1 influence, and rejects insufficient influence",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.conspiracy",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:54",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:54",
+          "zone": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1111",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}]",
+          "partial": {
+            "influenceCost": 1
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}].label",
+          "contains": "Influence 1."
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.legalActions",
+          "none": {
+            "id": "play:${source}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${source}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "after"
+        },
+        {
+          "op": "delete",
+          "path": "$before.receipts"
+        },
+        {
+          "op": "delete",
+          "path": "$after.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "inst-1"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${source}].influencePaid",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "printed event costs survive shared behavior compilation > owner:1156 quotes and pays 12 influence, and rejects insufficient influence",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.conspiracy",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:54",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:54",
+          "zone": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1156",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}]",
+          "partial": {
+            "influenceCost": 12
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}].label",
+          "contains": "Influence 12."
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 19
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.legalActions",
+          "none": {
+            "id": "play:${source}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${source}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "after"
+        },
+        {
+          "op": "delete",
+          "path": "$before.receipts"
+        },
+        {
+          "op": "delete",
+          "path": "$after.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 12
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${source}].influencePaid",
+          "equals": 12
+        }
+      ]
+    },
+    {
+      "name": "printed event costs survive shared behavior compilation > owner:1488 quotes and pays 5 influence, and rejects insufficient influence",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.conspiracy",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:54",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:54",
+          "zone": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1488",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}]",
+          "partial": {
+            "influenceCost": 5
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}].label",
+          "contains": "Influence 5."
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 26
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.legalActions",
+          "none": {
+            "id": "play:${source}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${source}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "after"
+        },
+        {
+          "op": "delete",
+          "path": "$before.receipts"
+        },
+        {
+          "op": "delete",
+          "path": "$after.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${source}].influencePaid",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "printed event costs survive shared behavior compilation > owner:1588 quotes and pays 1 influence, and rejects insufficient influence",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.conspiracy",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:54",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:54",
+          "zone": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1588",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}]",
+          "partial": {
+            "influenceCost": 1
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}].label",
+          "contains": "Influence 1."
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.legalActions",
+          "none": {
+            "id": "play:${source}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${source}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "after"
+        },
+        {
+          "op": "delete",
+          "path": "$before.receipts"
+        },
+        {
+          "op": "delete",
+          "path": "$after.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "inst-1"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${source}].influencePaid",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "printed event costs survive shared behavior compilation > owner:1602 quotes and pays 1 influence, and rejects insufficient influence",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.conspiracy",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:54",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:54",
+          "zone": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1602",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}]",
+          "partial": {
+            "influenceCost": 1
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=play:${source}].label",
+          "contains": "Influence 1."
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.legalActions",
+          "none": {
+            "id": "play:${source}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${source}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "after"
+        },
+        {
+          "op": "delete",
+          "path": "$before.receipts"
+        },
+        {
+          "op": "delete",
+          "path": "$after.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${source}].influencePaid",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "printed event costs survive shared behavior compilation > Meditation draws two, spends exactly one, and snapshot replay agrees",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.conspiracy",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:54",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:54",
+          "zone": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:894",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.hand.length",
+          "as": "beforeHand"
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder.seat-human.length",
+          "as": "beforeDeck"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.hand.length",
+          "equals": {
+            "$add": [
+              "${beforeHand}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human.length",
+          "equals": {
+            "$add": [
+              "${beforeDeck}",
+              -2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "settled"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${settled}"
+        }
+      ]
+    },
+    {
+      "name": "printed event costs survive shared behavior compilation > still plays an explicitly free event with no available influence",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.conspiracy",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:54",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:54",
+          "zone": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.legalActions[id=play:${source}].label",
+          "contains": "Influence 0."
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${source}].influencePaid",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 30
+        }
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "printed event costs survive shared behavior compilation > binds each printing independently and preserves explicit zero and undefined distinctions",
+      "reason": "builds no engine; it checks bindPrintedEventCost and getBehavior on the card-behaviors package only"
+    },
+    {
+      "name": "printed event costs survive shared behavior compilation > audits every enabled owner generic event against its own printed cost",
+      "reason": "builds no engine; it audits catalog definitions and behavior refs only"
+    }
+  ]
+}

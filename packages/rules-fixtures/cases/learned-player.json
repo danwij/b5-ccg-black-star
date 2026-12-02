@@ -1,0 +1,27 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/learned-player.test.ts",
+  "tests": [],
+  "outOfScope": [
+    {
+      "name": "keeps the archived policy source and local helper hashes immutable",
+      "reason": "reads files from disk and hashes them; builds no engine and checks no game behaviour"
+    },
+    {
+      "name": "preserves the archived baseline and zero-exploration decisions",
+      "reason": "tests a computer player: compares HeuristicAgent and preserved/learned computer-player decisions on an engine's observation; no engine behaviour is asserted"
+    },
+    {
+      "name": "reranks only eligible actions and retains legal specialized choices",
+      "reason": "tests a computer player: HeuristicAgent rank/score output and LearnedActionAgent choices and samples; no engine behaviour is asserted"
+    },
+    {
+      "name": "repeats exploration after restart and ignores unavailable hidden state",
+      "reason": "tests a computer player: LearnedActionAgent exploration seeds and decisions; it writes engine.state.randomState to check the agent ignores it, which is a computer-player assertion, not a rule"
+    },
+    {
+      "name": "validates bounded models and honors native split semantics",
+      "reason": "tests the action-model validator and predictor (computer player); builds no engine and checks no game behaviour"
+    }
+  ]
+}

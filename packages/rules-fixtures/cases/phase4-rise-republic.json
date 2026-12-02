@@ -1,0 +1,3623 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-rise-republic.test.ts",
+  "tests": [
+    {
+      "name": "Rise of the Republic / R1 actions, tensions; owner payment clarification > pays combined current Diplomacy atomically through normal choices",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-sponsorship-five-fixtures#setup",
+          "args": [
+            "owner:1253",
+            "support"
+          ],
+          "as": "main"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1253",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.rise-of-the-republic"
+            },
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Non-Aligned",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*controllerSeat=seat-human&zone=support||controllerSeat=seat-human&zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "base",
+          "fixture": "elder-sponsorship-five-fixtures#setup",
+          "args": [
+            "owner:1253",
+            "support"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1253",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.rise-of-the-republic"
+            },
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Non-Aligned",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*controllerSeat=seat-human&zone=support||controllerSeat=seat-human&zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payA"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payA}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "payABefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payA}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "payAPd"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payA}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${payAPd}",
+                  8
+                ]
+              },
+              {
+                "$mul": [
+                  "${payABefore}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payA}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payB"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payB}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "payBBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payB}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "payBPd"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payB}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${payBPd}",
+                  7
+                ]
+              },
+              {
+                "$mul": [
+                  "${payBBefore}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payB}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payC"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payC}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "payCBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payC}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "payCPd"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payC}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${payCPd}",
+                  7
+                ]
+              },
+              {
+                "$mul": [
+                  "${payCBefore}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payC}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "influence"
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "power"
+        },
+        {
+          "op": "expect",
+          "path": "$power",
+          "equals": {
+            "$add": [
+              "${influence}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "race:Narn"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payA}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payA}.rotated",
+          "equals": false
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payB}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payA}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payB}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Centauri->Narn",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "v1h",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "v1n",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "v1l",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "v1s",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${v1h}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${v1n}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${v1l}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${v1s}"
+        }
+      ]
+    },
+    {
+      "name": "Rise of the Republic / R1 actions, tensions; owner payment clarification > requires at least fifteen, offered total 14",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-sponsorship-five-fixtures#setup",
+          "args": [
+            "owner:1253",
+            "support"
+          ],
+          "as": "main"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1253",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.rise-of-the-republic"
+            },
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Non-Aligned",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*controllerSeat=seat-human&zone=support||controllerSeat=seat-human&zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payC"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payC}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "payCBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payC}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "payCPd"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payC}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${payCPd}",
+                  14
+                ]
+              },
+              {
+                "$mul": [
+                  "${payCBefore}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payC}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payC}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Rise of the Republic / R1 actions, tensions; owner payment clarification > requires at least fifteen, offered total 15",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-sponsorship-five-fixtures#setup",
+          "args": [
+            "owner:1253",
+            "support"
+          ],
+          "as": "main"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1253",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.rise-of-the-republic"
+            },
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Non-Aligned",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*controllerSeat=seat-human&zone=support||controllerSeat=seat-human&zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payC"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payC}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "payCBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payC}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "payCPd"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payC}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${payCPd}",
+                  15
+                ]
+              },
+              {
+                "$mul": [
+                  "${payCBefore}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payC}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "race:Narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Centauri->Narn",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Rise of the Republic / R1 actions, tensions; owner payment clarification > requires at least fifteen, offered total 16",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-sponsorship-five-fixtures#setup",
+          "args": [
+            "owner:1253",
+            "support"
+          ],
+          "as": "main"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1253",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.rise-of-the-republic"
+            },
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Non-Aligned",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*controllerSeat=seat-human&zone=support||controllerSeat=seat-human&zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payC"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payC}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "payCBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payC}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "payCPd"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payC}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${payCPd}",
+                  16
+                ]
+              },
+              {
+                "$mul": [
+                  "${payCBefore}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payC}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "race:Narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Centauri->Narn",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Rise of the Republic / R1 actions, tensions; owner payment clarification > does not pay with an opposing, rotated, neutralized or non-character card",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-sponsorship-five-fixtures#setup",
+          "args": [
+            "owner:1253",
+            "support"
+          ],
+          "as": "k0"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1253",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.rise-of-the-republic"
+            },
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Non-Aligned",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*controllerSeat=seat-human&zone=support||controllerSeat=seat-human&zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payC"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payC}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "payCBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payC}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "payCPd"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payC}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${payCPd}",
+                  20
+                ]
+              },
+              {
+                "$mul": [
+                  "${payCBefore}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payC}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "elder-sponsorship-five-fixtures#setup",
+          "args": [
+            "owner:1253",
+            "support"
+          ],
+          "as": "k1"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1253",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.rise-of-the-republic"
+            },
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Non-Aligned",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*controllerSeat=seat-human&zone=support||controllerSeat=seat-human&zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payC"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payC}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "payCBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payC}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "payCPd"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payC}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${payCPd}",
+                  20
+                ]
+              },
+              {
+                "$mul": [
+                  "${payCBefore}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payC}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payC}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "elder-sponsorship-five-fixtures#setup",
+          "args": [
+            "owner:1253",
+            "support"
+          ],
+          "as": "k2"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1253",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.rise-of-the-republic"
+            },
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Non-Aligned",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*controllerSeat=seat-human&zone=support||controllerSeat=seat-human&zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payC"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payC}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "payCBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payC}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "payCPd"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payC}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${payCPd}",
+                  20
+                ]
+              },
+              {
+                "$mul": [
+                  "${payCBefore}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payC}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payC}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "elder-sponsorship-five-fixtures#setup",
+          "args": [
+            "owner:1253",
+            "support"
+          ],
+          "as": "k3"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1253",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.rise-of-the-republic"
+            },
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Non-Aligned",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*controllerSeat=seat-human&zone=support||controllerSeat=seat-human&zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "payC"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payC}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "payCBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payC}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "payCPd"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payC}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${payCPd}",
+                  20
+                ]
+              },
+              {
+                "$mul": [
+                  "${payCBefore}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payC}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Rise of the Republic / R1 actions, tensions; owner payment clarification > rejects a stale selected payer without partial payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-sponsorship-five-fixtures#setup",
+          "args": [
+            "owner:1253",
+            "support"
+          ],
+          "as": "main"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1253",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.rise-of-the-republic"
+            },
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Non-Aligned",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*controllerSeat=seat-human&zone=support||controllerSeat=seat-human&zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payA"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payA}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "payABefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payA}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "payAPd"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payA}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${payAPd}",
+                  8
+                ]
+              },
+              {
+                "$mul": [
+                  "${payABefore}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payA}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payB"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payB}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "payBBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payB}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "payBPd"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payB}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${payBPd}",
+                  7
+                ]
+              },
+              {
+                "$mul": [
+                  "${payBBefore}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payB}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payC"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payC}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "payCBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payC}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "payCPd"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payC}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${payCPd}",
+                  7
+                ]
+              },
+              {
+                "$mul": [
+                  "${payCBefore}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payC}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "race:Narn"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payA}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payA}.entryGeneration",
+          "as": "genA"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payA}.entryGeneration",
+          "value": {
+            "$add": [
+              "${genA}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances",
+          "as": "beforeInstances"
+        },
+        {
+          "op": "bind",
+          "path": "state.tensions",
+          "as": "beforeTensions"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions",
+          "as": "beforeFactions"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending",
+          "as": "beforePending"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "instances": "${beforeInstances}",
+            "tensions": "${beforeTensions}",
+            "factions": "${beforeFactions}",
+            "pending": "${beforePending}"
+          },
+          "as": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payB}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state.instances",
+          "as": "afterInstances"
+        },
+        {
+          "op": "bind",
+          "path": "state.tensions",
+          "as": "afterTensions"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions",
+          "as": "afterFactions"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending",
+          "as": "afterPending"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "instances": "${afterInstances}",
+            "tensions": "${afterTensions}",
+            "factions": "${afterFactions}",
+            "pending": "${afterPending}"
+          },
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "Rise of the Republic / R1 actions, tensions; owner payment clarification > rechecks current Diplomacy and source blanking before committing",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-sponsorship-five-fixtures#setup",
+          "args": [
+            "owner:1253",
+            "support"
+          ],
+          "as": "blankFalse"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1253",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.rise-of-the-republic"
+            },
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Non-Aligned",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*controllerSeat=seat-human&zone=support||controllerSeat=seat-human&zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payA"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payA}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "payABefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payA}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "payAPd"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payA}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${payAPd}",
+                  8
+                ]
+              },
+              {
+                "$mul": [
+                  "${payABefore}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payA}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payB"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payB}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "payBBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payB}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "payBPd"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payB}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${payBPd}",
+                  7
+                ]
+              },
+              {
+                "$mul": [
+                  "${payBBefore}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payB}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payC"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payC}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "payCBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payC}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "payCPd"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payC}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${payCPd}",
+                  7
+                ]
+              },
+              {
+                "$mul": [
+                  "${payCBefore}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payC}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "race:Narn"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payA}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payB}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "pdB"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payB}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              "${pdB}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${payA}",
+            "${payB}"
+          ],
+          "as": "pair"
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*controllerSeat=seat-human&zone=support&id !in ${pair}].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payB}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payA}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Centauri->Narn",
+          "equals": 2
+        },
+        {
+          "op": "base",
+          "fixture": "elder-sponsorship-five-fixtures#setup",
+          "args": [
+            "owner:1253",
+            "support"
+          ],
+          "as": "blankTrue"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1253",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.rise-of-the-republic"
+            },
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Non-Aligned",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*controllerSeat=seat-human&zone=support||controllerSeat=seat-human&zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payA"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payA}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "payABefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payA}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "payAPd"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payA}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${payAPd}",
+                  8
+                ]
+              },
+              {
+                "$mul": [
+                  "${payABefore}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payA}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payB"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payB}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "payBBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payB}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "payBPd"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payB}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${payBPd}",
+                  7
+                ]
+              },
+              {
+                "$mul": [
+                  "${payBBefore}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payB}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payC"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payC}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "payCBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payC}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "payCPd"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payC}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${payCPd}",
+                  7
+                ]
+              },
+              {
+                "$mul": [
+                  "${payCBefore}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payC}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "race:Narn"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payA}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payB}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payA}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Centauri->Narn",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Rise of the Republic / R1 actions, tensions; owner payment clarification > preserves payment choices across snapshots",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-sponsorship-five-fixtures#setup",
+          "args": [
+            "owner:1253",
+            "support"
+          ],
+          "as": "main"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1253",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.rise-of-the-republic"
+            },
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Non-Aligned",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*controllerSeat=seat-human&zone=support||controllerSeat=seat-human&zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payA"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payA}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "payABefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payA}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "payAPd"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payA}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${payAPd}",
+                  8
+                ]
+              },
+              {
+                "$mul": [
+                  "${payABefore}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payA}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payB"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payB}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "payBBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payB}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "payBPd"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payB}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${payBPd}",
+                  7
+                ]
+              },
+              {
+                "$mul": [
+                  "${payBBefore}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payB}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payC"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payC}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "payCBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payC}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "payCPd"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payC}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${payCPd}",
+                  7
+                ]
+              },
+              {
+                "$mul": [
+                  "${payCBefore}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payC}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "race:Narn"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payA}"
+        },
+        {
+          "op": "bind",
+          "as": "v1h",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "v1n",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "v1l",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "v1s",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${v1h}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${v1n}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${v1l}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${v1s}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payB}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "mainView"
+        },
+        {
+          "op": "use",
+          "engine": "snap1"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payB}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${mainView}"
+        }
+      ]
+    },
+    {
+      "name": "Rise of the Republic / R1 actions, tensions; owner payment clarification > limits use to once per turn, without rotating the agenda",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-sponsorship-five-fixtures#setup",
+          "args": [
+            "owner:1253",
+            "support"
+          ],
+          "as": "main"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1253",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.rise-of-the-republic"
+            },
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Non-Aligned",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*controllerSeat=seat-human&zone=support||controllerSeat=seat-human&zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payA"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payA}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "payABefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payA}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "payAPd"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payA}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${payAPd}",
+                  15
+                ]
+              },
+              {
+                "$mul": [
+                  "${payABefore}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payA}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "race:Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payA}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Rise of the Republic / R1 actions, tensions; owner payment clarification > counts only the highest outgoing tension and drops continuous power when blanked or removed",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-sponsorship-five-fixtures#setup",
+          "args": [
+            "owner:1253",
+            "support"
+          ],
+          "as": "main"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1253",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.rise-of-the-republic"
+            },
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Non-Aligned",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*controllerSeat=seat-human&zone=support||controllerSeat=seat-human&zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Narn->Centauri",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Narn",
+          "value": 4
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "expect",
+          "path": "$p1",
+          "equals": 64
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p2"
+        },
+        {
+          "op": "expect",
+          "path": "$p2",
+          "equals": 60
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p3"
+        },
+        {
+          "op": "expect",
+          "path": "$p3",
+          "equals": 60
+        }
+      ]
+    },
+    {
+      "name": "Rise of the Republic / R1 actions, tensions; owner payment clarification > grants fleet Military only to its controller and stops after source departure",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-sponsorship-five-fixtures#setup",
+          "args": [
+            "owner:1253",
+            "support"
+          ],
+          "as": "main"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1253",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.rise-of-the-republic"
+            },
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Non-Aligned",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*controllerSeat=seat-human&zone=support||controllerSeat=seat-human&zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "fleetA"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "fleetB"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleetA}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "milA"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleetB}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "milB"
+        },
+        {
+          "op": "expect",
+          "path": "$milA",
+          "equals": {
+            "$add": [
+              "${milB}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleetA}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "milA2"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleetB}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "milB2"
+        },
+        {
+          "op": "expect",
+          "path": "$milA2",
+          "equals": "${milB2}"
+        }
+      ]
+    },
+    {
+      "name": "Rise of the Republic / R1 actions, tensions; owner payment clarification > sponsors through the native agenda path",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-sponsorship-five-fixtures#setup",
+          "args": [
+            "owner:1253",
+            "hand"
+          ],
+          "as": "main"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1253",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.rise-of-the-republic"
+            },
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Non-Aligned",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*controllerSeat=seat-human&zone=support||controllerSeat=seat-human&zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "agenda"
+        }
+      ]
+    },
+    {
+      "name": "Rise distinguishes outgoing civil-war faction tensions",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-sponsorship-five-fixtures#setup",
+          "args": [
+            "owner:1253",
+            "support"
+          ],
+          "as": "main"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1253",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.rise-of-the-republic"
+            },
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Non-Aligned",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*controllerSeat=seat-human&zone=support||controllerSeat=seat-human&zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.human-faction->narn-faction",
+          "value": 4
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payC"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payC}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "payCBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payC}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "payCPd"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payC}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${payCPd}",
+                  15
+                ]
+              },
+              {
+                "$mul": [
+                  "${payCBefore}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payC}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "race:narn-faction"
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.human-faction->narn-faction",
+          "equals": 5
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p"
+        },
+        {
+          "op": "expect",
+          "path": "$p",
+          "equals": 65
+        }
+      ]
+    },
+    {
+      "name": "Rise validates combined rotation taxes before any payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-sponsorship-five-fixtures#setup",
+          "args": [
+            "owner:1253",
+            "support"
+          ],
+          "as": "main"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1253",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.rise-of-the-republic"
+            },
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Non-Aligned",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*controllerSeat=seat-human&zone=support||controllerSeat=seat-human&zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payA"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payA}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "payABefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payA}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "payAPd"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payA}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${payAPd}",
+                  8
+                ]
+              },
+              {
+                "$mul": [
+                  "${payABefore}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payA}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payB"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${payB}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "payBBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${payB}.printedDelta.diplomacy",
+          "default": 0,
+          "as": "payBPd"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payB}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${payBPd}",
+                  7
+                ]
+              },
+              {
+                "$mul": [
+                  "${payBBefore}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payB}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=aftermath.personal-enemies].id",
+          "as": "taxId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${taxId}",
+          "zone": "support",
+          "as": "taxA"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${taxA}.attachedTo",
+          "value": "${payA}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${taxId}",
+          "zone": "support",
+          "as": "taxB"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${taxB}.attachedTo",
+          "value": "${payB}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*id=${payA}||id=${payB}]",
+          "none": {
+            "rotated": true
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "race:Narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "activate-ability-payment"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payA}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payA}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payB}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Lord Refa's supplied Home Ambassador trait is recognized and restricted to a Home Faction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-sponsorship-five-fixtures#setup",
+          "args": [
+            "owner:1253",
+            "support"
+          ],
+          "as": "main"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1253",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.rise-of-the-republic"
+            },
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Centauri->Non-Aligned",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*controllerSeat=seat-human&zone=support||controllerSeat=seat-human&zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:826.startingAmbassador",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:826",
+          "zone": "support",
+          "as": "ref"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ref}.zone",
+          "value": "submitted"
+        },
+        {
+          "op": "set",
+          "path": "state.decksSubmitted.seat-human",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].homeFaction",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "selectOpening",
+          "args": [
+            "seat-human",
+            {
+              "ambassadorId": "${ref}",
+              "otherIds": []
+            }
+          ],
+          "as": "opening"
+        },
+        {
+          "op": "expect",
+          "path": "$opening.message",
+          "contains": "Home Faction"
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

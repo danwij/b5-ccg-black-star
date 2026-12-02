@@ -1,0 +1,5128 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-casualty-interventions-five.test.ts",
+  "tests": [
+    {
+      "name": "Casualty interventions five > owner:477 performs its whole printed treatment through commands",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:477"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.expendable"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${payers[0].id}",
+            "${payers[1].id}",
+            "${payers[2].id}"
+          ],
+          "as": "payerIds"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payers[0].id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.normalDamage",
+          "as": "nd"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.severeDamage",
+          "as": "sd"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${nd}",
+              "${sd}"
+            ]
+          },
+          "as": "sum"
+        },
+        {
+          "op": "expect",
+          "path": "$sum",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payers[0].id}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "problems"
+        },
+        {
+          "op": "expect",
+          "path": "$problems",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "Casualty interventions five > owner:1419 performs its whole printed treatment through commands",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:1419"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.subversion"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${payers[0].id}",
+            "${payers[1].id}",
+            "${payers[2].id}"
+          ],
+          "as": "payerIds"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${copy}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "problems"
+        },
+        {
+          "op": "expect",
+          "path": "$problems",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "Casualty interventions five > owner:1422 performs its whole printed treatment through commands",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:1422"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.suicide-run"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${payers[0].id}",
+            "${payers[1].id}",
+            "${payers[2].id}"
+          ],
+          "as": "payerIds"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${payers[0].id}",
+            "${payers[1].id}",
+            "${payers[2].id}"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payers[0].id}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payers[1].id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "problems"
+        },
+        {
+          "op": "expect",
+          "path": "$problems",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "Casualty interventions five > owner:1521 performs its whole printed treatment through commands",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:1521"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.they-are-not-for-you"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${payers[0].id}",
+            "${payers[1].id}",
+            "${payers[2].id}"
+          ],
+          "as": "payerIds"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.severeDamage",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "blanked"
+        },
+        {
+          "op": "expect",
+          "path": "$blanked",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "problems"
+        },
+        {
+          "op": "expect",
+          "path": "$problems",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "Casualty interventions five > Permanent Wound attaches after this-turn damage and preserves one normal point",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:1081"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "aftermath.permanent-wound"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "invoke",
+          "method": "addNormalDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            3
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cw"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cw}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${cw}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "wave-conflict-${cw}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${target}"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "removeDamage",
+                "kind": "normal",
+                "amount": 100
+              }
+            ],
+            [
+              "${target}"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Casualty interventions five > Suicide Run counts three characters for printed cost five, not their one-point costs",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:1422"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.suicide-run"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${payers[0].id}",
+            "${payers[1].id}",
+            "${payers[2].id}"
+          ],
+          "as": "payerIds"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.count",
+          "equals": 3
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${payers[0].id}",
+            "${payers[1].id}",
+            "${payers[2].id}"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payers[0].id}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payers[1].id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*id in ${payerIds}].$map:zone",
+          "equals": [
+            "discard",
+            "discard",
+            "discard"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Casualty interventions five > Suicide Run rejects too few payers before discarding anything",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:1422"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.suicide-run"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${payers[0].id}",
+            "${payers[1].id}"
+          ],
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Casualty interventions five > Expendable can be declined after paying only its orange cost",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:477"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.expendable"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${payers[0].id}",
+            "${payers[1].id}",
+            "${payers[2].id}"
+          ],
+          "as": "payerIds"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[0].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*id in ${payerIds}]",
+          "every": {
+            "zone": "support"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Casualty interventions five > Expendable keeps the same-turn neutralization action ban / R2:p39:e8",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:477"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.expendable"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${payers[0].id}",
+            "${payers[1].id}",
+            "${payers[2].id}"
+          ],
+          "as": "payerIds"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn0"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralizedAtTurn",
+          "value": "${turn0}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payers[0].id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralizedAtTurn",
+          "equals": "${turn0}"
+        },
+        {
+          "op": "serial",
+          "as": "ci"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${ci}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${payers[0].id}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "canParticipate",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            },
+            "support"
+          ],
+          "as": "canP"
+        },
+        {
+          "op": "expect",
+          "path": "$canP",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Casualty interventions five > Expendable rejects support",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:477"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.expendable"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.zone",
+          "value": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Casualty interventions five > Expendable rejects not-neutralized",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:477"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.expendable"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Casualty interventions five > Expendable rejects no-conspiracy",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:477"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.expendable"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks",
+          "value": {}
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Casualty interventions five > They Are Not For You rejects support",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:1521"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.they-are-not-for-you"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.zone",
+          "value": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Casualty interventions five > They Are Not For You rejects ambassador",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:1521"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.they-are-not-for-you"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "value": "${target}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Casualty interventions five > They Are Not For You rejects no-shadow",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:1521"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.they-are-not-for-you"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks",
+          "value": {}
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Casualty interventions five > Subversion demotes an Inner Circle exact copy instead of discarding it",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:1419"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.subversion"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${copy}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${copy}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Casualty interventions five > Subversion ignores another version sharing the same personality",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:1419"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.subversion"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.other-version",
+          "from": "fixture.casualty-character",
+          "set": {
+            "identityKey": "other-version"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.other-version",
+          "zone": "support",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${copy}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Casualty interventions five > owner:477 snapshots before its payment choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:477"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.expendable"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "restart",
+          "as": "clone"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${payers[0].id}"
+          ],
+          "commandId": "casualty-restart"
+        },
+        {
+          "op": "use",
+          "engine": "clone"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${payers[0].id}"
+          ],
+          "commandId": "casualty-restart"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snapClone"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snapMain"
+        },
+        {
+          "op": "expect",
+          "path": "$snapClone",
+          "equals": "${snapMain}"
+        },
+        {
+          "op": "use",
+          "engine": "clone"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "pcH"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "pmH"
+        },
+        {
+          "op": "expect",
+          "path": "$pcH",
+          "equals": "${pmH}"
+        },
+        {
+          "op": "use",
+          "engine": "clone"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "pcN"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "pmN"
+        },
+        {
+          "op": "expect",
+          "path": "$pcN",
+          "equals": "${pmN}"
+        }
+      ]
+    },
+    {
+      "name": "Casualty interventions five > owner:1419 snapshots before its payment choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:1419"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.subversion"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "restart",
+          "as": "clone"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${copy}"
+          ],
+          "commandId": "casualty-restart"
+        },
+        {
+          "op": "use",
+          "engine": "clone"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${copy}"
+          ],
+          "commandId": "casualty-restart"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snapClone"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snapMain"
+        },
+        {
+          "op": "expect",
+          "path": "$snapClone",
+          "equals": "${snapMain}"
+        },
+        {
+          "op": "use",
+          "engine": "clone"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "pcH"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "pmH"
+        },
+        {
+          "op": "expect",
+          "path": "$pcH",
+          "equals": "${pmH}"
+        },
+        {
+          "op": "use",
+          "engine": "clone"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "pcN"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "pmN"
+        },
+        {
+          "op": "expect",
+          "path": "$pcN",
+          "equals": "${pmN}"
+        }
+      ]
+    },
+    {
+      "name": "Casualty interventions five > owner:1422 snapshots before its payment choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:1422"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.suicide-run"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "restart",
+          "as": "clone"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${payers[0].id}",
+            "${payers[1].id}",
+            "${payers[2].id}"
+          ],
+          "commandId": "casualty-restart"
+        },
+        {
+          "op": "use",
+          "engine": "clone"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${payers[0].id}",
+            "${payers[1].id}",
+            "${payers[2].id}"
+          ],
+          "commandId": "casualty-restart"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snapClone"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snapMain"
+        },
+        {
+          "op": "expect",
+          "path": "$snapClone",
+          "equals": "${snapMain}"
+        },
+        {
+          "op": "use",
+          "engine": "clone"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "pcH"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "pmH"
+        },
+        {
+          "op": "expect",
+          "path": "$pcH",
+          "equals": "${pmH}"
+        },
+        {
+          "op": "use",
+          "engine": "clone"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "pcN"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "pmN"
+        },
+        {
+          "op": "expect",
+          "path": "$pcN",
+          "equals": "${pmN}"
+        }
+      ]
+    },
+    {
+      "name": "Casualty interventions five > owner:477 rejects a reentered payer with no payment or casualty",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:477"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.expendable"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payers[0].id}.entryGeneration",
+          "value": 2
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${payers[0].id}"
+          ],
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[0].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Casualty interventions five > owner:1419 rejects a reentered payer with no payment or casualty",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:1419"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.subversion"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${copy}.entryGeneration",
+          "value": 2
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${copy}"
+          ],
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[0].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Casualty interventions five > owner:1422 rejects a reentered payer with no payment or casualty",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:1422"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.suicide-run"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payers[0].id}.entryGeneration",
+          "value": 2
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${payers[0].id}",
+            "${payers[1].id}",
+            "${payers[2].id}"
+          ],
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[0].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Casualty interventions five > owner:477 native Not Meant to Be reverses direct text while retaining orange payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:477"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.expendable"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payers[0].id}"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${payers[0].id}",
+            "${payers[1].id}",
+            "${payers[2].id}"
+          ],
+          "as": "payerIds"
+        },
+        {
+          "op": "bind",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].id",
+          "as": "beforeId"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.not-meant-to-be].id",
+          "as": "nmtb"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${nmtb}",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[id=${beforeId}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.severeDamage",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payers[0].id}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[0].appliedInfluence",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Casualty interventions five > owner:1419 native Not Meant to Be reverses direct text while retaining orange payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:1419"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.subversion"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${copy}"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${payers[0].id}",
+            "${payers[1].id}",
+            "${payers[2].id}"
+          ],
+          "as": "payerIds"
+        },
+        {
+          "op": "bind",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].id",
+          "as": "beforeId"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.not-meant-to-be].id",
+          "as": "nmtb"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${nmtb}",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[id=${beforeId}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[0].appliedInfluence",
+          "equals": 7
+        }
+      ]
+    },
+    {
+      "name": "Casualty interventions five > owner:1422 native Not Meant to Be reverses direct text while retaining orange payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:1422"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.suicide-run"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${payers[0].id}",
+            "${payers[1].id}",
+            "${payers[2].id}"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payers[0].id}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payers[1].id}"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${payers[0].id}",
+            "${payers[1].id}",
+            "${payers[2].id}"
+          ],
+          "as": "payerIds"
+        },
+        {
+          "op": "bind",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].id",
+          "as": "beforeId"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.not-meant-to-be].id",
+          "as": "nmtb"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${nmtb}",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[id=${beforeId}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[0].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Casualty interventions five > owner:1521 native Not Meant to Be reverses direct text while retaining orange payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:1521"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.they-are-not-for-you"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${payers[0].id}",
+            "${payers[1].id}",
+            "${payers[2].id}"
+          ],
+          "as": "payerIds"
+        },
+        {
+          "op": "bind",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].id",
+          "as": "beforeId"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.not-meant-to-be].id",
+          "as": "nmtb"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${nmtb}",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[id=${beforeId}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.severeDamage",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "blanked"
+        },
+        {
+          "op": "expect",
+          "path": "$blanked",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[0].appliedInfluence",
+          "equals": 8
+        }
+      ]
+    },
+    {
+      "name": "Casualty lifecycle and distinguishing damage oracles > Expendable may use an already neutralized supporting payment character",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:477"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.expendable"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payers[0].id}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payers[0].id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payers[0].id}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Casualty lifecycle and distinguishing damage oracles > Expendable refuses a foreign-race payment despite enough printed cost",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:477"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.expendable"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payers[0].id}.loyaltyRace",
+          "value": "Narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${payers[0].id}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Casualty lifecycle and distinguishing damage oracles > Subversion cannot use a Multiple or foreign-race hand character",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:1419"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.subversion"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "${copy}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${payers[0].id}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${copy}.secretKey",
+          "value": "changed"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${copy}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Casualty lifecycle and distinguishing damage oracles > Subversion never demotes the registered ambassador",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:1419"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.subversion"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "value": "${target}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${copy}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "innerCircle"
+        }
+      ]
+    },
+    {
+      "name": "Casualty lifecycle and distinguishing damage oracles > Suicide Run allows a neutralized target and a zero-cost target uses zero sacrifices",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:1422"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.suicide-run"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${payers[0].id}",
+            "${payers[1].id}",
+            "${payers[2].id}"
+          ],
+          "as": "payerIds"
+        },
+        {
+          "op": "patchCard",
+          "id": "fixture.casualty-character",
+          "set": {
+            "printedCost": 0
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*id in ${payerIds}&zone=discard]",
+          "length": 0
+        },
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:1422"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.suicide-run"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${payers[0].id}",
+            "${payers[1].id}",
+            "${payers[2].id}"
+          ],
+          "as": "payerIds"
+        },
+        {
+          "op": "patchCard",
+          "id": "fixture.casualty-character",
+          "set": {
+            "printedCost": 4
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${payers[0].id}",
+            "${payers[1].id}"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payers[0].id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*id in ${payerIds}&zone=discard]",
+          "length": 2
+        }
+      ]
+    },
+    {
+      "name": "Casualty lifecycle and distinguishing damage oracles > Suicide Run will not treat an undefined printed cost as zero",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:1422"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.suicide-run"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "patchCard",
+          "id": "fixture.casualty-character",
+          "set": {
+            "printedCost": 0,
+            "undefinedInfluenceCost": true
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Casualty lifecycle and distinguishing damage oracles > Permanent Wound checks damage occurrence, even after the damage was healed",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:1081"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "aftermath.permanent-wound"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "invoke",
+          "method": "addNormalDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            2
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "removeDamage",
+                "kind": "normal",
+                "amount": 100
+              }
+            ],
+            [
+              "${target}"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "serial",
+          "as": "cw"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cw}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${cw}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "wave-conflict-${cw}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Casualty lifecycle and distinguishing damage oracles > Permanent Wound accepts actual severe damage during this turn",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:1081"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "aftermath.permanent-wound"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "invoke",
+          "method": "addSevereDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            1
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cw"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cw}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${cw}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "wave-conflict-${cw}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Casualty lifecycle and distinguishing damage oracles > Permanent Wound rejects old or absent damage occurrence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:1081"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "aftermath.permanent-wound"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "serial",
+          "as": "cw"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cw}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${cw}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "wave-conflict-${cw}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:1081"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "aftermath.permanent-wound"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "t0"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.lastDamageTurn",
+          "value": {
+            "$add": [
+              "${t0}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cw"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cw}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${cw}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "wave-conflict-${cw}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Casualty lifecycle and distinguishing damage oracles > Permanent Wound retains one point under a real healing action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:1081"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "aftermath.permanent-wound"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "invoke",
+          "method": "addNormalDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            3
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cw"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cw}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${cw}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "wave-conflict-${cw}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "wound-heal",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "heal:${target}",
+                "label": "Heal"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "heal:${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "canHeal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "canH"
+        },
+        {
+          "op": "expect",
+          "path": "$canH",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Casualty lifecycle and distinguishing damage oracles > Wound source departure unlocks healing without itself healing the recipient",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:1081"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "aftermath.permanent-wound"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "invoke",
+          "method": "addNormalDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            2
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cw"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cw}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${cw}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "wave-conflict-${cw}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "removeDamage",
+                "kind": "normal",
+                "amount": 100
+              }
+            ],
+            [
+              "${target}"
+            ]
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "removeDamage",
+                "kind": "normal",
+                "amount": 100
+              }
+            ],
+            [
+              "${target}"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Casualty lifecycle and distinguishing damage oracles > They Are Not For You remains blank across turns but not after healing and a different neutralization",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:1521"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.they-are-not-for-you"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "t0"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${t0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "hb1"
+        },
+        {
+          "op": "expect",
+          "path": "$hb1",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "setDirectNeutralization",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            false
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "hb2"
+        },
+        {
+          "op": "expect",
+          "path": "$hb2",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "setDirectNeutralization",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            true
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "hb3"
+        },
+        {
+          "op": "expect",
+          "path": "$hb3",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Casualty lifecycle and distinguishing damage oracles > exhausted or absent orange influence rejects before any cost sacrifice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:477"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.expendable"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${payers[0].id}",
+            "${payers[1].id}",
+            "${payers[2].id}"
+          ],
+          "as": "payerIds"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 40
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*id in ${payerIds}]",
+          "every": {
+            "zone": "support"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Casualty composition and persistence > Civil Servants may recover paid Suicide Run casualties after the whole printed effect, and recovery survives reversal",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:1422"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.suicide-run"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${payers[0].id}",
+            "${payers[1].id}",
+            "${payers[2].id}"
+          ],
+          "as": "payerIds"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:236",
+          "zone": "support",
+          "as": "cs"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${payers[0].id}",
+            "${payers[1].id}",
+            "${payers[2].id}"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payers[0].id}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payers[1].id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "discard-response"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "civil-servants:${cs}:${payers[0].id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "discard-response"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "civil-servants:${cs}:${payers[1].id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "discard-response"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "civil-servants:${cs}:${payers[2].id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*id in ${payerIds}]",
+          "every": {
+            "zone": "hand"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].id",
+          "as": "beforeId"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.not-meant-to-be].id",
+          "as": "nmtb"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${nmtb}",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[id=${beforeId}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*id in ${payerIds}]",
+          "every": {
+            "zone": "hand"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[0].appliedInfluence",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Casualty composition and persistence > They Are Not For You survives snapshot and source departure through its neutralization-bound blanking",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:1521"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.they-are-not-for-you"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "restart",
+          "as": "clone"
+        },
+        {
+          "op": "use",
+          "engine": "clone"
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "hbC"
+        },
+        {
+          "op": "expect",
+          "path": "$hbC",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "pcN"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "pmN"
+        },
+        {
+          "op": "expect",
+          "path": "$pcN",
+          "equals": "${pmN}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "removed"
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "hbM"
+        },
+        {
+          "op": "expect",
+          "path": "$hbM",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Casualty composition and persistence > Permanent Wound source blanking and a new host entry cannot preserve an old floor",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:1081"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "aftermath.permanent-wound"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "invoke",
+          "method": "addNormalDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            2
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cw"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cw}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${cw}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "wave-conflict-${cw}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "removeDamage",
+                "kind": "normal",
+                "amount": 100
+              }
+            ],
+            [
+              "${target}"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDamageFloors",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "restart",
+          "as": "clone"
+        },
+        {
+          "op": "use",
+          "engine": "clone"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "pcH"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "pmH"
+        },
+        {
+          "op": "expect",
+          "path": "$pcH",
+          "equals": "${pmH}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Casualty authority and protected boundaries > Subversion's hand payment options remain chooser-only",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:1419"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.subversion"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options",
+          "some": {
+            "id": "${copy}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision",
+          "equals": null
+        }
+      ]
+    },
+    {
+      "name": "Casualty authority and protected boundaries > a changed event source or recipient entry rejects before paying",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:477"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.expendable"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${payers[0].id}",
+            "${payers[1].id}",
+            "${payers[2].id}"
+          ],
+          "as": "payerIds"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.entryGeneration",
+          "value": 2
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payers[0].id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[0].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payers[0].id}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:477"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.expendable"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${payers[0].id}",
+            "${payers[1].id}",
+            "${payers[2].id}"
+          ],
+          "as": "payerIds"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.entryGeneration",
+          "value": 2
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payers[0].id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[0].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payers[0].id}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Casualty authority and protected boundaries > another player cannot submit a casualty payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:477"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.expendable"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "did"
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${did}",
+            "optionIds": [
+              "${payers[0].id}"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Casualty authority and protected boundaries > Permanent Wound includes damaged participant fleet leaders / R1 Participant",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:1081"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "aftermath.permanent-wound"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "invoke",
+          "method": "addNormalDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            1
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cw"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cw}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${cw}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "wave-conflict-${cw}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[0].role",
+          "value": "leader"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${target}"
+        }
+      ]
+    },
+    {
+      "name": "Casualty authority and protected boundaries > Permanent Wound makes healing receipts report only removable damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:1081"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "aftermath.permanent-wound"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "invoke",
+          "method": "addNormalDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            3
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cw"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cw}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${cw}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "wave-conflict-${cw}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "engineFlag",
+          "name": "recordingEventEffects",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "removeDamage",
+                "kind": "normal",
+                "amount": 100
+              }
+            ],
+            [
+              "${target}"
+            ]
+          ]
+        },
+        {
+          "op": "engineFlag",
+          "name": "recordingEventEffects",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[-1].kind",
+          "equals": "damageRemoval"
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[-1].amount",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[-1]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Casualty authority and protected boundaries > a prior neutralization remains after reversing only the new severe damage and blanking",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:1521"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.they-are-not-for-you"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "invoke",
+          "method": "markNeutralized",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.severeDamage",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].id",
+          "as": "beforeId"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.not-meant-to-be].id",
+          "as": "nmtb"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${nmtb}",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[id=${beforeId}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.severeDamage",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "hbR"
+        },
+        {
+          "op": "expect",
+          "path": "$hbR",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Wound provenance and low-ability recovery boundaries > a floor neutralization is an aftermath consequence, not a new conflict recovery casualty",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:1081"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "aftermath.permanent-wound"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "patchCard",
+          "id": "fixture.casualty-character",
+          "set": {
+            "printedAbilities": {
+              "diplomacy": 1
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "addNormalDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            1
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "removeDamage",
+                "kind": "normal",
+                "amount": 100
+              }
+            ],
+            [
+              "${target}"
+            ]
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cw"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cw}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${cw}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "wave-conflict-${cw}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].recoveryNeutralizations",
+          "equals": [],
+          "default": []
+        }
+      ]
+    },
+    {
+      "name": "Permanent Wound / R2:p134:e10 non-healing removal > Vorlon Rescue removes all damage without healing, then discards the wound",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1640"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1081",
+          "zone": "support",
+          "as": "wound"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${wound}.attachedTo",
+          "value": "${receiver}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${wound}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.severeDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralized",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Permanent Wound / R2:p134:e10 non-healing removal > Expendable's complete healing cannot remove an attached wound's last point",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:477"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.expendable"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1081",
+          "zone": "support",
+          "as": "wound"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${wound}.attachedTo",
+          "value": "${target}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payers[0].id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${wound}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Permanent Wound / R2:p134:e10 non-healing removal > removing damage without healing while the wound remains causes its one point to return",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "casualty-interventions-five-fixtures#casualtySetup",
+          "args": [
+            "owner:1081"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "aftermath.permanent-wound"
+        },
+        {
+          "op": "expect",
+          "path": "$definition.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "invoke",
+          "method": "addNormalDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            2
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cw"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cw}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "entryGeneration": 1,
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${cw}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "wave-conflict-${cw}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "t0"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${t0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turnNow"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "removeDamage",
+                "kind": "normal",
+                "amount": 99,
+                "withoutHealing": true
+              }
+            ],
+            [
+              "${target}"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDamageFloors",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.lastDamageTurn",
+          "equals": "${turnNow}"
+        }
+      ]
+    }
+  ]
+}

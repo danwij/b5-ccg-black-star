@@ -1,0 +1,6503 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-contextual-strife.test.ts",
+  "tests": [
+    {
+      "name": "contextual Strife whole printings / R1 marks and aftermaths; R2:p124:e2-e4 > owner:1519 full printed outcome",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1519"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1519"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${otherHost}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "contextual Strife whole printings / R1 marks and aftermaths; R2:p124:e2-e4 > owner:1104 full printed outcome",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1104"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1104"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${otherHost}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                },
+                {
+                  "instanceId": "${host}",
+                  "entryGeneration": "${hostGen}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${otherHost}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${night}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "contextual Strife whole printings / R1 marks and aftermaths; R2:p124:e2-e4 > owner:1362 full printed outcome",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1362"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1362"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${night}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${secondNight}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${night}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${secondNight}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "contextual Strife whole printings / R1 marks and aftermaths; R2:p124:e2-e4 > owner:150 full printed outcome",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:150"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:150"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${otherHost}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                },
+                {
+                  "instanceId": "${host}",
+                  "entryGeneration": "${hostGen}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "aftermath:${subject}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.attackContext",
+          "value": {
+            "attackerId": "${host}",
+            "targetId": "${otherHost}",
+            "conflictId": "${cid}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.attackContext",
+          "value": {
+            "attackerId": "${otherHost}",
+            "targetId": "${host}",
+            "conflictId": "${cid}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "contextual Strife whole printings / R1 marks and aftermaths; R2:p124:e2-e4 > owner:1617 full printed outcome",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1617"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1617"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${otherHost}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                },
+                {
+                  "instanceId": "${host}",
+                  "entryGeneration": "${hostGen}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${night}.entryGeneration",
+          "as": "nightGen"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${otherHost}.entryGeneration",
+          "as": "otherGen"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].attackNeutralizations",
+          "value": [
+            {
+              "victimId": "${night}",
+              "victimGeneration": "${nightGen}",
+              "seatId": "seat-human",
+              "attackerId": "${otherHost}",
+              "attackerGeneration": "${otherGen}",
+              "attackerSeat": "seat-narn"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "aftermath:${subject}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.attackContext",
+          "value": {
+            "attackerId": "${host}",
+            "targetId": "${otherHost}",
+            "conflictId": "${cid}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.attackContext",
+          "value": {
+            "attackerId": "${otherHost}",
+            "targetId": "${host}",
+            "conflictId": "${cid}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "contextual Strife whole printings / R1 marks and aftermaths; R2:p124:e2-e4 > owner:1519 settled snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1519"
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "first"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "second"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "contextual Strife whole printings / R1 marks and aftermaths; R2:p124:e2-e4 > owner:1104 settled snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1104"
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${otherHost}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                },
+                {
+                  "instanceId": "${host}",
+                  "entryGeneration": "${hostGen}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "first"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${otherHost}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                },
+                {
+                  "instanceId": "${host}",
+                  "entryGeneration": "${hostGen}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "second"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "contextual Strife whole printings / R1 marks and aftermaths; R2:p124:e2-e4 > owner:1362 settled snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1362"
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${night}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${secondNight}"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "first"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${night}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${secondNight}"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "second"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "contextual Strife whole printings / R1 marks and aftermaths; R2:p124:e2-e4 > owner:150 settled snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:150"
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${otherHost}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                },
+                {
+                  "instanceId": "${host}",
+                  "entryGeneration": "${hostGen}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "aftermath:${subject}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "first"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${otherHost}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                },
+                {
+                  "instanceId": "${host}",
+                  "entryGeneration": "${hostGen}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "aftermath:${subject}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "second"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "contextual Strife whole printings / R1 marks and aftermaths; R2:p124:e2-e4 > owner:1617 settled snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1617"
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${otherHost}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                },
+                {
+                  "instanceId": "${host}",
+                  "entryGeneration": "${hostGen}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${night}.entryGeneration",
+          "as": "nightGen"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${otherHost}.entryGeneration",
+          "as": "otherGen"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].attackNeutralizations",
+          "value": [
+            {
+              "victimId": "${night}",
+              "victimGeneration": "${nightGen}",
+              "seatId": "seat-human",
+              "attackerId": "${otherHost}",
+              "attackerGeneration": "${otherGen}",
+              "attackerSeat": "seat-narn"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "aftermath:${subject}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "first"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${otherHost}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                },
+                {
+                  "instanceId": "${host}",
+                  "entryGeneration": "${hostGen}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${night}.entryGeneration",
+          "as": "nightGen"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${otherHost}.entryGeneration",
+          "as": "otherGen"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].attackNeutralizations",
+          "value": [
+            {
+              "victimId": "${night}",
+              "victimGeneration": "${nightGen}",
+              "seatId": "seat-human",
+              "attackerId": "${otherHost}",
+              "attackerGeneration": "${otherGen}",
+              "attackerSeat": "seat-narn"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "aftermath:${subject}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "second"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "contextual Strife whole printings / R1 marks and aftermaths; R2:p124:e2-e4 > Thenta: purge stays gone, while a genuinely new Narn entry gains its own mark",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1519"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1519"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${otherHost}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "purgeMark",
+                "mark": "strife",
+                "amount": 1
+              }
+            ],
+            [
+              "${otherHost}"
+            ]
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "issueEntryCharacterMarks",
+          "args": [
+            {
+              "$ref": "state.instances.${otherHost}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${otherHost}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${otherHost}"
+            },
+            "support",
+            "seat-narn",
+            "returnToPlay"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${otherHost}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "contextual Strife whole printings / R1 marks and aftermaths; R2:p124:e2-e4 > Play for Keeps requires a conflict and charges its printed cost",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1104"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1104"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${otherHost}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                },
+                {
+                  "instanceId": "${host}",
+                  "entryGeneration": "${hostGen}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${otherHost}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${night}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].status",
+          "value": "canceled"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "contextual Strife whole printings / R1 marks and aftermaths; R2:p124:e2-e4 > owner:150 rejects Won and absent qualifying history",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:150"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${otherHost}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                },
+                {
+                  "instanceId": "${host}",
+                  "entryGeneration": "${hostGen}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "contextual Strife whole printings / R1 marks and aftermaths; R2:p124:e2-e4 > owner:1617 rejects Won and absent qualifying history",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1617"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${otherHost}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                },
+                {
+                  "instanceId": "${host}",
+                  "entryGeneration": "${hostGen}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "contextual Strife whole printings / R1 marks and aftermaths; R2:p124:e2-e4 > owner:150 source departure stops the attack mark",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:150"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:150"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${otherHost}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                },
+                {
+                  "instanceId": "${host}",
+                  "entryGeneration": "${hostGen}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "aftermath:${subject}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.attackContext",
+          "value": {
+            "attackerId": "${host}",
+            "targetId": "${otherHost}",
+            "conflictId": "${cid}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.attackContext",
+          "value": {
+            "attackerId": "${otherHost}",
+            "targetId": "${host}",
+            "conflictId": "${cid}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.attackContext",
+          "value": {
+            "attackerId": "${host}",
+            "targetId": "${otherHost}",
+            "conflictId": "${cid}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "contextual Strife whole printings / R1 marks and aftermaths; R2:p124:e2-e4 > owner:1617 source departure stops the attack mark",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1617"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1617"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${otherHost}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                },
+                {
+                  "instanceId": "${host}",
+                  "entryGeneration": "${hostGen}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${night}.entryGeneration",
+          "as": "nightGen"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${otherHost}.entryGeneration",
+          "as": "otherGen"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].attackNeutralizations",
+          "value": [
+            {
+              "victimId": "${night}",
+              "victimGeneration": "${nightGen}",
+              "seatId": "seat-human",
+              "attackerId": "${otherHost}",
+              "attackerGeneration": "${otherGen}",
+              "attackerSeat": "seat-narn"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "aftermath:${subject}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.attackContext",
+          "value": {
+            "attackerId": "${host}",
+            "targetId": "${otherHost}",
+            "conflictId": "${cid}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.attackContext",
+          "value": {
+            "attackerId": "${otherHost}",
+            "targetId": "${host}",
+            "conflictId": "${cid}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.attackContext",
+          "value": {
+            "attackerId": "${host}",
+            "targetId": "${otherHost}",
+            "conflictId": "${cid}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "contextual Strife whole printings / R1 marks and aftermaths; R2:p124:e2-e4 > Vendetta uses real attack-neutralization provenance, not current damage or a neutralize event",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1617"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${otherHost}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                },
+                {
+                  "instanceId": "${host}",
+                  "entryGeneration": "${hostGen}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "attacker"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.printedDelta.intrigue",
+          "value": 30
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${night}.entryGeneration",
+          "as": "nightGen"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${attacker}.entryGeneration",
+          "as": "attGen"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": {
+            "instanceId": "${night}",
+            "entryGeneration": "${nightGen}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "oppose",
+            "sourceAbility": "intrigue",
+            "asAbility": "intrigue"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${night}:${cid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${night}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].attackNeutralizations",
+          "contains": {
+            "victimId": "${night}",
+            "victimGeneration": "${nightGen}",
+            "seatId": "seat-human",
+            "attackerId": "${attacker}",
+            "attackerGeneration": "${attGen}",
+            "attackerSeat": "seat-narn"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "aftermath:${subject}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1617"
+          ],
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${otherHost}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                },
+                {
+                  "instanceId": "${host}",
+                  "entryGeneration": "${hostGen}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${otherHost}"
+            },
+            [
+              {
+                "op": "neutralizeTarget"
+              }
+            ],
+            [
+              "${host}"
+            ]
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "contextual Strife whole printings / R1 marks and aftermaths; R2:p124:e2-e4 > Play for Keeps reverses only its own conflict grant, preserving permanent Strife",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1104"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1104"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${otherHost}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                },
+                {
+                  "instanceId": "${host}",
+                  "entryGeneration": "${hostGen}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${otherHost}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${night}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.strife",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].participationMarkGrants",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "contextual Strife whole printings / R1 marks and aftermaths; R2:p124:e2-e4 > Play for Keeps grants later character entries, but never fleets",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1104"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1104"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${otherHost}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                },
+                {
+                  "instanceId": "${host}",
+                  "entryGeneration": "${hostGen}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${otherHost}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${night}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "hand",
+          "as": "card1"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${card1}.marks",
+          "value": {}
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${card1}"
+            },
+            "support",
+            "seat-narn",
+            "putIntoPlay"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${card1}.entryGeneration",
+          "as": "gen1"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[0].commitments",
+          "value": {
+            "instanceId": "${card1}",
+            "entryGeneration": "${gen1}",
+            "seatId": "seat-narn",
+            "sideSeat": "seat-narn",
+            "role": "oppose",
+            "sourceAbility": "intrigue",
+            "asAbility": "intrigue"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${card1}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.cruiser",
+          "zone": "hand",
+          "as": "card2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${card2}.marks",
+          "value": {}
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${card2}"
+            },
+            "support",
+            "seat-narn",
+            "putIntoPlay"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${card2}.entryGeneration",
+          "as": "gen2"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[0].commitments",
+          "value": {
+            "instanceId": "${card2}",
+            "entryGeneration": "${gen2}",
+            "seatId": "seat-narn",
+            "sideSeat": "seat-narn",
+            "role": "oppose",
+            "sourceAbility": "intrigue",
+            "asAbility": "intrigue"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${card2}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "contextual Strife whole printings / R1 marks and aftermaths; R2:p124:e2-e4 > Thenta symbolic mark cannot be purged or counted; blanking retains purge depletion",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1519"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1519"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${otherHost}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "purgeMark",
+                "mark": "strife",
+                "amount": 1
+              }
+            ],
+            [
+              "${subject}"
+            ]
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.purgedPrintedMarks.strife",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "purgeMark",
+                "mark": "strife",
+                "amount": 1
+              }
+            ],
+            [
+              "${otherHost}"
+            ]
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${otherHost}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "issueEntryCharacterMarks",
+          "args": [
+            {
+              "$ref": "state.instances.${otherHost}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${otherHost}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "contextual Strife whole printings / R1 marks and aftermaths; R2:p124:e2-e4 > Thenta source departure and re-entry grants a new source receipt",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1519"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1519"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${otherHost}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${otherHost}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "support",
+            "seat-human",
+            "returnToPlay"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${otherHost}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "contextual Strife whole printings / R1 marks and aftermaths; R2:p124:e2-e4 > R2:p47:e3,p124:e4 G'Kar transfers two Strife and Forsaken receives a fresh third",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1519"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1519"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${otherHost}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:566",
+          "zone": "support",
+          "as": "gkar"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${gkar}.marks",
+          "value": {
+            "shadow": 1
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "issueEntryCharacterMarks",
+          "args": [
+            {
+              "$ref": "state.instances.${gkar}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${gkar}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:563",
+          "zone": "hand",
+          "as": "forsaken"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${forsaken}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${gkar}.freeReplaceWithName",
+          "value": "G'Kar Forsaken"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace-free:${gkar}:${forsaken}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${forsaken}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "contextual Strife whole printings / R1 marks and aftermaths; R2:p124:e2-e4 > Silent Majority excludes foreign, non-Multiple and non-Nightwatch targets",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1362"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "enhancement.silent-majority"
+          ],
+          "as": "beh",
+          "live": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "$beh.enhancement.activated"
+            },
+            {
+              "$ref": "state.instances.${night}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${night}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "$beh.enhancement.activated"
+            },
+            {
+              "$ref": "state.instances.${night}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${night}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "catalog.fixture-contextual-nightwatch.identityClass",
+          "value": "limited"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "$beh.enhancement.activated"
+            },
+            {
+              "$ref": "state.instances.${night}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "catalog.fixture-contextual-nightwatch.identityClass",
+          "value": "multiple"
+        },
+        {
+          "op": "set",
+          "path": "catalog.fixture-contextual-nightwatch.boldTraits",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "$beh.enhancement.activated"
+            },
+            {
+              "$ref": "state.instances.${night}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "contextual Strife whole printings / R1 marks and aftermaths; R2:p124:e2-e4 > Silent Majority rotates the chosen character, allows repeated payments and expires only its temporary marks",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1362"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1362"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${night}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${secondNight}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${night}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${secondNight}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${night}.marks.strife",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${night}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "contextual Strife whole printings / R1 marks and aftermaths; R2:p124:e2-e4 > owner:150 character-only predicate excludes attacking a fleet",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:150"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:150"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${otherHost}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                },
+                {
+                  "instanceId": "${host}",
+                  "entryGeneration": "${hostGen}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "aftermath:${subject}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.attackContext",
+          "value": {
+            "attackerId": "${host}",
+            "targetId": "${otherHost}",
+            "conflictId": "${cid}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.attackContext",
+          "value": {
+            "attackerId": "${otherHost}",
+            "targetId": "${host}",
+            "conflictId": "${cid}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "set",
+          "path": "state.attackContext",
+          "value": {
+            "attackerId": "${host}",
+            "targetId": "${fleet}",
+            "conflictId": "${cid}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "contextual Strife whole printings / R1 marks and aftermaths; R2:p124:e2-e4 > Silent Majority rejects a replacement target while its rotation payment is pending",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1362"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "support",
+            "seat-human",
+            "putIntoPlay"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${night}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "activate-named-rotation"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${night}.entryGeneration",
+          "as": "nightGen0"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${night}.entryGeneration",
+          "value": {
+            "$add": [
+              "${nightGen0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.operations",
+          "as": "opsBefore"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${secondNight}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${secondNight}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.operations",
+          "equals": "${opsBefore}"
+        }
+      ]
+    },
+    {
+      "name": "contextual Strife whole printings / R1 marks and aftermaths; R2:p124:e2-e4 > Silent Majority serializes and resumes the additional rotation choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1362"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "support",
+            "seat-human",
+            "putIntoPlay"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${night}"
+        },
+        {
+          "op": "save",
+          "name": "snapshot"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${secondNight}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${night}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 1
+        },
+        {
+          "op": "restore",
+          "name": "snapshot"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${night}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${night}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${secondNight}.rotated",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${night}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "contextual Strife whole printings / R1 marks and aftermaths; R2:p124:e2-e4 > owner:150 records the conditional grant for non-influence benefit reversal",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:150"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:150"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${otherHost}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                },
+                {
+                  "instanceId": "${host}",
+                  "entryGeneration": "${hostGen}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "aftermath:${subject}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.attackContext",
+          "value": {
+            "attackerId": "${host}",
+            "targetId": "${otherHost}",
+            "conflictId": "${cid}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.attackContext",
+          "value": {
+            "attackerId": "${otherHost}",
+            "targetId": "${host}",
+            "conflictId": "${cid}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.attackContext",
+          "value": {
+            "attackerId": "${host}",
+            "targetId": "${otherHost}",
+            "conflictId": "${cid}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[kind=contextualMarkGrant&sourceInstanceId=${subject}]",
+          "defined": true
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[kind=contextualMarkGrant&sourceInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "contextual Strife whole printings / R1 marks and aftermaths; R2:p124:e2-e4 > owner:1617 records the conditional grant for non-influence benefit reversal",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1617"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1617"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${otherHost}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                },
+                {
+                  "instanceId": "${host}",
+                  "entryGeneration": "${hostGen}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${night}.entryGeneration",
+          "as": "nightGen"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${otherHost}.entryGeneration",
+          "as": "otherGen"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].attackNeutralizations",
+          "value": [
+            {
+              "victimId": "${night}",
+              "victimGeneration": "${nightGen}",
+              "seatId": "seat-human",
+              "attackerId": "${otherHost}",
+              "attackerGeneration": "${otherGen}",
+              "attackerSeat": "seat-narn"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "aftermath:${subject}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.attackContext",
+          "value": {
+            "attackerId": "${host}",
+            "targetId": "${otherHost}",
+            "conflictId": "${cid}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.attackContext",
+          "value": {
+            "attackerId": "${otherHost}",
+            "targetId": "${host}",
+            "conflictId": "${cid}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.attackContext",
+          "value": {
+            "attackerId": "${host}",
+            "targetId": "${otherHost}",
+            "conflictId": "${cid}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[kind=contextualMarkGrant&sourceInstanceId=${subject}]",
+          "defined": true
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[kind=contextualMarkGrant&sourceInstanceId=${subject}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "contextual Strife whole printings / R1 marks and aftermaths; R2:p124:e2-e4 > Blood Oath does not attach to a later entry selected before the opposing-player choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:150"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${otherHost}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                },
+                {
+                  "instanceId": "${host}",
+                  "entryGeneration": "${hostGen}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${night}.entryGeneration",
+          "as": "nightGen"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": {
+            "instanceId": "${night}",
+            "entryGeneration": "${nightGen}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-narn",
+            "role": "oppose",
+            "sourceAbility": "intrigue",
+            "asAbility": "intrigue"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "aftermath-attack-mark"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hostNow"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.entryGeneration",
+          "value": {
+            "$add": [
+              "${hostNow}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat:seat-narn",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "contextual Strife whole printings / R1 marks and aftermaths; R2:p124:e2-e4 > Vendetta remains tied to the attacker entry even if that card later returns to play",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1617"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1617"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${otherHost}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                },
+                {
+                  "instanceId": "${host}",
+                  "entryGeneration": "${hostGen}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${night}.entryGeneration",
+          "as": "nightGen"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${otherHost}.entryGeneration",
+          "as": "otherGen"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].attackNeutralizations",
+          "value": [
+            {
+              "victimId": "${night}",
+              "victimGeneration": "${nightGen}",
+              "seatId": "seat-human",
+              "attackerId": "${otherHost}",
+              "attackerGeneration": "${otherGen}",
+              "attackerSeat": "seat-narn"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "aftermath:${subject}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.attackContext",
+          "value": {
+            "attackerId": "${host}",
+            "targetId": "${otherHost}",
+            "conflictId": "${cid}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.attackContext",
+          "value": {
+            "attackerId": "${otherHost}",
+            "targetId": "${host}",
+            "conflictId": "${cid}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${otherHost}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${otherHost}"
+            },
+            "support",
+            "seat-narn",
+            "returnToPlay"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.attackContext",
+          "value": {
+            "attackerId": "${host}",
+            "targetId": "${otherHost}",
+            "conflictId": "${cid}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "contextual Strife whole printings / R1 marks and aftermaths; R2:p124:e2-e4 > Vendetta does not mistake an Inner Circle conflict supporter for a supporting character",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1617"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${otherHost}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                },
+                {
+                  "instanceId": "${host}",
+                  "entryGeneration": "${hostGen}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "attacker"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.printedDelta.intrigue",
+          "value": 30
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${host}:${cid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].attackNeutralizations",
+          "equals": [],
+          "default": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "contextual Strife whole printings / R1 marks and aftermaths; R2:p124:e2-e4 > Vendetta records a supporting-row recipient of redirected attack damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1617"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${otherHost}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                },
+                {
+                  "instanceId": "${host}",
+                  "entryGeneration": "${hostGen}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "attacker"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${night}.entryGeneration",
+          "as": "nightGen"
+        },
+        {
+          "op": "invoke",
+          "method": "attackDamageProposal",
+          "args": [
+            {
+              "$ref": "state.instances.${attacker}"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            30,
+            "intrigue",
+            true,
+            false
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "set",
+          "path": "$packet.recipientId",
+          "value": "${night}"
+        },
+        {
+          "op": "set",
+          "path": "$packet.recipientGeneration",
+          "value": "${nightGen}"
+        },
+        {
+          "op": "set",
+          "path": "$packet.redirected",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.attackContext",
+          "value": {
+            "attackerId": "${attacker}",
+            "targetId": "${host}",
+            "conflictId": "${cid}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${attacker}.entryGeneration",
+          "as": "attGen"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hostGenW"
+        },
+        {
+          "op": "set",
+          "path": "state.attackDamageBatch",
+          "value": {
+            "actor": "seat-narn",
+            "option": "attack:${attacker}:${host}:${cid}",
+            "forceHalfOnTarget": false,
+            "nextStage": "finish",
+            "attackerGeneration": "${attGen}",
+            "targetGeneration": "${hostGenW}",
+            "proposals": [
+              "${packet}"
+            ],
+            "index": 0,
+            "rotations": []
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "continueAttackDamageBatch",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${night}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].attackNeutralizations[0].victimId",
+          "equals": "${night}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].attackNeutralizations[0].attackerId",
+          "equals": "${attacker}"
+        }
+      ]
+    },
+    {
+      "name": "contextual Strife whole printings / R1 marks and aftermaths; R2:p124:e2-e4 > Vendetta does not add Blood Oath's character-only restriction to a designated fleet attacker",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1617"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "contextual-strife-fixtures#strifeSetup",
+          "args": [
+            "owner:1617"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${otherHost}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                },
+                {
+                  "instanceId": "${host}",
+                  "entryGeneration": "${hostGen}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${night}.entryGeneration",
+          "as": "nightGen"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${otherHost}.entryGeneration",
+          "as": "otherGen"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].attackNeutralizations",
+          "value": [
+            {
+              "victimId": "${night}",
+              "victimGeneration": "${nightGen}",
+              "seatId": "seat-human",
+              "attackerId": "${otherHost}",
+              "attackerGeneration": "${otherGen}",
+              "attackerSeat": "seat-narn"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "aftermath:${subject}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.attackContext",
+          "value": {
+            "attackerId": "${host}",
+            "targetId": "${otherHost}",
+            "conflictId": "${cid}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.attackContext",
+          "value": {
+            "attackerId": "${otherHost}",
+            "targetId": "${host}",
+            "conflictId": "${cid}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherHost}.definitionId",
+          "value": "fixture.human.cruiser"
+        },
+        {
+          "op": "set",
+          "path": "state.attackContext",
+          "value": {
+            "attackerId": "${host}",
+            "targetId": "${otherHost}",
+            "conflictId": "${cid}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "strife"
+          ],
+          "as": "poss"
+        },
+        {
+          "op": "expect",
+          "path": "$poss",
+          "equals": 1
+        }
+      ]
+    }
+  ]
+}

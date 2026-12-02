@@ -1,0 +1,83 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/command-checkpoint.test.ts",
+  "tests": [
+    {
+      "name": "command checkpoint transport history > keeps public snapshots and restored receipt history detached",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "saved"
+        },
+        {
+          "op": "bind",
+          "as": "expected",
+          "path": "$saved"
+        },
+        {
+          "op": "set",
+          "path": "$saved.receipts.#base-0.version",
+          "value": -100
+        },
+        {
+          "op": "set",
+          "path": "$saved.events[0].summary",
+          "value": "changed snapshot"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "now"
+        },
+        {
+          "op": "expect",
+          "path": "$now",
+          "equals": "${expected}"
+        },
+        {
+          "op": "invoke",
+          "method": "restore",
+          "args": [
+            {
+              "$ref": "$expected"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$expected.receipts.#base-0.version",
+          "value": -200
+        },
+        {
+          "op": "set",
+          "path": "$expected.events[0].summary",
+          "value": "changed restore input"
+        },
+        {
+          "op": "expect",
+          "path": "state.receipts.#base-0.version",
+          "notEquals": -200
+        },
+        {
+          "op": "expect",
+          "path": "state.events[0].summary",
+          "notEquals": "changed restore input"
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "command checkpoint transport history > rolls back receipt replacements, events and board mutations after a failed command",
+      "reason": "Rule 2: replaces engine.executeCommandBody with a custom body that writes to state (influence, events, receipts) and then throws. No spy option (returns, throws, throwOnce, callsArg) reproduces those writes, so it cannot be expressed."
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/near-ready-decks-opening.test.ts",
+ "tests": [
+  {
+   "name": "Unchanged Narn home peace and Non-Aligned coalition submit and open, reverse=false",
+   "steps": [
+    { "op": "base", "base": "near-ready-decks/forward" },
+    { "op": "invoke", "method": "validateDeck", "args": ["seat-0", "${deck0}"], "as": "validation0" },
+    { "op": "expect", "path": "$validation0", "equals": null },
+    { "op": "command", "actor": "seat-0", "kind": "acknowledge", "args": {} },
+    { "op": "expect", "path": "result.error.message", "absent": true },
+    { "op": "expect", "path": "result.ok", "equals": true },
+    { "op": "command", "actor": "seat-0", "kind": "submitDeck", "args": { "deck": "${deck0}" } },
+    { "op": "expect", "path": "result.error.message", "absent": true },
+    { "op": "expect", "path": "result.ok", "equals": true },
+    { "op": "invoke", "method": "validateDeck", "args": ["seat-1", "${deck1}"], "as": "validation1" },
+    { "op": "expect", "path": "$validation1", "equals": null },
+    { "op": "command", "actor": "seat-1", "kind": "acknowledge", "args": {} },
+    { "op": "expect", "path": "result.error.message", "absent": true },
+    { "op": "expect", "path": "result.ok", "equals": true },
+    { "op": "command", "actor": "seat-1", "kind": "submitDeck", "args": { "deck": "${deck1}" } },
+    { "op": "expect", "path": "result.error.message", "absent": true },
+    { "op": "expect", "path": "result.ok", "equals": true },
+    { "op": "command", "actor": "seat-0", "kind": "selectOpening", "args": { "ambassadorId": "inst-51", "otherIds": ["inst-61", "inst-1", "inst-109"] } },
+    { "op": "expect", "path": "result.error.message", "absent": true },
+    { "op": "expect", "path": "result.ok", "equals": true },
+    { "op": "expect", "path": "state.instances.inst-51.zone", "equals": "innerCircle" },
+    { "op": "command", "actor": "seat-1", "kind": "selectOpening", "args": { "ambassadorId": "inst-167", "otherIds": ["inst-159", "inst-161", "inst-197"], "secondaryAmbassadorId": "inst-177" } },
+    { "op": "expect", "path": "result.error.message", "absent": true },
+    { "op": "expect", "path": "result.ok", "equals": true },
+    { "op": "expect", "path": "state.instances.inst-167.zone", "equals": "innerCircle" },
+    { "op": "expect", "path": "state.instances.inst-177.zone", "equals": "hand" },
+    { "op": "expect", "path": "state.factions[seatId=seat-0].homeFaction", "equals": true },
+    { "op": "expect", "path": "state.status", "equals": "playing" }
+   ]
+  },
+  {
+   "name": "Unchanged Narn home peace and Non-Aligned coalition submit and open, reverse=true",
+   "steps": [
+    { "op": "base", "base": "near-ready-decks/reverse" },
+    { "op": "invoke", "method": "validateDeck", "args": ["seat-0", "${deck0}"], "as": "validation0" },
+    { "op": "expect", "path": "$validation0", "equals": null },
+    { "op": "command", "actor": "seat-0", "kind": "acknowledge", "args": {} },
+    { "op": "expect", "path": "result.error.message", "absent": true },
+    { "op": "expect", "path": "result.ok", "equals": true },
+    { "op": "command", "actor": "seat-0", "kind": "submitDeck", "args": { "deck": "${deck0}" } },
+    { "op": "expect", "path": "result.error.message", "absent": true },
+    { "op": "expect", "path": "result.ok", "equals": true },
+    { "op": "invoke", "method": "validateDeck", "args": ["seat-1", "${deck1}"], "as": "validation1" },
+    { "op": "expect", "path": "$validation1", "equals": null },
+    { "op": "command", "actor": "seat-1", "kind": "acknowledge", "args": {} },
+    { "op": "expect", "path": "result.error.message", "absent": true },
+    { "op": "expect", "path": "result.ok", "equals": true },
+    { "op": "command", "actor": "seat-1", "kind": "submitDeck", "args": { "deck": "${deck1}" } },
+    { "op": "expect", "path": "result.error.message", "absent": true },
+    { "op": "expect", "path": "result.ok", "equals": true },
+    { "op": "command", "actor": "seat-0", "kind": "selectOpening", "args": { "ambassadorId": "inst-51", "otherIds": ["inst-61", "inst-1", "inst-109"] } },
+    { "op": "expect", "path": "result.error.message", "absent": true },
+    { "op": "expect", "path": "result.ok", "equals": true },
+    { "op": "expect", "path": "state.instances.inst-51.zone", "equals": "innerCircle" },
+    { "op": "command", "actor": "seat-1", "kind": "selectOpening", "args": { "ambassadorId": "inst-167", "otherIds": ["inst-159", "inst-161", "inst-197"], "secondaryAmbassadorId": "inst-177" } },
+    { "op": "expect", "path": "result.error.message", "absent": true },
+    { "op": "expect", "path": "result.ok", "equals": true },
+    { "op": "expect", "path": "state.instances.inst-167.zone", "equals": "innerCircle" },
+    { "op": "expect", "path": "state.instances.inst-177.zone", "equals": "hand" },
+    { "op": "expect", "path": "state.factions[seatId=seat-0].homeFaction", "equals": true },
+    { "op": "expect", "path": "state.status", "equals": "playing" }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

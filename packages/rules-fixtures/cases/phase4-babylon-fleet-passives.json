@@ -1,0 +1,2071 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-babylon-fleet-passives.test.ts",
+  "tests": [
+    {
+      "name": "Babylon fleet passive foundations > leaves a successful Forced Impairment result intact without creating an enhancement / R2:p123:e11",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.babylon-passive",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.babylon-passive",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.fleet.unenhanceable"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.babylon-passive",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": "${fleet}",
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${fleet}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "attachSelfAsEnhancementOnConflictTarget"
+              }
+            ],
+            []
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": null
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "attachSelfAsEnhancementOnConflictTarget"
+              }
+            ],
+            []
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        }
+      ]
+    },
+    {
+      "name": "Babylon fleet passive foundations > rejects direct enhancement attachment but permits it while the prohibition is blanked",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.babylon-passive",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.babylon-passive",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.fleet.unenhanceable"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.babylon-passive",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.direct-enhancement",
+          "from": "fixture.babylon-passive",
+          "set": {
+            "primaryType": "enhancement",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "enhancement.repeating-lasers"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.direct-enhancement",
+          "zone": "hand",
+          "as": "enhancement"
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${enhancement}"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            }
+          ],
+          "as": "legal1"
+        },
+        {
+          "op": "expect",
+          "path": "$legal1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${enhancement}"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            }
+          ],
+          "as": "legal2"
+        },
+        {
+          "op": "expect",
+          "path": "$legal2",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Babylon fleet passive foundations > requires a nonmember controller to choose a recipient without changing ownership, across a snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.babylon-passive",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.babylon-passive",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.fleet.isa-custody"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.babylon-passive",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn]",
+          "as": "copy"
+        },
+        {
+          "op": "set",
+          "path": "$copy.seatId",
+          "value": "third"
+        },
+        {
+          "op": "push",
+          "path": "state.factions",
+          "value": "${copy}"
+        },
+        {
+          "op": "set",
+          "path": "state.isa.members",
+          "value": [
+            "seat-narn",
+            "third"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.pending",
+          "as": "prior"
+        },
+        {
+          "op": "invoke",
+          "method": "promptRangersTransfer",
+          "args": [],
+          "as": "moved"
+        },
+        {
+          "op": "expect",
+          "path": "$moved",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "equals": [
+            "seat-narn",
+            "third"
+          ]
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.controllerSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.ownerSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.isaFleetTransfer",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "$prior",
+          "notEquals": {
+            "$undefined": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Babylon fleet passive foundations > discards a fleet with its own custody clause when no ISA recipient exists",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.babylon-passive",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.babylon-passive",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.fleet.isa-custody"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.babylon-passive",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "set",
+          "path": "state.isa.exists",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptRangersTransfer",
+          "args": [],
+          "as": "moved"
+        },
+        {
+          "op": "expect",
+          "path": "$moved",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.ownerSeat",
+          "equals": "seat-human"
+        }
+      ]
+    },
+    {
+      "name": "Babylon fleet passive foundations > does not discard for The Rangers alone, or enforce a blanked custody clause",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.babylon-passive",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.babylon-passive",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.fleet.isa-custody"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.babylon-passive",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "support",
+            "seat-human",
+            "sponsor"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.isa.exists",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "promptRangersTransfer",
+          "args": [],
+          "as": "moved"
+        },
+        {
+          "op": "expect",
+          "path": "$moved",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Babylon fleet passive foundations > does not transfer a member-controlled fleet or offer a departed recipient",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.babylon-passive",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.babylon-passive",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.fleet.isa-custody"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.babylon-passive",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "invoke",
+          "method": "promptRangersTransfer",
+          "args": [],
+          "as": "first"
+        },
+        {
+          "op": "expect",
+          "path": "$first",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.isa.members",
+          "value": [
+            "seat-narn"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "promptRangersTransfer",
+          "args": [],
+          "as": "second"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.isa.members",
+          "value": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-narn",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.controllerSeat",
+          "equals": "seat-human"
+        }
+      ]
+    },
+    {
+      "name": "Babylon fleet passive foundations > adds the marked-leader bonus once and follows current marks and leadership",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.babylon-passive",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.babylon-passive",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.fleet.marked-leadership"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.babylon-passive",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "fixture.babylon-passive"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "baseline"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "fixture.babylon-passive"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "led"
+        },
+        {
+          "op": "expect",
+          "path": "$led",
+          "atLeast": "${baseline}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.destiny",
+          "value": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "fixture.babylon-passive"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v1"
+        },
+        {
+          "op": "expect",
+          "path": "$v1",
+          "equals": {
+            "$add": [
+              "${led}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "fixture.babylon-passive"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v2"
+        },
+        {
+          "op": "expect",
+          "path": "$v2",
+          "equals": {
+            "$add": [
+              "${led}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.destiny",
+          "value": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "fixture.babylon-passive"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v3"
+        },
+        {
+          "op": "expect",
+          "path": "$v3",
+          "equals": "${led}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.destiny",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.leaderOf",
+          "value": null
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "fixture.babylon-passive"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v4"
+        },
+        {
+          "op": "expect",
+          "path": "$v4",
+          "equals": "${baseline}"
+        }
+      ]
+    },
+    {
+      "name": "Babylon fleet passive foundations > removes the marked-leader bonus on neutralization, departure and text blanking",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.babylon-passive",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.babylon-passive",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.fleet.marked-leadership"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.babylon-passive",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "fixture.babylon-passive"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "base"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.destiny",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.neutralized",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "fixture.babylon-passive"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a"
+        },
+        {
+          "op": "expect",
+          "path": "$a",
+          "equals": "${base}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.neutralized",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "fixture.babylon-passive"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "b"
+        },
+        {
+          "op": "expect",
+          "path": "$b",
+          "equals": "${base}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "fixture.babylon-passive"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "active"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "fixture.babylon-passive"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "c"
+        },
+        {
+          "op": "expect",
+          "path": "$c",
+          "equals": {
+            "$add": [
+              "${active}",
+              -3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Babylon fleet passive foundations > resists Drakh fleets, attacked=true",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.babylon-passive",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.babylon-passive",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.fleet.elder-resistance"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.babylon-passive",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.opponent",
+          "from": "fixture.babylon-passive",
+          "set": {
+            "printedRace": "Drakh",
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.opponent",
+          "zone": "support",
+          "as": "opponent"
+        },
+        {
+          "op": "invoke",
+          "method": "dynamicAttackResistance",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            true,
+            {
+              "$ref": "state.instances.${opponent}"
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "dynamicAttackResistance",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            true,
+            {
+              "$ref": "state.instances.${opponent}"
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Babylon fleet passive foundations > resists Drakh fleets, attacked=false",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.babylon-passive",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.babylon-passive",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.fleet.elder-resistance"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.babylon-passive",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.opponent",
+          "from": "fixture.babylon-passive",
+          "set": {
+            "printedRace": "Drakh",
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.opponent",
+          "zone": "support",
+          "as": "opponent"
+        },
+        {
+          "op": "invoke",
+          "method": "dynamicAttackResistance",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            false,
+            {
+              "$ref": "state.instances.${opponent}"
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "dynamicAttackResistance",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            false,
+            {
+              "$ref": "state.instances.${opponent}"
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Babylon fleet passive foundations > resists Shadow fleets, attacked=true",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.babylon-passive",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.babylon-passive",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.fleet.elder-resistance"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.babylon-passive",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.opponent",
+          "from": "fixture.babylon-passive",
+          "set": {
+            "printedRace": "Shadow",
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.opponent",
+          "zone": "support",
+          "as": "opponent"
+        },
+        {
+          "op": "invoke",
+          "method": "dynamicAttackResistance",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            true,
+            {
+              "$ref": "state.instances.${opponent}"
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "dynamicAttackResistance",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            true,
+            {
+              "$ref": "state.instances.${opponent}"
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Babylon fleet passive foundations > resists Shadow fleets, attacked=false",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.babylon-passive",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.babylon-passive",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.fleet.elder-resistance"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.babylon-passive",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.opponent",
+          "from": "fixture.babylon-passive",
+          "set": {
+            "printedRace": "Shadow",
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.opponent",
+          "zone": "support",
+          "as": "opponent"
+        },
+        {
+          "op": "invoke",
+          "method": "dynamicAttackResistance",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            false,
+            {
+              "$ref": "state.instances.${opponent}"
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "dynamicAttackResistance",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            false,
+            {
+              "$ref": "state.instances.${opponent}"
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Babylon fleet passive foundations > resists Vorlon fleets, attacked=true",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.babylon-passive",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.babylon-passive",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.fleet.elder-resistance"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.babylon-passive",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.opponent",
+          "from": "fixture.babylon-passive",
+          "set": {
+            "printedRace": "Vorlon",
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.opponent",
+          "zone": "support",
+          "as": "opponent"
+        },
+        {
+          "op": "invoke",
+          "method": "dynamicAttackResistance",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            true,
+            {
+              "$ref": "state.instances.${opponent}"
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "dynamicAttackResistance",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            true,
+            {
+              "$ref": "state.instances.${opponent}"
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Babylon fleet passive foundations > resists Vorlon fleets, attacked=false",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.babylon-passive",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.babylon-passive",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.fleet.elder-resistance"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.babylon-passive",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.opponent",
+          "from": "fixture.babylon-passive",
+          "set": {
+            "printedRace": "Vorlon",
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.opponent",
+          "zone": "support",
+          "as": "opponent"
+        },
+        {
+          "op": "invoke",
+          "method": "dynamicAttackResistance",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            false,
+            {
+              "$ref": "state.instances.${opponent}"
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "dynamicAttackResistance",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            false,
+            {
+              "$ref": "state.instances.${opponent}"
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Babylon fleet passive foundations > resists Human fleets, attacked=true",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.babylon-passive",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.babylon-passive",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.fleet.elder-resistance"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.babylon-passive",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.opponent",
+          "from": "fixture.babylon-passive",
+          "set": {
+            "printedRace": "Human",
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.opponent",
+          "zone": "support",
+          "as": "opponent"
+        },
+        {
+          "op": "invoke",
+          "method": "dynamicAttackResistance",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            true,
+            {
+              "$ref": "state.instances.${opponent}"
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "dynamicAttackResistance",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            true,
+            {
+              "$ref": "state.instances.${opponent}"
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Babylon fleet passive foundations > resists Human fleets, attacked=false",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.babylon-passive",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.babylon-passive",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.fleet.elder-resistance"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.babylon-passive",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.opponent",
+          "from": "fixture.babylon-passive",
+          "set": {
+            "printedRace": "Human",
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.opponent",
+          "zone": "support",
+          "as": "opponent"
+        },
+        {
+          "op": "invoke",
+          "method": "dynamicAttackResistance",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            false,
+            {
+              "$ref": "state.instances.${opponent}"
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "dynamicAttackResistance",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            false,
+            {
+              "$ref": "state.instances.${opponent}"
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Babylon fleet passive foundations > does not treat an elder character or an absent opponent as an elder fleet",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.babylon-passive",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.babylon-passive",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.fleet.elder-resistance"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.babylon-passive",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.elder-character",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "printedRace": "Vorlon"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.elder-character",
+          "zone": "innerCircle",
+          "as": "opponent"
+        },
+        {
+          "op": "invoke",
+          "method": "dynamicAttackResistance",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            true,
+            {
+              "$ref": "state.instances.${opponent}"
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "dynamicAttackResistance",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            true
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Babylon fleet passive foundations > stacks the marked-leader bonus once across several marked leaders",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.babylon-passive",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.babylon-passive",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.fleet.marked-leadership"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.babylon-passive",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "second"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "fixture.babylon-passive"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "led"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.destiny",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.marks.destiny",
+          "value": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "fixture.babylon-passive"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v1"
+        },
+        {
+          "op": "expect",
+          "path": "$v1",
+          "equals": {
+            "$add": [
+              "${led}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.destiny",
+          "value": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "fixture.babylon-passive"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v2"
+        },
+        {
+          "op": "expect",
+          "path": "$v2",
+          "equals": {
+            "$add": [
+              "${led}",
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Babylon fleet passive foundations > subtracts contextual resistance from actual attack damage without granting immunity",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.babylon-passive",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.babylon-passive",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.fleet.elder-resistance"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.babylon-passive",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.elder-damage",
+          "from": "fixture.babylon-passive",
+          "set": {
+            "printedRace": "Shadow",
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.elder-damage",
+          "zone": "support",
+          "as": "opponent"
+        },
+        {
+          "op": "invoke",
+          "method": "resist",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            8,
+            "military",
+            false,
+            {
+              "$ref": "state.instances.${opponent}"
+            },
+            true
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": 5
+        },
+        {
+          "op": "invoke",
+          "method": "resist",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            2,
+            "military",
+            false,
+            {
+              "$ref": "state.instances.${opponent}"
+            },
+            false
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "resist",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            8,
+            "military",
+            false,
+            {
+              "$ref": "state.instances.${opponent}"
+            },
+            true
+          ],
+          "as": "r3"
+        },
+        {
+          "op": "expect",
+          "path": "$r3",
+          "equals": 8
+        }
+      ]
+    },
+    {
+      "name": "Babylon fleet passive foundations > preserves the contextual resistance through snapshot restoration",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.babylon-passive",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.babylon-passive",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.fleet.elder-resistance"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.babylon-passive",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.elder",
+          "from": "fixture.babylon-passive",
+          "set": {
+            "printedRace": "Shadow"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.elder",
+          "zone": "support",
+          "as": "opponent"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "invoke",
+          "method": "dynamicAttackResistance",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            false,
+            {
+              "$ref": "state.instances.${opponent}"
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 3
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

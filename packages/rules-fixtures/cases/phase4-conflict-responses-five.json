@@ -1,0 +1,3072 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-conflict-responses-five.test.ts",
+ "tests": [
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > owner:9 completes full native behavior and recipient snapshots",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:9"
+     ]
+    },
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:9"
+     ],
+     "as": "second"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "equals": "canceled"
+    },
+    {
+     "op": "use",
+     "engine": "second"
+    },
+    {
+     "op": "bind",
+     "as": "vHuman",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vNarn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vSpec",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vHuman}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vNarn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vSpec}"
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > owner:21 completes full native behavior and recipient snapshots",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:21"
+     ]
+    },
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:21"
+     ],
+     "as": "second"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].strengthAdjustments.$sum:amount",
+     "equals": 3
+    },
+    {
+     "op": "use",
+     "engine": "second"
+    },
+    {
+     "op": "bind",
+     "as": "vHuman",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vNarn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vSpec",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vHuman}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vNarn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vSpec}"
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > owner:915 completes full native behavior and recipient snapshots",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:915"
+     ]
+    },
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:915"
+     ],
+     "as": "second"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].strengthAdjustments[-1]",
+     "partial": {
+      "amount": 20,
+      "role": "oppose"
+     }
+    },
+    {
+     "op": "use",
+     "engine": "second"
+    },
+    {
+     "op": "bind",
+     "as": "vHuman",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vNarn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vSpec",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vHuman}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vNarn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vSpec}"
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > owner:1509 completes full native behavior and recipient snapshots",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:1509"
+     ]
+    },
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:1509"
+     ],
+     "as": "second"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "conspiracy"
+     ],
+     "as": "total"
+    },
+    {
+     "op": "expect",
+     "path": "$total",
+     "equals": 0
+    },
+    {
+     "op": "bind",
+     "as": "entry",
+     "path": "state.conflicts[id=${conflict.id}].commitments[instanceId=${enemy}]"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict.id}].commitments[instanceId=${enemy}]"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "contrib"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${enemy}"
+      },
+      {
+       "$card": "fixture.narn.ambassador"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "ability"
+    },
+    {
+     "op": "expect",
+     "path": "$contrib",
+     "equals": "${ability}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict.id}].commitments[instanceId=${enemy}]"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "contrib0"
+    },
+    {
+     "op": "expect",
+     "path": "$contrib0",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "contains": "${entry}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${enemy}.rotated",
+     "equals": true
+    },
+    {
+     "op": "use",
+     "engine": "second"
+    },
+    {
+     "op": "bind",
+     "as": "vHuman",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vNarn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vSpec",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vHuman}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vNarn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vSpec}"
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > owner:1714 completes full native behavior and recipient snapshots",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:1714"
+     ]
+    },
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:1714"
+     ],
+     "as": "second"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "equals": "canceled"
+    },
+    {
+     "op": "use",
+     "engine": "second"
+    },
+    {
+     "op": "bind",
+     "as": "vHuman",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vNarn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vSpec",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vHuman}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vNarn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vSpec}"
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > owner:9 rejects wrong targets or timing without payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:9"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].type",
+     "value": "psi"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > owner:21 rejects wrong targets or timing without payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:21"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].targetFactionSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > owner:915 rejects wrong targets or timing without payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:915"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].targetFactionSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > owner:1509 rejects wrong targets or timing without payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:1509"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > owner:1714 rejects wrong targets or timing without payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:1714"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].targetFactionSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > owner:9 reverses only its native effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:9"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reverser"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${reverser}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "equals": "initiated"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > owner:21 reverses only its native effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:21"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reverser"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${reverser}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].strengthAdjustments",
+     "length": 0,
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > owner:915 reverses only its native effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:915"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reverser"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${reverser}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].strengthAdjustments",
+     "length": 0,
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > owner:1509 reverses only its native effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:1509"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reverser"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${reverser}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "conspiracy"
+     ],
+     "as": "total"
+    },
+    {
+     "op": "expect",
+     "path": "$total",
+     "equals": 1
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict.id}].commitments[0]"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "contrib"
+    },
+    {
+     "op": "expect",
+     "path": "$contrib",
+     "greaterThan": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > owner:1714 reverses only its native effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:1714"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reverser"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${reverser}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "equals": "initiated"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > A Dying People action ordinal 0 (passes count)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.actionChances",
+     "value": {
+      "seat-human": {
+       "turn": "${turn}",
+       "count": 0
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > A Dying People action ordinal 1 (passes count)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.actionChances",
+     "value": {
+      "seat-human": {
+       "turn": "${turn}",
+       "count": 1
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > A Dying People action ordinal 2 (passes count)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.actionChances",
+     "value": {
+      "seat-human": {
+       "turn": "${turn}",
+       "count": 2
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > A Dying People accepts Centauri Intrigue but rejects Centauri Military",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Centauri"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].type",
+     "value": "intrigue"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [],
+     "as": "second"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Centauri"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].type",
+     "value": "military"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > A Dying People checks faction-wide Vorlon threshold before payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${enemy}.marks.vorlon",
+     "value": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [],
+     "as": "second"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${enemy}.marks.vorlon",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > A Dying People records conditional irrevocability for doom",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${enemy}.marks.doom",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "eventIrreversibleReason",
+     "args": [
+      {
+       "$ref": "state.eventPlays[-1]"
+      }
+     ],
+     "as": "reason"
+    },
+    {
+     "op": "expect",
+     "path": "$reason",
+     "contains": "Irrevocable"
+    },
+    {
+     "op": "bind",
+     "as": "playId",
+     "path": "state.eventPlays[-1].id"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseEventPlay",
+     "args": [
+      "seat-narn",
+      "${playId}"
+     ],
+     "throws": "."
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > A Dying People records conditional irrevocability for shadow",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${enemy}.marks.shadow",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "eventIrreversibleReason",
+     "args": [
+      {
+       "$ref": "state.eventPlays[-1]"
+      }
+     ],
+     "as": "reason"
+    },
+    {
+     "op": "expect",
+     "path": "$reason",
+     "contains": "Irrevocable"
+    },
+    {
+     "op": "bind",
+     "as": "playId",
+     "path": "state.eventPlays[-1].id"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseEventPlay",
+     "args": [
+      "seat-narn",
+      "${playId}"
+     ],
+     "throws": "."
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > A Warning's once-per-player use survives reversal but permits the other player",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:21"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reverser"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${reverser}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:21",
+     "zone": "hand",
+     "as": "again"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${again}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].targetFactionSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:21",
+     "zone": "hand",
+     "as": "otherCard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${otherCard}"
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > A Warning snapshots mage count and does not create participants",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:21"
+     ]
+    },
+    {
+     "op": "find",
+     "definition": "owner:585",
+     "as": "mage"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${mage}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${mage}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].strengthAdjustments[-1].amount",
+     "equals": 3
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${mage}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].strengthAdjustments[-1].amount",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "length": 0
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].war",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].contested",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > A Warning supplies support only to an own Crusade/Legacy conflict",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:21"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].initiatorSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].targetFactionSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].initiatingCardTraits",
+     "value": [
+      "Crusade"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].strengthAdjustments[-1]",
+     "partial": {
+      "role": "support",
+      "sideSeat": "seat-human",
+      "amount": 3
+     }
+    },
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:21"
+     ],
+     "as": "second"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].initiatorSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].targetFactionSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].initiatingCardTraits",
+     "value": [
+      "Legacy"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].strengthAdjustments[-1]",
+     "partial": {
+      "role": "support",
+      "sideSeat": "seat-human",
+      "amount": 3
+     }
+    },
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:21"
+     ],
+     "as": "third"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].initiatorSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].targetFactionSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].initiatingCardTraits",
+     "value": [
+      "Media"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > A Warning offers a saved real side choice when both clauses apply",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:21"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].initiatorSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].initiatingCardTraits",
+     "value": [
+      "Legacy"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "event-strength-choice"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "bind",
+     "as": "vHuman",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vNarn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vSpec",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vHuman}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vNarn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vSpec}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "oppose"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "oppose"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "bind",
+     "as": "vNarnEnd",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vNarnEnd}"
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > Minds That Matter compares strict current Diplomacy delta -1",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:915"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.printedDelta.diplomacy",
+     "value": 0
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${enemy}"
+      },
+      {
+       "$card": "fixture.narn.ambassador"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "other"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "fixture.human.ambassador"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "own"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.printedDelta.diplomacy",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].strengthAdjustments.$sum:amount",
+     "equals": 0,
+     "default": 0
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > Minds That Matter compares strict current Diplomacy delta 0",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:915"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.printedDelta.diplomacy",
+     "value": 0
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${enemy}"
+      },
+      {
+       "$card": "fixture.narn.ambassador"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "other"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "fixture.human.ambassador"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "own"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.printedDelta.diplomacy",
+     "value": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].strengthAdjustments.$sum:amount",
+     "equals": 0,
+     "default": 0
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > Minds That Matter compares strict current Diplomacy delta 1",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:915"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.printedDelta.diplomacy",
+     "value": 0
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${enemy}"
+      },
+      {
+       "$card": "fixture.narn.ambassador"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "other"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "fixture.human.ambassador"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "own"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.printedDelta.diplomacy",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].strengthAdjustments.$sum:amount",
+     "equals": 20,
+     "default": 0
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > Minds That Matter ignores neutralized character Diplomacy and fleet Diplomacy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:915"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.neutralized",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.printedDelta.diplomacy",
+     "value": 200
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].strengthAdjustments",
+     "length": 0,
+     "default": []
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > Minds That Matter includes rotated characters and keeps its accepted amount fixed",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:915"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.printedDelta.diplomacy",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.neutralized",
+     "value": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].strengthAdjustments[-1].amount",
+     "equals": 20
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > Minds That Matter includes other current characters in the faction",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:915"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.printedDelta.diplomacy",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "support",
+     "as": "extra"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${extra}.printedDelta.diplomacy",
+     "value": 30
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].strengthAdjustments[-1].amount",
+     "equals": 20
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > Spider's Web requires a payable Conspiracy purge",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:1509"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.conspiracy",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > Spider's Web retains the opposing participant and attack eligibility",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:1509"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].commitments[0]",
+     "partial": {
+      "instanceId": "${enemy}",
+      "role": "oppose"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${enemy}.rotated",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "attackTargets",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "expect",
+     "path": "$targets",
+     "some": {
+      "id": "${enemy}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > Spider's Web does not suppress support or an entry that replaces its target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:1509"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments[0].role",
+     "value": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict.id}].commitments[0]"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "c1"
+    },
+    {
+     "op": "expect",
+     "path": "$c1",
+     "greaterThan": 0
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments[0].role",
+     "value": "oppose"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${enemy}.entryGeneration",
+     "value": 2
+    },
+    {
+     "op": "bind",
+     "as": "enemyGen",
+     "path": "state.instances.${enemy}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments[0].entryGeneration",
+     "value": "${enemyGen}"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict.id}].commitments[0]"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "c2"
+    },
+    {
+     "op": "expect",
+     "path": "$c2",
+     "greaterThan": 0
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > You Didn't Mean That requires Human->Narn at one",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:1714"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->Narn",
+     "value": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > You Didn't Mean That requires Narn->Human at one",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:1714"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Narn->Human",
+     "value": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > You Didn't Mean That includes automatic and applied opposition",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:1714"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].automaticOpposition",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:1714"
+     ],
+     "as": "second"
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${enemy}"
+      },
+      [
+       {
+        "op": "conflictStrength",
+        "role": "oppose",
+        "amount": 1
+       }
+      ],
+      [
+       "${conflict.id}"
+      ]
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > You Didn't Mean That rejects merely initiating an Alliance (R2:p140:e4)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:1714"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].initiatorSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].targetFactionSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > You Didn't Mean That accepts a real race target and a controlled card target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:1714"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].targetFactionSeat",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].targetRace",
+     "value": "Human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "equals": "canceled"
+    },
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:1714"
+     ],
+     "as": "second"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].targetFactionSeat",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].targetCardId",
+     "value": "${host}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "equals": "canceled"
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > empty multi-side conflicts are negatable but nonzero side strength is not",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:1714"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].multiSide",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:1714"
+     ],
+     "as": "second"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].multiSide",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${enemy}"
+      },
+      [
+       {
+        "op": "conflictStrength",
+        "role": "support",
+        "amount": 2,
+        "sideSeat": "seat-narn"
+       }
+      ],
+      [
+       "${conflict.id}"
+      ]
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > Spider's Web rejects stale source entries before payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:1509"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "support",
+     "as": "conspiracy"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${conspiracy}.marks.conspiracy",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "event-mark-cost"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.entryGeneration",
+     "value": 2
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > Spider's Web rejects stale target entries before payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:1509"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "support",
+     "as": "conspiracy"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${conspiracy}.marks.conspiracy",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "event-mark-cost"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${enemy}.entryGeneration",
+     "value": 2
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > Spider's Web rejects stale payment entries before payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:1509"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "support",
+     "as": "conspiracy"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${conspiracy}.marks.conspiracy",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "event-mark-cost"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.entryGeneration",
+     "value": 2
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > Spider's Web saves and resumes its selected target and purge source",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:1509"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "support",
+     "as": "conspiracy"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${conspiracy}.marks.conspiracy",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "bind",
+     "as": "vHuman",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vNarn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vSpec",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vHuman}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vNarn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vSpec}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "bind",
+     "as": "vHuman",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vNarn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vSpec",
+     "path": "view.spectator"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vHuman}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vNarn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vSpec}"
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > a departed Spider target ceases to provide a legal payment continuation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:1509"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "support",
+     "as": "conspiracy"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${conspiracy}.marks.conspiracy",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${enemy}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > owner:9 cannot cancel an irrevocable physical conflict",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:9"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:131",
+     "defined": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:131",
+     "zone": "support",
+     "as": "irrevocable"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].cardInstanceId",
+     "value": "${irrevocable}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > owner:1714 cannot cancel an irrevocable physical conflict",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:1714"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:131",
+     "defined": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:131",
+     "zone": "support",
+     "as": "irrevocable"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].cardInstanceId",
+     "value": "${irrevocable}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > canceled conflicts do not receive a normal resolution or aftermath window",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "beginResolution",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "equals": "canceled",
+     "default": "canceled"
+    },
+    {
+     "op": "expect",
+     "path": "state.aftermathPlays",
+     "length": 0
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > A Warning's per-player allowance refreshes on a later turn",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:21"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": 2
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:21",
+     "zone": "hand",
+     "as": "again"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${again}"
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Conflict responses five / R1 Canceled, Negate, C13/C19/C49; R2:p140:e4 > You Didn't Mean That rechecks an empty target after choosing among conflicts",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-responses-five-fixtures#responseSetup",
+     "args": [
+      "owner:1714"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "secondConflict",
+     "path": "state.conflicts[id=${conflict.id}]"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts",
+     "value": "${secondConflict}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].id",
+     "value": "second-peace"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "bind",
+     "as": "vHuman",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vNarn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vSpec",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vHuman}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vNarn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vSpec}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].automaticOpposition",
+     "value": 1
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${conflict.id}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${conflict.id}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "equals": "canceled"
+    }
+   ]
+  }
+ ]
+}

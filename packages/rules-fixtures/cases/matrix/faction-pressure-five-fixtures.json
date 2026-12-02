@@ -1,0 +1,6843 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/faction-pressure-five-fixtures.ts",
+  "templates": [
+    {
+      "id": "7f6bff01fd57ff5a",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-pressure-five-fixtures#pressureSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "pressureSubject"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "printedCost"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${pressureSubject}",
+          "prefix": "pressure-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pressureSubject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${printedCost}"
+        },
+        {
+          "op": "for",
+          "over": {
+            "spare": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11
+            ]
+          },
+          "steps": [
+            {
+              "op": "defineCard",
+              "id": "pressure-spare-${spare}",
+              "from": "fixture.human.diplomat",
+              "set": {
+                "name": "pressure-spare-${spare}",
+                "primaryType": "event",
+                "subtypes": [],
+                "printedRace": null,
+                "personalityKey": null,
+                "identityKey": "pressure-spare-${spare}",
+                "identityClass": "multiple",
+                "printedCost": 3,
+                "printedAbilities": {},
+                "printedMarks": {},
+                "boldTraits": [],
+                "printedText": "",
+                "effectiveTextByRuleset": {
+                  "published-original-v1": ""
+                },
+                "behaviorRefsByRuleset": {}
+              }
+            },
+            {
+              "op": "inject",
+              "seat": "seat-human",
+              "definition": "pressure-spare-${spare}",
+              "zone": "hand"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "narnHand",
+          "path": "state.drawRoundStart.handSizes.seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.drawRoundStart.handSizes.seat-human",
+          "greaterThan": "${narnHand}"
+        },
+        {
+          "op": "choose",
+          "option": "none"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${draw}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.drawHistory",
+          "some": {
+            "instanceId": "${draw}",
+            "kind": "free"
+          }
+        }
+      ]
+    },
+    {
+      "id": "7f6bff01fd57ff5a-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-pressure-five-fixtures#pressureSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "pressureSubject"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "printedCost"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${pressureSubject}",
+          "prefix": "pressure-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pressureSubject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${printedCost}"
+        },
+        {
+          "op": "for",
+          "over": {
+            "spare": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11
+            ]
+          },
+          "steps": [
+            {
+              "op": "defineCard",
+              "id": "pressure-spare-${spare}",
+              "from": "fixture.human.diplomat",
+              "set": {
+                "name": "pressure-spare-${spare}",
+                "primaryType": "event",
+                "subtypes": [],
+                "printedRace": null,
+                "personalityKey": null,
+                "identityKey": "pressure-spare-${spare}",
+                "identityClass": "multiple",
+                "printedCost": 3,
+                "printedAbilities": {},
+                "printedMarks": {},
+                "boldTraits": [],
+                "printedText": "",
+                "effectiveTextByRuleset": {
+                  "published-original-v1": ""
+                },
+                "behaviorRefsByRuleset": {}
+              }
+            },
+            {
+              "op": "inject",
+              "seat": "seat-human",
+              "definition": "pressure-spare-${spare}",
+              "zone": "hand"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "narnHand",
+          "path": "state.drawRoundStart.handSizes.seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.drawRoundStart.handSizes.seat-human",
+          "greaterThan": "${narnHand}"
+        },
+        {
+          "op": "choose",
+          "option": "none"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${draw}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.drawHistory",
+          "some": {
+            "instanceId": "${draw}",
+            "kind": "free"
+          }
+        }
+      ]
+    },
+    {
+      "id": "f70d0ee1dffee9a4",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-pressure-five-fixtures#pressureSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "pressureSubject"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "printedCost"
+        },
+        {
+          "op": "bind",
+          "path": "$event",
+          "as": "discardTarget"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${pressureSubject}",
+          "prefix": "pressure-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pressureSubject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${printedCost}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.definitionId",
+          "as": "hostDefinition"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${hostDefinition}\"].printedAbilities.diplomacy",
+          "default": 0,
+          "as": "printedDiplomacy"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${hostDefinition}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "dipl"
+        },
+        {
+          "op": "expect",
+          "path": "$dipl",
+          "equals": {
+            "$add": [
+              "${printedDiplomacy}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "destiny"
+          ],
+          "as": "mark1"
+        },
+        {
+          "op": "expect",
+          "path": "$mark1",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 5
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${rotator}",
+          "prefix": "pressure-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "option": "delta:+1"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "pressure-hand-discard"
+        },
+        {
+          "op": "choose",
+          "option": "${discardTarget}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${discardTarget}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${rotator}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Human->Narn",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "id": "f70d0ee1dffee9a4-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-pressure-five-fixtures#pressureSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "pressureSubject"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "printedCost"
+        },
+        {
+          "op": "bind",
+          "path": "$peerCard",
+          "as": "discardTarget"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${pressureSubject}",
+          "prefix": "pressure-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "option": "seat-human"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pressureSubject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${printedCost}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.definitionId",
+          "as": "hostDefinition"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${hostDefinition}\"].printedAbilities.diplomacy",
+          "default": 0,
+          "as": "printedDiplomacy"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${hostDefinition}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "dipl"
+        },
+        {
+          "op": "expect",
+          "path": "$dipl",
+          "equals": {
+            "$add": [
+              "${printedDiplomacy}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "destiny"
+          ],
+          "as": "mark1"
+        },
+        {
+          "op": "expect",
+          "path": "$mark1",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 5
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${rotator}",
+          "prefix": "pressure-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "option": "delta:+1"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "pressure-hand-discard"
+        },
+        {
+          "op": "choose",
+          "option": "${discardTarget}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${discardTarget}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${rotator}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Human->Narn",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "id": "558566d5e876aa6a",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-pressure-five-fixtures#pressureSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "pressureCard"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${home}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peerCard}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureActionSerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${pressureActionSerial}",
+              1
+            ]
+          },
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${pressureCard}",
+          "prefix": "pressure-action",
+          "opportunitySeat": true,
+          "allowError": true,
+          "commandId": "pressure-${pressureSerial}-pressure-action-${pressureActionSerial}-${pressureReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pressureCard}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${home}"
+            },
+            "support"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "pressurePrintedCost"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureActionSerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${pressureActionSerial}",
+              1
+            ]
+          },
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${pressureCard}",
+          "prefix": "pressure-action",
+          "opportunitySeat": true,
+          "commandId": "pressure-${pressureSerial}-pressure-action-${pressureActionSerial}-${pressureReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "pressureDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "pressureDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pressureCard}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${pressurePrintedCost}"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "owner:1731"
+          ],
+          "as": "qualifyingHomeworldIds"
+        },
+        {
+          "op": "invoke",
+          "method": "isHomeworld",
+          "args": [
+            {
+              "$ref": "state.instances.${peerCard}"
+            }
+          ],
+          "as": "peerHomeworld"
+        },
+        {
+          "op": "expect",
+          "path": "$peerHomeworld",
+          "equals": {
+            "$in": [
+              "${peer}",
+              "${qualifyingHomeworldIds}"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:384",
+          "zone": "support",
+          "as": "hw"
+        },
+        {
+          "op": "serial",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cid}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": "${hw}",
+              "revealedCardId": null,
+              "behaviorId": "conflict.disruption",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": 5,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "initiationAutomaticSupport": 20
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.resumeStack",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "beforeBonus",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureActionSerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${pressureActionSerial}",
+              1
+            ]
+          },
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass",
+          "prefix": "pressure-action",
+          "opportunitySeat": true,
+          "commandId": "pressure-${pressureSerial}-pressure-action-${pressureActionSerial}-${pressureReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "pressureDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass",
+          "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "homeworld-bonus"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "${pressureCard}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${beforeBonus}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "pressureDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${pressureCard}",
+          "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pressureCard}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${beforeBonus}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "c18d8394dd7ca5ec",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-pressure-five-fixtures#pressureSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "pressureCard"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "pressurePrintedCost"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureActionSerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${pressureActionSerial}",
+              1
+            ]
+          },
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${pressureCard}",
+          "prefix": "pressure-action",
+          "opportunitySeat": true,
+          "commandId": "pressure-${pressureSerial}-pressure-action-${pressureActionSerial}-${pressureReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "pressureDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "pressureDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pressureCard}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${pressurePrintedCost}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].printedRace",
+          "as": "foreignPrintedRace"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].race",
+          "as": "protectedRace"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${pressureCard}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$card": "${peer}"
+            }
+          ],
+          "as": "unprotected"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${pressureCard}.suppressed",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "$unprotected",
+          "typeOf": "number"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$card": "${peer}"
+            }
+          ],
+          "as": "protectedCost"
+        },
+        {
+          "op": "expect",
+          "path": "$protectedCost",
+          "equals": {
+            "$add": [
+              "${unprotected}",
+              {
+                "$mul": [
+                  4,
+                  {
+                    "$in": [
+                      "${foreignPrintedRace}",
+                      [
+                        "${protectedRace}"
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "value": [
+            "owner:1012",
+            "owner:1028",
+            "owner:1197",
+            "owner:1573",
+            "owner:33",
+            "owner:1582",
+            "owner:326",
+            "owner:1585",
+            "owner:332",
+            "owner:34"
+          ],
+          "as": "reviewedPressureIds"
+        },
+        {
+          "op": "expect",
+          "path": "$reviewedPressureIds",
+          "contains": "${peer}"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "as": "beforePeerSpend"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureActionSerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${pressureActionSerial}",
+              1
+            ]
+          },
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "sponsor:${foreign}",
+          "prefix": "pressure-action",
+          "opportunitySeat": true,
+          "commandId": "pressure-${pressureSerial}-pressure-action-${pressureActionSerial}-${pressureReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "pressureDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "pressureDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${foreign}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "owner:1028": 10,
+            "owner:1197": 6,
+            "owner:1582": 10,
+            "owner:34": 24
+          },
+          "as": "peerCosts"
+        },
+        {
+          "op": "bind",
+          "path": "$peerCosts.${peer}",
+          "as": "peerSpend"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${beforePeerSpend}",
+              "${peerSpend}"
+            ]
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "pressure-legal-sponsored",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "pressure-legal-sponsored",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "personalityKey": null,
+            "identityKey": "pressure-legal-sponsored",
+            "identityClass": "multiple",
+            "printedCost": 3,
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 2,
+              "leadership": 1
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedText": "",
+            "effectiveTextByRuleset": {
+              "published-original-v1": ""
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "pressure-legal-sponsored",
+          "zone": "hand",
+          "as": "fallback"
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "beforeOther",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureActionSerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${pressureActionSerial}",
+              1
+            ]
+          },
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "sponsor:${fallback}",
+          "prefix": "pressure-action",
+          "opportunitySeat": true,
+          "commandId": "pressure-${pressureSerial}-pressure-action-${pressureActionSerial}-${pressureReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "pressureDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "pressureDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fallback}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${beforeOther}",
+              10
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "c18d8394dd7ca5ec-drake",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-pressure-five-fixtures#pressureSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "pressureCard"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "pressurePrintedCost"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureActionSerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${pressureActionSerial}",
+              1
+            ]
+          },
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${pressureCard}",
+          "prefix": "pressure-action",
+          "opportunitySeat": true,
+          "commandId": "pressure-${pressureSerial}-pressure-action-${pressureActionSerial}-${pressureReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "pressureDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "pressureDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pressureCard}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${pressurePrintedCost}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].printedRace",
+          "as": "foreignPrintedRace"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].race",
+          "as": "protectedRace"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${pressureCard}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$card": "${peer}"
+            }
+          ],
+          "as": "unprotected"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${pressureCard}.suppressed",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "$unprotected",
+          "typeOf": "number"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$card": "${peer}"
+            }
+          ],
+          "as": "protectedCost"
+        },
+        {
+          "op": "expect",
+          "path": "$protectedCost",
+          "equals": {
+            "$add": [
+              "${unprotected}",
+              {
+                "$mul": [
+                  4,
+                  {
+                    "$in": [
+                      "${foreignPrintedRace}",
+                      [
+                        "${protectedRace}"
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "value": [
+            "owner:1012",
+            "owner:1028",
+            "owner:1197",
+            "owner:1573",
+            "owner:33",
+            "owner:1582",
+            "owner:326",
+            "owner:1585",
+            "owner:332",
+            "owner:34"
+          ],
+          "as": "reviewedPressureIds"
+        },
+        {
+          "op": "expect",
+          "path": "$reviewedPressureIds",
+          "contains": "${peer}"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "peerSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peerSponsor}.marks.conspiracy",
+          "value": 4
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "as": "beforePeerSpend"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureActionSerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${pressureActionSerial}",
+              1
+            ]
+          },
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "sponsor:${foreign}",
+          "prefix": "pressure-action",
+          "opportunitySeat": true,
+          "commandId": "pressure-${pressureSerial}-pressure-action-${pressureActionSerial}-${pressureReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "pressureDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "pressureDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${foreign}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "owner:1028": 10,
+            "owner:1197": 6,
+            "owner:1582": 10,
+            "owner:34": 24
+          },
+          "as": "peerCosts"
+        },
+        {
+          "op": "bind",
+          "path": "$peerCosts.${peer}",
+          "as": "peerSpend"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${beforePeerSpend}",
+              "${peerSpend}"
+            ]
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "pressure-legal-sponsored",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "pressure-legal-sponsored",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "personalityKey": null,
+            "identityKey": "pressure-legal-sponsored",
+            "identityClass": "multiple",
+            "printedCost": 3,
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 2,
+              "leadership": 1
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedText": "",
+            "effectiveTextByRuleset": {
+              "published-original-v1": ""
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "pressure-legal-sponsored",
+          "zone": "hand",
+          "as": "fallback"
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "beforeOther",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureActionSerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${pressureActionSerial}",
+              1
+            ]
+          },
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "sponsor:${fallback}",
+          "prefix": "pressure-action",
+          "opportunitySeat": true,
+          "commandId": "pressure-${pressureSerial}-pressure-action-${pressureActionSerial}-${pressureReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "pressureDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "pressureDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fallback}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${beforeOther}",
+              10
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "80420da3f26a58ee",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-pressure-five-fixtures#pressureSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "pressureCard"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "pressurePrintedCost"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureActionSerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${pressureActionSerial}",
+              1
+            ]
+          },
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${pressureCard}",
+          "prefix": "pressure-action",
+          "opportunitySeat": true,
+          "commandId": "pressure-${pressureSerial}-pressure-action-${pressureActionSerial}-${pressureReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "pressureDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "pressureDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pressureCard}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${pressurePrintedCost}"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${pressureCard}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$card": "pressure-foreign"
+            }
+          ],
+          "as": "unprotected"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${pressureCard}.suppressed",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "$unprotected",
+          "typeOf": "number"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$card": "pressure-foreign"
+            }
+          ],
+          "as": "protectedCost"
+        },
+        {
+          "op": "expect",
+          "path": "$protectedCost",
+          "equals": {
+            "$add": [
+              "${unprotected}",
+              4
+            ]
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "pressure-legal-sponsored",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "pressure-legal-sponsored",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "personalityKey": null,
+            "identityKey": "pressure-legal-sponsored",
+            "identityClass": "multiple",
+            "printedCost": 3,
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 2,
+              "leadership": 1
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedText": "",
+            "effectiveTextByRuleset": {
+              "published-original-v1": ""
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "pressure-legal-sponsored",
+          "zone": "hand",
+          "as": "fallback"
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "beforeOther",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureActionSerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${pressureActionSerial}",
+              1
+            ]
+          },
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "sponsor:${fallback}",
+          "prefix": "pressure-action",
+          "opportunitySeat": true,
+          "commandId": "pressure-${pressureSerial}-pressure-action-${pressureActionSerial}-${pressureReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "pressureDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "pressureDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fallback}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${beforeOther}",
+              10
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "cc0795d21450318c",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-pressure-five-fixtures#pressureSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "pressureCard"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "pressurePrintedCost"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureActionSerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${pressureActionSerial}",
+              1
+            ]
+          },
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${pressureCard}",
+          "prefix": "pressure-action",
+          "opportunitySeat": true,
+          "commandId": "pressure-${pressureSerial}-pressure-action-${pressureActionSerial}-${pressureReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "pressureDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "pressureDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pressureCard}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${pressurePrintedCost}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 5
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureActionSerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${pressureActionSerial}",
+              1
+            ]
+          },
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}",
+          "prefix": "pressure-action",
+          "opportunitySeat": true,
+          "commandId": "pressure-${pressureSerial}-pressure-action-${pressureActionSerial}-${pressureReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "pressureDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}",
+          "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${before}",
+              -2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${event}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "id": "f59f432c74c818d5",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-pressure-five-fixtures#pressureSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "pressureCard"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "pressurePrintedCost"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureActionSerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${pressureActionSerial}",
+              1
+            ]
+          },
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${pressureCard}",
+          "prefix": "pressure-action",
+          "opportunitySeat": true,
+          "commandId": "pressure-${pressureSerial}-pressure-action-${pressureActionSerial}-${pressureReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "pressureDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "pressureDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pressureCard}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${pressurePrintedCost}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:384",
+          "zone": "support",
+          "as": "hw"
+        },
+        {
+          "op": "serial",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cid}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": "${hw}",
+              "revealedCardId": null,
+              "behaviorId": "conflict.disruption",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": 5,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "initiationAutomaticSupport": 20
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.resumeStack",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "beforeBonus",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureActionSerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${pressureActionSerial}",
+              1
+            ]
+          },
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass",
+          "prefix": "pressure-action",
+          "opportunitySeat": true,
+          "commandId": "pressure-${pressureSerial}-pressure-action-${pressureActionSerial}-${pressureReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "pressureDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass",
+          "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "homeworld-bonus"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "${pressureCard}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${beforeBonus}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "pressureDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${pressureCard}",
+          "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pressureCard}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${beforeBonus}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "1c936dc97518bd13",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-pressure-five-fixtures#pressureSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "pressureCard"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "pressurePrintedCost"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureActionSerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${pressureActionSerial}",
+              1
+            ]
+          },
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${pressureCard}",
+          "prefix": "pressure-action",
+          "opportunitySeat": true,
+          "commandId": "pressure-${pressureSerial}-pressure-action-${pressureActionSerial}-${pressureReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "pressureDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "pressureDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${pressureCard}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${pressurePrintedCost}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].printedRace",
+          "as": "foreignPrintedRace"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].race",
+          "as": "protectedRace"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${pressureCard}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$card": "${peer}"
+            }
+          ],
+          "as": "unprotected"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${pressureCard}.suppressed",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "$unprotected",
+          "typeOf": "number"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$card": "${peer}"
+            }
+          ],
+          "as": "protectedCost"
+        },
+        {
+          "op": "expect",
+          "path": "$protectedCost",
+          "equals": {
+            "$add": [
+              "${unprotected}",
+              {
+                "$mul": [
+                  4,
+                  {
+                    "$in": [
+                      "${foreignPrintedRace}",
+                      [
+                        "${protectedRace}"
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "value": [
+            "owner:1012",
+            "owner:1028",
+            "owner:1197",
+            "owner:1573",
+            "owner:33",
+            "owner:1582",
+            "owner:326",
+            "owner:1585",
+            "owner:332",
+            "owner:34"
+          ],
+          "as": "reviewedPressureIds"
+        },
+        {
+          "op": "expect",
+          "path": "$reviewedPressureIds",
+          "contains": "${peer}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureActionSerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${pressureActionSerial}",
+              1
+            ]
+          },
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "sponsor:${foreign}",
+          "prefix": "pressure-action",
+          "opportunitySeat": true,
+          "allowError": true,
+          "commandId": "pressure-${pressureSerial}-pressure-action-${pressureActionSerial}-${pressureReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${foreign}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "defineCard",
+          "id": "pressure-legal-sponsored",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "pressure-legal-sponsored",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "personalityKey": null,
+            "identityKey": "pressure-legal-sponsored",
+            "identityClass": "multiple",
+            "printedCost": 3,
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 2,
+              "leadership": 1
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedText": "",
+            "effectiveTextByRuleset": {
+              "published-original-v1": ""
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "pressure-legal-sponsored",
+          "zone": "hand",
+          "as": "fallback"
+        },
+        {
+          "op": "bind",
+          "as": "otherAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "beforeOther",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureActionSerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${pressureActionSerial}",
+              1
+            ]
+          },
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "sponsor:${fallback}",
+          "prefix": "pressure-action",
+          "opportunitySeat": true,
+          "commandId": "pressure-${pressureSerial}-pressure-action-${pressureActionSerial}-${pressureReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "pressureDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pressureSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "pressureDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "pressureReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fallback}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${beforeOther}",
+              10
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "1d03a4ce29572f45",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "faction-pressure-five-fixtures#pressureSetup",
+          "args": [
+            "${subject}"
+          ],
+          "as": "matrixRepeatedProperty"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "matrixRepeatBefore"
+        },
+        {
+          "op": "save",
+          "name": "matrixRepeatInitial"
+        },
+        {
+          "op": "for",
+          "over": {
+            "matrixRepeatPass": [
+              {
+                "initial": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "initial": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "rewind": "$matrixRepeatPass.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "matrixRepeatInitial"
+                }
+              ]
+            },
+            {
+              "op": "bind",
+              "path": "$subject",
+              "as": "pressureCard"
+            },
+            {
+              "op": "bind",
+              "path": "catalog[\"${subject}\"].printedCost",
+              "as": "pressurePrintedCost"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "pressureActionSerial"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$add": [
+                  "${pressureActionSerial}",
+                  1
+                ]
+              },
+              "as": "pressureSerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "pressureReceipts"
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "sponsor:${pressureCard}",
+              "prefix": "pressure-action",
+              "opportunitySeat": true,
+              "commandId": "pressure-${pressureSerial}-pressure-action-${pressureActionSerial}-${pressureReceipts}"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "pressureSerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.pending.decisionId",
+              "as": "pressureDecision"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "pressureReceipts"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "decline",
+              "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "pressureSerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.pending.decisionId",
+              "as": "pressureDecision"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "pressureReceipts"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-narn",
+              "option": "decline",
+              "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${pressureCard}.zone",
+              "equals": "support"
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${host}.rotated",
+              "value": false
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=seat-human].appliedInfluence",
+              "equals": "${pressurePrintedCost}"
+            },
+            {
+              "op": "set",
+              "path": "state.factions[seatId=seat-human].unrest",
+              "value": 5
+            },
+            {
+              "op": "bind",
+              "as": "before",
+              "path": "state.factions[seatId=seat-human].influenceRating"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "pressureActionSerial"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$add": [
+                  "${pressureActionSerial}",
+                  1
+                ]
+              },
+              "as": "pressureSerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "pressureReceipts"
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "play:${event}",
+              "prefix": "pressure-action",
+              "opportunitySeat": true,
+              "commandId": "pressure-${pressureSerial}-pressure-action-${pressureActionSerial}-${pressureReceipts}"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "pressureSerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.pending.decisionId",
+              "as": "pressureDecision"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "pressureReceipts"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "${host}",
+              "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=seat-human].unrest",
+              "equals": 5
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=seat-human].influenceRating",
+              "equals": {
+                "$add": [
+                  "${before}",
+                  -2
+                ]
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${event}.zone",
+              "equals": "discard"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "matrixRepeatState"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "matrixRepeatHuman"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "matrixRepeatNarn"
+            },
+            {
+              "op": "bind",
+              "as": "matrixRepeatOutput",
+              "value": {
+                "state": "${matrixRepeatState}",
+                "h": "${matrixRepeatHuman}",
+                "n": "${matrixRepeatNarn}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$matrixRepeatPass.initial"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$matrixRepeatState",
+                  "notEquals": "${matrixRepeatBefore}"
+                },
+                {
+                  "op": "bind",
+                  "path": "$matrixRepeatOutput",
+                  "as": "matrixRepeatFirst"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "second": "$matrixRepeatPass.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$matrixRepeatOutput",
+                  "equals": "${matrixRepeatFirst}"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "68df1978d2a69c0e",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "faction-pressure-five-fixtures#pressureSetup",
+          "args": [
+            "${subject}"
+          ],
+          "as": "matrixRepeatedProperty"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "matrixRepeatBefore"
+        },
+        {
+          "op": "save",
+          "name": "matrixRepeatInitial"
+        },
+        {
+          "op": "for",
+          "over": {
+            "matrixRepeatPass": [
+              {
+                "initial": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "initial": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "rewind": "$matrixRepeatPass.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "matrixRepeatInitial"
+                }
+              ]
+            },
+            {
+              "op": "bind",
+              "path": "$subject",
+              "as": "pressureSubject"
+            },
+            {
+              "op": "bind",
+              "path": "catalog[\"${subject}\"].printedCost",
+              "as": "printedCost"
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "sponsor:${pressureSubject}",
+              "prefix": "pressure-action",
+              "opportunitySeat": true,
+              "commandId": "pressure-273-pressure-action-272-8"
+            },
+            {
+              "op": "choose",
+              "option": "decline",
+              "commandId": "pressure-277-dec-11-276-9"
+            },
+            {
+              "op": "choose",
+              "option": "decline",
+              "commandId": "pressure-278-dec-11-277-10"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${pressureSubject}.zone",
+              "equals": "support"
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${host}.rotated",
+              "value": false
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=seat-human].appliedInfluence",
+              "equals": "${printedCost}"
+            },
+            {
+              "op": "for",
+              "over": {
+                "spare": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11
+                ]
+              },
+              "steps": [
+                {
+                  "op": "defineCard",
+                  "id": "pressure-spare-${spare}",
+                  "from": "fixture.human.diplomat",
+                  "set": {
+                    "name": "pressure-spare-${spare}",
+                    "primaryType": "event",
+                    "subtypes": [],
+                    "printedRace": null,
+                    "personalityKey": null,
+                    "identityKey": "pressure-spare-${spare}",
+                    "identityClass": "multiple",
+                    "printedCost": 3,
+                    "printedAbilities": {},
+                    "printedMarks": {},
+                    "boldTraits": [],
+                    "printedText": "",
+                    "effectiveTextByRuleset": {
+                      "published-original-v1": ""
+                    },
+                    "behaviorRefsByRuleset": {}
+                  }
+                },
+                {
+                  "op": "inject",
+                  "seat": "seat-human",
+                  "definition": "pressure-spare-${spare}",
+                  "zone": "hand"
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "beginDraw",
+              "args": []
+            },
+            {
+              "op": "bind",
+              "as": "narnHand",
+              "path": "state.drawRoundStart.handSizes.seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.drawRoundStart.handSizes.seat-human",
+              "greaterThan": "${narnHand}"
+            },
+            {
+              "op": "choose",
+              "option": "none",
+              "commandId": "pressure-292-dec-11-291-11"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${draw}.zone",
+              "equals": "discard"
+            },
+            {
+              "op": "expect",
+              "path": "state.drawHistory",
+              "some": {
+                "instanceId": "${draw}",
+                "kind": "free"
+              }
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "matrixRepeatState"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "matrixRepeatHuman"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "matrixRepeatNarn"
+            },
+            {
+              "op": "bind",
+              "as": "matrixRepeatOutput",
+              "value": {
+                "state": "${matrixRepeatState}",
+                "h": "${matrixRepeatHuman}",
+                "n": "${matrixRepeatNarn}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$matrixRepeatPass.initial"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$matrixRepeatState",
+                  "notEquals": "${matrixRepeatBefore}"
+                },
+                {
+                  "op": "bind",
+                  "path": "$matrixRepeatOutput",
+                  "as": "matrixRepeatFirst"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "second": "$matrixRepeatPass.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$matrixRepeatOutput",
+                  "equals": "${matrixRepeatFirst}"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "95f0cadb7516992e",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "faction-pressure-five-fixtures#pressureSetup",
+          "args": [
+            "${subject}"
+          ],
+          "as": "matrixRepeatedProperty"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "matrixRepeatBefore"
+        },
+        {
+          "op": "save",
+          "name": "matrixRepeatInitial"
+        },
+        {
+          "op": "for",
+          "over": {
+            "matrixRepeatPass": [
+              {
+                "initial": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "initial": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "rewind": "$matrixRepeatPass.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "matrixRepeatInitial"
+                }
+              ]
+            },
+            {
+              "op": "bind",
+              "path": "$subject",
+              "as": "pressureSubject"
+            },
+            {
+              "op": "bind",
+              "path": "catalog[\"${subject}\"].printedCost",
+              "as": "printedCost"
+            },
+            {
+              "op": "bind",
+              "path": "$event",
+              "as": "discardTarget"
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "sponsor:${pressureSubject}",
+              "prefix": "pressure-action",
+              "opportunitySeat": true,
+              "commandId": "pressure-273-pressure-action-272-8"
+            },
+            {
+              "op": "choose",
+              "option": "seat-human",
+              "commandId": "pressure-277-dec-11-276-9"
+            },
+            {
+              "op": "choose",
+              "option": "decline",
+              "commandId": "pressure-278-dec-11-277-10"
+            },
+            {
+              "op": "choose",
+              "option": "decline",
+              "commandId": "pressure-279-dec-11-278-11"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${pressureSubject}.zone",
+              "equals": "support"
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${host}.rotated",
+              "value": false
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=seat-human].appliedInfluence",
+              "equals": "${printedCost}"
+            },
+            {
+              "op": "bind",
+              "path": "state.instances.${host}.definitionId",
+              "as": "hostDefinition"
+            },
+            {
+              "op": "bind",
+              "path": "catalog[\"${hostDefinition}\"].printedAbilities.diplomacy",
+              "default": 0,
+              "as": "printedDiplomacy"
+            },
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${host}"
+                },
+                {
+                  "$card": "${hostDefinition}"
+                },
+                "diplomacy",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "dipl"
+            },
+            {
+              "op": "expect",
+              "path": "$dipl",
+              "equals": {
+                "$add": [
+                  "${printedDiplomacy}",
+                  2
+                ]
+              }
+            },
+            {
+              "op": "invoke",
+              "method": "markTotal",
+              "args": [
+                {
+                  "$ref": "state.instances.${host}"
+                },
+                "destiny"
+              ],
+              "as": "mark1"
+            },
+            {
+              "op": "expect",
+              "path": "$mark1",
+              "equals": 1
+            },
+            {
+              "op": "set",
+              "path": "state.factions[seatId=seat-narn].race",
+              "value": "Narn"
+            },
+            {
+              "op": "set",
+              "path": "state.tensions.Human->Narn",
+              "value": 5
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "activate:${rotator}",
+              "prefix": "pressure-action",
+              "opportunitySeat": true,
+              "commandId": "pressure-281-pressure-action-280-12"
+            },
+            {
+              "op": "choose",
+              "option": "delta:+1",
+              "commandId": "pressure-282-dec-11-281-13"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.resume.flow",
+              "equals": "pressure-hand-discard"
+            },
+            {
+              "op": "choose",
+              "option": "${discardTarget}",
+              "commandId": "pressure-286-dec-12-285-14"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${discardTarget}.zone",
+              "equals": "discard"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${rotator}.rotated",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.tensions.Human->Narn",
+              "equals": 5
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "matrixRepeatState"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "matrixRepeatHuman"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "matrixRepeatNarn"
+            },
+            {
+              "op": "bind",
+              "as": "matrixRepeatOutput",
+              "value": {
+                "state": "${matrixRepeatState}",
+                "h": "${matrixRepeatHuman}",
+                "n": "${matrixRepeatNarn}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$matrixRepeatPass.initial"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$matrixRepeatState",
+                  "notEquals": "${matrixRepeatBefore}"
+                },
+                {
+                  "op": "bind",
+                  "path": "$matrixRepeatOutput",
+                  "as": "matrixRepeatFirst"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "second": "$matrixRepeatPass.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$matrixRepeatOutput",
+                  "equals": "${matrixRepeatFirst}"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a434a00141217cf9",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "faction-pressure-five-fixtures#pressureSetup",
+          "args": [
+            "${subject}"
+          ],
+          "as": "matrixRepeatedProperty"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "matrixRepeatBefore"
+        },
+        {
+          "op": "save",
+          "name": "matrixRepeatInitial"
+        },
+        {
+          "op": "for",
+          "over": {
+            "matrixRepeatPass": [
+              {
+                "initial": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "initial": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "rewind": "$matrixRepeatPass.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "matrixRepeatInitial"
+                }
+              ]
+            },
+            {
+              "op": "bind",
+              "path": "$subject",
+              "as": "pressureCard"
+            },
+            {
+              "op": "bind",
+              "path": "catalog[\"${subject}\"].printedCost",
+              "as": "pressurePrintedCost"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "pressureActionSerial"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$add": [
+                  "${pressureActionSerial}",
+                  1
+                ]
+              },
+              "as": "pressureSerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "pressureReceipts"
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "sponsor:${pressureCard}",
+              "prefix": "pressure-action",
+              "opportunitySeat": true,
+              "commandId": "pressure-${pressureSerial}-pressure-action-${pressureActionSerial}-${pressureReceipts}"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "pressureSerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.pending.decisionId",
+              "as": "pressureDecision"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "pressureReceipts"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "decline",
+              "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "pressureSerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.pending.decisionId",
+              "as": "pressureDecision"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "pressureReceipts"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-narn",
+              "option": "decline",
+              "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${pressureCard}.zone",
+              "equals": "support"
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${host}.rotated",
+              "value": false
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=seat-human].appliedInfluence",
+              "equals": "${pressurePrintedCost}"
+            },
+            {
+              "op": "set",
+              "path": "state.tensions.Human->Narn",
+              "value": 4
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${pressureCard}.suppressed",
+              "value": true
+            },
+            {
+              "op": "invoke",
+              "method": "sponsorCost",
+              "args": [
+                {
+                  "$ref": "state.factions[seatId=seat-narn]"
+                },
+                {
+                  "$card": "pressure-foreign"
+                }
+              ],
+              "as": "unprotected"
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${pressureCard}.suppressed",
+              "value": false
+            },
+            {
+              "op": "expect",
+              "path": "$unprotected",
+              "typeOf": "number"
+            },
+            {
+              "op": "invoke",
+              "method": "sponsorCost",
+              "args": [
+                {
+                  "$ref": "state.factions[seatId=seat-narn]"
+                },
+                {
+                  "$card": "pressure-foreign"
+                }
+              ],
+              "as": "protectedCost"
+            },
+            {
+              "op": "expect",
+              "path": "$protectedCost",
+              "equals": {
+                "$add": [
+                  "${unprotected}",
+                  4
+                ]
+              }
+            },
+            {
+              "op": "defineCard",
+              "id": "pressure-legal-sponsored",
+              "from": "fixture.human.diplomat",
+              "set": {
+                "name": "pressure-legal-sponsored",
+                "primaryType": "character",
+                "subtypes": [],
+                "printedRace": "Human",
+                "personalityKey": null,
+                "identityKey": "pressure-legal-sponsored",
+                "identityClass": "multiple",
+                "printedCost": 3,
+                "printedAbilities": {
+                  "diplomacy": 4,
+                  "intrigue": 2,
+                  "leadership": 1
+                },
+                "printedMarks": {},
+                "boldTraits": [],
+                "printedText": "",
+                "effectiveTextByRuleset": {
+                  "published-original-v1": ""
+                },
+                "behaviorRefsByRuleset": {}
+              }
+            },
+            {
+              "op": "inject",
+              "seat": "seat-narn",
+              "definition": "pressure-legal-sponsored",
+              "zone": "hand",
+              "as": "fallback"
+            },
+            {
+              "op": "bind",
+              "as": "otherAmb",
+              "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${otherAmb}.rotated",
+              "value": false
+            },
+            {
+              "op": "bind",
+              "as": "beforeOther",
+              "path": "state.factions[seatId=seat-narn].appliedInfluence"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "pressureActionSerial"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$add": [
+                  "${pressureActionSerial}",
+                  1
+                ]
+              },
+              "as": "pressureSerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "pressureReceipts"
+            },
+            {
+              "op": "action",
+              "actor": "seat-narn",
+              "option": "sponsor:${fallback}",
+              "prefix": "pressure-action",
+              "opportunitySeat": true,
+              "commandId": "pressure-${pressureSerial}-pressure-action-${pressureActionSerial}-${pressureReceipts}"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "pressureSerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.pending.decisionId",
+              "as": "pressureDecision"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "pressureReceipts"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "decline",
+              "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "pressureSerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.pending.decisionId",
+              "as": "pressureDecision"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "pressureReceipts"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-narn",
+              "option": "decline",
+              "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${fallback}.zone",
+              "equals": "support"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=seat-narn].appliedInfluence",
+              "equals": {
+                "$add": [
+                  "${beforeOther}",
+                  10
+                ]
+              }
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "matrixRepeatState"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "matrixRepeatHuman"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "matrixRepeatNarn"
+            },
+            {
+              "op": "bind",
+              "as": "matrixRepeatOutput",
+              "value": {
+                "state": "${matrixRepeatState}",
+                "h": "${matrixRepeatHuman}",
+                "n": "${matrixRepeatNarn}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$matrixRepeatPass.initial"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$matrixRepeatState",
+                  "notEquals": "${matrixRepeatBefore}"
+                },
+                {
+                  "op": "bind",
+                  "path": "$matrixRepeatOutput",
+                  "as": "matrixRepeatFirst"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "second": "$matrixRepeatPass.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$matrixRepeatOutput",
+                  "equals": "${matrixRepeatFirst}"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bcabe1b5b4f584ac",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "faction-pressure-five-fixtures#pressureSetup",
+          "args": [
+            "${subject}"
+          ],
+          "as": "matrixRepeatedProperty"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "matrixRepeatBefore"
+        },
+        {
+          "op": "save",
+          "name": "matrixRepeatInitial"
+        },
+        {
+          "op": "for",
+          "over": {
+            "matrixRepeatPass": [
+              {
+                "initial": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "initial": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "rewind": "$matrixRepeatPass.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "matrixRepeatInitial"
+                }
+              ]
+            },
+            {
+              "op": "bind",
+              "path": "$subject",
+              "as": "pressureCard"
+            },
+            {
+              "op": "bind",
+              "path": "catalog[\"${subject}\"].printedCost",
+              "as": "pressurePrintedCost"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "pressureActionSerial"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$add": [
+                  "${pressureActionSerial}",
+                  1
+                ]
+              },
+              "as": "pressureSerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "pressureReceipts"
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "sponsor:${pressureCard}",
+              "prefix": "pressure-action",
+              "opportunitySeat": true,
+              "commandId": "pressure-${pressureSerial}-pressure-action-${pressureActionSerial}-${pressureReceipts}"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "pressureSerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.pending.decisionId",
+              "as": "pressureDecision"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "pressureReceipts"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "decline",
+              "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "pressureSerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.pending.decisionId",
+              "as": "pressureDecision"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "pressureReceipts"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-narn",
+              "option": "decline",
+              "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${pressureCard}.zone",
+              "equals": "support"
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${host}.rotated",
+              "value": false
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=seat-human].appliedInfluence",
+              "equals": "${pressurePrintedCost}"
+            },
+            {
+              "op": "inject",
+              "seat": "seat-human",
+              "definition": "owner:384",
+              "zone": "support",
+              "as": "hw"
+            },
+            {
+              "op": "serial",
+              "as": "cid"
+            },
+            {
+              "op": "set",
+              "path": "state.conflicts",
+              "value": [
+                {
+                  "id": "wave-conflict-${cid}",
+                  "origin": "card",
+                  "initiatorSeat": "seat-human",
+                  "type": "intrigue",
+                  "cardInstanceId": "${hw}",
+                  "revealedCardId": null,
+                  "behaviorId": "conflict.disruption",
+                  "faceDown": false,
+                  "status": "initiated",
+                  "resolveFirst": false,
+                  "rewardMargin": 5,
+                  "multiSide": false,
+                  "war": false,
+                  "automaticOpposition": 0,
+                  "targetLocationId": null,
+                  "targetFactionSeat": null,
+                  "targetCardId": null,
+                  "alternateParticipationAbilities": [],
+                  "participantHalfDamageSeats": [],
+                  "commitments": [],
+                  "won": null,
+                  "rewardThresholdMet": null,
+                  "contested": null,
+                  "support": 0,
+                  "opposition": 0,
+                  "sides": {},
+                  "declarationOrder": 0,
+                  "immediateAftermaths": [],
+                  "selectedFilter": null,
+                  "locationsCapturedIds": [],
+                  "locationsNeutralizedIds": [],
+                  "initiationAutomaticSupport": 20
+                }
+              ]
+            },
+            {
+              "op": "set",
+              "path": "state.pending",
+              "value": null
+            },
+            {
+              "op": "set",
+              "path": "state.resumeStack",
+              "value": []
+            },
+            {
+              "op": "set",
+              "path": "state.passMarks",
+              "value": []
+            },
+            {
+              "op": "set",
+              "path": "state.cursor",
+              "value": 0
+            },
+            {
+              "op": "bind",
+              "as": "beforeBonus",
+              "path": "state.factions[seatId=seat-human].influenceRating"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "pressureActionSerial"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$add": [
+                  "${pressureActionSerial}",
+                  1
+                ]
+              },
+              "as": "pressureSerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "pressureReceipts"
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "pass",
+              "prefix": "pressure-action",
+              "opportunitySeat": true,
+              "commandId": "pressure-${pressureSerial}-pressure-action-${pressureActionSerial}-${pressureReceipts}"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "pressureSerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.pending.decisionId",
+              "as": "pressureDecision"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "pressureReceipts"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-narn",
+              "option": "pass",
+              "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.resume.flow",
+              "equals": "homeworld-bonus"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options",
+              "some": {
+                "id": "${pressureCard}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=seat-human].influenceRating",
+              "equals": {
+                "$add": [
+                  "${beforeBonus}",
+                  1
+                ]
+              }
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "pressureSerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.pending.decisionId",
+              "as": "pressureDecision"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "pressureReceipts"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "${pressureCard}",
+              "commandId": "pressure-${pressureSerial}-${pressureDecision}-${pressureReceipts}"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${pressureCard}.rotated",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=seat-human].influenceRating",
+              "equals": {
+                "$add": [
+                  "${beforeBonus}",
+                  2
+                ]
+              }
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "matrixRepeatState"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "matrixRepeatHuman"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "matrixRepeatNarn"
+            },
+            {
+              "op": "bind",
+              "as": "matrixRepeatOutput",
+              "value": {
+                "state": "${matrixRepeatState}",
+                "h": "${matrixRepeatHuman}",
+                "n": "${matrixRepeatNarn}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$matrixRepeatPass.initial"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$matrixRepeatState",
+                  "notEquals": "${matrixRepeatBefore}"
+                },
+                {
+                  "op": "bind",
+                  "path": "$matrixRepeatOutput",
+                  "as": "matrixRepeatFirst"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "second": "$matrixRepeatPass.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$matrixRepeatOutput",
+                  "equals": "${matrixRepeatFirst}"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "7f6bff01fd57ff5a",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:697"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer mechanism — behavior:enhancement.information-overload",
+      "args": {
+        "subject": "owner:697"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × event (sample≤5; 5/353) > vs 50 Credits a Week",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:1"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × event (sample≤5; 5/353) > vs Play for Keeps",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:1104"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × event (sample≤5; 5/353) > vs Search for Direction",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:1282"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × event (sample≤5; 5/353) > vs Triple-cross",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:1563"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × event (sample≤5; 5/353) > vs Contact with Vorlons",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:274"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × contingency (sample≤5; 5/60) > vs No One Returns",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:1005"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × contingency (sample≤5; 5/60) > vs Shady Dealings",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:1343"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × contingency (sample≤5; 5/60) > vs Unity",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:1595"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × contingency (sample≤5; 5/60) > vs Double-cross",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:399"
+      }
+    },
+    {
+      "template": "7f6bff01fd57ff5a-peer",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer type-interaction × contingency (sample≤5; 5/60) > vs Hard Lessons",
+      "args": {
+        "subject": "owner:697",
+        "peer": "owner:618"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:1024"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer mechanism — behavior:enhancement.nowhere-to-hide",
+      "args": {
+        "subject": "owner:1024"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × event (sample≤5; 5/353) > vs 50 Credits a Week",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:1"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × event (sample≤5; 5/353) > vs Play for Keeps",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:1104"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × event (sample≤5; 5/353) > vs Search for Direction",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:1282"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × event (sample≤5; 5/353) > vs Triple-cross",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:1563"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × event (sample≤5; 5/353) > vs Contact with Vorlons",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:274"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × contingency (sample≤5; 5/60) > vs No One Returns",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:1005"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × contingency (sample≤5; 5/60) > vs Shady Dealings",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:1343"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × contingency (sample≤5; 5/60) > vs Unity",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:1595"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × contingency (sample≤5; 5/60) > vs Double-cross",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:399"
+      }
+    },
+    {
+      "template": "f70d0ee1dffee9a4-peer",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer type-interaction × contingency (sample≤5; 5/60) > vs Hard Lessons",
+      "args": {
+        "subject": "owner:1024",
+        "peer": "owner:618"
+      }
+    },
+    {
+      "template": "558566d5e876aa6a",
+      "name": "enabled card: 'Power Block' ('owner:1115') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:1115",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "558566d5e876aa6a",
+      "name": "enabled card: 'Power Block' ('owner:1115') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:1115",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "558566d5e876aa6a",
+      "name": "enabled card: 'Power Block' ('owner:1115') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:1115",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "558566d5e876aa6a",
+      "name": "enabled card: 'Power Block' ('owner:1115') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:1115",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "558566d5e876aa6a",
+      "name": "enabled card: 'Power Block' ('owner:1115') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:1115",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "c18d8394dd7ca5ec",
+      "name": "enabled card: 'Isolationism' ('owner:721') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:721",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "c18d8394dd7ca5ec",
+      "name": "enabled card: 'Isolationism' ('owner:721') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:721",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "c18d8394dd7ca5ec",
+      "name": "enabled card: 'Isolationism' ('owner:721') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:721",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "c18d8394dd7ca5ec-drake",
+      "name": "enabled card: 'Isolationism' ('owner:721') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:721",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "80420da3f26a58ee",
+      "name": "enabled card: 'Isolationism' ('owner:721') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:721"
+      }
+    },
+    {
+      "template": "80420da3f26a58ee",
+      "name": "enabled card: 'Isolationism' ('owner:721') > layer mechanism — behavior:enhancement.isolationism",
+      "args": {
+        "subject": "owner:721"
+      }
+    },
+    {
+      "template": "cc0795d21450318c",
+      "name": "enabled card: 'Insurrection' ('owner:699') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:699"
+      }
+    },
+    {
+      "template": "cc0795d21450318c",
+      "name": "enabled card: 'Insurrection' ('owner:699') > layer mechanism — behavior:enhancement.insurrection",
+      "args": {
+        "subject": "owner:699"
+      }
+    },
+    {
+      "template": "f59f432c74c818d5",
+      "name": "enabled card: 'Power Block' ('owner:1115') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:1115"
+      }
+    },
+    {
+      "template": "f59f432c74c818d5",
+      "name": "enabled card: 'Power Block' ('owner:1115') > layer mechanism — behavior:enhancement.power-block",
+      "args": {
+        "subject": "owner:1115"
+      }
+    },
+    {
+      "template": "1c936dc97518bd13",
+      "name": "enabled card: 'Isolationism' ('owner:721') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:721",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "1d03a4ce29572f45",
+      "name": "enabled card: 'Insurrection' ('owner:699') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:699"
+      }
+    },
+    {
+      "template": "68df1978d2a69c0e",
+      "name": "enabled card: 'Information Overload' ('owner:697') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:697"
+      }
+    },
+    {
+      "template": "95f0cadb7516992e",
+      "name": "enabled card: 'Nowhere to Hide' ('owner:1024') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:1024"
+      }
+    },
+    {
+      "template": "a434a00141217cf9",
+      "name": "enabled card: 'Isolationism' ('owner:721') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:721"
+      }
+    },
+    {
+      "template": "bcabe1b5b4f584ac",
+      "name": "enabled card: 'Power Block' ('owner:1115') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:1115"
+      }
+    }
+  ]
+}

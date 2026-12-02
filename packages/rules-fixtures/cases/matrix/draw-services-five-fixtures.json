@@ -1,0 +1,3726 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/draw-services-five-fixtures.ts",
+  "templates": [
+    {
+      "id": "25ee22d38e061bf2",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "activeOfficial"
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "subGen",
+          "path": "state.instances.${activeOfficial}.entryGeneration"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "draw-crusade:${activeOfficial}:${subGen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${top}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${activeOfficial}.rotated",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "drawServiceOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts[*id^=draw-crusade:]",
+          "length": 0
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "bind",
+          "as": "pH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "pN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "pS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${pH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${pN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${pS}"
+        }
+      ]
+    },
+    {
+      "id": "25ee22d38e061bf2-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "activeOfficial"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "set": {
+            "suppressed": true
+          },
+          "as": "sampledCard"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${sampledCard}"
+            },
+            "crusade"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.crusadeOrder.seat-human",
+          "value": [
+            "${sampledCard}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "subGen",
+          "path": "state.instances.${activeOfficial}.entryGeneration"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "draw-crusade:${activeOfficial}:${subGen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sampledCard}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${activeOfficial}.rotated",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "drawServiceOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts[*id^=draw-crusade:]",
+          "length": 0
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "bind",
+          "as": "pH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "pN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "pS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${pH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${pN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${pS}"
+        }
+      ]
+    },
+    {
+      "id": "74697fa69aeeebb2",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "drawServiceCard"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "drawServiceConflict"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${drawServiceCard}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "support:seat-narn:3"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${drawServiceCard}\"].rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${drawServiceConflict}].strengthAdjustments",
+          "some": {
+            "amount": 3
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "drawServiceTurn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${drawServiceCard}\"].drawPenaltyTurn",
+          "equals": "${drawServiceTurn}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "drawOriginalProjection0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "drawOriginalProjection1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "drawOriginalProjection2"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${drawOriginalProjection0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${drawOriginalProjection1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${drawOriginalProjection2}"
+        }
+      ]
+    },
+    {
+      "id": "74697fa69aeeebb2-trent-conflict-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "drawServiceCard"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "drawServiceConflict"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "support",
+          "set": {
+            "suppressed": true
+          },
+          "as": "drawServicePeer"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${drawServiceConflict}].cardInstanceId",
+          "value": "${drawServicePeer}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].behaviorRefsByRuleset.published-original-v1",
+          "as": "trentPeerBehaviorId"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${drawServiceConflict}].behaviorId",
+          "value": "${trentPeerBehaviorId}"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${drawServiceConflict}].type",
+          "as": "trentOriginalConflictType"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${trentPeerBehaviorId}"
+          ],
+          "as": "trentPeerBehavior"
+        },
+        {
+          "op": "bind",
+          "path": "$trentPeerBehavior.conflict.conflictType",
+          "as": "trentPeerConflictType",
+          "default": "${trentOriginalConflictType}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${drawServiceConflict}].type",
+          "value": "${trentPeerConflictType}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${drawServiceCard}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "support:seat-narn:3"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${drawServiceCard}\"].rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${drawServiceConflict}].strengthAdjustments",
+          "some": {
+            "amount": 3
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "drawServiceTurn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${drawServiceCard}\"].drawPenaltyTurn",
+          "equals": "${drawServiceTurn}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "drawOriginalProjection0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "drawOriginalProjection1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "drawOriginalProjection2"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${drawOriginalProjection0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${drawOriginalProjection1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${drawOriginalProjection2}"
+        }
+      ]
+    },
+    {
+      "id": "74697fa69aeeebb2-efficiency",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "drawServiceCard"
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${host}\"].entryGeneration",
+          "as": "drawServiceRotationGeneration"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "draw-cycle:${host}:${drawServiceRotationGeneration}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "draw-rotation-cycle"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${card}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${host}\"].rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.drawHistory",
+          "some": {
+            "kind": "card-effect",
+            "sourceId": "${drawServiceCard}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "drawOriginalProjection0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "drawOriginalProjection1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "drawOriginalProjection2"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${drawOriginalProjection0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${drawOriginalProjection1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${drawOriginalProjection2}"
+        }
+      ]
+    },
+    {
+      "id": "74697fa69aeeebb2-efficiency-character-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "drawServiceCard"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "support",
+          "set": {
+            "suppressed": true
+          },
+          "as": "drawServicePeer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${drawServicePeer}\"].zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${drawServicePeer}\"].entryGeneration",
+          "as": "drawServiceRotationGeneration"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "draw-cycle:${drawServicePeer}:${drawServiceRotationGeneration}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "draw-rotation-cycle"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${card}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${drawServicePeer}\"].rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.drawHistory",
+          "some": {
+            "kind": "card-effect",
+            "sourceId": "${drawServiceCard}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "drawOriginalProjection0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "drawOriginalProjection1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "drawOriginalProjection2"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${drawOriginalProjection0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${drawOriginalProjection1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${drawOriginalProjection2}"
+        }
+      ]
+    },
+    {
+      "id": "74697fa69aeeebb2-efficiency-event-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "drawServiceCard"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "set": {
+            "suppressed": true
+          },
+          "as": "drawServicePeer"
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${host}\"].entryGeneration",
+          "as": "drawServiceRotationGeneration"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "draw-cycle:${host}:${drawServiceRotationGeneration}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "draw-rotation-cycle"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${drawServicePeer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${drawServicePeer}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${host}\"].rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.drawHistory",
+          "some": {
+            "kind": "card-effect",
+            "sourceId": "${drawServiceCard}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "drawOriginalProjection0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "drawOriginalProjection1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "drawOriginalProjection2"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${drawOriginalProjection0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${drawOriginalProjection1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${drawOriginalProjection2}"
+        }
+      ]
+    },
+    {
+      "id": "d9762afcc35028fe-character",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "defeatedSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "defeatedCounterpart",
+          "set": {
+            "suppressed": true
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${defeatedSource}"
+            },
+            [
+              {
+                "op": "loseInfluence",
+                "amount": 1
+              }
+            ],
+            []
+          ],
+          "flags": {
+            "conflictRewardContextId": "${conflict.id}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathTargets",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            },
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${defeatedSource}"
+                  }
+                ],
+                "path": "aftermath.target"
+              }
+            },
+            null,
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${defeatedSource}"
+                  }
+                ],
+                "path": "aftermath"
+              }
+            }
+          ],
+          "as": "eligibleDefeatedTargets"
+        },
+        {
+          "op": "expect",
+          "path": "$eligibleDefeatedTargets",
+          "notContains": "${defeatedCounterpart}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "none"
+        },
+        {
+          "op": "bind",
+          "as": "drawnId",
+          "path": "state.drawHistory[*seatId=seat-human&kind=free][-1].instanceId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${drawnId}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "bind",
+          "as": "pH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "pN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "pS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${pH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${pN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${pS}"
+        }
+      ]
+    },
+    {
+      "id": "d9762afcc35028fe-event",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "defeatedSource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "defeatedCounterpart",
+          "set": {
+            "suppressed": true
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${defeatedCounterpart}"
+            },
+            "deck"
+          ]
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "at": 0,
+          "value": "${defeatedCounterpart}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "none"
+        },
+        {
+          "op": "bind",
+          "as": "drawnId",
+          "path": "state.drawHistory[*seatId=seat-human&kind=free][-1].instanceId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${drawnId}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "$drawnId",
+          "equals": "${defeatedCounterpart}"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "bind",
+          "as": "pH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "pN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "pS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${pH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${pN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${pS}"
+        }
+      ]
+    },
+    {
+      "id": "402199295f5f709d",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "drawServiceCard"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "drawServiceConflict"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${drawServiceCard}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "support:seat-narn:3"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${drawServiceCard}\"].rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${drawServiceConflict}].strengthAdjustments",
+          "some": {
+            "amount": 3
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "drawServiceTurn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${drawServiceCard}\"].drawPenaltyTurn",
+          "equals": "${drawServiceTurn}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "drawOriginalProjection0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "drawOriginalProjection1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "drawOriginalProjection2"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${drawOriginalProjection0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${drawOriginalProjection1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${drawOriginalProjection2}"
+        }
+      ]
+    },
+    {
+      "id": "402199295f5f709d-branch-1",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "drawServiceCard"
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${host}\"].entryGeneration",
+          "as": "drawServiceRotationGeneration"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "draw-cycle:${host}:${drawServiceRotationGeneration}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "draw-rotation-cycle"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${card}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${host}\"].rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.drawHistory",
+          "some": {
+            "kind": "card-effect",
+            "sourceId": "${drawServiceCard}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "drawOriginalProjection0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "drawOriginalProjection1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "drawOriginalProjection2"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${drawOriginalProjection0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${drawOriginalProjection1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${drawOriginalProjection2}"
+        }
+      ]
+    },
+    {
+      "id": "3715ac54d210cfbc",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "activeOfficial"
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "subGen",
+          "path": "state.instances.${activeOfficial}.entryGeneration"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "draw-crusade:${activeOfficial}:${subGen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${top}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${activeOfficial}.rotated",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "drawServiceOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts[*id^=draw-crusade:]",
+          "length": 0
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "bind",
+          "as": "pH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "pN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "pS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${pH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${pN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${pS}"
+        }
+      ]
+    },
+    {
+      "id": "65a9ac3c551e1c18",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "drawServiceSubject"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "drawServiceCounterpart"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${drawServiceCounterpart}.suppressed",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "definition": "owner:26",
+          "seat": "seat-narn",
+          "zone": "hand",
+          "as": "drawServiceAccident"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${drawServiceAccident}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${drawServiceSubject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${drawServiceSubject}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${drawServiceSubject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${drawServiceCounterpart}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "drawServiceProjection0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "drawServiceProjection1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "drawServiceProjection2"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${drawServiceProjection0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${drawServiceProjection1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${drawServiceProjection2}"
+        }
+      ]
+    },
+    {
+      "id": "5566ec42d951a1ba",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "drawServiceSubject"
+        },
+        {
+          "op": "inject",
+          "definition": "owner:26",
+          "seat": "seat-narn",
+          "zone": "hand",
+          "as": "drawServiceAccident"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${drawServiceAccident}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${drawServiceSubject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${drawServiceSubject}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${drawServiceSubject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "drawServiceProjection0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "drawServiceProjection1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "drawServiceProjection2"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${drawServiceProjection0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${drawServiceProjection1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${drawServiceProjection2}"
+        }
+      ]
+    },
+    {
+      "id": "bf359879af45f37a",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "drawServiceSubject"
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "none"
+        },
+        {
+          "op": "bind",
+          "path": "state.drawHistory[*seatId=seat-human&kind=free][-1].instanceId",
+          "as": "drawServiceFreeDraw"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${drawServiceFreeDraw}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "drawServiceProjection0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "drawServiceProjection1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "drawServiceProjection2"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${drawServiceProjection0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${drawServiceProjection1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${drawServiceProjection2}"
+        }
+      ]
+    },
+    {
+      "id": "83e3bd2e29427c4c",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "drawServiceSubject"
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "none"
+        },
+        {
+          "op": "bind",
+          "path": "state.drawHistory[*seatId=seat-human&kind=free][-1].instanceId",
+          "as": "drawServiceFreeDraw"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${drawServiceFreeDraw}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "drawServiceProjection0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "drawServiceProjection1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "drawServiceProjection2"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${drawServiceProjection0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${drawServiceProjection1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${drawServiceProjection2}"
+        }
+      ]
+    },
+    {
+      "id": "dc4b7eaadbd68f51",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "drawServiceSubject"
+        },
+        {
+          "op": "inject",
+          "definition": "owner:26",
+          "seat": "seat-narn",
+          "zone": "hand",
+          "as": "drawServiceAccident"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${drawServiceAccident}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${drawServiceSubject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${drawServiceSubject}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${drawServiceSubject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "drawServiceProjection0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "drawServiceProjection1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "drawServiceProjection2"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${drawServiceProjection0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${drawServiceProjection1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${drawServiceProjection2}"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "25ee22d38e061bf2",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:670"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer mechanism — behavior:character.ipx-official",
+      "args": {
+        "subject": "owner:670"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × event (sample≤5; 5/353) > vs 50 Credits a Week",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:1"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × event (sample≤5; 5/353) > vs Play for Keeps",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:1104"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × event (sample≤5; 5/353) > vs Search for Direction",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:1282"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × event (sample≤5; 5/353) > vs Triple-cross",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:1563"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × event (sample≤5; 5/353) > vs Contact with Vorlons",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:274"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × contingency (sample≤5; 5/60) > vs No One Returns",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:1005"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × contingency (sample≤5; 5/60) > vs Shady Dealings",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:1343"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × contingency (sample≤5; 5/60) > vs Unity",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:1595"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × contingency (sample≤5; 5/60) > vs Double-cross",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:399"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × contingency (sample≤5; 5/60) > vs Hard Lessons",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:618"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "25ee22d38e061bf2-peer",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:670",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "74697fa69aeeebb2",
+      "name": "enabled card: 'Elizabeth Trent' ('owner:440') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:440"
+      }
+    },
+    {
+      "template": "74697fa69aeeebb2",
+      "name": "enabled card: 'Elizabeth Trent' ('owner:440') > layer mechanism — behavior:character.elizabeth-trent",
+      "args": {
+        "subject": "owner:440"
+      }
+    },
+    {
+      "template": "74697fa69aeeebb2-trent-conflict-peer",
+      "name": "enabled card: 'Elizabeth Trent' ('owner:440') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:440",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "74697fa69aeeebb2-trent-conflict-peer",
+      "name": "enabled card: 'Elizabeth Trent' ('owner:440') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:440",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "74697fa69aeeebb2-trent-conflict-peer",
+      "name": "enabled card: 'Elizabeth Trent' ('owner:440') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:440",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "74697fa69aeeebb2-trent-conflict-peer",
+      "name": "enabled card: 'Elizabeth Trent' ('owner:440') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:440",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "74697fa69aeeebb2-trent-conflict-peer",
+      "name": "enabled card: 'Elizabeth Trent' ('owner:440') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:440",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "74697fa69aeeebb2-efficiency",
+      "name": "enabled card: 'Efficiency' ('owner:429') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:429"
+      }
+    },
+    {
+      "template": "74697fa69aeeebb2-efficiency",
+      "name": "enabled card: 'Efficiency' ('owner:429') > layer mechanism — behavior:enhancement.efficiency",
+      "args": {
+        "subject": "owner:429"
+      }
+    },
+    {
+      "template": "74697fa69aeeebb2-efficiency-character-peer",
+      "name": "enabled card: 'Efficiency' ('owner:429') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:429",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "74697fa69aeeebb2-efficiency-character-peer",
+      "name": "enabled card: 'Efficiency' ('owner:429') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:429",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "74697fa69aeeebb2-efficiency-character-peer",
+      "name": "enabled card: 'Efficiency' ('owner:429') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:429",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "74697fa69aeeebb2-efficiency-character-peer",
+      "name": "enabled card: 'Efficiency' ('owner:429') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:429",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "74697fa69aeeebb2-efficiency-character-peer",
+      "name": "enabled card: 'Efficiency' ('owner:429') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:429",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "74697fa69aeeebb2-efficiency-event-peer",
+      "name": "enabled card: 'Efficiency' ('owner:429') > layer type-interaction × event (sample≤5; 5/353) > vs 50 Credits a Week",
+      "args": {
+        "subject": "owner:429",
+        "peer": "owner:1"
+      }
+    },
+    {
+      "template": "74697fa69aeeebb2-efficiency-event-peer",
+      "name": "enabled card: 'Efficiency' ('owner:429') > layer type-interaction × event (sample≤5; 5/353) > vs Play for Keeps",
+      "args": {
+        "subject": "owner:429",
+        "peer": "owner:1104"
+      }
+    },
+    {
+      "template": "74697fa69aeeebb2-efficiency-event-peer",
+      "name": "enabled card: 'Efficiency' ('owner:429') > layer type-interaction × event (sample≤5; 5/353) > vs Search for Direction",
+      "args": {
+        "subject": "owner:429",
+        "peer": "owner:1282"
+      }
+    },
+    {
+      "template": "74697fa69aeeebb2-efficiency-event-peer",
+      "name": "enabled card: 'Efficiency' ('owner:429') > layer type-interaction × event (sample≤5; 5/353) > vs Triple-cross",
+      "args": {
+        "subject": "owner:429",
+        "peer": "owner:1563"
+      }
+    },
+    {
+      "template": "74697fa69aeeebb2-efficiency-event-peer",
+      "name": "enabled card: 'Efficiency' ('owner:429') > layer type-interaction × event (sample≤5; 5/353) > vs Contact with Vorlons",
+      "args": {
+        "subject": "owner:429",
+        "peer": "owner:274"
+      }
+    },
+    {
+      "template": "d9762afcc35028fe-character",
+      "name": "enabled card: 'Defeated' ('owner:334') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:334",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "d9762afcc35028fe-character",
+      "name": "enabled card: 'Defeated' ('owner:334') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:334",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "d9762afcc35028fe-character",
+      "name": "enabled card: 'Defeated' ('owner:334') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:334",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "d9762afcc35028fe-character",
+      "name": "enabled card: 'Defeated' ('owner:334') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:334",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "d9762afcc35028fe-character",
+      "name": "enabled card: 'Defeated' ('owner:334') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:334",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "d9762afcc35028fe-event",
+      "name": "enabled card: 'Defeated' ('owner:334') > layer type-interaction × event (sample≤5; 5/353) > vs 50 Credits a Week",
+      "args": {
+        "subject": "owner:334",
+        "peer": "owner:1"
+      }
+    },
+    {
+      "template": "d9762afcc35028fe-event",
+      "name": "enabled card: 'Defeated' ('owner:334') > layer type-interaction × event (sample≤5; 5/353) > vs Play for Keeps",
+      "args": {
+        "subject": "owner:334",
+        "peer": "owner:1104"
+      }
+    },
+    {
+      "template": "d9762afcc35028fe-event",
+      "name": "enabled card: 'Defeated' ('owner:334') > layer type-interaction × event (sample≤5; 5/353) > vs Search for Direction",
+      "args": {
+        "subject": "owner:334",
+        "peer": "owner:1282"
+      }
+    },
+    {
+      "template": "d9762afcc35028fe-event",
+      "name": "enabled card: 'Defeated' ('owner:334') > layer type-interaction × event (sample≤5; 5/353) > vs Triple-cross",
+      "args": {
+        "subject": "owner:334",
+        "peer": "owner:1563"
+      }
+    },
+    {
+      "template": "d9762afcc35028fe-event",
+      "name": "enabled card: 'Defeated' ('owner:334') > layer type-interaction × event (sample≤5; 5/353) > vs Contact with Vorlons",
+      "args": {
+        "subject": "owner:334",
+        "peer": "owner:274"
+      }
+    },
+    {
+      "template": "402199295f5f709d",
+      "name": "enabled card: 'Elizabeth Trent' ('owner:440') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:440"
+      }
+    },
+    {
+      "template": "402199295f5f709d-branch-1",
+      "name": "enabled card: 'Efficiency' ('owner:429') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:429"
+      }
+    },
+    {
+      "template": "3715ac54d210cfbc",
+      "name": "enabled card: 'IPX Official' ('owner:670') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:670"
+      }
+    },
+    {
+      "template": "65a9ac3c551e1c18",
+      "name": "enabled card: 'Drazi Sunhawk' ('owner:411') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:411",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "65a9ac3c551e1c18",
+      "name": "enabled card: 'Drazi Sunhawk' ('owner:411') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:411",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "65a9ac3c551e1c18",
+      "name": "enabled card: 'Drazi Sunhawk' ('owner:411') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:411",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "65a9ac3c551e1c18",
+      "name": "enabled card: 'Drazi Sunhawk' ('owner:411') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:411",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "65a9ac3c551e1c18",
+      "name": "enabled card: 'Drazi Sunhawk' ('owner:411') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:411",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "5566ec42d951a1ba",
+      "name": "enabled card: 'Drazi Sunhawk' ('owner:411') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:411"
+      }
+    },
+    {
+      "template": "5566ec42d951a1ba",
+      "name": "enabled card: 'Drazi Sunhawk' ('owner:411') > layer mechanism — behavior:fleet.drazi-sunhawk, flag:sponsorAnyRaceAtDoubleCost",
+      "args": {
+        "subject": "owner:411"
+      }
+    },
+    {
+      "template": "bf359879af45f37a",
+      "name": "enabled card: 'Defeated' ('owner:334') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:334"
+      }
+    },
+    {
+      "template": "bf359879af45f37a",
+      "name": "enabled card: 'Defeated' ('owner:334') > layer mechanism — behavior:aftermath.defeated",
+      "args": {
+        "subject": "owner:334"
+      }
+    },
+    {
+      "template": "83e3bd2e29427c4c",
+      "name": "enabled card: 'Defeated' ('owner:334') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:334"
+      }
+    },
+    {
+      "template": "dc4b7eaadbd68f51",
+      "name": "enabled card: 'Drazi Sunhawk' ('owner:411') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:411"
+      }
+    }
+  ]
+}

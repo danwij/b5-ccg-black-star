@@ -1,0 +1,1469 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-babylon-fighters.test.ts",
+ "tests": [
+  {
+   "name": "Babylon 5 Fighters outcome strength and any-player support > another player rotates the fleet without transferring ownership or control",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1505"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "owner:114",
+     "from": "owner:114",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fleet.babylon-five-fighters"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:114",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.strange-bedfellows",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "conflict"
+    },
+    {
+     "op": "call",
+     "function": "conflict-outcomes.conflictCanLowerTensions",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ],
+     "as": "canLower"
+    },
+    {
+     "op": "expect",
+     "path": "$canLower",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "options"
+    },
+    {
+     "op": "expect",
+     "path": "$options",
+     "some": {
+      "id": "tension-support:${fleet}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "tension-support:${fleet}",
+     "prefix": "wave-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.controllerSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.ownerSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].commitments",
+     "some": {
+      "instanceId": "${fleet}",
+      "sourceAbility": "military",
+      "asAbility": "military",
+      "role": "support",
+      "sideSeat": "seat-human"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].support",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Babylon 5 Fighters outcome strength and any-player support > offers meaningful side choice in a multilateral conflict and resumes through a snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1505"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "owner:114",
+     "from": "owner:114",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fleet.babylon-five-fighters"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:114",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.strange-bedfellows",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].multiSide",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "tension-support:${fleet}",
+     "prefix": "wave-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "equals": [
+      "${conflict}|seat-human",
+      "${conflict}|seat-narn"
+     ]
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${conflict}|seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].sides.seat-narn",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.controllerSeat",
+     "equals": "seat-human"
+    }
+   ]
+  },
+  {
+   "name": "Babylon 5 Fighters outcome strength and any-player support > the shared Military-permission query includes Fighters' support-only permission",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1505"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "owner:114",
+     "from": "owner:114",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fleet.babylon-five-fighters"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:114",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.strange-bedfellows",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "conflict"
+    },
+    {
+     "op": "invoke",
+     "method": "conflictPermitsMilitary",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ],
+     "as": "permits"
+    },
+    {
+     "op": "expect",
+     "path": "$permits",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "conflictPermitsMilitary",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ],
+     "as": "permitsSuppressed"
+    },
+    {
+     "op": "expect",
+     "path": "$permitsSuppressed",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Babylon 5 Fighters outcome strength and any-player support > the choosing player pays an added rotation cost even when the controller cannot afford it",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1505"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "owner:114",
+     "from": "owner:114",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fleet.babylon-five-fighters"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:114",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.strange-bedfellows",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "conflict"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.fighters-rotation-cost",
+     "from": "owner:114",
+     "set": {
+      "primaryType": "aftermath",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "aftermath.personal-enemies"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.fighters-rotation-cost",
+     "zone": "support",
+     "as": "tax"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${tax}.attachedTo",
+     "value": "${fleet}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "lowerTensionSupportOptions",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${fleet}"
+      }
+     ],
+     "as": "lowerOptions"
+    },
+    {
+     "op": "expect",
+     "path": "$lowerOptions",
+     "length": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "tension-support:${fleet}",
+     "prefix": "wave-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Babylon 5 Fighters outcome strength and any-player support > does not grant opposition permission in a non-Military conflict",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1505"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "owner:114",
+     "from": "owner:114",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fleet.babylon-five-fighters"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:114",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.strange-bedfellows",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "conflict"
+    },
+    {
+     "op": "invoke",
+     "method": "contextualParticipationOptions",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      {
+       "$ref": "state.conflicts[0]"
+      },
+      "support"
+     ],
+     "as": "supportOptions"
+    },
+    {
+     "op": "expect",
+     "path": "$supportOptions",
+     "equals": [
+      {
+       "source": "military",
+       "as": "military"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "contextualParticipationOptions",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      {
+       "$ref": "state.conflicts[0]"
+      },
+      "oppose"
+     ],
+     "as": "opposeOptions"
+    },
+    {
+     "op": "expect",
+     "path": "$opposeOptions",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Babylon 5 Fighters outcome strength and any-player support > does not offer unrelated, resolved or blanked conflicts",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1505"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "owner:114",
+     "from": "owner:114",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fleet.babylon-five-fighters"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:114",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.strange-bedfellows",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].behaviorId",
+     "value": "conflict.diplomacy"
+    },
+    {
+     "op": "invoke",
+     "method": "lowerTensionSupportOptions",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${fleet}"
+      }
+     ],
+     "as": "o1"
+    },
+    {
+     "op": "expect",
+     "path": "$o1",
+     "length": 0
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].behaviorId",
+     "value": "conflict.strange-bedfellows"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].status",
+     "value": "resolved"
+    },
+    {
+     "op": "invoke",
+     "method": "lowerTensionSupportOptions",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${fleet}"
+      }
+     ],
+     "as": "o2"
+    },
+    {
+     "op": "expect",
+     "path": "$o2",
+     "length": 0
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "lowerTensionSupportOptions",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${fleet}"
+      }
+     ],
+     "as": "o3"
+    },
+    {
+     "op": "expect",
+     "path": "$o3",
+     "length": 0
+    }
+   ]
+  },
+  {
+   "name": "Babylon 5 Fighters outcome strength and any-player support > rechecks a saved source generation before any rotation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1505"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "owner:114",
+     "from": "owner:114",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fleet.babylon-five-fighters"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:114",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.strange-bedfellows",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].multiSide",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "tension-support:${fleet}",
+     "prefix": "wave-action"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${fleet}.entryGeneration",
+     "as": "generation"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.entryGeneration",
+     "value": {
+      "$add": [
+       "${generation}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${conflict}|seat-narn",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Babylon 5 Fighters outcome strength and any-player support > adds three Military in the support Babylon-outcome role and removes it when the action ends",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1505"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "owner:114",
+     "from": "owner:114",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fleet.babylon-five-fighters"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:114",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.strange-bedfellows",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].type",
+     "value": "military"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].behaviorId",
+     "value": "conflict.affirmation-of-power"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      {
+       "$card": "owner:114"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "expect",
+     "path": "$before",
+     "equals": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fleet}:${conflict}",
+     "prefix": "wave-action"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      {
+       "$card": "owner:114"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "during"
+    },
+    {
+     "op": "expect",
+     "path": "$during",
+     "equals": 6
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      {
+       "$card": "owner:114"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "suppressed"
+    },
+    {
+     "op": "expect",
+     "path": "$suppressed",
+     "equals": 3
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.suppressed",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].commitments",
+     "value": []
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      {
+       "$card": "owner:114"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Babylon 5 Fighters outcome strength and any-player support > adds three Military in the oppose Babylon-outcome role and removes it when the action ends",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1505"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "owner:114",
+     "from": "owner:114",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fleet.babylon-five-fighters"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:114",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.strange-bedfellows",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].type",
+     "value": "military"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].behaviorId",
+     "value": "conflict.affirmation-of-power"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      {
+       "$card": "owner:114"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "expect",
+     "path": "$before",
+     "equals": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "oppose:${fleet}:${conflict}",
+     "prefix": "wave-action"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      {
+       "$card": "owner:114"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "during"
+    },
+    {
+     "op": "expect",
+     "path": "$during",
+     "equals": 6
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      {
+       "$card": "owner:114"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "suppressed"
+    },
+    {
+     "op": "expect",
+     "path": "$suppressed",
+     "equals": 3
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.suppressed",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].commitments",
+     "value": []
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      {
+       "$card": "owner:114"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Babylon 5 Fighters outcome strength and any-player support > does not grant the three-point bonus merely for attacking or being present",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1505"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "owner:114",
+     "from": "owner:114",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fleet.babylon-five-fighters"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:114",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.strange-bedfellows",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].id",
+     "as": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].behaviorId",
+     "value": "conflict.affirmation-of-power"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].commitments",
+     "value": [
+      {
+       "instanceId": "${fleet}",
+       "seatId": "seat-human",
+       "sideSeat": "seat-human",
+       "role": "attack",
+       "sourceAbility": "military",
+       "asAbility": "military"
+      }
+     ]
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      {
+       "$card": "owner:114"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "attacking"
+    },
+    {
+     "op": "expect",
+     "path": "$attacking",
+     "equals": 3
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

@@ -5,7 +5,7 @@
 // the instance object in TypeScript and its ID in Rust). A spec with `run` probes a module helper
 // (named `<module>.<function>`) instead of an engine method. The harness probes the methods both
 // this list and the addon's `probe-methods` know; see crates/b5-kernel/src/engine/probe.rs.
-import type { Engine } from "@b5/engine-kernel";
+import { HeuristicAgent, type Engine } from "@b5/engine-kernel";
 import type { CardDefinition } from "@b5/rules-api";
 import type { CardInstance, PendingChoice } from "../../packages/engine-kernel/src/model";
 import {
@@ -1506,6 +1506,14 @@ export const PROBES: readonly ProbeSpec[] = [
     return definition;
   } },
   { method: "effectiveBabylonInfluence", calls: () => [[]] },
+  // The seat projection: every seat and a spectator. Computer seats read only this.
+  { method: "project", calls: engine => [...engine.state.factions.map(seat => [same(seat.seatId)]), [same("spectator")]] },
+  // The heuristic computer player's ranking, for the seat that must answer (run on its own projection).
+  { method: "heuristicRank", calls: engine => engine.state.pending ? [[same(engine.state.pending.chooserSeat)]] : [], run: (engine: Engine, seat: string) => {
+    const observation = engine.project(seat);
+    return new HeuristicAgent(catalog(engine).values()).rank({ observation, decision: observation.pending?.decision ?? null, rememberedEvents: [], budget: { maxSteps: 1, deadlineMs: 1000 } });
+  } },
+  { method: "projectEvents", calls: engine => [...engine.state.factions.map(seat => [same(seat.seatId)]), [same("spectator")]] },
   { method: "entryPolicies", calls: each("gravity", "retaliation", "intervention", "sortie") },
   {
     method: "factionMarkTotal",

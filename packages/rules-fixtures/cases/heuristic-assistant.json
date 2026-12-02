@@ -1,0 +1,915 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/heuristic-assistant.test.ts",
+  "tests": [
+    {
+      "name": "assistant planning > uses Susan's discount and then chooses the cheaper ambassador over faction sponsorship",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "as": "assistant"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "ambassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${assistant}.definitionId",
+          "value": "owner:1437"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${assistant}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${assistant}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "zone": "deck",
+          "as": "recruit"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${recruit}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "agent",
+          "create": "lp",
+          "kind": "legal-pass"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:176",
+          "zone": "agenda"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "beforeState"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "first"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${beforeState}"
+        },
+        {
+          "op": "expect",
+          "path": "$first.command.args.optionIds",
+          "equals": [
+            "assist:${assistant}:discount"
+          ]
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${first.command.args}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "viewNarn"
+        },
+        {
+          "op": "agent",
+          "decide": "lp",
+          "observation": "$viewNarn",
+          "as": "r1"
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "submitChoice",
+          "args": "${r1.command.args}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "viewH"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$viewH",
+          "as": "r2"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r2.command.args}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.kind",
+          "equals": "sponsor-pick"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "quoteView"
+        },
+        {
+          "op": "bind",
+          "path": "$quoteView.pending.decision.options[id=faction]",
+          "as": "faction"
+        },
+        {
+          "op": "bind",
+          "path": "$quoteView.pending.decision.options[id=${ambassador}]",
+          "as": "ambQuote"
+        },
+        {
+          "op": "bind",
+          "path": "$faction.influenceCost",
+          "as": "facCost"
+        },
+        {
+          "op": "bind",
+          "path": "$ambQuote.influenceCost",
+          "as": "ambCost"
+        },
+        {
+          "op": "expect",
+          "path": "$ambQuote.influenceCost",
+          "equals": {
+            "$add": [
+              "${facCost}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "applied"
+        },
+        {
+          "op": "save",
+          "name": "saved"
+        },
+        {
+          "op": "restore",
+          "name": "saved"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view4"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view4",
+          "as": "r3"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r3.command.args}"
+        },
+        {
+          "op": "expect",
+          "path": "$r3.command.args.optionIds",
+          "equals": [
+            "${ambassador}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${recruit}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${applied}",
+              "${ambCost}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "assistant planning > prefers direct participation when ordinary assistance offers no greater strength",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.diplomacy",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "as": "assistant"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "ambassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${assistant}.definitionId",
+          "value": "owner:1437"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${assistant}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${assistant}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "zone": "deck",
+          "as": "recruit"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${recruit}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "set",
+          "path": "$view.conflicts[0].currentStrength.requiredMargin",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "path": "$view.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "bind",
+          "path": "$view.pending.decision.options[*id=pass||id^=assist:||id=support:${assistant}:${cid}]",
+          "as": "kept"
+        },
+        {
+          "op": "set",
+          "path": "$view.pending.decision.options",
+          "value": "${kept}"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "support:${assistant}:${cid}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "assistant planning > uses improved assistance when it reaches a margin direct participation cannot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.diplomacy",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "as": "assistant"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "ambassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${assistant}.definitionId",
+          "value": "owner:1437"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${assistant}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${assistant}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "zone": "deck",
+          "as": "recruit"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${recruit}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:324",
+          "zone": "support",
+          "as": "dedicated"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${dedicated}.attachedTo",
+          "value": "${assistant}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.cards[viewRef=${ambassador}].abilities.diplomacy",
+          "as": "baseDip"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].rewardMargin",
+          "value": {
+            "$add": [
+              "${baseDip}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "bind",
+          "path": "$view.pending.decision.options[id=assist:${assistant}:abilities].assistant",
+          "as": "preview"
+        },
+        {
+          "op": "expect",
+          "path": "$preview.abilityBonuses.diplomacy",
+          "equals": 2
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": "${r.command.args}"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "assist:${assistant}:abilities"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[viewRef=${ambassador}].abilities.diplomacy",
+          "equals": {
+            "$add": [
+              "${baseDip}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "assistant planning > does not spend the assistant discount without an offered useful saving",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "as": "assistant"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "ambassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${assistant}.definitionId",
+          "value": "owner:1437"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${assistant}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${assistant}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "zone": "deck",
+          "as": "recruit"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${recruit}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "delete",
+          "path": "$view.pending.decision.options[id=${item}]",
+          "each": "$view.pending.decision.options[*id^=sponsor:].$map:id"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=assist:${assistant}:discount].score",
+          "lessThan": 0
+        }
+      ]
+    },
+    {
+      "name": "assistant planning > retains both characters when they are needed for an unresolved conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.diplomacy",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "as": "assistant"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "ambassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${assistant}.definitionId",
+          "value": "owner:1437"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${assistant}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${assistant}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "zone": "deck",
+          "as": "recruit"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${recruit}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].rewardMargin",
+          "value": 10
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=assist:${assistant}:discount].score",
+          "lessThan": 0
+        }
+      ]
+    },
+    {
+      "name": "assistant planning > preserves faction sponsorship on equal prices",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "as": "assistant"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "ambassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${assistant}.definitionId",
+          "value": "owner:1437"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${assistant}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${assistant}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "zone": "deck",
+          "as": "recruit"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${recruit}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "set",
+          "path": "$view.pending.decision.kind",
+          "value": "sponsor-pick"
+        },
+        {
+          "op": "set",
+          "path": "$view.pending.decision.options",
+          "value": [
+            {
+              "id": "${ambassador}",
+              "label": "ignored",
+              "influenceCost": 3
+            },
+            {
+              "id": "faction",
+              "label": "ignored",
+              "influenceCost": 3
+            }
+          ]
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "faction"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "assistant planning > is invariant under hidden opponent hand and deck order changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "as": "assistant"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "ambassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${assistant}.definitionId",
+          "value": "owner:1437"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${assistant}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${assistant}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "zone": "deck",
+          "as": "recruit"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${recruit}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "beforeView"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-narn&zone=hand][0].id",
+          "as": "narnHand"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnHand}.definitionId",
+          "value": "fixture.event.power"
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder.seat-narn.$reversed",
+          "as": "rev"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${rev}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "now"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$beforeView",
+          "as": "then"
+        },
+        {
+          "op": "expect",
+          "path": "$now",
+          "equals": "${then}"
+        }
+      ]
+    }
+  ]
+}

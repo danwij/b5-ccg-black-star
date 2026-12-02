@@ -1,0 +1,5754 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/entry-promotion-five-peers.ts",
+  "templates": [
+    {
+      "id": "70f9f21f9ea38334",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "entry-promotion-five-fixtures#entryPromotionSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:735",
+          "zone": "innerCircle",
+          "as": "priorSheridan",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"owner:735\"].printedMarks.destiny",
+          "as": "oldPrintedDestiny",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${priorSheridan}.marks.destiny",
+          "value": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  9,
+                  {
+                    "$mul": [
+                      -1,
+                      "${oldPrintedDestiny}"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${priorSheridan}:${subjectId}",
+          "prefix": "service-action",
+          "opportunitySeat": true,
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${priorSheridan}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.entryPromotionPresident.profile",
+          "equals": "john"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "hand",
+          "as": "sampledCard",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].primaryType",
+          "as": "sampleType"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].printedCost",
+          "as": "peerPrintedCost",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "as": "sampleFacts",
+          "value": [
+            {
+              "id": "${peer}",
+              "type": "${sampleType}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "sampleFee",
+          "value": "${peerPrintedCost}"
+        },
+        {
+          "op": "bind",
+          "as": "sampleZone",
+          "value": "support"
+        },
+        {
+          "op": "for",
+          "over": {
+            "selected": "$sampleFacts[*id=owner:34]"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.instances.${hostId}.marks.conspiracy",
+              "value": 4
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "selected": "$sampleFacts[*id=owner:1391]"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.instances.${hostId}.marks.conspiracy",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "selected": "$sampleFacts[*id=owner:1030]"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.instances.${subjectId}.marks.vorlon",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "selected": "$sampleFacts[*type=agenda]"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.instances.${hostId}.marks.conspiracy",
+              "value": 2
+            },
+            {
+              "op": "bind",
+              "as": "sampleFee",
+              "value": 0
+            },
+            {
+              "op": "bind",
+              "as": "sampleZone",
+              "value": "agenda"
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "selected": "$sampleFacts[*id=owner:1001]"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.factions[seatId=seat-narn].unrest",
+              "value": 4
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "selected": "$sampleFacts[*id=owner:1232]"
+          },
+          "steps": [
+            {
+              "op": "defineCard",
+              "id": "fixture.services.president-peer-fleet",
+              "from": "fixture.human.officer",
+              "set": {
+                "name": "president-peer-fleet",
+                "primaryType": "fleet",
+                "subtypes": [],
+                "printedRace": "Human",
+                "printedAbilities": {
+                  "military": 7
+                },
+                "printedMarks": {},
+                "boldTraits": [],
+                "normalizedTraits": [],
+                "printedCost": 2,
+                "personalityKey": null,
+                "identityKey": "fixture.services.president-peer-fleet",
+                "identityClass": "multiple",
+                "raceRestricted": false,
+                "behaviorRefsByRuleset": {}
+              }
+            },
+            {
+              "op": "inject",
+              "seat": "seat-human",
+              "definition": "fixture.services.president-peer-fleet",
+              "zone": "support",
+              "as": "enhancementFleet",
+              "set": {
+                "marks": {}
+              }
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "selected": "$sampleFacts[*id=owner:1536]"
+          },
+          "steps": [
+            {
+              "op": "inject",
+              "seat": "seat-human",
+              "definition": "owner:958",
+              "zone": "support",
+              "as": "enhancementHost",
+              "set": {
+                "marks": {}
+              }
+            },
+            {
+              "op": "bind",
+              "path": "catalog[\"owner:958\"].printedCost",
+              "as": "sampleFee"
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "selected": "$sampleFacts[*id=owner:315]"
+          },
+          "steps": [
+            {
+              "op": "inject",
+              "seat": "seat-human",
+              "definition": "owner:964",
+              "zone": "support",
+              "as": "enhancementHost",
+              "set": {
+                "marks": {}
+              }
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "beforeSample"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${sampledCard}",
+          "prefix": "service-action",
+          "opportunitySeat": true,
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[id=${subjectId}].id",
+          "as": "presidentSponsor"
+        },
+        {
+          "op": "expect",
+          "path": "$presidentSponsor",
+          "defined": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${presidentSponsor}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[id=decline].id",
+          "as": "peerHuman"
+        },
+        {
+          "op": "expect",
+          "path": "$peerHuman",
+          "defined": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peerHuman}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[id=decline].id",
+          "as": "peerNarn"
+        },
+        {
+          "op": "expect",
+          "path": "$peerNarn",
+          "defined": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${peerNarn}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sampledCard}.zone",
+          "equals": "${sampleZone}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${beforeSample}",
+              "${sampleFee}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subjectId}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hostId}.rotated",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.president-peer-Narn-witness",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "president-peer-Narn-witness",
+            "primaryType": "fleet",
+            "subtypes": [],
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 5
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 4,
+            "personalityKey": null,
+            "identityKey": "fixture.services.president-peer-Narn-witness",
+            "identityClass": "multiple",
+            "raceRestricted": true,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.president-peer-Narn-witness",
+          "zone": "hand",
+          "as": "witness",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "beforeWitness"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${witness}",
+          "prefix": "service-action",
+          "opportunitySeat": true,
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[id=decline].id",
+          "as": "witnessHuman"
+        },
+        {
+          "op": "expect",
+          "path": "$witnessHuman",
+          "defined": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${witnessHuman}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[id=decline].id",
+          "as": "witnessNarn"
+        },
+        {
+          "op": "expect",
+          "path": "$witnessNarn",
+          "defined": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${witnessNarn}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${witness}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${beforeWitness}",
+              4
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "a509badea3d06a04-heart-character",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "entry-promotion-five-fixtures#entryPromotionSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "sampledIncoming",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "sampledOld",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "appliedBeforeRejectedEntry"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceActionCurrentSerial"
+        },
+        {
+          "op": "bind",
+          "as": "serviceActionCommandSerial",
+          "value": {
+            "$add": [
+              "${serviceActionCurrentSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action",
+          "commandId": "service-action-${serviceActionCommandSerial}-${serviceActionVersion}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${sampledIncoming}\"].zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${appliedBeforeRejectedEntry}"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.peer-heart-witness",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "peer-heart-witness",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 12,
+              "intrigue": 12,
+              "psi": 8,
+              "leadership": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.peer-heart-witness",
+            "identityClass": "limited",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.services.peer-heart-witness",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "witnessOld",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.services.peer-heart-witness",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "witnessIncoming",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceActionCurrentSerial"
+        },
+        {
+          "op": "bind",
+          "as": "serviceActionCommandSerial",
+          "value": {
+            "$add": [
+              "${serviceActionCurrentSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action",
+          "commandId": "service-action-${serviceActionCommandSerial}-${serviceActionVersion}",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "witnessChoiceId",
+          "value": "${witnessOld}|${witnessIncoming}|${hostId}"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[id=${witnessChoiceId}].id",
+          "as": "offeredWitnessChoice"
+        },
+        {
+          "op": "expect",
+          "path": "$offeredWitnessChoice",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceiptCount"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${offeredWitnessChoice}",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceiptCount}"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${witnessIncoming}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${witnessOld}\"].zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "id": "a509badea3d06a04-defector-character",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "entry-promotion-five-fixtures#entryPromotionSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "sampledIncoming",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "catalog[name=Disaffected Human].id",
+          "as": "disaffectedDefinition"
+        },
+        {
+          "op": "inject",
+          "definition": "${disaffectedDefinition}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "sampledOld",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "appliedBeforeRejectedEntry"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceActionCurrentSerial"
+        },
+        {
+          "op": "bind",
+          "as": "serviceActionCommandSerial",
+          "value": {
+            "$add": [
+              "${serviceActionCurrentSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action",
+          "commandId": "service-action-${serviceActionCommandSerial}-${serviceActionVersion}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${sampledIncoming}\"].zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${appliedBeforeRejectedEntry}"
+        },
+        {
+          "op": "inject",
+          "definition": "${disaffectedDefinition}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "witnessOld",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.peer-defector-witness",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "peer-defector-witness",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 12,
+              "intrigue": 12,
+              "psi": 8,
+              "leadership": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 9,
+            "personalityKey": null,
+            "identityKey": "fixture.services.peer-defector-witness",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.services.peer-defector-witness",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "witnessIncoming",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceActionCurrentSerial"
+        },
+        {
+          "op": "bind",
+          "as": "serviceActionCommandSerial",
+          "value": {
+            "$add": [
+              "${serviceActionCurrentSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action",
+          "commandId": "service-action-${serviceActionCommandSerial}-${serviceActionVersion}",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "witnessChoiceId",
+          "value": "${witnessOld}|${witnessIncoming}|replace"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[id=${witnessChoiceId}].id",
+          "as": "offeredWitnessChoice"
+        },
+        {
+          "op": "expect",
+          "path": "$offeredWitnessChoice",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceiptCount"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${offeredWitnessChoice}",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceiptCount}"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${witnessOld}\"].zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${witnessIncoming}\"].zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "id": "6835f0a2cb7669a9",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "entry-promotion-five-fixtures#entryPromotionSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subjectId",
+          "as": "entrySource"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.heart-limited",
+          "from": "fixture.human.officer",
+          "set": {
+            "id": "fixture.services.heart-limited",
+            "name": "heart-limited",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 12,
+              "intrigue": 12,
+              "psi": 8,
+              "leadership": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 5,
+            "personalityKey": null,
+            "identityKey": "fixture.services.heart-limited",
+            "identityClass": "limited",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.heart-limited",
+          "zone": "support",
+          "as": "old",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.heart-limited",
+          "zone": "hand",
+          "as": "incoming",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].bankedSponsorshipDiscount",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.actionOpportunitySeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${continuitySerial}",
+              1
+            ]
+          },
+          "as": "continuityCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "continuityVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${entrySource}",
+          "prefix": "service-action",
+          "commandId": "service-action-${continuityCommandSerial}-${continuityVersion}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=${old}|${incoming}|${host}]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${old}|${incoming}|${host}",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${incoming}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${old}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${old}.ownerSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              8
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].bankedSponsorshipDiscount",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "6835f0a2cb7669a9-defector",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "entry-promotion-five-fixtures#entryPromotionSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subjectId",
+          "as": "entrySource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:374",
+          "zone": "support",
+          "as": "old",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.defector-new",
+          "from": "fixture.human.officer",
+          "set": {
+            "id": "fixture.services.defector-new",
+            "name": "defector-new",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 12,
+              "intrigue": 12,
+              "psi": 8,
+              "leadership": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 9,
+            "personalityKey": null,
+            "identityKey": "fixture.services.defector-new",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.defector-new",
+          "zone": "hand",
+          "as": "incoming",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:374.printedCost",
+          "defined": true
+        },
+        {
+          "op": "set",
+          "path": "state.actionOpportunitySeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${continuitySerial}",
+              1
+            ]
+          },
+          "as": "continuityCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "continuityVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${entrySource}",
+          "prefix": "service-action",
+          "commandId": "service-action-${continuityCommandSerial}-${continuityVersion}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=${old}|${incoming}|replace]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${old}|${incoming}|replace",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${old}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${incoming}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${entrySource}].irreversibleReason",
+          "matches": "."
+        }
+      ]
+    },
+    {
+      "id": "6a2202cc6b3bc94d",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "entry-promotion-five-fixtures#entryPromotionSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subjectId",
+          "as": "entrySource"
+        },
+        {
+          "op": "set",
+          "path": "state.actionOpportunitySeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${continuitySerial}",
+              1
+            ]
+          },
+          "as": "continuityCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "continuityVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${entrySource}",
+          "prefix": "service-action",
+          "commandId": "service-action-${continuityCommandSerial}-${continuityVersion}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=decline]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=decline]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.rumored-version",
+          "from": "fixture.human.officer",
+          "set": {
+            "id": "fixture.services.rumored-version",
+            "name": "rumored-version",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 3,
+              "leadership": 2,
+              "psi": 1
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.rumored-version",
+            "identityClass": "limited",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.rumored-version",
+          "zone": "support",
+          "as": "copy",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.rumored-version-alternate",
+          "from": "fixture.services.rumored-version",
+          "set": {
+            "name": "rumored-version Reborn"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.rumored-version-alternate",
+          "zone": "support",
+          "as": "other",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.rumored-version",
+          "zone": "hand",
+          "as": "incoming",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "generation",
+          "path": "state.instances.${entrySource}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.actionOpportunitySeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${continuitySerial}",
+              1
+            ]
+          },
+          "as": "continuityCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "continuityVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "entry-promotion:rumor:${entrySource}:${generation}:${incoming}:1",
+          "prefix": "service-action",
+          "commandId": "service-action-${continuityCommandSerial}-${continuityVersion}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${incoming}.convertedCardType",
+          "equals": "enhancement"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${incoming}.attachedTo",
+          "equals": "${entrySource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${copy}"
+            },
+            {
+              "$card": "fixture.services.rumored-version"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "copy0"
+        },
+        {
+          "op": "expect",
+          "path": "$copy0",
+          "equals": 3
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${other}"
+            },
+            {
+              "$card": "fixture.services.rumored-version-alternate"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "other0"
+        },
+        {
+          "op": "expect",
+          "path": "$other0",
+          "equals": 4
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${copy}"
+            },
+            {
+              "$card": "fixture.services.rumored-version"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "copy1"
+        },
+        {
+          "op": "expect",
+          "path": "$copy1",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${other}"
+            },
+            {
+              "$card": "fixture.services.rumored-version-alternate"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "other1"
+        },
+        {
+          "op": "expect",
+          "path": "$other1",
+          "equals": 3
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${copy}"
+            },
+            {
+              "$card": "fixture.services.rumored-version"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "copy2"
+        },
+        {
+          "op": "expect",
+          "path": "$copy2",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${other}"
+            },
+            {
+              "$card": "fixture.services.rumored-version-alternate"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "other2"
+        },
+        {
+          "op": "expect",
+          "path": "$other2",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${copy}"
+            },
+            {
+              "$card": "fixture.services.rumored-version"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "copy3"
+        },
+        {
+          "op": "expect",
+          "path": "$copy3",
+          "equals": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${other}"
+            },
+            {
+              "$card": "fixture.services.rumored-version-alternate"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "other3"
+        },
+        {
+          "op": "expect",
+          "path": "$other3",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${entrySource}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${copy}"
+            },
+            {
+              "$card": "fixture.services.rumored-version"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "copyAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$copyAfter",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "id": "e4c5edbda56c04e1",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "entry-promotion-five-fixtures#entryPromotionSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subjectId",
+          "as": "entrySource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:735",
+          "zone": "innerCircle",
+          "as": "old",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${old}.marks.destiny",
+          "value": 8
+        },
+        {
+          "op": "set",
+          "path": "state.actionOpportunitySeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${continuitySerial}",
+              1
+            ]
+          },
+          "as": "continuityCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "continuityVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${old}:${entrySource}",
+          "prefix": "service-action",
+          "commandId": "service-action-${continuityCommandSerial}-${continuityVersion}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${old}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${entrySource}.entryPromotionPresident.profile",
+          "equals": "john"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${entrySource}"
+            },
+            "destiny"
+          ],
+          "as": "destinyTotal"
+        },
+        {
+          "op": "expect",
+          "path": "$destinyTotal",
+          "equals": 9
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.president-doom",
+          "from": "fixture.human.officer",
+          "set": {
+            "id": "fixture.services.president-doom",
+            "name": "president-doom",
+            "primaryType": "event",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.president-doom",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.agenda-round.doom"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.president-doom",
+          "zone": "hand",
+          "as": "event",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.actionOpportunitySeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${continuitySerial}",
+              1
+            ]
+          },
+          "as": "continuityCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "continuityVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}",
+          "prefix": "service-action",
+          "commandId": "service-action-${continuityCommandSerial}-${continuityVersion}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=${entrySource}]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${entrySource}",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${entrySource}"
+            },
+            "doom"
+          ],
+          "as": "doomTotal"
+        },
+        {
+          "op": "expect",
+          "path": "$doomTotal",
+          "equals": 2
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.president-Narn-fleet",
+          "from": "fixture.human.officer",
+          "set": {
+            "id": "fixture.services.president-Narn-fleet",
+            "name": "president-Narn-fleet",
+            "primaryType": "fleet",
+            "subtypes": [],
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 5
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 4,
+            "personalityKey": null,
+            "identityKey": "fixture.services.president-Narn-fleet",
+            "identityClass": "multiple",
+            "raceRestricted": true,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.president-Narn-fleet",
+          "zone": "hand",
+          "as": "fleet",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "set",
+          "path": "state.actionOpportunitySeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${continuitySerial}",
+              1
+            ]
+          },
+          "as": "continuityCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "continuityVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${fleet}",
+          "prefix": "service-action",
+          "commandId": "service-action-${continuityCommandSerial}-${continuityVersion}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=decline]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=decline]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              4
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ef5a5b6e0fda5c47",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "entry-promotion-five-fixtures#entryPromotionSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subjectId",
+          "as": "entrySource"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${entrySource}"
+            },
+            "innerCircle"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${entrySource}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Minbari"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].originalRace",
+          "value": "Minbari"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "value": "${entrySource}"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.delenn-target",
+          "from": "fixture.human.officer",
+          "set": {
+            "id": "fixture.services.delenn-target",
+            "name": "delenn-target",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Minbari",
+            "printedAbilities": {
+              "diplomacy": 12,
+              "intrigue": 12,
+              "psi": 8,
+              "leadership": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 5,
+            "personalityKey": null,
+            "identityKey": "fixture.services.delenn-target",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.delenn-target",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "entryPromotionActions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "entryOptions"
+        },
+        {
+          "op": "expect",
+          "path": "$entryOptions",
+          "some": {
+            "id": "entry-promotion:start:${entrySource}:1:${host}:1:${target}:1"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.actionOpportunitySeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${continuitySerial}",
+              1
+            ]
+          },
+          "as": "continuityCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "continuityVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "entry-promotion:start:${entrySource}:1:${host}:1:${target}:1",
+          "prefix": "service-action",
+          "commandId": "service-action-${continuityCommandSerial}-${continuityVersion}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              4
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${entrySource}.rotated",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": 2
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.delenn-later-inner",
+          "from": "fixture.human.officer",
+          "set": {
+            "id": "fixture.services.delenn-later-inner",
+            "name": "delenn-later-inner",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 12,
+              "intrigue": 12,
+              "psi": 8,
+              "leadership": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.delenn-later-inner",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.delenn-later-inner",
+          "zone": "innerCircle",
+          "as": "later",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.actionOpportunitySeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "state.entryPromotionInstallments[0].id",
+          "as": "entryInstallment"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${continuitySerial}",
+              1
+            ]
+          },
+          "as": "continuityCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "continuityVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "entry-promotion:finish:${entryInstallment}",
+          "prefix": "service-action",
+          "commandId": "service-action-${continuityCommandSerial}-${continuityVersion}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              7
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "08b42244f29a6256",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "entry-promotion-five-fixtures#entryPromotionSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subjectId",
+          "as": "entrySource"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${entrySource}"
+            },
+            "innerCircle"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${entrySource}.faceDown",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "entryTarget",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.$values[*controllerSeat=seat-human&zone=innerCircle].$size",
+          "as": "entryPromotionCount"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].printedCost",
+          "as": "entryPromotionCost"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].printedRace",
+          "as": "entryPromotionRace"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$in": [
+              "${entryPromotionRace}",
+              [
+                "Neutral",
+                "Human",
+                null,
+                ""
+              ]
+            ]
+          },
+          "as": "entryPromotionHomeRace"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              {
+                "$mul": [
+                  "${entryPromotionCost}",
+                  {
+                    "$add": [
+                      2,
+                      {
+                        "$mul": [
+                          -1,
+                          "${entryPromotionHomeRace}"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "${entryPromotionCount}"
+            ]
+          },
+          "as": "entryPromotionFullCost"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "entryPromotionPaid"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${entrySource}.entryGeneration",
+          "as": "entrySourceGen"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${hostId}.entryGeneration",
+          "as": "entryHostGen"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${entryTarget}.entryGeneration",
+          "as": "entryTargetGen"
+        },
+        {
+          "op": "set",
+          "path": "state.actionOpportunitySeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${continuitySerial}",
+              1
+            ]
+          },
+          "as": "continuityCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "continuityVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "entry-promotion:start:${entrySource}:${entrySourceGen}:${hostId}:${entryHostGen}:${entryTarget}:${entryTargetGen}",
+          "prefix": "service-action",
+          "commandId": "service-action-${continuityCommandSerial}-${continuityVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${entryPromotionPaid}",
+              {
+                "$floorDiv": [
+                  {
+                    "$add": [
+                      "${entryPromotionFullCost}",
+                      1
+                    ]
+                  },
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "entryPromotionTurn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${entryPromotionTurn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "invoke",
+          "method": "entryPromotionActions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "entryPromotionActions"
+        },
+        {
+          "op": "bind",
+          "path": "$entryPromotionActions[id^=entry-promotion:finish:].id",
+          "as": "entryPromotionFinish"
+        },
+        {
+          "op": "set",
+          "path": "state.actionOpportunitySeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${continuitySerial}",
+              1
+            ]
+          },
+          "as": "continuityCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "continuityVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${entryPromotionFinish}",
+          "prefix": "service-action",
+          "commandId": "service-action-${continuityCommandSerial}-${continuityVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${entryTarget}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${entryPromotionPaid}",
+              "${entryPromotionFullCost}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "157f97b7582a6095",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "entry-promotion-five-fixtures#entryPromotionSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subjectId",
+          "as": "entrySource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:735",
+          "zone": "innerCircle",
+          "as": "old",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${old}.marks.destiny",
+          "value": 8
+        },
+        {
+          "op": "set",
+          "path": "state.actionOpportunitySeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${continuitySerial}",
+              1
+            ]
+          },
+          "as": "continuityCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "continuityVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${old}:${entrySource}",
+          "prefix": "service-action",
+          "commandId": "service-action-${continuityCommandSerial}-${continuityVersion}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${old}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${entrySource}.entryPromotionPresident.profile",
+          "equals": "john"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "entryPresidentPeer",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "presidentSampleBefore"
+        },
+        {
+          "op": "set",
+          "path": "state.actionOpportunitySeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${continuitySerial}",
+              1
+            ]
+          },
+          "as": "continuityCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "continuityVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${entryPresidentPeer}",
+          "prefix": "service-action",
+          "commandId": "service-action-${continuityCommandSerial}-${continuityVersion}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "decline"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "decline"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${entryPresidentPeer}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].printedCost",
+          "as": "presidentSampleCost",
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${presidentSampleBefore}",
+              {
+                "$add": [
+                  "${presidentSampleCost}",
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "489ad933e846658e",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "entry-promotion-five-fixtures#entryPromotionSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subjectId",
+          "as": "entrySource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:735",
+          "zone": "innerCircle",
+          "as": "old",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${old}.marks.destiny",
+          "value": 8
+        },
+        {
+          "op": "set",
+          "path": "state.actionOpportunitySeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${continuitySerial}",
+              1
+            ]
+          },
+          "as": "continuityCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "continuityVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${old}:${entrySource}",
+          "prefix": "service-action",
+          "commandId": "service-action-${continuityCommandSerial}-${continuityVersion}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${old}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${entrySource}.entryPromotionPresident.profile",
+          "equals": "john"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "entryPresidentPeer",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "presidentSampleBefore"
+        },
+        {
+          "op": "set",
+          "path": "state.actionOpportunitySeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${continuitySerial}",
+              1
+            ]
+          },
+          "as": "continuityCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "continuityVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${entryPresidentPeer}",
+          "prefix": "service-action",
+          "commandId": "service-action-${continuityCommandSerial}-${continuityVersion}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${entryPresidentPeer}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${presidentSampleBefore}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${entrySource}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hostId}.rotated",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.officer",
+          "id": "fixture.services.president-peer-Narn-witness",
+          "set": {
+            "name": "president-peer-Narn-witness",
+            "primaryType": "fleet",
+            "subtypes": [],
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 5
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 4,
+            "personalityKey": null,
+            "identityKey": "fixture.services.president-peer-Narn-witness",
+            "identityClass": "multiple",
+            "raceRestricted": true,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.services.president-peer-Narn-witness",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "entryPresidentWitness",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "presidentWitnessBefore"
+        },
+        {
+          "op": "set",
+          "path": "state.actionOpportunitySeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${continuitySerial}",
+              1
+            ]
+          },
+          "as": "continuityCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "continuityVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${entryPresidentWitness}",
+          "prefix": "service-action",
+          "commandId": "service-action-${continuityCommandSerial}-${continuityVersion}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "decline"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "decline"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${entryPresidentWitness}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${presidentWitnessBefore}",
+              4
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "489ad933e846658e-agenda",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "entry-promotion-five-fixtures#entryPromotionSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subjectId",
+          "as": "entrySource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:735",
+          "zone": "innerCircle",
+          "as": "old",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${old}.marks.destiny",
+          "value": 8
+        },
+        {
+          "op": "set",
+          "path": "state.actionOpportunitySeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${continuitySerial}",
+              1
+            ]
+          },
+          "as": "continuityCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "continuityVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${old}:${entrySource}",
+          "prefix": "service-action",
+          "commandId": "service-action-${continuityCommandSerial}-${continuityVersion}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${old}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${entrySource}.entryPromotionPresident.profile",
+          "equals": "john"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "entryPresidentPeer",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hostId}.marks.conspiracy",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "presidentSampleBefore"
+        },
+        {
+          "op": "set",
+          "path": "state.actionOpportunitySeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${continuitySerial}",
+              1
+            ]
+          },
+          "as": "continuityCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "continuityVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${entryPresidentPeer}",
+          "prefix": "service-action",
+          "commandId": "service-action-${continuityCommandSerial}-${continuityVersion}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${entryPresidentPeer}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${presidentSampleBefore}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${entrySource}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hostId}.rotated",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.officer",
+          "id": "fixture.services.president-peer-Narn-witness",
+          "set": {
+            "name": "president-peer-Narn-witness",
+            "primaryType": "fleet",
+            "subtypes": [],
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 5
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 4,
+            "personalityKey": null,
+            "identityKey": "fixture.services.president-peer-Narn-witness",
+            "identityClass": "multiple",
+            "raceRestricted": true,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.services.president-peer-Narn-witness",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "entryPresidentWitness",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "presidentWitnessBefore"
+        },
+        {
+          "op": "set",
+          "path": "state.actionOpportunitySeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${continuitySerial}",
+              1
+            ]
+          },
+          "as": "continuityCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "continuityVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${entryPresidentWitness}",
+          "prefix": "service-action",
+          "commandId": "service-action-${continuityCommandSerial}-${continuityVersion}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "decline"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "decline"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${entryPresidentWitness}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${presidentWitnessBefore}",
+              4
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "aeebe04595614359",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "entry-promotion-five-fixtures#entryPromotionSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subjectId",
+          "as": "entrySource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:735",
+          "zone": "innerCircle",
+          "as": "old",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${old}.marks.destiny",
+          "value": 8
+        },
+        {
+          "op": "set",
+          "path": "state.actionOpportunitySeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${continuitySerial}",
+              1
+            ]
+          },
+          "as": "continuityCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "continuityVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${old}:${entrySource}",
+          "prefix": "service-action",
+          "commandId": "service-action-${continuityCommandSerial}-${continuityVersion}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${old}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${entrySource}.entryPromotionPresident.profile",
+          "equals": "john"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "entryPresidentPeer",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "presidentSampleBefore"
+        },
+        {
+          "op": "set",
+          "path": "state.actionOpportunitySeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${continuitySerial}",
+              1
+            ]
+          },
+          "as": "continuityCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "continuityVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${entryPresidentPeer}",
+          "prefix": "service-action",
+          "commandId": "service-action-${continuityCommandSerial}-${continuityVersion}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "decline"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "decline"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${entryPresidentPeer}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].printedCost",
+          "as": "presidentSampleCost",
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${presidentSampleBefore}",
+              {
+                "$add": [
+                  "${presidentSampleCost}",
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${entrySource}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hostId}.rotated",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.officer",
+          "id": "fixture.services.president-peer-Narn-witness",
+          "set": {
+            "name": "president-peer-Narn-witness",
+            "primaryType": "fleet",
+            "subtypes": [],
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 5
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 4,
+            "personalityKey": null,
+            "identityKey": "fixture.services.president-peer-Narn-witness",
+            "identityClass": "multiple",
+            "raceRestricted": true,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.services.president-peer-Narn-witness",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "entryPresidentWitness",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "presidentWitnessBefore"
+        },
+        {
+          "op": "set",
+          "path": "state.actionOpportunitySeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${continuitySerial}",
+              1
+            ]
+          },
+          "as": "continuityCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "continuityVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${entryPresidentWitness}",
+          "prefix": "service-action",
+          "commandId": "service-action-${continuityCommandSerial}-${continuityVersion}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "decline"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "decline"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${entryPresidentWitness}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${presidentWitnessBefore}",
+              4
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "f96c83af0cae6a5b",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "entry-promotion-five-fixtures#entryPromotionSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subjectId",
+          "as": "entrySource"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:735",
+          "zone": "innerCircle",
+          "as": "old",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${old}.marks.destiny",
+          "value": 8
+        },
+        {
+          "op": "set",
+          "path": "state.actionOpportunitySeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${continuitySerial}",
+              1
+            ]
+          },
+          "as": "continuityCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "continuityVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${old}:${entrySource}",
+          "prefix": "service-action",
+          "commandId": "service-action-${continuityCommandSerial}-${continuityVersion}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${old}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${entrySource}.entryPromotionPresident.profile",
+          "equals": "john"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "entryPresidentPeer",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "presidentSampleBefore"
+        },
+        {
+          "op": "set",
+          "path": "state.actionOpportunitySeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${continuitySerial}",
+              1
+            ]
+          },
+          "as": "continuityCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "continuityVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${entryPresidentPeer}",
+          "prefix": "service-action",
+          "commandId": "service-action-${continuityCommandSerial}-${continuityVersion}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "${hostId}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${hostId}",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "seat-human"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "decline"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "decline"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${entryPresidentPeer}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].printedCost",
+          "as": "presidentSampleCost",
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${presidentSampleBefore}",
+              {
+                "$add": [
+                  "${presidentSampleCost}",
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${entrySource}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hostId}.rotated",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.officer",
+          "id": "fixture.services.president-peer-Narn-witness",
+          "set": {
+            "name": "president-peer-Narn-witness",
+            "primaryType": "fleet",
+            "subtypes": [],
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 5
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 4,
+            "personalityKey": null,
+            "identityKey": "fixture.services.president-peer-Narn-witness",
+            "identityClass": "multiple",
+            "raceRestricted": true,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.services.president-peer-Narn-witness",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "entryPresidentWitness",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "presidentWitnessBefore"
+        },
+        {
+          "op": "set",
+          "path": "state.actionOpportunitySeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${continuitySerial}",
+              1
+            ]
+          },
+          "as": "continuityCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "continuityVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${entryPresidentWitness}",
+          "prefix": "service-action",
+          "commandId": "service-action-${continuityCommandSerial}-${continuityVersion}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "decline"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "decline"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${entryPresidentWitness}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${presidentWitnessBefore}",
+              4
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "4fe8a3219ce7c623",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "entry-promotion-five-fixtures#entryPromotionSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subjectId",
+          "as": "entrySource"
+        },
+        {
+          "op": "set",
+          "path": "state.actionOpportunitySeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${continuitySerial}",
+              1
+            ]
+          },
+          "as": "continuityCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "continuityVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${entrySource}",
+          "prefix": "service-action",
+          "commandId": "service-action-${continuityCommandSerial}-${continuityVersion}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=decline]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=decline]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "rumorHandPeer",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "rumorCopyPeer",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "rumorPaymentBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${entrySource}.entryGeneration",
+          "as": "rumorSourceGen"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${rumorHandPeer}.entryGeneration",
+          "as": "rumorHandPeerEntry"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${rumorCopyPeer}"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "priorRumordiplomacy"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${rumorCopyPeer}"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "priorRumorintrigue"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${rumorCopyPeer}"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "priorRumorleadership"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${rumorCopyPeer}"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "priorRumorpsi"
+        },
+        {
+          "op": "set",
+          "path": "state.actionOpportunitySeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${continuitySerial}",
+              1
+            ]
+          },
+          "as": "continuityCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "continuityVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "entry-promotion:rumor:${entrySource}:${rumorSourceGen}:${rumorHandPeer}:${rumorHandPeerEntry}",
+          "prefix": "service-action",
+          "commandId": "service-action-${continuityCommandSerial}-${continuityVersion}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${rumorHandPeer}.convertedCardType",
+          "equals": "enhancement"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${rumorHandPeer}.attachedTo",
+          "equals": "${entrySource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${rumorPaymentBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${rumorCopyPeer}"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "newRumordiplomacy"
+        },
+        {
+          "op": "expect",
+          "path": "$newRumordiplomacy",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${priorRumordiplomacy}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${rumorCopyPeer}"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "newRumorintrigue"
+        },
+        {
+          "op": "expect",
+          "path": "$newRumorintrigue",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${priorRumorintrigue}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${rumorCopyPeer}"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "newRumorleadership"
+        },
+        {
+          "op": "expect",
+          "path": "$newRumorleadership",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${priorRumorleadership}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${rumorCopyPeer}"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "newRumorpsi"
+        },
+        {
+          "op": "expect",
+          "path": "$newRumorpsi",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${priorRumorpsi}",
+                  -1
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "a08dd696bf054e82",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "entry-promotion-five-fixtures#entryPromotionSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subjectId",
+          "as": "entrySource"
+        },
+        {
+          "op": "set",
+          "path": "state.actionOpportunitySeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${continuitySerial}",
+              1
+            ]
+          },
+          "as": "continuityCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "continuityVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${entrySource}",
+          "prefix": "service-action",
+          "commandId": "service-action-${continuityCommandSerial}-${continuityVersion}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=decline]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=decline]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "rumorHandPeer",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "rumorCopyPeer",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "rumorPaymentBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${entrySource}.entryGeneration",
+          "as": "rumorSourceGen"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${rumorHandPeer}.entryGeneration",
+          "as": "rumorHandPeerEntry"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${rumorCopyPeer}"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "priorRumordiplomacy"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${rumorCopyPeer}"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "priorRumorintrigue"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${rumorCopyPeer}"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "priorRumorleadership"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${rumorCopyPeer}"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "priorRumorpsi"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${continuitySerial}",
+              1
+            ]
+          },
+          "as": "continuityCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "continuityVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "entry-promotion:rumor:${entrySource}:${rumorSourceGen}:${rumorHandPeer}:${rumorHandPeerEntry}",
+          "prefix": "service-action",
+          "commandId": "service-action-${continuityCommandSerial}-${continuityVersion}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${rumorHandPeer}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${rumorPaymentBefore}"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.officer",
+          "id": "fixture.services.rumor-peer-witness",
+          "set": {
+            "name": "rumor-peer-witness",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 12,
+              "intrigue": 12,
+              "psi": 8,
+              "leadership": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.rumor-peer-witness",
+            "identityClass": "limited",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.services.rumor-peer-witness",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "rumorWitnessHost",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.services.rumor-peer-witness",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "rumorWitnessHand",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${rumorWitnessHand}.entryGeneration",
+          "as": "rumorWitnessHandEntry"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${rumorWitnessHost}"
+            },
+            {
+              "$card": "fixture.services.rumor-peer-witness"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "priorWitnessDiplomacy"
+        },
+        {
+          "op": "set",
+          "path": "state.actionOpportunitySeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${continuitySerial}",
+              1
+            ]
+          },
+          "as": "continuityCommandSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "continuityVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "entry-promotion:rumor:${entrySource}:${rumorSourceGen}:${rumorWitnessHand}:${rumorWitnessHandEntry}",
+          "prefix": "service-action",
+          "commandId": "service-action-${continuityCommandSerial}-${continuityVersion}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${rumorWitnessHost}"
+            },
+            {
+              "$card": "fixture.services.rumor-peer-witness"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "newWitnessDiplomacy"
+        },
+        {
+          "op": "expect",
+          "path": "$newWitnessDiplomacy",
+          "equals": {
+            "$add": [
+              "${priorWitnessDiplomacy}",
+              -1
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "70f9f21f9ea38334",
+      "name": "enabled card: 'President Sheridan' ('owner:1129') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1129",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "70f9f21f9ea38334",
+      "name": "enabled card: 'President Sheridan' ('owner:1129') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1129",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "70f9f21f9ea38334",
+      "name": "enabled card: 'President Sheridan' ('owner:1129') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1129",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "70f9f21f9ea38334",
+      "name": "enabled card: 'President Sheridan' ('owner:1129') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1129",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "70f9f21f9ea38334",
+      "name": "enabled card: 'President Sheridan' ('owner:1129') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:1129",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "70f9f21f9ea38334",
+      "name": "enabled card: 'President Sheridan' ('owner:1129') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:1129",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "70f9f21f9ea38334",
+      "name": "enabled card: 'President Sheridan' ('owner:1129') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:1129",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "70f9f21f9ea38334",
+      "name": "enabled card: 'President Sheridan' ('owner:1129') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:1129",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "70f9f21f9ea38334",
+      "name": "enabled card: 'President Sheridan' ('owner:1129') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:1129",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "70f9f21f9ea38334",
+      "name": "enabled card: 'President Sheridan' ('owner:1129') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:1129",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "70f9f21f9ea38334",
+      "name": "enabled card: 'President Sheridan' ('owner:1129') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:1129",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "70f9f21f9ea38334",
+      "name": "enabled card: 'President Sheridan' ('owner:1129') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:1129",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "70f9f21f9ea38334",
+      "name": "enabled card: 'President Sheridan' ('owner:1129') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:1129",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "70f9f21f9ea38334",
+      "name": "enabled card: 'President Sheridan' ('owner:1129') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:1129",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "70f9f21f9ea38334",
+      "name": "enabled card: 'President Sheridan' ('owner:1129') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:1129",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "70f9f21f9ea38334",
+      "name": "enabled card: 'President Sheridan' ('owner:1129') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:1129",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "70f9f21f9ea38334",
+      "name": "enabled card: 'President Sheridan' ('owner:1129') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:1129",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "70f9f21f9ea38334",
+      "name": "enabled card: 'President Sheridan' ('owner:1129') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:1129",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "70f9f21f9ea38334",
+      "name": "enabled card: 'President Sheridan' ('owner:1129') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:1129",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "a509badea3d06a04-heart-character",
+      "name": "enabled card: 'Change of Heart' ('owner:224') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:224",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "a509badea3d06a04-heart-character",
+      "name": "enabled card: 'Change of Heart' ('owner:224') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:224",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "a509badea3d06a04-heart-character",
+      "name": "enabled card: 'Change of Heart' ('owner:224') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:224",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "a509badea3d06a04-heart-character",
+      "name": "enabled card: 'Change of Heart' ('owner:224') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:224",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "a509badea3d06a04-heart-character",
+      "name": "enabled card: 'Change of Heart' ('owner:224') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:224",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "a509badea3d06a04-defector-character",
+      "name": "enabled card: 'Defector Revealed' ('owner:335') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:335",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "a509badea3d06a04-defector-character",
+      "name": "enabled card: 'Defector Revealed' ('owner:335') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:335",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "a509badea3d06a04-defector-character",
+      "name": "enabled card: 'Defector Revealed' ('owner:335') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:335",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "a509badea3d06a04-defector-character",
+      "name": "enabled card: 'Defector Revealed' ('owner:335') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:335",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "a509badea3d06a04-defector-character",
+      "name": "enabled card: 'Defector Revealed' ('owner:335') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:335",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "6835f0a2cb7669a9",
+      "name": "enabled card: 'Change of Heart' ('owner:224') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:224"
+      }
+    },
+    {
+      "template": "6835f0a2cb7669a9",
+      "name": "enabled card: 'Change of Heart' ('owner:224') > layer mechanism — behavior:event.change-of-heart, entry-promotion:heart, op:entryPromotionEvent",
+      "args": {
+        "subject": "owner:224"
+      }
+    },
+    {
+      "template": "6835f0a2cb7669a9-defector",
+      "name": "enabled card: 'Defector Revealed' ('owner:335') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:335"
+      }
+    },
+    {
+      "template": "6835f0a2cb7669a9-defector",
+      "name": "enabled card: 'Defector Revealed' ('owner:335') > layer mechanism — behavior:event.defector-revealed, entry-promotion:defector, op:entryPromotionEvent",
+      "args": {
+        "subject": "owner:335"
+      }
+    },
+    {
+      "template": "6a2202cc6b3bc94d",
+      "name": "enabled card: 'Rumor Mongers' ('owner:1264') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:1264"
+      }
+    },
+    {
+      "template": "6a2202cc6b3bc94d",
+      "name": "enabled card: 'Rumor Mongers' ('owner:1264') > layer mechanism — behavior:group.rumor-mongers, entry-promotion:rumor",
+      "args": {
+        "subject": "owner:1264"
+      }
+    },
+    {
+      "template": "e4c5edbda56c04e1",
+      "name": "enabled card: 'President Sheridan' ('owner:1129') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:1129"
+      }
+    },
+    {
+      "template": "e4c5edbda56c04e1",
+      "name": "enabled card: 'President Sheridan' ('owner:1129') > layer mechanism — behavior:character.president-sheridan, entry-promotion:president, flag:canReplaceNamed",
+      "args": {
+        "subject": "owner:1129"
+      }
+    },
+    {
+      "template": "ef5a5b6e0fda5c47",
+      "name": "enabled card: 'Delenn' ('owner:343') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:343"
+      }
+    },
+    {
+      "template": "ef5a5b6e0fda5c47",
+      "name": "enabled card: 'Delenn' ('owner:343') > layer mechanism — behavior:character.delenn-installments, entry-promotion:delenn",
+      "args": {
+        "subject": "owner:343"
+      }
+    },
+    {
+      "template": "08b42244f29a6256",
+      "name": "enabled card: 'Delenn' ('owner:343') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:343",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "08b42244f29a6256",
+      "name": "enabled card: 'Delenn' ('owner:343') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:343",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "08b42244f29a6256",
+      "name": "enabled card: 'Delenn' ('owner:343') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:343",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "08b42244f29a6256",
+      "name": "enabled card: 'Delenn' ('owner:343') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:343",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "08b42244f29a6256",
+      "name": "enabled card: 'Delenn' ('owner:343') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:343",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "157f97b7582a6095",
+      "name": "enabled card: 'President Sheridan' ('owner:1129') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:1129",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "157f97b7582a6095",
+      "name": "enabled card: 'President Sheridan' ('owner:1129') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:1129",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "157f97b7582a6095",
+      "name": "enabled card: 'President Sheridan' ('owner:1129') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:1129",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "157f97b7582a6095",
+      "name": "enabled card: 'President Sheridan' ('owner:1129') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:1129",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "157f97b7582a6095",
+      "name": "enabled card: 'President Sheridan' ('owner:1129') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:1129",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "489ad933e846658e",
+      "name": "enabled card: 'President Sheridan' ('owner:1129') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1129",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "489ad933e846658e",
+      "name": "enabled card: 'President Sheridan' ('owner:1129') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:1129",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "489ad933e846658e",
+      "name": "enabled card: 'President Sheridan' ('owner:1129') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:1129",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "489ad933e846658e-agenda",
+      "name": "enabled card: 'President Sheridan' ('owner:1129') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:1129",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "aeebe04595614359",
+      "name": "enabled card: 'President Sheridan' ('owner:1129') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:1129",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "f96c83af0cae6a5b",
+      "name": "enabled card: 'President Sheridan' ('owner:1129') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:1129",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "4fe8a3219ce7c623",
+      "name": "enabled card: 'Rumor Mongers' ('owner:1264') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1264",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "4fe8a3219ce7c623",
+      "name": "enabled card: 'Rumor Mongers' ('owner:1264') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1264",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "4fe8a3219ce7c623",
+      "name": "enabled card: 'Rumor Mongers' ('owner:1264') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1264",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "a08dd696bf054e82",
+      "name": "enabled card: 'Rumor Mongers' ('owner:1264') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1264",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "a08dd696bf054e82",
+      "name": "enabled card: 'Rumor Mongers' ('owner:1264') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1264",
+        "peer": "owner:1197"
+      }
+    }
+  ]
+}

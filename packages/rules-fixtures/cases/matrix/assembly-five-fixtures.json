@@ -1,0 +1,4695 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/assembly-five-fixtures.ts",
+  "templates": [
+    {
+      "id": "1a8c5a2ad09aeedc",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "assembly-five-fixtures#assemblySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "rebirthEvent"
+        },
+        {
+          "op": "bind",
+          "path": "$aftermath",
+          "as": "rebirthAftermath"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "rebirthBefore"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${subject}.printedCost",
+          "as": "rebirthCost",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${subject}.identityKey",
+          "as": "rebirthIdentity"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serialBeforeAssembly"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "assemblyReceipts"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${serialBeforeAssembly}",
+              1
+            ]
+          },
+          "as": "assemblySerial"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${rebirthEvent}",
+          "prefix": "assembly-action",
+          "opportunitySeat": true,
+          "commandId": "assembly-${assemblySerial}-assembly-action-${serialBeforeAssembly}-${assemblyReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "assemblySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "assemblyDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "assemblyReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${rebirthAftermath}",
+          "commandId": "assembly-${assemblySerial}-${assemblyDecision}-${assemblyReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${rebirthEvent}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${rebirthBefore}",
+              "${rebirthCost}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${rebirthAftermath}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.usedUnique",
+          "contains": "${rebirthIdentity}"
+        }
+      ]
+    },
+    {
+      "id": "1a8c5a2ad09aeedc-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "assembly-five-fixtures#assemblySetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "rebirthEvent"
+        },
+        {
+          "op": "bind",
+          "path": "$aftermath",
+          "as": "rebirthAftermath"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "rebirthBefore"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${subject}.printedCost",
+          "as": "rebirthCost",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${subject}.identityKey",
+          "as": "rebirthIdentity"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serialBeforeAssembly"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "assemblyReceipts"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${serialBeforeAssembly}",
+              1
+            ]
+          },
+          "as": "assemblySerial"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${rebirthEvent}",
+          "prefix": "assembly-action",
+          "opportunitySeat": true,
+          "commandId": "assembly-${assemblySerial}-assembly-action-${serialBeforeAssembly}-${assemblyReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "assemblySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "assemblyDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "assemblyReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${rebirthAftermath}",
+          "commandId": "assembly-${assemblySerial}-${assemblyDecision}-${assemblyReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${rebirthEvent}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${rebirthBefore}",
+              "${rebirthCost}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${rebirthAftermath}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.usedUnique",
+          "contains": "${rebirthIdentity}"
+        }
+      ]
+    },
+    {
+      "id": "eebf02c40afc4aea",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "assembly-five-fixtures#assemblySetup",
+          "args": [
+            "${subject}"
+          ],
+          "as": "main"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "assemblySource"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "beforeAssembly"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "assemblyCost",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Minbari"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 2
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.assembly.second-councillor0",
+          "set": {
+            "name": "second-councillor0",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 4,
+              "leadership": 4
+            },
+            "printedMarks": {},
+            "personalityKey": null,
+            "identityKey": "fixture.assembly.second-councillor0",
+            "identityClass": "multiple",
+            "boldTraits": [
+              "Grey Council Member"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.assembly.second-councillor0",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "secondCouncillor0"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.assembly.second-councillor1",
+          "set": {
+            "name": "second-councillor1",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 4,
+              "leadership": 4
+            },
+            "printedMarks": {},
+            "personalityKey": null,
+            "identityKey": "fixture.assembly.second-councillor1",
+            "identityClass": "multiple",
+            "boldTraits": [
+              "Grey Council Member"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.assembly.second-councillor1",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "secondCouncillor1"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "assemblyBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "assemblyReceipts"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${assemblyBefore}",
+              1
+            ]
+          },
+          "as": "assemblySerial"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${assemblySource}",
+          "prefix": "assembly-action",
+          "opportunitySeat": true,
+          "allowError": false,
+          "commandId": "assembly-${assemblySerial}-assembly-action-${assemblyBefore}-${assemblyReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "assemblySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "assemblyDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "assemblyReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${councillor}"
+          ],
+          "commandId": "assembly-${assemblySerial}-${assemblyDecision}-${assemblyReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "assemblySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "assemblyDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "assemblyReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "options": [
+            "${secondCouncillor0}",
+            "${secondCouncillor1}"
+          ],
+          "commandId": "assembly-${assemblySerial}-${assemblyDecision}-${assemblyReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${assemblySource}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${beforeAssembly}",
+              {
+                "$add": [
+                  0,
+                  "${assemblyCost}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${councillor}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "aa26451e5602d9fd",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "assembly-five-fixtures#assemblySetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ],
+          "as": "main"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "assemblySource"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "beforeAssembly"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "assemblyCost",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "assemblyBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "assemblyReceipts"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${assemblyBefore}",
+              1
+            ]
+          },
+          "as": "assemblySerial"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${assemblySource}",
+          "prefix": "assembly-action",
+          "opportunitySeat": true,
+          "allowError": false,
+          "commandId": "assembly-${assemblySerial}-assembly-action-${assemblyBefore}-${assemblyReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${councillor}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${councillor}.rotated",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "assembly-five-fixtures#assemblySetup",
+          "args": [
+            "${subject}"
+          ],
+          "as": "fallback"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "assemblySource"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "beforeAssembly"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "assemblyCost",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Minbari"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 2
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.assembly.second-councillor0",
+          "set": {
+            "name": "second-councillor0",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 4,
+              "leadership": 4
+            },
+            "printedMarks": {},
+            "personalityKey": null,
+            "identityKey": "fixture.assembly.second-councillor0",
+            "identityClass": "multiple",
+            "boldTraits": [
+              "Grey Council Member"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.assembly.second-councillor0",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "secondCouncillor0"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.assembly.second-councillor1",
+          "set": {
+            "name": "second-councillor1",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 8,
+              "psi": 4,
+              "leadership": 4
+            },
+            "printedMarks": {},
+            "personalityKey": null,
+            "identityKey": "fixture.assembly.second-councillor1",
+            "identityClass": "multiple",
+            "boldTraits": [
+              "Grey Council Member"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.assembly.second-councillor1",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "secondCouncillor1"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "assemblyBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "assemblyReceipts"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${assemblyBefore}",
+              1
+            ]
+          },
+          "as": "assemblySerial"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${assemblySource}",
+          "prefix": "assembly-action",
+          "opportunitySeat": true,
+          "allowError": false,
+          "commandId": "assembly-${assemblySerial}-assembly-action-${assemblyBefore}-${assemblyReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "assemblySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "assemblyDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "assemblyReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${councillor}"
+          ],
+          "commandId": "assembly-${assemblySerial}-${assemblyDecision}-${assemblyReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "assemblySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "assemblyDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "assemblyReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "options": [
+            "${secondCouncillor0}",
+            "${secondCouncillor1}"
+          ],
+          "commandId": "assembly-${assemblySerial}-${assemblyDecision}-${assemblyReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${assemblySource}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${beforeAssembly}",
+              {
+                "$add": [
+                  0,
+                  "${assemblyCost}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${councillor}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "298527c4795ef3a2",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "assembly-five-fixtures#assemblySetup",
+          "args": [
+            "${subject}"
+          ],
+          "as": "main"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "assemblySource"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "beforeAssembly"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "assemblyCost",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "assemblyBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "assemblyReceipts"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${assemblyBefore}",
+              1
+            ]
+          },
+          "as": "assemblySerial"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${assemblySource}",
+          "prefix": "assembly-action",
+          "opportunitySeat": true,
+          "allowError": false,
+          "commandId": "assembly-${assemblySerial}-assembly-action-${assemblyBefore}-${assemblyReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "assemblySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "assemblyDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "assemblyReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "assembly-${assemblySerial}-${assemblyDecision}-${assemblyReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "assemblySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "assemblyDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "assemblyReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "assembly-${assemblySerial}-${assemblyDecision}-${assemblyReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${assemblySource}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${beforeAssembly}",
+              {
+                "$add": [
+                  0,
+                  "${assemblyCost}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${returned}"
+            }
+          ],
+          "as": "returnedBehavior"
+        },
+        {
+          "op": "bind",
+          "path": "$returnedBehavior.character.promoteOnEntry",
+          "as": "promoteWhenReturned",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "value": {
+            "true": "innerCircle",
+            "false": "support"
+          },
+          "as": "returnZones"
+        },
+        {
+          "op": "bind",
+          "path": "$returnZones.${promoteWhenReturned}",
+          "as": "expectedReturnZone"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${returned}.zone",
+          "equals": "${expectedReturnZone}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${returned}.lastEntryMethod",
+          "equals": "returnToPlay"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${returned}.temporaryUntilEndOfTurn",
+          "equals": false,
+          "default": false
+        }
+      ]
+    },
+    {
+      "id": "dadbe823f243679d",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "assembly-five-fixtures#assemblySetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ],
+          "as": "main"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "assemblySource"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "beforeAssembly"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "assemblyCost",
+          "default": 0
+        },
+        {
+          "op": "invoke",
+          "method": "assemblyReturnLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${returned}"
+            }
+          ],
+          "as": "ordinaryReturnLegal"
+        },
+        {
+          "op": "expect",
+          "path": "$ordinaryReturnLegal",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "assemblyBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "assemblyReceipts"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${assemblyBefore}",
+              1
+            ]
+          },
+          "as": "assemblySerial"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${assemblySource}",
+          "prefix": "assembly-action",
+          "opportunitySeat": true,
+          "allowError": true,
+          "commandId": "assembly-${assemblySerial}-assembly-action-${assemblyBefore}-${assemblyReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "assembly-five-fixtures#assemblySetup",
+          "args": [
+            "${subject}"
+          ],
+          "as": "fallback"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "assemblySource"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "beforeAssembly"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "assemblyCost",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "assemblyBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "assemblyReceipts"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${assemblyBefore}",
+              1
+            ]
+          },
+          "as": "assemblySerial"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${assemblySource}",
+          "prefix": "assembly-action",
+          "opportunitySeat": true,
+          "allowError": false,
+          "commandId": "assembly-${assemblySerial}-assembly-action-${assemblyBefore}-${assemblyReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "assemblySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "assemblyDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "assemblyReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline",
+          "commandId": "assembly-${assemblySerial}-${assemblyDecision}-${assemblyReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "assemblySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "assemblyDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "assemblyReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline",
+          "commandId": "assembly-${assemblySerial}-${assemblyDecision}-${assemblyReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${assemblySource}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${beforeAssembly}",
+              {
+                "$add": [
+                  0,
+                  "${assemblyCost}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${returned}"
+            }
+          ],
+          "as": "returnedBehavior"
+        },
+        {
+          "op": "bind",
+          "path": "$returnedBehavior.character.promoteOnEntry",
+          "as": "promoteWhenReturned",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "value": {
+            "true": "innerCircle",
+            "false": "support"
+          },
+          "as": "returnZones"
+        },
+        {
+          "op": "bind",
+          "path": "$returnZones.${promoteWhenReturned}",
+          "as": "expectedReturnZone"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${returned}.zone",
+          "equals": "${expectedReturnZone}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${returned}.lastEntryMethod",
+          "equals": "returnToPlay"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${returned}.temporaryUntilEndOfTurn",
+          "equals": false,
+          "default": false
+        }
+      ]
+    },
+    {
+      "id": "ebfb0fd229a97f93",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "assembly-five-fixtures#assemblySetup",
+          "args": [
+            "${subject}"
+          ],
+          "as": "main"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "assemblySource"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "beforeAssembly"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "assemblyCost",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "assemblyBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "assemblyReceipts"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${assemblyBefore}",
+              1
+            ]
+          },
+          "as": "assemblySerial"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${assemblySource}",
+          "prefix": "assembly-action",
+          "opportunitySeat": true,
+          "allowError": false,
+          "commandId": "assembly-${assemblySerial}-assembly-action-${assemblyBefore}-${assemblyReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "assemblySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "assemblyDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "assemblyReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "shadow",
+          "commandId": "assembly-${assemblySerial}-${assemblyDecision}-${assemblyReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${assemblySource}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${beforeAssembly}",
+              {
+                "$add": [
+                  0,
+                  "${assemblyCost}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${location}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${location}.definitionId",
+          "as": "desperateLocationDefinition"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${desperateLocationDefinition}\"].printedAbilities.military",
+          "as": "desperateMilitary",
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": {
+            "$add": [
+              12,
+              {
+                "$mul": [
+                  -1,
+                  {
+                    "$ceilDiv": [
+                      "${desperateMilitary}",
+                      5
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 12
+        }
+      ]
+    },
+    {
+      "id": "ebfb0fd229a97f93-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "assembly-five-fixtures#assemblySetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ],
+          "as": "main"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "assemblySource"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "beforeAssembly"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "assemblyCost",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "assemblyBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "assemblyReceipts"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${assemblyBefore}",
+              1
+            ]
+          },
+          "as": "assemblySerial"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${assemblySource}",
+          "prefix": "assembly-action",
+          "opportunitySeat": true,
+          "allowError": false,
+          "commandId": "assembly-${assemblySerial}-assembly-action-${assemblyBefore}-${assemblyReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "assemblySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "assemblyDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "assemblyReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "shadow",
+          "commandId": "assembly-${assemblySerial}-${assemblyDecision}-${assemblyReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${assemblySource}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${beforeAssembly}",
+              {
+                "$add": [
+                  0,
+                  "${assemblyCost}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${location}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${location}.definitionId",
+          "as": "desperateLocationDefinition"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${desperateLocationDefinition}\"].printedAbilities.military",
+          "as": "desperateMilitary",
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": {
+            "$add": [
+              12,
+              {
+                "$mul": [
+                  -1,
+                  {
+                    "$ceilDiv": [
+                      "${desperateMilitary}",
+                      5
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 12
+        }
+      ]
+    },
+    {
+      "id": "33b194faa55fcab2",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "assembly-five-fixtures#assemblySetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ],
+          "as": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "assemblyTargets",
+          "args": [
+            "seat-human",
+            "desperate"
+          ],
+          "as": "desperateTargets"
+        },
+        {
+          "op": "expect",
+          "path": "$desperateTargets",
+          "none": {
+            "id": "${location}"
+          }
+        },
+        {
+          "op": "base",
+          "fixture": "assembly-five-fixtures#assemblySetup",
+          "args": [
+            "${subject}"
+          ],
+          "as": "fallback"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "assemblySource"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "beforeAssembly"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "assemblyCost",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "assemblyBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "assemblyReceipts"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${assemblyBefore}",
+              1
+            ]
+          },
+          "as": "assemblySerial"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${assemblySource}",
+          "prefix": "assembly-action",
+          "opportunitySeat": true,
+          "allowError": false,
+          "commandId": "assembly-${assemblySerial}-assembly-action-${assemblyBefore}-${assemblyReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "assemblySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "assemblyDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "assemblyReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "shadow",
+          "commandId": "assembly-${assemblySerial}-${assemblyDecision}-${assemblyReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${assemblySource}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${beforeAssembly}",
+              {
+                "$add": [
+                  0,
+                  "${assemblyCost}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${location}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${location}.definitionId",
+          "as": "desperateLocationDefinition"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${desperateLocationDefinition}\"].printedAbilities.military",
+          "as": "desperateMilitary",
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": {
+            "$add": [
+              12,
+              {
+                "$mul": [
+                  -1,
+                  {
+                    "$ceilDiv": [
+                      "${desperateMilitary}",
+                      5
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 12
+        }
+      ]
+    },
+    {
+      "id": "b6350f6869e7bbd1",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "assembly-five-fixtures#assemblySetup",
+          "args": [
+            "${subject}"
+          ],
+          "as": "main"
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "assemblySource"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "beforeAssembly"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "assemblyCost",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "assemblyBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "assemblyReceipts"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${assemblyBefore}",
+              1
+            ]
+          },
+          "as": "assemblySerial"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${assemblySource}",
+          "prefix": "assembly-action",
+          "opportunitySeat": true,
+          "allowError": false,
+          "commandId": "assembly-${assemblySerial}-assembly-action-${assemblyBefore}-${assemblyReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "assemblySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "assemblyDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "assemblyReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "agree",
+          "commandId": "assembly-${assemblySerial}-${assemblyDecision}-${assemblyReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${assemblySource}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${beforeAssembly}",
+              {
+                "$add": [
+                  0,
+                  "${assemblyCost}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 20
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "assemblyBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "assemblyReceipts"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${assemblyBefore}",
+              1
+            ]
+          },
+          "as": "assemblySerial"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass",
+          "prefix": "assembly-action",
+          "opportunitySeat": true,
+          "allowError": false,
+          "commandId": "assembly-${assemblySerial}-assembly-action-${assemblyBefore}-${assemblyReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "assemblyBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "assemblyReceipts"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${assemblyBefore}",
+              1
+            ]
+          },
+          "as": "assemblySerial"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass",
+          "prefix": "assembly-action",
+          "opportunitySeat": true,
+          "allowError": false,
+          "commandId": "assembly-${assemblySerial}-assembly-action-${assemblyBefore}-${assemblyReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 21
+        }
+      ]
+    },
+    {
+      "id": "3a3eee0ddca9d31c",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "assembly-five-fixtures#assemblySetup",
+          "args": [
+            "${subject}"
+          ],
+          "as": "main"
+        },
+        {
+          "op": "engineFlag",
+          "name": "matrixRepeatEngineIdentity",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "matrixRepeatBefore"
+        },
+        {
+          "op": "save",
+          "name": "matrixRepeatInitial"
+        },
+        {
+          "op": "for",
+          "over": {
+            "matrixRepeatPass": [
+              {
+                "initial": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "initial": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "rewind": "$matrixRepeatPass.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "matrixRepeatInitial"
+                }
+              ]
+            },
+            {
+              "op": "bind",
+              "path": "$subject",
+              "as": "assemblySource"
+            },
+            {
+              "op": "bind",
+              "path": "state.factions[seatId=seat-human].appliedInfluence",
+              "as": "beforeAssembly"
+            },
+            {
+              "op": "bind",
+              "path": "catalog[\"${subject}\"].printedCost",
+              "as": "assemblyCost",
+              "default": 0
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "assemblyBefore"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "assemblyReceipts"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$add": [
+                  "${assemblyBefore}",
+                  1
+                ]
+              },
+              "as": "assemblySerial"
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "play:${assemblySource}",
+              "prefix": "assembly-action",
+              "opportunitySeat": true,
+              "allowError": false,
+              "commandId": "assembly-${assemblySerial}-assembly-action-${assemblyBefore}-${assemblyReceipts}"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "assemblySerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.pending.decisionId",
+              "as": "assemblyDecision"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "assemblyReceipts"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "decline",
+              "commandId": "assembly-${assemblySerial}-${assemblyDecision}-${assemblyReceipts}"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "assemblySerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.pending.decisionId",
+              "as": "assemblyDecision"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "assemblyReceipts"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-narn",
+              "option": "decline",
+              "commandId": "assembly-${assemblySerial}-${assemblyDecision}-${assemblyReceipts}"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${assemblySource}.zone",
+              "equals": "discard"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=seat-human].appliedInfluence",
+              "equals": {
+                "$add": [
+                  "${beforeAssembly}",
+                  {
+                    "$add": [
+                      0,
+                      "${assemblyCost}"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "op": "invoke",
+              "method": "behavior",
+              "args": [
+                {
+                  "$ref": "state.instances.${returned}"
+                }
+              ],
+              "as": "returnedBehavior"
+            },
+            {
+              "op": "bind",
+              "path": "$returnedBehavior.character.promoteOnEntry",
+              "as": "promoteWhenReturned",
+              "default": false
+            },
+            {
+              "op": "bind",
+              "value": {
+                "true": "innerCircle",
+                "false": "support"
+              },
+              "as": "returnZones"
+            },
+            {
+              "op": "bind",
+              "path": "$returnZones.${promoteWhenReturned}",
+              "as": "expectedReturnZone"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${returned}.zone",
+              "equals": "${expectedReturnZone}"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${returned}.lastEntryMethod",
+              "equals": "returnToPlay"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${returned}.temporaryUntilEndOfTurn",
+              "equals": false,
+              "default": false
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "matrixRepeatState"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "matrixRepeatHuman"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "matrixRepeatNarn"
+            },
+            {
+              "op": "bind",
+              "as": "matrixRepeatOutput",
+              "value": {
+                "state": "${matrixRepeatState}",
+                "h": "${matrixRepeatHuman}",
+                "n": "${matrixRepeatNarn}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$matrixRepeatPass.initial"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$matrixRepeatState",
+                  "notEquals": "${matrixRepeatBefore}"
+                },
+                {
+                  "op": "bind",
+                  "path": "$matrixRepeatOutput",
+                  "as": "matrixRepeatFirst"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "second": "$matrixRepeatPass.repeat"
+              },
+              "steps": [
+                {
+                  "op": "invoke",
+                  "method": "hasOwnProperty",
+                  "args": [
+                    "matrixRepeatEngineIdentity"
+                  ],
+                  "as": "matrixRepeatSameEngine"
+                },
+                {
+                  "op": "expect",
+                  "path": "$matrixRepeatSameEngine",
+                  "equals": true
+                },
+                {
+                  "op": "expect",
+                  "path": "$matrixRepeatOutput",
+                  "equals": "${matrixRepeatFirst}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "restart",
+          "as": "matrixRepeatRestart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${matrixRepeatFirst.h}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${matrixRepeatFirst.n}"
+        }
+      ]
+    },
+    {
+      "id": "44a2c6b71d113bfc",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "assembly-five-fixtures#assemblySetup",
+          "args": [
+            "${subject}"
+          ],
+          "as": "matrixRepeatedProperty"
+        },
+        {
+          "op": "engineFlag",
+          "name": "matrixRepeatEngineIdentity",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "matrixRepeatBefore"
+        },
+        {
+          "op": "save",
+          "name": "matrixRepeatInitial"
+        },
+        {
+          "op": "for",
+          "over": {
+            "matrixRepeatPass": [
+              {
+                "initial": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "initial": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "rewind": "$matrixRepeatPass.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "matrixRepeatInitial"
+                }
+              ]
+            },
+            {
+              "op": "bind",
+              "path": "$subject",
+              "as": "rebirthEvent"
+            },
+            {
+              "op": "bind",
+              "path": "$aftermath",
+              "as": "rebirthAftermath"
+            },
+            {
+              "op": "bind",
+              "path": "state.factions[seatId=seat-human].appliedInfluence",
+              "as": "rebirthBefore"
+            },
+            {
+              "op": "bind",
+              "path": "catalog.${subject}.printedCost",
+              "as": "rebirthCost",
+              "default": 0
+            },
+            {
+              "op": "bind",
+              "path": "catalog.${subject}.identityKey",
+              "as": "rebirthIdentity"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "serialBeforeAssembly"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "assemblyReceipts"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$add": [
+                  "${serialBeforeAssembly}",
+                  1
+                ]
+              },
+              "as": "assemblySerial"
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "play:${rebirthEvent}",
+              "prefix": "assembly-action",
+              "opportunitySeat": true,
+              "commandId": "assembly-${assemblySerial}-assembly-action-${serialBeforeAssembly}-${assemblyReceipts}"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "assemblySerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.pending.decisionId",
+              "as": "assemblyDecision"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "assemblyReceipts"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "${rebirthAftermath}",
+              "commandId": "assembly-${assemblySerial}-${assemblyDecision}-${assemblyReceipts}"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${rebirthEvent}.zone",
+              "equals": "discard"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=seat-human].appliedInfluence",
+              "equals": {
+                "$add": [
+                  "${rebirthBefore}",
+                  "${rebirthCost}"
+                ]
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${rebirthAftermath}.zone",
+              "equals": "discard"
+            },
+            {
+              "op": "expect",
+              "path": "state.usedUnique",
+              "contains": "${rebirthIdentity}"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "matrixRepeatState"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "matrixRepeatHuman"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "matrixRepeatNarn"
+            },
+            {
+              "op": "bind",
+              "as": "matrixRepeatOutput",
+              "value": {
+                "state": "${matrixRepeatState}",
+                "h": "${matrixRepeatHuman}",
+                "n": "${matrixRepeatNarn}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$matrixRepeatPass.initial"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$matrixRepeatState",
+                  "notEquals": "${matrixRepeatBefore}"
+                },
+                {
+                  "op": "bind",
+                  "path": "$matrixRepeatOutput",
+                  "as": "matrixRepeatFirst"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "second": "$matrixRepeatPass.repeat"
+              },
+              "steps": [
+                {
+                  "op": "invoke",
+                  "method": "hasOwnProperty",
+                  "args": [
+                    "matrixRepeatEngineIdentity"
+                  ],
+                  "as": "matrixRepeatSameEngine"
+                },
+                {
+                  "op": "expect",
+                  "path": "$matrixRepeatSameEngine",
+                  "equals": true
+                },
+                {
+                  "op": "expect",
+                  "path": "$matrixRepeatOutput",
+                  "equals": "${matrixRepeatFirst}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "restart",
+          "as": "matrixRepeatRestart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${matrixRepeatFirst.h}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${matrixRepeatFirst.n}"
+        }
+      ]
+    },
+    {
+      "id": "d1a31de2a1d83ebc",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "assembly-five-fixtures#assemblySetup",
+          "args": [
+            "${subject}"
+          ],
+          "as": "main"
+        },
+        {
+          "op": "engineFlag",
+          "name": "matrixRepeatEngineIdentity",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "matrixRepeatBefore"
+        },
+        {
+          "op": "save",
+          "name": "matrixRepeatInitial"
+        },
+        {
+          "op": "for",
+          "over": {
+            "matrixRepeatPass": [
+              {
+                "initial": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "initial": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "rewind": "$matrixRepeatPass.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "matrixRepeatInitial"
+                }
+              ]
+            },
+            {
+              "op": "bind",
+              "path": "$subject",
+              "as": "assemblySource"
+            },
+            {
+              "op": "bind",
+              "path": "state.factions[seatId=seat-human].appliedInfluence",
+              "as": "beforeAssembly"
+            },
+            {
+              "op": "bind",
+              "path": "catalog[\"${subject}\"].printedCost",
+              "as": "assemblyCost",
+              "default": 0
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "assemblyBefore"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "assemblyReceipts"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$add": [
+                  "${assemblyBefore}",
+                  1
+                ]
+              },
+              "as": "assemblySerial"
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "play:${assemblySource}",
+              "prefix": "assembly-action",
+              "opportunitySeat": true,
+              "allowError": false,
+              "commandId": "assembly-${assemblySerial}-assembly-action-${assemblyBefore}-${assemblyReceipts}"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "assemblySerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.pending.decisionId",
+              "as": "assemblyDecision"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "assemblyReceipts"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-narn",
+              "option": "agree",
+              "commandId": "assembly-${assemblySerial}-${assemblyDecision}-${assemblyReceipts}"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${assemblySource}.zone",
+              "equals": "discard"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=seat-human].appliedInfluence",
+              "equals": {
+                "$add": [
+                  "${beforeAssembly}",
+                  {
+                    "$add": [
+                      0,
+                      "${assemblyCost}"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=seat-human].temporaryInfluence",
+              "equals": 5
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=seat-narn].influenceRating",
+              "equals": 20
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "assemblyBefore"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "assemblyReceipts"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$add": [
+                  "${assemblyBefore}",
+                  1
+                ]
+              },
+              "as": "assemblySerial"
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "pass",
+              "prefix": "assembly-action",
+              "opportunitySeat": true,
+              "allowError": false,
+              "commandId": "assembly-${assemblySerial}-assembly-action-${assemblyBefore}-${assemblyReceipts}"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "assemblyBefore"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "assemblyReceipts"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$add": [
+                  "${assemblyBefore}",
+                  1
+                ]
+              },
+              "as": "assemblySerial"
+            },
+            {
+              "op": "action",
+              "actor": "seat-narn",
+              "option": "pass",
+              "prefix": "assembly-action",
+              "opportunitySeat": true,
+              "allowError": false,
+              "commandId": "assembly-${assemblySerial}-assembly-action-${assemblyBefore}-${assemblyReceipts}"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=seat-narn].influenceRating",
+              "equals": 21
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "matrixRepeatState"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "matrixRepeatHuman"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "matrixRepeatNarn"
+            },
+            {
+              "op": "bind",
+              "as": "matrixRepeatOutput",
+              "value": {
+                "state": "${matrixRepeatState}",
+                "h": "${matrixRepeatHuman}",
+                "n": "${matrixRepeatNarn}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$matrixRepeatPass.initial"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$matrixRepeatState",
+                  "notEquals": "${matrixRepeatBefore}"
+                },
+                {
+                  "op": "bind",
+                  "path": "$matrixRepeatOutput",
+                  "as": "matrixRepeatFirst"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "second": "$matrixRepeatPass.repeat"
+              },
+              "steps": [
+                {
+                  "op": "invoke",
+                  "method": "hasOwnProperty",
+                  "args": [
+                    "matrixRepeatEngineIdentity"
+                  ],
+                  "as": "matrixRepeatSameEngine"
+                },
+                {
+                  "op": "expect",
+                  "path": "$matrixRepeatSameEngine",
+                  "equals": true
+                },
+                {
+                  "op": "expect",
+                  "path": "$matrixRepeatOutput",
+                  "equals": "${matrixRepeatFirst}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "restart",
+          "as": "matrixRepeatRestart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${matrixRepeatFirst.h}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${matrixRepeatFirst.n}"
+        }
+      ]
+    },
+    {
+      "id": "ef68078abcbe04e9",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "assembly-five-fixtures#assemblySetup",
+          "args": [
+            "${subject}"
+          ],
+          "as": "main"
+        },
+        {
+          "op": "engineFlag",
+          "name": "matrixRepeatEngineIdentity",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "matrixRepeatBefore"
+        },
+        {
+          "op": "save",
+          "name": "matrixRepeatInitial"
+        },
+        {
+          "op": "for",
+          "over": {
+            "matrixRepeatPass": [
+              {
+                "initial": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "initial": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "rewind": "$matrixRepeatPass.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "matrixRepeatInitial"
+                }
+              ]
+            },
+            {
+              "op": "bind",
+              "path": "$subject",
+              "as": "assemblySource"
+            },
+            {
+              "op": "bind",
+              "path": "state.factions[seatId=seat-human].appliedInfluence",
+              "as": "beforeAssembly"
+            },
+            {
+              "op": "bind",
+              "path": "catalog[\"${subject}\"].printedCost",
+              "as": "assemblyCost",
+              "default": 0
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "assemblyBefore"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "assemblyReceipts"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$add": [
+                  "${assemblyBefore}",
+                  1
+                ]
+              },
+              "as": "assemblySerial"
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "play:${assemblySource}",
+              "prefix": "assembly-action",
+              "opportunitySeat": true,
+              "allowError": false,
+              "commandId": "assembly-${assemblySerial}-assembly-action-${assemblyBefore}-${assemblyReceipts}"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "assemblySerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.pending.decisionId",
+              "as": "assemblyDecision"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "assemblyReceipts"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "shadow",
+              "commandId": "assembly-${assemblySerial}-${assemblyDecision}-${assemblyReceipts}"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${assemblySource}.zone",
+              "equals": "discard"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=seat-human].appliedInfluence",
+              "equals": {
+                "$add": [
+                  "${beforeAssembly}",
+                  {
+                    "$add": [
+                      0,
+                      "${assemblyCost}"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${location}.zone",
+              "equals": "removed"
+            },
+            {
+              "op": "bind",
+              "path": "state.instances.${location}.definitionId",
+              "as": "desperateLocationDefinition"
+            },
+            {
+              "op": "bind",
+              "path": "catalog[\"${desperateLocationDefinition}\"].printedAbilities.military",
+              "as": "desperateMilitary",
+              "default": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.shadowInfluence",
+              "equals": {
+                "$add": [
+                  12,
+                  {
+                    "$mul": [
+                      -1,
+                      {
+                        "$ceilDiv": [
+                          "${desperateMilitary}",
+                          5
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.vorlonInfluence",
+              "equals": 12
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "matrixRepeatState"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "matrixRepeatHuman"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "matrixRepeatNarn"
+            },
+            {
+              "op": "bind",
+              "as": "matrixRepeatOutput",
+              "value": {
+                "state": "${matrixRepeatState}",
+                "h": "${matrixRepeatHuman}",
+                "n": "${matrixRepeatNarn}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$matrixRepeatPass.initial"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$matrixRepeatState",
+                  "notEquals": "${matrixRepeatBefore}"
+                },
+                {
+                  "op": "bind",
+                  "path": "$matrixRepeatOutput",
+                  "as": "matrixRepeatFirst"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "second": "$matrixRepeatPass.repeat"
+              },
+              "steps": [
+                {
+                  "op": "invoke",
+                  "method": "hasOwnProperty",
+                  "args": [
+                    "matrixRepeatEngineIdentity"
+                  ],
+                  "as": "matrixRepeatSameEngine"
+                },
+                {
+                  "op": "expect",
+                  "path": "$matrixRepeatSameEngine",
+                  "equals": true
+                },
+                {
+                  "op": "expect",
+                  "path": "$matrixRepeatOutput",
+                  "equals": "${matrixRepeatFirst}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "restart",
+          "as": "matrixRepeatRestart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${matrixRepeatFirst.h}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${matrixRepeatFirst.n}"
+        }
+      ]
+    },
+    {
+      "id": "ef6d2f15f6e21a43",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "assembly-five-fixtures#assemblySetup",
+          "args": [
+            "${subject}"
+          ],
+          "as": "main"
+        },
+        {
+          "op": "engineFlag",
+          "name": "matrixRepeatEngineIdentity",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "matrixRepeatBefore"
+        },
+        {
+          "op": "save",
+          "name": "matrixRepeatInitial"
+        },
+        {
+          "op": "for",
+          "over": {
+            "matrixRepeatPass": [
+              {
+                "initial": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "initial": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "rewind": "$matrixRepeatPass.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "matrixRepeatInitial"
+                }
+              ]
+            },
+            {
+              "op": "bind",
+              "path": "$subject",
+              "as": "assemblySource"
+            },
+            {
+              "op": "bind",
+              "path": "state.factions[seatId=seat-human].appliedInfluence",
+              "as": "beforeAssembly"
+            },
+            {
+              "op": "bind",
+              "path": "catalog[\"${subject}\"].printedCost",
+              "as": "assemblyCost",
+              "default": 0
+            },
+            {
+              "op": "set",
+              "path": "state.factions[seatId=seat-narn].race",
+              "value": "Minbari"
+            },
+            {
+              "op": "set",
+              "path": "state.factions[seatId=seat-narn].unrest",
+              "value": 2
+            },
+            {
+              "op": "defineCard",
+              "from": "fixture.human.diplomat",
+              "id": "fixture.assembly.second-councillor0",
+              "set": {
+                "name": "second-councillor0",
+                "primaryType": "character",
+                "subtypes": [],
+                "printedCost": 3,
+                "printedRace": "Human",
+                "printedAbilities": {
+                  "diplomacy": 8,
+                  "intrigue": 8,
+                  "psi": 4,
+                  "leadership": 4
+                },
+                "printedMarks": {},
+                "personalityKey": null,
+                "identityKey": "fixture.assembly.second-councillor0",
+                "identityClass": "multiple",
+                "boldTraits": [
+                  "Grey Council Member"
+                ],
+                "behaviorRefsByRuleset": {}
+              }
+            },
+            {
+              "op": "inject",
+              "definition": "fixture.assembly.second-councillor0",
+              "seat": "seat-narn",
+              "zone": "support",
+              "as": "secondCouncillor0"
+            },
+            {
+              "op": "defineCard",
+              "from": "fixture.human.diplomat",
+              "id": "fixture.assembly.second-councillor1",
+              "set": {
+                "name": "second-councillor1",
+                "primaryType": "character",
+                "subtypes": [],
+                "printedCost": 3,
+                "printedRace": "Human",
+                "printedAbilities": {
+                  "diplomacy": 8,
+                  "intrigue": 8,
+                  "psi": 4,
+                  "leadership": 4
+                },
+                "printedMarks": {},
+                "personalityKey": null,
+                "identityKey": "fixture.assembly.second-councillor1",
+                "identityClass": "multiple",
+                "boldTraits": [
+                  "Grey Council Member"
+                ],
+                "behaviorRefsByRuleset": {}
+              }
+            },
+            {
+              "op": "inject",
+              "definition": "fixture.assembly.second-councillor1",
+              "seat": "seat-narn",
+              "zone": "support",
+              "as": "secondCouncillor1"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "assemblyBefore"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "assemblyReceipts"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "$add": [
+                  "${assemblyBefore}",
+                  1
+                ]
+              },
+              "as": "assemblySerial"
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "play:${assemblySource}",
+              "prefix": "assembly-action",
+              "opportunitySeat": true,
+              "allowError": false,
+              "commandId": "assembly-${assemblySerial}-assembly-action-${assemblyBefore}-${assemblyReceipts}"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "assemblySerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.pending.decisionId",
+              "as": "assemblyDecision"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "assemblyReceipts"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "options": [
+                "${councillor}"
+              ],
+              "commandId": "assembly-${assemblySerial}-${assemblyDecision}-${assemblyReceipts}"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "assemblySerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.pending.decisionId",
+              "as": "assemblyDecision"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "assemblyReceipts"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-narn",
+              "options": [
+                "${secondCouncillor0}",
+                "${secondCouncillor1}"
+              ],
+              "commandId": "assembly-${assemblySerial}-${assemblyDecision}-${assemblyReceipts}"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${assemblySource}.zone",
+              "equals": "discard"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=seat-human].appliedInfluence",
+              "equals": {
+                "$add": [
+                  "${beforeAssembly}",
+                  {
+                    "$add": [
+                      0,
+                      "${assemblyCost}"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${councillor}.rotated",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=seat-narn].unrest",
+              "equals": 1
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "matrixRepeatState"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "matrixRepeatHuman"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "matrixRepeatNarn"
+            },
+            {
+              "op": "bind",
+              "as": "matrixRepeatOutput",
+              "value": {
+                "state": "${matrixRepeatState}",
+                "h": "${matrixRepeatHuman}",
+                "n": "${matrixRepeatNarn}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$matrixRepeatPass.initial"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$matrixRepeatState",
+                  "notEquals": "${matrixRepeatBefore}"
+                },
+                {
+                  "op": "bind",
+                  "path": "$matrixRepeatOutput",
+                  "as": "matrixRepeatFirst"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "second": "$matrixRepeatPass.repeat"
+              },
+              "steps": [
+                {
+                  "op": "invoke",
+                  "method": "hasOwnProperty",
+                  "args": [
+                    "matrixRepeatEngineIdentity"
+                  ],
+                  "as": "matrixRepeatSameEngine"
+                },
+                {
+                  "op": "expect",
+                  "path": "$matrixRepeatSameEngine",
+                  "equals": true
+                },
+                {
+                  "op": "expect",
+                  "path": "$matrixRepeatOutput",
+                  "equals": "${matrixRepeatFirst}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "restart",
+          "as": "matrixRepeatRestart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${matrixRepeatFirst.h}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${matrixRepeatFirst.n}"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "1a8c5a2ad09aeedc",
+      "name": "enabled card: 'Rebirth Ceremony' ('owner:1209') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:1209"
+      }
+    },
+    {
+      "template": "1a8c5a2ad09aeedc",
+      "name": "enabled card: 'Rebirth Ceremony' ('owner:1209') > layer mechanism — behavior:event.rebirth-ceremony, op:assemblyEvent",
+      "args": {
+        "subject": "owner:1209"
+      }
+    },
+    {
+      "template": "1a8c5a2ad09aeedc-peer",
+      "name": "enabled card: 'Rebirth Ceremony' ('owner:1209') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:1209",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "1a8c5a2ad09aeedc-peer",
+      "name": "enabled card: 'Rebirth Ceremony' ('owner:1209') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:1209",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "1a8c5a2ad09aeedc-peer",
+      "name": "enabled card: 'Rebirth Ceremony' ('owner:1209') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:1209",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "1a8c5a2ad09aeedc-peer",
+      "name": "enabled card: 'Rebirth Ceremony' ('owner:1209') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:1209",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "1a8c5a2ad09aeedc-peer",
+      "name": "enabled card: 'Rebirth Ceremony' ('owner:1209') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:1209",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "eebf02c40afc4aea",
+      "name": "enabled card: 'Convene the Grey Council' ('owner:277') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:277"
+      }
+    },
+    {
+      "template": "eebf02c40afc4aea",
+      "name": "enabled card: 'Convene the Grey Council' ('owner:277') > layer mechanism — behavior:event.convene-grey-council, op:assemblyEvent",
+      "args": {
+        "subject": "owner:277"
+      }
+    },
+    {
+      "template": "aa26451e5602d9fd",
+      "name": "enabled card: 'Convene the Grey Council' ('owner:277') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:277",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "aa26451e5602d9fd",
+      "name": "enabled card: 'Convene the Grey Council' ('owner:277') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:277",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "aa26451e5602d9fd",
+      "name": "enabled card: 'Convene the Grey Council' ('owner:277') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:277",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "aa26451e5602d9fd",
+      "name": "enabled card: 'Convene the Grey Council' ('owner:277') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:277",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "aa26451e5602d9fd",
+      "name": "enabled card: 'Convene the Grey Council' ('owner:277') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:277",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "298527c4795ef3a2",
+      "name": "enabled card: 'Unexpected Return' ('owner:1590') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:1590"
+      }
+    },
+    {
+      "template": "298527c4795ef3a2",
+      "name": "enabled card: 'Unexpected Return' ('owner:1590') > layer mechanism — behavior:event.unexpected-return, op:assemblyEvent",
+      "args": {
+        "subject": "owner:1590"
+      }
+    },
+    {
+      "template": "dadbe823f243679d",
+      "name": "enabled card: 'Unexpected Return' ('owner:1590') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1590",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "dadbe823f243679d",
+      "name": "enabled card: 'Unexpected Return' ('owner:1590') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1590",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "dadbe823f243679d",
+      "name": "enabled card: 'Unexpected Return' ('owner:1590') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1590",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "dadbe823f243679d",
+      "name": "enabled card: 'Unexpected Return' ('owner:1590') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1590",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "dadbe823f243679d",
+      "name": "enabled card: 'Unexpected Return' ('owner:1590') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1590",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "ebfb0fd229a97f93",
+      "name": "enabled card: 'Desperate Measures' ('owner:352') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:352"
+      }
+    },
+    {
+      "template": "ebfb0fd229a97f93",
+      "name": "enabled card: 'Desperate Measures' ('owner:352') > layer mechanism — behavior:event.desperate-measures, op:assemblyEvent",
+      "args": {
+        "subject": "owner:352"
+      }
+    },
+    {
+      "template": "ebfb0fd229a97f93-peer",
+      "name": "enabled card: 'Desperate Measures' ('owner:352') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:352",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "ebfb0fd229a97f93-peer",
+      "name": "enabled card: 'Desperate Measures' ('owner:352') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:352",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "ebfb0fd229a97f93-peer",
+      "name": "enabled card: 'Desperate Measures' ('owner:352') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:352",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "33b194faa55fcab2",
+      "name": "enabled card: 'Desperate Measures' ('owner:352') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:352",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "33b194faa55fcab2",
+      "name": "enabled card: 'Desperate Measures' ('owner:352') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:352",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "b6350f6869e7bbd1",
+      "name": "enabled card: 'Liquidating Assets' ('owner:809') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:809"
+      }
+    },
+    {
+      "template": "b6350f6869e7bbd1",
+      "name": "enabled card: 'Liquidating Assets' ('owner:809') > layer mechanism — behavior:event.liquidating-assets, op:assemblyEvent",
+      "args": {
+        "subject": "owner:809"
+      }
+    },
+    {
+      "template": "3a3eee0ddca9d31c",
+      "name": "enabled card: 'Unexpected Return' ('owner:1590') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:1590"
+      }
+    },
+    {
+      "template": "44a2c6b71d113bfc",
+      "name": "enabled card: 'Rebirth Ceremony' ('owner:1209') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:1209"
+      }
+    },
+    {
+      "template": "d1a31de2a1d83ebc",
+      "name": "enabled card: 'Liquidating Assets' ('owner:809') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:809"
+      }
+    },
+    {
+      "template": "ef68078abcbe04e9",
+      "name": "enabled card: 'Desperate Measures' ('owner:352') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:352"
+      }
+    },
+    {
+      "template": "ef6d2f15f6e21a43",
+      "name": "enabled card: 'Convene the Grey Council' ('owner:277') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:277"
+      }
+    }
+  ]
+}

@@ -1,0 +1,3015 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-bottom-hand.test.ts",
+ "tests": [
+  {
+   "name": "Imperial Telepaths / ordered draw-then-bottom-hand / R2:p52:e10-e11 > sponsors the real printing, draws first, then orders any three hand cards without shuffling",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "bottom-hand-fixtures#bottomSetup"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:680.behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.imperial-telepaths"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.randomState",
+     "as": "random"
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-human",
+     "as": "before"
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-human.$from:2",
+     "as": "rest"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "$hand.$map:id",
+     "contains": "${before[0]}"
+    },
+    {
+     "op": "expect",
+     "path": "$hand.$map:id",
+     "contains": "${before[1]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": "${rest}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${other}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${before[0]}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}"
+    },
+    {
+     "op": "bind",
+     "value": [
+      "${rest[0]}",
+      "${rest[1]}",
+      "${rest[2]}",
+      "${rest[3]}",
+      "${rest[4]}",
+      "${rest[5]}",
+      "${other}",
+      "${before[0]}",
+      "${peer}"
+     ],
+     "as": "finalDeck"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": "${finalDeck}"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand2"
+    },
+    {
+     "op": "expect",
+     "path": "$hand2.$map:id",
+     "equals": [
+      "${before[1]}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.randomState",
+     "equals": "${random}"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays",
+     "none": {
+      "sourceInstanceId": "${subject}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Imperial Telepaths / ordered draw-then-bottom-hand / R2:p52:e10-e11 > rejects a rotated source before drawing",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "bottom-hand-fixtures#bottomSetup"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:680.behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.imperial-telepaths"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-human",
+     "as": "deck"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand0"
+    },
+    {
+     "op": "bind",
+     "path": "$hand0.$map:id",
+     "as": "handIds"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": "${deck}"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand1"
+    },
+    {
+     "op": "expect",
+     "path": "$hand1.$map:id",
+     "equals": "${handIds}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    }
+   ]
+  },
+  {
+   "name": "Imperial Telepaths / ordered draw-then-bottom-hand / R2:p52:e10-e11 > rejects a neutralized source before drawing",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "bottom-hand-fixtures#bottomSetup"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:680.behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.imperial-telepaths"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-human",
+     "as": "deck"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand0"
+    },
+    {
+     "op": "bind",
+     "path": "$hand0.$map:id",
+     "as": "handIds"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": "${deck}"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand1"
+    },
+    {
+     "op": "expect",
+     "path": "$hand1.$map:id",
+     "equals": "${handIds}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    }
+   ]
+  },
+  {
+   "name": "Imperial Telepaths / ordered draw-then-bottom-hand / R2:p52:e10-e11 > rejects a suppressed source before drawing",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "bottom-hand-fixtures#bottomSetup"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:680.behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.imperial-telepaths"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-human",
+     "as": "deck"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand0"
+    },
+    {
+     "op": "bind",
+     "path": "$hand0.$map:id",
+     "as": "handIds"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": "${deck}"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand1"
+    },
+    {
+     "op": "expect",
+     "path": "$hand1.$map:id",
+     "equals": "${handIds}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    }
+   ]
+  },
+  {
+   "name": "Imperial Telepaths / ordered draw-then-bottom-hand / R2:p52:e10-e11 > rejects a departed source before drawing",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "bottom-hand-fixtures#bottomSetup"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:680.behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.imperial-telepaths"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-human",
+     "as": "deck"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand0"
+    },
+    {
+     "op": "bind",
+     "path": "$hand0.$map:id",
+     "as": "handIds"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": "${deck}"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand1"
+    },
+    {
+     "op": "expect",
+     "path": "$hand1.$map:id",
+     "equals": "${handIds}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    }
+   ]
+  },
+  {
+   "name": "Imperial Telepaths / ordered draw-then-bottom-hand / R2:p52:e10-e11 > rejects a foreign source before drawing",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "bottom-hand-fixtures#bottomSetup"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:680.behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.imperial-telepaths"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-human",
+     "as": "deck"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand0"
+    },
+    {
+     "op": "bind",
+     "path": "$hand0.$map:id",
+     "as": "handIds"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": "${deck}"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand1"
+    },
+    {
+     "op": "expect",
+     "path": "$hand1.$map:id",
+     "equals": "${handIds}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    }
+   ]
+  },
+  {
+   "name": "Imperial Telepaths / ordered draw-then-bottom-hand / R2:p52:e10-e11 > a wrong player cannot see or answer the private return decision",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "bottom-hand-fixtures#bottomSetup"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:680.behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.imperial-telepaths"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.pending.decisionId",
+     "as": "dec"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.pending.decision",
+     "equals": null
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator.pending.decision",
+     "equals": null
+    },
+    {
+     "op": "command",
+     "actor": "seat-narn",
+     "kind": "submitChoice",
+     "args": {
+      "decisionId": "${dec}",
+      "optionIds": [
+       "${peer}"
+      ]
+     },
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Imperial Telepaths / ordered draw-then-bottom-hand / R2:p52:e10-e11 > rejects a stale generation hand entry without moving a card",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "bottom-hand-fixtures#bottomSetup"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:680.behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.imperial-telepaths"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${peer}.entryGeneration",
+     "as": "gen"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-human",
+     "as": "deck"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": "${deck}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "bottom-hand-card"
+    }
+   ]
+  },
+  {
+   "name": "Imperial Telepaths / ordered draw-then-bottom-hand / R2:p52:e10-e11 > rejects a stale key hand entry without moving a card",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "bottom-hand-fixtures#bottomSetup"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:680.behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.imperial-telepaths"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.secretKey",
+     "value": "changed"
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-human",
+     "as": "deck"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": "${deck}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "bottom-hand-card"
+    }
+   ]
+  },
+  {
+   "name": "Imperial Telepaths / ordered draw-then-bottom-hand / R2:p52:e10-e11 > rejects a stale zone hand entry without moving a card",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "bottom-hand-fixtures#bottomSetup"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:680.behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.imperial-telepaths"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-human",
+     "as": "deck"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": "${deck}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "bottom-hand-card"
+    }
+   ]
+  },
+  {
+   "name": "Imperial Telepaths / ordered draw-then-bottom-hand / R2:p52:e10-e11 > rejects a stale owner hand entry without moving a card",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "bottom-hand-fixtures#bottomSetup"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:680.behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.imperial-telepaths"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.ownerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-human",
+     "as": "deck"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": "${deck}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "bottom-hand-card"
+    }
+   ]
+  },
+  {
+   "name": "Imperial Telepaths / ordered draw-then-bottom-hand / R2:p52:e10-e11 > rejects multiple selections, an unlisted card and a previously returned card",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "bottom-hand-fixtures#bottomSetup"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:680.behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.imperial-telepaths"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.pending.decisionId",
+     "as": "dec"
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "submitChoice",
+     "args": {
+      "decisionId": "${dec}",
+      "optionIds": [
+       "${peer}",
+       "${other}"
+      ]
+     },
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${enemy}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}"
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-human",
+     "as": "before"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Imperial Telepaths / ordered draw-then-bottom-hand / R2:p52:e10-e11 > a duplicate accepted command does not return another card",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "bottom-hand-fixtures#bottomSetup"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:680.behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.imperial-telepaths"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.pending.decisionId",
+     "as": "dec"
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "submitChoice",
+     "args": {
+      "decisionId": "${dec}",
+      "optionIds": [
+       "${peer}"
+      ]
+     },
+     "commandId": "bottom-once"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "before"
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "submitChoice",
+     "args": {
+      "decisionId": "${dec}",
+      "optionIds": [
+       "${peer}"
+      ]
+     },
+     "commandId": "bottom-once"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Imperial Telepaths / ordered draw-then-bottom-hand / R2:p52:e10-e11 > replays ordered choice boundary 0 from JSON to identical state and seat views",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "bottom-hand-fixtures#bottomSetup"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:680.behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.imperial-telepaths"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-human[0]",
+     "as": "d0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${other}",
+     "commandId": "bottom-replay-bottom-hand-card-0-${other}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${d0}",
+     "commandId": "bottom-replay-bottom-hand-card-1-${d0}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}",
+     "commandId": "bottom-replay-bottom-hand-card-2-${peer}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "s1"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "h1"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "n1"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "p1"
+    },
+    {
+     "op": "bind",
+     "value": {
+      "state": "${s1}",
+      "human": "${h1}",
+      "narn": "${n1}",
+      "spectator": "${p1}"
+     },
+     "as": "expected"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${other}",
+     "commandId": "bottom-replay-bottom-hand-card-0-${other}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${d0}",
+     "commandId": "bottom-replay-bottom-hand-card-1-${d0}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}",
+     "commandId": "bottom-replay-bottom-hand-card-2-${peer}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "s2"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "h2"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "n2"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "p2"
+    },
+    {
+     "op": "bind",
+     "value": {
+      "state": "${s2}",
+      "human": "${h2}",
+      "narn": "${n2}",
+      "spectator": "${p2}"
+     },
+     "as": "got"
+    },
+    {
+     "op": "expect",
+     "path": "$got",
+     "equals": "${expected}"
+    }
+   ]
+  },
+  {
+   "name": "Imperial Telepaths / ordered draw-then-bottom-hand / R2:p52:e10-e11 > replays ordered choice boundary 1 from JSON to identical state and seat views",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "bottom-hand-fixtures#bottomSetup"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:680.behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.imperial-telepaths"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-human[0]",
+     "as": "d0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${other}"
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${d0}",
+     "commandId": "bottom-replay-bottom-hand-card-1-${d0}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}",
+     "commandId": "bottom-replay-bottom-hand-card-2-${peer}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "s1"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "h1"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "n1"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "p1"
+    },
+    {
+     "op": "bind",
+     "value": {
+      "state": "${s1}",
+      "human": "${h1}",
+      "narn": "${n1}",
+      "spectator": "${p1}"
+     },
+     "as": "expected"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${d0}",
+     "commandId": "bottom-replay-bottom-hand-card-1-${d0}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}",
+     "commandId": "bottom-replay-bottom-hand-card-2-${peer}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "s2"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "h2"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "n2"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "p2"
+    },
+    {
+     "op": "bind",
+     "value": {
+      "state": "${s2}",
+      "human": "${h2}",
+      "narn": "${n2}",
+      "spectator": "${p2}"
+     },
+     "as": "got"
+    },
+    {
+     "op": "expect",
+     "path": "$got",
+     "equals": "${expected}"
+    }
+   ]
+  },
+  {
+   "name": "Imperial Telepaths / ordered draw-then-bottom-hand / R2:p52:e10-e11 > replays ordered choice boundary 2 from JSON to identical state and seat views",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "bottom-hand-fixtures#bottomSetup"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:680.behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.imperial-telepaths"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-human[0]",
+     "as": "d0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${other}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${d0}"
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}",
+     "commandId": "bottom-replay-bottom-hand-card-2-${peer}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "s1"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "h1"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "n1"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "p1"
+    },
+    {
+     "op": "bind",
+     "value": {
+      "state": "${s1}",
+      "human": "${h1}",
+      "narn": "${n1}",
+      "spectator": "${p1}"
+     },
+     "as": "expected"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}",
+     "commandId": "bottom-replay-bottom-hand-card-2-${peer}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "s2"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "h2"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "n2"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "p2"
+    },
+    {
+     "op": "bind",
+     "value": {
+      "state": "${s2}",
+      "human": "${h2}",
+      "narn": "${n2}",
+      "spectator": "${p2}"
+     },
+     "as": "got"
+    },
+    {
+     "op": "expect",
+     "path": "$got",
+     "equals": "${expected}"
+    }
+   ]
+  },
+  {
+   "name": "Imperial Telepaths / ordered draw-then-bottom-hand / R2:p52:e10-e11 > completed drawing still requires returning cards after the source is blanked",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "bottom-hand-fixtures#bottomSetup"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:680.behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.imperial-telepaths"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-human[0]",
+     "as": "d0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${other}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${d0}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human.$from:6",
+     "equals": [
+      "${other}",
+      "${d0}",
+      "${peer}"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Imperial Telepaths / ordered draw-then-bottom-hand / R2:p52:e10-e11 > completed drawing still requires returning cards after the source is removed",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "bottom-hand-fixtures#bottomSetup"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:680.behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.imperial-telepaths"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-human[0]",
+     "as": "d0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${other}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${d0}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human.$from:6",
+     "equals": [
+      "${other}",
+      "${d0}",
+      "${peer}"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Imperial Telepaths / ordered draw-then-bottom-hand / R2:p52:e10-e11 > Sector 90 preserves the completed draw and return, and permits a second activation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "bottom-hand-fixtures#bottomSetup"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:680.behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.imperial-telepaths"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.randomState",
+     "as": "random"
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-human",
+     "as": "before"
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-human.$from:2",
+     "as": "rest"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "$hand.$map:id",
+     "contains": "${before[0]}"
+    },
+    {
+     "op": "expect",
+     "path": "$hand.$map:id",
+     "contains": "${before[1]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": "${rest}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${other}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${before[0]}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}"
+    },
+    {
+     "op": "bind",
+     "value": [
+      "${rest[0]}",
+      "${rest[1]}",
+      "${rest[2]}",
+      "${rest[3]}",
+      "${rest[4]}",
+      "${rest[5]}",
+      "${other}",
+      "${before[0]}",
+      "${peer}"
+     ],
+     "as": "finalDeck"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": "${finalDeck}"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand2"
+    },
+    {
+     "op": "expect",
+     "path": "$hand2.$map:id",
+     "equals": [
+      "${before[1]}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.randomState",
+     "equals": "${random}"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays",
+     "none": {
+      "sourceInstanceId": "${subject}"
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-human",
+     "as": "before2"
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-human.$from:2",
+     "as": "restB"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1299",
+     "zone": "support",
+     "as": "sector"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${sector}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": "${before2}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "$hand.$map:id",
+     "contains": "${before2[0]}"
+    },
+    {
+     "op": "expect",
+     "path": "$hand.$map:id",
+     "contains": "${before2[1]}"
+    },
+    {
+     "op": "bind",
+     "path": "$hand.$map:id",
+     "as": "remaining"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${remaining[0]}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${remaining[1]}"
+    },
+    {
+     "op": "bind",
+     "value": [
+      "${restB[0]}",
+      "${restB[1]}",
+      "${restB[2]}",
+      "${restB[3]}",
+      "${restB[4]}",
+      "${restB[5]}",
+      "${restB[6]}",
+      "${remaining[0]}",
+      "${remaining[1]}",
+      "${remaining[2]}"
+     ],
+     "as": "finalDeck"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": "${finalDeck}"
+    }
+   ]
+  },
+  {
+   "name": "Imperial Telepaths / ordered draw-then-bottom-hand / R2:p52:e10-e11 > an activation is not a reversible event",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "bottom-hand-fixtures#bottomSetup"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:680.behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.imperial-telepaths"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.randomState",
+     "as": "random"
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-human",
+     "as": "before"
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-human.$from:2",
+     "as": "rest"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "$hand.$map:id",
+     "contains": "${before[0]}"
+    },
+    {
+     "op": "expect",
+     "path": "$hand.$map:id",
+     "contains": "${before[1]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": "${rest}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${other}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${before[0]}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}"
+    },
+    {
+     "op": "bind",
+     "value": [
+      "${rest[0]}",
+      "${rest[1]}",
+      "${rest[2]}",
+      "${rest[3]}",
+      "${rest[4]}",
+      "${rest[5]}",
+      "${other}",
+      "${before[0]}",
+      "${peer}"
+     ],
+     "as": "finalDeck"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": "${finalDeck}"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand2"
+    },
+    {
+     "op": "expect",
+     "path": "$hand2.$map:id",
+     "equals": [
+      "${before[1]}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.randomState",
+     "equals": "${random}"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays",
+     "none": {
+      "sourceInstanceId": "${subject}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-narn",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reversal"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${reversal}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Imperial Telepaths / ordered draw-then-bottom-hand / R2:p52:e10-e11 > private identities do not affect another player's pending view",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "bottom-hand-fixtures#bottomSetup",
+     "args": [
+      {
+       "$card": "fixture.human.diplomat"
+      }
+     ],
+     "as": "a"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:680.behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.imperial-telepaths"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "value": "${subject}",
+     "as": "subjA"
+    },
+    {
+     "op": "base",
+     "fixture": "bottom-hand-fixtures#bottomSetup",
+     "args": [
+      {
+       "$card": "fixture.human.cruiser"
+      }
+     ],
+     "as": "b"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:680.behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.imperial-telepaths"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "use",
+     "engine": "a"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subjA}"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "narnA"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "specA"
+    },
+    {
+     "op": "use",
+     "engine": "b"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${narnA}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${specA}"
+    }
+   ]
+  },
+  {
+   "name": "Imperial Telepaths / ordered draw-then-bottom-hand / R2:p52:e10-e11 > public snapshots and replay omit returned identities and their private order",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "bottom-hand-fixtures#bottomSetup"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:680.behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.imperial-telepaths"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.randomState",
+     "as": "random"
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-human",
+     "as": "before"
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-human.$from:2",
+     "as": "rest"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "$hand.$map:id",
+     "contains": "${before[0]}"
+    },
+    {
+     "op": "expect",
+     "path": "$hand.$map:id",
+     "contains": "${before[1]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": "${rest}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${other}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${before[0]}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}"
+    },
+    {
+     "op": "bind",
+     "value": [
+      "${rest[0]}",
+      "${rest[1]}",
+      "${rest[2]}",
+      "${rest[3]}",
+      "${rest[4]}",
+      "${rest[5]}",
+      "${other}",
+      "${before[0]}",
+      "${peer}"
+     ],
+     "as": "finalDeck"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": "${finalDeck}"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand2"
+    },
+    {
+     "op": "expect",
+     "path": "$hand2.$map:id",
+     "equals": [
+      "${before[1]}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.randomState",
+     "equals": "${random}"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays",
+     "none": {
+      "sourceInstanceId": "${subject}"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "exportReplay",
+     "args": [
+      "public"
+     ],
+     "as": "publicReplay"
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-human",
+     "as": "deckNow"
+    },
+    {
+     "op": "bind",
+     "value": [
+      "${deckNow[0]}",
+      "${deckNow[1]}",
+      "${deckNow[2]}",
+      "${deckNow[3]}",
+      "${deckNow[4]}",
+      "${deckNow[5]}",
+      "${deckNow[6]}",
+      "${deckNow[7]}",
+      "${deckNow[8]}",
+      "${before[1]}"
+     ],
+     "as": "ids"
+    },
+    {
+     "op": "for",
+     "over": {
+      "card": "$ids"
+     },
+     "steps": [
+      {
+       "op": "expect",
+       "path": "view.spectator.$json",
+       "notContains": "${card}"
+      },
+      {
+       "op": "expect",
+       "path": "$publicReplay.$json",
+       "notContains": "${card}"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator.hand",
+     "length": 0
+    }
+   ]
+  },
+  {
+   "name": "Imperial Telepaths / ordered draw-then-bottom-hand / R2:p52:e10-e11 > returning three is an effect rather than an initial hand-size cost",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "bottom-hand-fixtures#bottomSetup"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:680.behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.imperial-telepaths"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.zone",
+     "value": "removed"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${other}.zone",
+     "value": "removed"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand"
+    },
+    {
+     "op": "bind",
+     "path": "$hand.$map:id",
+     "as": "drawn"
+    },
+    {
+     "op": "expect",
+     "path": "$drawn",
+     "length": 2
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${drawn[0]}"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand2"
+    },
+    {
+     "op": "expect",
+     "path": "$hand2",
+     "length": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human.$from:6",
+     "equals": "${drawn}"
+    }
+   ]
+  },
+  {
+   "name": "Imperial Telepaths / ordered draw-then-bottom-hand / R2:p52:e10-e11 > R2:p52:e11 permits a reserve of 0; a failed draw sacrifices one chosen IC",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "bottom-hand-fixtures#bottomSetup"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:680.behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.imperial-telepaths"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-human",
+     "as": "deckIds"
+    },
+    {
+     "op": "set",
+     "each": "state.deckOrder.seat-human",
+     "path": "state.instances.${item}.zone",
+     "value": "removed"
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.seat-human",
+     "value": []
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "sidA"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${sidA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${sidA}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Centauri",
+      "printedAbilities": {
+       "diplomacy": 5,
+       "intrigue": 5,
+       "psi": 5,
+       "leadership": 5
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${sidA}",
+     "zone": "support",
+     "as": "a"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${a}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "sidB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${sidB}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${sidB}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Centauri",
+      "printedAbilities": {
+       "diplomacy": 5,
+       "intrigue": 5,
+       "psi": 5,
+       "leadership": 5
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${sidB}",
+     "zone": "support",
+     "as": "b"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${b}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "draw-bottom-exhaustion"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "notContains": "${sponsor}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${b}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${b}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${a}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand"
+    },
+    {
+     "op": "bind",
+     "path": "$hand.$map:id",
+     "as": "handIds"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${handIds[0]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": "${handIds}"
+    }
+   ]
+  },
+  {
+   "name": "Imperial Telepaths / ordered draw-then-bottom-hand / R2:p52:e10-e11 > R2:p52:e11 permits a reserve of 1; a failed draw sacrifices one chosen IC",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "bottom-hand-fixtures#bottomSetup"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:680.behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.imperial-telepaths"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-human",
+     "as": "deckIds"
+    },
+    {
+     "op": "set",
+     "each": "state.deckOrder.seat-human.$from:1",
+     "path": "state.instances.${item}.zone",
+     "value": "removed"
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.seat-human",
+     "value": [
+      "${deckIds[0]}"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "sidA"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${sidA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${sidA}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Centauri",
+      "printedAbilities": {
+       "diplomacy": 5,
+       "intrigue": 5,
+       "psi": 5,
+       "leadership": 5
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${sidA}",
+     "zone": "support",
+     "as": "a"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${a}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "sidB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${sidB}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${sidB}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Centauri",
+      "printedAbilities": {
+       "diplomacy": 5,
+       "intrigue": 5,
+       "psi": 5,
+       "leadership": 5
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${sidB}",
+     "zone": "support",
+     "as": "b"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${b}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "draw-bottom-exhaustion"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "notContains": "${sponsor}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${b}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${b}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${a}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand"
+    },
+    {
+     "op": "bind",
+     "path": "$hand.$map:id",
+     "as": "handIds"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${handIds[0]}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${handIds[1]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": "${handIds}"
+    }
+   ]
+  },
+  {
+   "name": "Imperial Telepaths / ordered draw-then-bottom-hand / R2:p52:e10-e11 > a failed draw without another IC forfeits without discarding the ambassador",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "bottom-hand-fixtures#bottomSetup"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:680.behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.imperial-telepaths"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-human",
+     "as": "deckIds"
+    },
+    {
+     "op": "set",
+     "each": "state.deckOrder.seat-human",
+     "path": "state.instances.${item}.zone",
+     "value": "removed"
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.seat-human",
+     "value": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].eliminated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].forfeitCause",
+     "equals": "deck-exhaustion"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sponsor}.zone",
+     "equals": "innerCircle"
+    }
+   ]
+  },
+  {
+   "name": "Imperial Telepaths / ordered draw-then-bottom-hand / R2:p52:e10-e11 > the failed-draw choice survives JSON restart before the private hand-order choices",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "bottom-hand-fixtures#bottomSetup"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:680.behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.imperial-telepaths"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-human",
+     "as": "deckIds"
+    },
+    {
+     "op": "set",
+     "each": "state.deckOrder.seat-human",
+     "path": "state.instances.${item}.zone",
+     "value": "removed"
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.seat-human",
+     "value": []
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "sidA"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${sidA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${sidA}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Centauri",
+      "printedAbilities": {
+       "diplomacy": 5,
+       "intrigue": 5,
+       "psi": 5,
+       "leadership": 5
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${sidA}",
+     "zone": "support",
+     "as": "a"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${a}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "sidB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${sidB}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${sidB}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Centauri",
+      "printedAbilities": {
+       "diplomacy": 5,
+       "intrigue": 5,
+       "psi": 5,
+       "leadership": 5
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${sidB}",
+     "zone": "support",
+     "as": "b"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${b}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${b}",
+     "commandId": "bottom-replay-draw-bottom-exhaustion-0-${b}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${other}",
+     "commandId": "bottom-replay-bottom-hand-card-0-${other}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "s1"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "h1"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "n1"
+    },
+    {
+     "op": "bind",
+     "value": {
+      "state": "${s1}",
+      "human": "${h1}",
+      "narn": "${n1}"
+     },
+     "as": "expected"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${b}",
+     "commandId": "bottom-replay-draw-bottom-exhaustion-0-${b}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${other}",
+     "commandId": "bottom-replay-bottom-hand-card-0-${other}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "s2"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "h2"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "n2"
+    },
+    {
+     "op": "bind",
+     "value": {
+      "state": "${s2}",
+      "human": "${h2}",
+      "narn": "${n2}"
+     },
+     "as": "got"
+    },
+    {
+     "op": "expect",
+     "path": "$got",
+     "equals": "${expected}"
+    }
+   ]
+  },
+  {
+   "name": "Imperial Telepaths / ordered draw-then-bottom-hand / R2:p52:e10-e11 > generic drawing and bottom placement do not access a Crusade pile (C45)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "bottom-hand-fixtures#bottomSetup"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:680.behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.imperial-telepaths"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "crusade",
+     "as": "separate"
+    },
+    {
+     "op": "set",
+     "path": "state.crusadeOrder.seat-human",
+     "value": [
+      "${separate}"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-human[0]",
+     "as": "d0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "$hand.$map:id",
+     "notContains": "${separate}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${other}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${d0}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}"
+    },
+    {
+     "op": "expect",
+     "path": "state.crusadeOrder.seat-human",
+     "equals": [
+      "${separate}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${separate}.zone",
+     "equals": "crusade"
+    }
+   ]
+  },
+  {
+   "name": "Imperial Telepaths / ordered draw-then-bottom-hand / R2:p52:e10-e11 > the failed-draw discard rejects a new entry of a previously offered IC",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "bottom-hand-fixtures#bottomSetup"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:680.behaviorRefsByRuleset.published-original-v1",
+     "equals": "group.imperial-telepaths"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-human",
+     "as": "deckIds"
+    },
+    {
+     "op": "set",
+     "each": "state.deckOrder.seat-human",
+     "path": "state.instances.${item}.zone",
+     "value": "removed"
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.seat-human",
+     "value": []
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "sidA"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${sidA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${sidA}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Centauri",
+      "printedAbilities": {
+       "diplomacy": 5,
+       "intrigue": 5,
+       "psi": 5,
+       "leadership": 5
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${sidA}",
+     "zone": "support",
+     "as": "a"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${a}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "sidB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${sidB}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${sidB}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Centauri",
+      "printedAbilities": {
+       "diplomacy": 5,
+       "intrigue": 5,
+       "psi": 5,
+       "leadership": 5
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${sidB}",
+     "zone": "support",
+     "as": "b"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${b}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${a}.entryGeneration",
+     "as": "gen"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${a}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${a}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${a}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "draw-bottom-exhaustion"
+    }
+   ]
+  }
+ ]
+}

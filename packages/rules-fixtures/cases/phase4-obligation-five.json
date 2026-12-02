@@ -1,0 +1,4228 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-obligation-five.test.ts",
+  "tests": [
+    {
+      "name": "Obligation five > owner:276 enters through its legal printed action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:276",
+            true
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Obligation five > owner:351 enters through its legal printed action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:351",
+            true
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "recordConflictTurnObligations",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict.id}"
+        },
+        {
+          "op": "serial",
+          "as": "obl1"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "obligation-${obl1}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Obligation five > owner:454 enters through its legal printed action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:454",
+            true
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "recordConflictTurnObligations",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict.id}"
+        },
+        {
+          "op": "serial",
+          "as": "obl2"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "obligation-${obl2}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Obligation five > owner:539 enters through its legal printed action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:539",
+            true
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "bind",
+          "as": "narnAmbDef",
+          "path": "state.instances.${narnAmb}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Obligation five > owner:1390 enters through its legal printed action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:1390",
+            true
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Obligation five > Force the Issue rejects play without its Shadow mark",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:539",
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Obligation five > owner:276 queued obligation is canceled by real Not Meant to Be",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:276",
+            false
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "ntmb3",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.not-meant-to-be].id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${ntmb3}",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.drawObligations",
+          "equals": [],
+          "default": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${definition.printedCost}"
+        }
+      ]
+    },
+    {
+      "name": "Obligation five > owner:539 queued obligation is canceled by real Not Meant to Be",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:539",
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "bind",
+          "as": "narnAmbDef",
+          "path": "state.instances.${narnAmb}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "bind",
+          "as": "ntmb4",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.not-meant-to-be].id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${ntmb4}",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.drawObligations",
+          "equals": [],
+          "default": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${definition.printedCost}"
+        }
+      ]
+    },
+    {
+      "name": "Obligation five > owner:276 runs its complete mechanism",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:276",
+            false
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:276",
+            false
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${definition.printedCost}"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "tb5",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${tb5}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "fs": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${fs}].appliedInfluence",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cid6"
+        },
+        {
+          "op": "bind",
+          "as": "tn7",
+          "path": "state.turn"
+        },
+        {
+          "op": "bind",
+          "as": "hs8",
+          "path": "state.instances.${host}.controllerSeat"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${cid6}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "diplomacy",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.diplomacy",
+            "faceDown": false,
+            "status": "resolved",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": false,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": null,
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [
+              {
+                "instanceId": "${host}",
+                "seatId": "${hs8}",
+                "sideSeat": "${hs8}",
+                "role": "oppose",
+                "sourceAbility": "diplomacy",
+                "asAbility": "diplomacy"
+              }
+            ],
+            "won": true,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${tn7}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "recordConflictTurnObligations",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${cid6}]"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "rid9",
+          "value": "wave-conflict-${cid6}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 15
+        },
+        {
+          "op": "bind",
+          "as": "sv10H",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "sv10N",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "sv10S",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${sv10H}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${sv10N}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${sv10S}"
+        }
+      ]
+    },
+    {
+      "name": "Obligation five > owner:351 runs its complete mechanism",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:351",
+            false
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:351",
+            false
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "recordConflictTurnObligations",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "bind",
+          "as": "narnAmbDef",
+          "path": "state.instances.${narnAmb}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${narnAmb}"
+            },
+            {
+              "$card": "${narnAmbDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "tb11",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${tb11}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "fs": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${fs}].appliedInfluence",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${narnAmb}"
+            },
+            {
+              "$card": "${narnAmbDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${before}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "sv12H",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "sv12N",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "sv12S",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${sv12H}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${sv12N}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${sv12S}"
+        }
+      ]
+    },
+    {
+      "name": "Obligation five > owner:454 runs its complete mechanism",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:454",
+            false
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:454",
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "hostDef",
+          "path": "state.instances.${host}.definitionId"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "bind",
+          "as": "cur13",
+          "path": "state.initiative.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cur13}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptActionStartPayments",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "zero"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${hostDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "as": "sv14H",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "sv14N",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "sv14S",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${sv14H}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${sv14N}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${sv14S}"
+        }
+      ]
+    },
+    {
+      "name": "Obligation five > owner:539 runs its complete mechanism",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:539",
+            false
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:539",
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "bind",
+          "as": "narnAmbDef",
+          "path": "state.instances.${narnAmb}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${definition.printedCost}"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "tb15",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${tb15}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "fs": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${fs}].appliedInfluence",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 13
+        },
+        {
+          "op": "bind",
+          "as": "sv16H",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "sv16N",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "sv16S",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${sv16H}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${sv16N}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${sv16S}"
+        }
+      ]
+    },
+    {
+      "name": "Obligation five > owner:1390 runs its complete mechanism",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:1390",
+            false
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:1390",
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "bind",
+          "as": "cur19",
+          "path": "state.initiative.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cur19}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "none"
+        },
+        {
+          "op": "bind",
+          "as": "tn17",
+          "path": "state.turn"
+        },
+        {
+          "op": "expect",
+          "path": "state.drawHistory[*turn=${tn17}&kind=free&seatId=seat-human]",
+          "length": 1
+        },
+        {
+          "op": "bind",
+          "as": "dr18",
+          "path": "state.drawHistory[*turn=${tn17}&kind=free&seatId=seat-human][0].instanceId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${dr18}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "sv20H",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "sv20N",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "sv20S",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${sv20H}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${sv20N}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${sv20S}"
+        }
+      ]
+    },
+    {
+      "name": "Obligation five > Enrage offers an explicit pay alternative at Action start",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:454",
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "hostDef",
+          "path": "state.instances.${host}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${hostDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before21"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "bind",
+          "as": "cur23",
+          "path": "state.initiative.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cur23}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptActionStartPayments",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "$before21",
+          "greaterThan": 0
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pay"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${hostDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after22"
+        },
+        {
+          "op": "expect",
+          "path": "$after22",
+          "equals": "${before21}"
+        }
+      ]
+    },
+    {
+      "name": "Obligation five > Enrage offers an explicit zero alternative at Action start",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:454",
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "hostDef",
+          "path": "state.instances.${host}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${hostDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before24"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "bind",
+          "as": "cur26",
+          "path": "state.initiative.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cur26}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptActionStartPayments",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "$before24",
+          "greaterThan": 0
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "zero"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${hostDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after25"
+        },
+        {
+          "op": "expect",
+          "path": "$after25",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Obligation five > Enrage preserves the payment decision and all recipient views in a snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:454",
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "bind",
+          "as": "cur27",
+          "path": "state.initiative.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cur27}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptActionStartPayments",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "mH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "mN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "mS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${mH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${mN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${mS}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "zero"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "zero"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "bind",
+          "as": "rH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "rN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "rS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${rH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${rN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${rS}"
+        }
+      ]
+    },
+    {
+      "name": "Obligation five > Enrage rejects a changed host entry without spending",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:454",
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "bind",
+          "as": "cur28",
+          "path": "state.initiative.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cur28}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptActionStartPayments",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "eg",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.entryGeneration",
+          "value": {
+            "$add": [
+              "${eg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pay",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Obligation five > Enrage's zero remains after source departure and resists later bonuses until expiry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:454",
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "hostDef",
+          "path": "state.instances.${host}.definitionId"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "bind",
+          "as": "cur31",
+          "path": "state.initiative.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cur31}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptActionStartPayments",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "zero"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.printedDelta.diplomacy",
+          "value": 5
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${hostDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a29"
+        },
+        {
+          "op": "expect",
+          "path": "$a29",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${hostDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a30"
+        },
+        {
+          "op": "expect",
+          "path": "$a30",
+          "greaterThan": 0
+        }
+      ]
+    },
+    {
+      "name": "Obligation five > Enrage blanks no text and applies only to Diplomacy",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:454",
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "hostDef",
+          "path": "state.instances.${host}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${hostDef}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before32"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "bind",
+          "as": "cur35",
+          "path": "state.initiative.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cur35}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptActionStartPayments",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "zero"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${hostDef}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after33"
+        },
+        {
+          "op": "expect",
+          "path": "$after33",
+          "equals": "${before32}"
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "bl34"
+        },
+        {
+          "op": "expect",
+          "path": "$bl34",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Obligation five > Stagnation provides a real faction action and spends influence without losing rating",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:1390",
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "bind",
+          "as": "cur39",
+          "path": "state.initiative.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cur39}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "eg36",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "action-duty:${subject}:${eg36}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 15
+        },
+        {
+          "op": "invoke",
+          "method": "canPayActionDuty",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "cpa37"
+        },
+        {
+          "op": "expect",
+          "path": "$cpa37",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "none"
+        },
+        {
+          "op": "bind",
+          "as": "dr38",
+          "path": "state.drawHistory[*seatId=seat-human&kind=free][-1].instanceId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${dr38}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Obligation five > Stagnation cannot be paid by the wrong faction or twice in the same turn",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:1390",
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "bind",
+          "as": "cur42",
+          "path": "state.initiative.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cur42}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "canPayActionDuty",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "cpn41"
+        },
+        {
+          "op": "expect",
+          "path": "$cpn41",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "eg40",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "action-duty:${subject}:${eg40}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "action-duty:${subject}:${eg40}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Obligation five > Stagnation does not charge a faction that never received a normal Action opportunity",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:1390",
+            false
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "none"
+        },
+        {
+          "op": "bind",
+          "as": "dr43",
+          "path": "state.drawHistory[*seatId=seat-human&kind=free][-1].instanceId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${dr43}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Obligation five > Stagnation discards all Bester free draws but leaves paid draws alone / R2:p113:e7",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:1390",
+            false
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:127",
+          "zone": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "bind",
+          "as": "cur47",
+          "path": "state.initiative.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cur47}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "none"
+        },
+        {
+          "op": "bind",
+          "as": "dc46",
+          "path": "state.pending.options[-1].id"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${dc46}"
+        },
+        {
+          "op": "expect",
+          "path": "state.drawHistory[*seatId=seat-human&kind=free]",
+          "length": 2
+        },
+        {
+          "op": "bind",
+          "as": "ids44",
+          "path": "state.drawHistory[*seatId=seat-human&kind=free].$map:instanceId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*id in ${ids44}]",
+          "every": {
+            "zone": "discard"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "buy"
+        },
+        {
+          "op": "bind",
+          "as": "paid45",
+          "path": "state.drawHistory[*seatId=seat-human&kind=purchase][-1].instanceId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${paid45}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Obligation five > Stagnation blanking before the Draw boundary removes the demand",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:1390",
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "bind",
+          "as": "cur49",
+          "path": "state.initiative.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cur49}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "none"
+        },
+        {
+          "op": "bind",
+          "as": "dr48",
+          "path": "state.drawHistory[*seatId=seat-human&kind=free][-1].instanceId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${dr48}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Obligation five > Stagnation's payment survives blanking and resumes without refreshing",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:1390",
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "actions"
+        },
+        {
+          "op": "bind",
+          "as": "cur52",
+          "path": "state.initiative.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cur52}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "eg50",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "action-duty:${subject}:${eg50}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "canPayActionDuty",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "cp51"
+        },
+        {
+          "op": "expect",
+          "path": "$cp51",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Obligation five > Despair requires a Doom-marked target at play",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:351",
+            true
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "bind",
+          "as": "narnAmbDef",
+          "path": "state.instances.${narnAmb}.definitionId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnAmb}.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "beh",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathTargets",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            },
+            {
+              "$ref": "$beh.aftermath.target"
+            },
+            null,
+            {
+              "$ref": "$beh.aftermath"
+            }
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "notContains": "seat:seat-narn"
+        }
+      ]
+    },
+    {
+      "name": "Obligation five > Despair never retroactively triggers from the conflict after which it was played",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:351",
+            true
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "recordConflictTurnObligations",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict.id}"
+        },
+        {
+          "op": "serial",
+          "as": "obl53"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "obligation-${obl53}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "applyConflictCardRewards",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.characterPenalties",
+          "equals": [],
+          "default": []
+        }
+      ]
+    },
+    {
+      "name": "Obligation five > Despair stacks later losses once each and affects only the following turn",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:351",
+            false
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cid57"
+        },
+        {
+          "op": "bind",
+          "as": "tn58",
+          "path": "state.turn"
+        },
+        {
+          "op": "bind",
+          "as": "hs59",
+          "path": "state.instances.${host}.controllerSeat"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${cid57}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "diplomacy",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.diplomacy",
+            "faceDown": false,
+            "status": "resolved",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": false,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": null,
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [
+              {
+                "instanceId": "${host}",
+                "seatId": "${hs59}",
+                "sideSeat": "${hs59}",
+                "role": "oppose",
+                "sourceAbility": "diplomacy",
+                "asAbility": "diplomacy"
+              }
+            ],
+            "won": false,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${tn58}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "recordConflictTurnObligations",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${cid57}]"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "rid60",
+          "value": "wave-conflict-${cid57}"
+        },
+        {
+          "op": "serial",
+          "as": "cid61"
+        },
+        {
+          "op": "bind",
+          "as": "tn62",
+          "path": "state.turn"
+        },
+        {
+          "op": "bind",
+          "as": "hs63",
+          "path": "state.instances.${host}.controllerSeat"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${cid61}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "diplomacy",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.diplomacy",
+            "faceDown": false,
+            "status": "resolved",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": false,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": null,
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [
+              {
+                "instanceId": "${host}",
+                "seatId": "${hs63}",
+                "sideSeat": "${hs63}",
+                "role": "oppose",
+                "sourceAbility": "diplomacy",
+                "asAbility": "diplomacy"
+              }
+            ],
+            "won": false,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${tn62}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "recordConflictTurnObligations",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${cid61}]"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "rid64",
+          "value": "wave-conflict-${cid61}"
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "bind",
+          "as": "narnAmbDef",
+          "path": "state.instances.${narnAmb}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${narnAmb}"
+            },
+            {
+              "$card": "${narnAmbDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before54"
+        },
+        {
+          "op": "expect",
+          "path": "state.characterPenalties",
+          "length": 2
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "tb65",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${tb65}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "fs": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${fs}].appliedInfluence",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${narnAmb}"
+            },
+            {
+              "$card": "${narnAmbDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after55"
+        },
+        {
+          "op": "expect",
+          "path": "$after55",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${before54}",
+                  -2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${narnAmb}"
+            },
+            {
+              "$card": "${narnAmbDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after56"
+        },
+        {
+          "op": "expect",
+          "path": "$after56",
+          "equals": "${before54}"
+        }
+      ]
+    },
+    {
+      "name": "Obligation five > Despair's triggered penalty survives source departure and applies to newly controlled characters",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:351",
+            false
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cid68"
+        },
+        {
+          "op": "bind",
+          "as": "tn69",
+          "path": "state.turn"
+        },
+        {
+          "op": "bind",
+          "as": "hs70",
+          "path": "state.instances.${host}.controllerSeat"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${cid68}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "diplomacy",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.diplomacy",
+            "faceDown": false,
+            "status": "resolved",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": false,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": null,
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [
+              {
+                "instanceId": "${host}",
+                "seatId": "${hs70}",
+                "sideSeat": "${hs70}",
+                "role": "oppose",
+                "sourceAbility": "diplomacy",
+                "asAbility": "diplomacy"
+              }
+            ],
+            "won": false,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${tn69}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "recordConflictTurnObligations",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${cid68}]"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "rid71",
+          "value": "wave-conflict-${cid68}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "tb72",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${tb72}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "fs": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${fs}].appliedInfluence",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "hostDef",
+          "path": "state.instances.${host}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${hostDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before66"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${hostDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after67"
+        },
+        {
+          "op": "expect",
+          "path": "$after67",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${before66}",
+                  -1
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Obligation five > Despair does not trigger for a win, cancellation or a new source after settlement",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:351",
+            false
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cid74"
+        },
+        {
+          "op": "bind",
+          "as": "tn75",
+          "path": "state.turn"
+        },
+        {
+          "op": "bind",
+          "as": "hs76",
+          "path": "state.instances.${host}.controllerSeat"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${cid74}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "diplomacy",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.diplomacy",
+            "faceDown": false,
+            "status": "resolved",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": false,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": null,
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [
+              {
+                "instanceId": "${host}",
+                "seatId": "${hs76}",
+                "sideSeat": "${hs76}",
+                "role": "oppose",
+                "sourceAbility": "diplomacy",
+                "asAbility": "diplomacy"
+              }
+            ],
+            "won": true,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${tn75}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "recordConflictTurnObligations",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${cid74}]"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "rid77",
+          "value": "wave-conflict-${cid74}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "serial",
+          "as": "cid78"
+        },
+        {
+          "op": "bind",
+          "as": "tn79",
+          "path": "state.turn"
+        },
+        {
+          "op": "bind",
+          "as": "hs80",
+          "path": "state.instances.${host}.controllerSeat"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${cid78}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "diplomacy",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.diplomacy",
+            "faceDown": false,
+            "status": "resolved",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": false,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": null,
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [
+              {
+                "instanceId": "${host}",
+                "seatId": "${hs80}",
+                "sideSeat": "${hs80}",
+                "role": "oppose",
+                "sourceAbility": "diplomacy",
+                "asAbility": "diplomacy"
+              }
+            ],
+            "won": false,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${tn79}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "recordConflictTurnObligations",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${cid78}]"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "rid81",
+          "value": "wave-conflict-${cid78}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "recordConflictTurnObligations",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${rid81}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.characterPenalties",
+          "equals": [],
+          "default": []
+        }
+      ]
+    },
+    {
+      "name": "Obligation five > Continued Progress checks 0 distinct winning factions",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:276",
+            false
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "tb82",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${tb82}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "fs": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${fs}].appliedInfluence",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 15
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 14
+        },
+        {
+          "op": "expect",
+          "path": "state.drawObligations",
+          "equals": [],
+          "default": []
+        }
+      ]
+    },
+    {
+      "name": "Obligation five > Continued Progress checks 1 distinct winning factions",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:276",
+            false
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "tb83",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${tb83}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "fs": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${fs}].appliedInfluence",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cid84"
+        },
+        {
+          "op": "bind",
+          "as": "tn85",
+          "path": "state.turn"
+        },
+        {
+          "op": "bind",
+          "as": "hs86",
+          "path": "state.instances.${host}.controllerSeat"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${cid84}",
+            "origin": "card",
+            "initiatorSeat": "seat-human",
+            "type": "diplomacy",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.diplomacy",
+            "faceDown": false,
+            "status": "resolved",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": false,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": null,
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [
+              {
+                "instanceId": "${host}",
+                "seatId": "${hs86}",
+                "sideSeat": "${hs86}",
+                "role": "oppose",
+                "sourceAbility": "diplomacy",
+                "asAbility": "diplomacy"
+              }
+            ],
+            "won": true,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${tn85}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "recordConflictTurnObligations",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${cid84}]"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "rid87",
+          "value": "wave-conflict-${cid84}"
+        },
+        {
+          "op": "serial",
+          "as": "cid88"
+        },
+        {
+          "op": "bind",
+          "as": "tn89",
+          "path": "state.turn"
+        },
+        {
+          "op": "bind",
+          "as": "hs90",
+          "path": "state.instances.${host}.controllerSeat"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${cid88}",
+            "origin": "card",
+            "initiatorSeat": "seat-human",
+            "type": "diplomacy",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.diplomacy",
+            "faceDown": false,
+            "status": "resolved",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": false,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": null,
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [
+              {
+                "instanceId": "${host}",
+                "seatId": "${hs90}",
+                "sideSeat": "${hs90}",
+                "role": "oppose",
+                "sourceAbility": "diplomacy",
+                "asAbility": "diplomacy"
+              }
+            ],
+            "won": true,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${tn89}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "recordConflictTurnObligations",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${cid88}]"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "rid91",
+          "value": "wave-conflict-${cid88}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 16
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 14
+        },
+        {
+          "op": "expect",
+          "path": "state.drawObligations",
+          "equals": [],
+          "default": []
+        }
+      ]
+    },
+    {
+      "name": "Obligation five > Continued Progress checks 2 distinct winning factions",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:276",
+            false
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "tb92",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${tb92}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "fs": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${fs}].appliedInfluence",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cid93"
+        },
+        {
+          "op": "bind",
+          "as": "tn94",
+          "path": "state.turn"
+        },
+        {
+          "op": "bind",
+          "as": "hs95",
+          "path": "state.instances.${host}.controllerSeat"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${cid93}",
+            "origin": "card",
+            "initiatorSeat": "seat-human",
+            "type": "diplomacy",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.diplomacy",
+            "faceDown": false,
+            "status": "resolved",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": false,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": null,
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [
+              {
+                "instanceId": "${host}",
+                "seatId": "${hs95}",
+                "sideSeat": "${hs95}",
+                "role": "oppose",
+                "sourceAbility": "diplomacy",
+                "asAbility": "diplomacy"
+              }
+            ],
+            "won": true,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${tn94}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "recordConflictTurnObligations",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${cid93}]"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "rid96",
+          "value": "wave-conflict-${cid93}"
+        },
+        {
+          "op": "serial",
+          "as": "cid97"
+        },
+        {
+          "op": "bind",
+          "as": "tn98",
+          "path": "state.turn"
+        },
+        {
+          "op": "bind",
+          "as": "hs99",
+          "path": "state.instances.${host}.controllerSeat"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${cid97}",
+            "origin": "card",
+            "initiatorSeat": "seat-human",
+            "type": "diplomacy",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.diplomacy",
+            "faceDown": false,
+            "status": "resolved",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": false,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": null,
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [
+              {
+                "instanceId": "${host}",
+                "seatId": "${hs99}",
+                "sideSeat": "${hs99}",
+                "role": "oppose",
+                "sourceAbility": "diplomacy",
+                "asAbility": "diplomacy"
+              }
+            ],
+            "won": true,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${tn98}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "recordConflictTurnObligations",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${cid97}]"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "rid100",
+          "value": "wave-conflict-${cid97}"
+        },
+        {
+          "op": "serial",
+          "as": "cid101"
+        },
+        {
+          "op": "bind",
+          "as": "tn102",
+          "path": "state.turn"
+        },
+        {
+          "op": "bind",
+          "as": "hs103",
+          "path": "state.instances.${host}.controllerSeat"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${cid101}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "diplomacy",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.diplomacy",
+            "faceDown": false,
+            "status": "resolved",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": false,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": null,
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [
+              {
+                "instanceId": "${host}",
+                "seatId": "${hs103}",
+                "sideSeat": "${hs103}",
+                "role": "oppose",
+                "sourceAbility": "diplomacy",
+                "asAbility": "diplomacy"
+              }
+            ],
+            "won": true,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${tn102}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "recordConflictTurnObligations",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${cid101}]"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "rid104",
+          "value": "wave-conflict-${cid101}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 15
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 14
+        },
+        {
+          "op": "expect",
+          "path": "state.drawObligations",
+          "equals": [],
+          "default": []
+        }
+      ]
+    },
+    {
+      "name": "Obligation five > Force the Issue checks actual initiation (false) rather than declarations",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:539",
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "bind",
+          "as": "narnAmbDef",
+          "path": "state.instances.${narnAmb}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "tb106",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${tb106}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "fs": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${fs}].appliedInfluence",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].status",
+          "value": "canceled"
+        },
+        {
+          "op": "delete",
+          "path": "state.conflicts[id=${conflict.id}].initiatedTurn"
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 13
+        }
+      ]
+    },
+    {
+      "name": "Obligation five > Force the Issue checks actual initiation (true) rather than declarations",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:539",
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "bind",
+          "as": "narnAmbDef",
+          "path": "state.instances.${narnAmb}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "tb108",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${tb108}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "fs": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${fs}].appliedInfluence",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].status",
+          "value": "canceled"
+        },
+        {
+          "op": "bind",
+          "as": "tn107",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].initiatedTurn",
+          "value": "${tn107}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 14
+        }
+      ]
+    },
+    {
+      "name": "Obligation five > Force the Issue keeps the rating floor and does not apply influence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:539",
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "bind",
+          "as": "narnAmbDef",
+          "path": "state.instances.${narnAmb}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "tb109",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${tb109}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "fs": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${fs}].appliedInfluence",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Obligation five > owner:276 survives source departure and resumes from a delayed snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:276",
+            false
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "sv111H",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "sv111N",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "sv111S",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${sv111H}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${sv111N}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${sv111S}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "tb112",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${tb112}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "fs": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${fs}].appliedInfluence",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "bind",
+          "as": "tr110",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${tr110}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "fs": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${fs}].appliedInfluence",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "rH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "rN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "rS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${rH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${rN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${rS}"
+        }
+      ]
+    },
+    {
+      "name": "Obligation five > owner:539 survives source departure and resumes from a delayed snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "obligation-five-fixtures#obligationSetup",
+          "args": [
+            "owner:539",
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "bind",
+          "as": "narnAmbDef",
+          "path": "state.instances.${narnAmb}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "sv114H",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "sv114N",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "sv114S",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${sv114H}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${sv114N}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${sv114S}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "tb115",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${tb115}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "fs": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${fs}].appliedInfluence",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "bind",
+          "as": "tr113",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${tr113}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "fs": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.factions[seatId=${fs}].appliedInfluence",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "rH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "rN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "rS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${rH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${rN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${rS}"
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

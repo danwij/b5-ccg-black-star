@@ -1,0 +1,3047 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-group-activation.test.ts",
+ "tests": [
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > Nightwatch applies 2 only to its own directed tension and raises unrest",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:1000"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->Narn",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Narn->Human",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "delta:+2"
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions.Human->Narn",
+     "equals": {
+      "$add": [
+       3,
+       2
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions.Narn->Human",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > Nightwatch applies -2 only to its own directed tension and raises unrest",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:1000"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->Narn",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Narn->Human",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "delta:-2"
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions.Human->Narn",
+     "equals": {
+      "$add": [
+       3,
+       -2
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions.Narn->Human",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > owner:694: scoped action cancellation and reversal restore strength without refunding rotation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:694"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.dip-win-inf-1",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].support",
+     "as": "before"
+    },
+    {
+     "op": "call",
+     "function": "action-lifetime.setActionDisposition",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      false
+     ],
+     "as": "receipt",
+     "live": true
+    },
+    {
+     "op": "expect",
+     "path": "$before",
+     "greaterThan": 0
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].support",
+     "equals": 0
+    },
+    {
+     "op": "call",
+     "function": "action-lifetime.reverseActionDisposition",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "${receipt}"
+     ],
+     "as": "reversed"
+    },
+    {
+     "op": "expect",
+     "path": "$reversed",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].support",
+     "equals": "${before}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > owner:1267: scoped action cancellation and reversal restore strength without refunding rotation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:1267"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.dip-win-inf-1",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[0].opposition",
+     "as": "before"
+    },
+    {
+     "op": "call",
+     "function": "action-lifetime.setActionDisposition",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      false
+     ],
+     "as": "receipt",
+     "live": true
+    },
+    {
+     "op": "expect",
+     "path": "$before",
+     "greaterThan": 0
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].opposition",
+     "equals": 0
+    },
+    {
+     "op": "call",
+     "function": "action-lifetime.reverseActionDisposition",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "${receipt}"
+     ],
+     "as": "reversed"
+    },
+    {
+     "op": "expect",
+     "path": "$reversed",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].opposition",
+     "equals": "${before}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > owner:598: neutralized source and unaffordable sponsorship are illegal",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:598"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:598",
+      true
+     ],
+     "as": "h"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 50
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > owner:598: complete normal activation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:598",
+      true
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "Narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "catalog.owner:598.printedCost",
+     "as": "cost"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${cost}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.chosenEffectRace",
+     "value": "Narn"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1267",
+     "set": {
+      "printedRace": "Narn"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1267",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "hostTextBlanked",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "blank"
+    },
+    {
+     "op": "expect",
+     "path": "$blank",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 14
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > owner:598: blank source cannot act",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:598"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > owner:598: departed source and snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:598"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "pv"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${pv}"
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > owner:631: neutralized source and unaffordable sponsorship are illegal",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:631"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:631",
+      true
+     ],
+     "as": "h"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 50
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > owner:631: complete normal activation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:631",
+      true
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "catalog.owner:631.printedCost",
+     "as": "cost"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${cost}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:602",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > owner:631: blank source cannot act",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:631"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > owner:631: departed source and snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:631"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "pv"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${pv}"
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > owner:694: neutralized source and unaffordable sponsorship are illegal",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:694"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:694",
+      true
+     ],
+     "as": "h"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 50
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > owner:694: complete normal activation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:694",
+      true
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "catalog.owner:694.printedCost",
+     "as": "cost"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${cost}"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.dip-win-inf-1",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].support",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].commitments",
+     "length": 0
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > owner:694: blank source cannot act",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:694"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > owner:694: departed source and snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:694"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "pv"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${pv}"
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > owner:1000: neutralized source and unaffordable sponsorship are illegal",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:1000"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:1000",
+      true
+     ],
+     "as": "h"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 50
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > owner:1000: complete normal activation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:1000",
+      true
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "catalog.owner:1000.printedCost",
+     "as": "cost"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${cost}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "delta:-2"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > owner:1000: blank source cannot act",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:1000"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > owner:1000: departed source and snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:1000"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "pv"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${pv}"
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > owner:1267: neutralized source and unaffordable sponsorship are illegal",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:1267"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:1267",
+      true
+     ],
+     "as": "h"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 50
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > owner:1267: complete normal activation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:1267",
+      true
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "catalog.owner:1267.printedCost",
+     "as": "cost"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${cost}"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.dip-win-inf-1",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].opposition",
+     "equals": 9
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].commitments",
+     "length": 0
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > owner:1267: blank source cannot act",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:1267"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > owner:1267: departed source and snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:1267"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "pv"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${pv}"
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > Government Opposition chooses a public race on real sponsorship",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:598",
+      true
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "group-effect-race"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "Narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.chosenEffectRace",
+     "equals": "Narn"
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > Government Opposition pays the full printed cost despite banked sponsorship discounts",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:598"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.chosenEffectRace",
+     "value": "Narn"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1267",
+     "set": {
+      "printedRace": "Narn"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1267",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].bankedSponsorshipDiscount",
+     "value": 6
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 8
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > Government Opposition rejects another race without charging",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:598"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.chosenEffectRace",
+     "value": "Narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1000",
+     "zone": "support"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > Heralds needs the ready named fleet and cannot sustain",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:631"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:602",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.sustainedAbility",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > Heralds boosts foreign Minbari but excludes Grey Council members",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:631"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:602",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.grey-nonmember",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "identityKey": "fixture.grey-nonmember",
+      "printedRace": "Minbari"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.grey-nonmember",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.grey-nonmember"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.grey-nonmember"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > Influential Lords rejects a conflict that cannot increase Centauri influence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:694"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.dip-win-inf-1",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > Influential Lords supplies Intrigue only where that ability is usable",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:694"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.dip-win-inf-1",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].type",
+     "value": "intrigue"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].support",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > Nightwatch increases unrest even when reducing tension and may act at unrest five",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:1000"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "delta:-2"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "equals": 5
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > Saboteurs does not contest a conflict and snapshots strength at activation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:1267"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.dip-win-inf-1",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 5
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].opposition",
+     "equals": 6
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].contested",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > Saboteurs rejects a non-opposable multi-side conflict",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:1267"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.dip-win-inf-1",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].multiSide",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > Saboteurs measures the other initiator's unrest, not its own controller's",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:1267"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.dip-win-inf-1",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 4
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].opposition",
+     "equals": 12
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].commitments",
+     "length": 0
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > Government Opposition snapshots the race-entry choice and rejects a departed entry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:598",
+      true
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "pv"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${pv}"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "Narn",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > Saboteurs sponsorship quota follows sponsor rather than controller",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:1267"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.sponsoredBySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1267",
+     "zone": "hand",
+     "as": "next"
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${next}"
+      },
+      true
+     ],
+     "as": "can1"
+    },
+    {
+     "op": "expect",
+     "path": "$can1",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${next}"
+      },
+      "support",
+      "seat-human",
+      "sponsor"
+     ],
+     "throws": "already sponsored"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${next}"
+      },
+      true
+     ],
+     "as": "can2"
+    },
+    {
+     "op": "expect",
+     "path": "$can2",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > Heralds excludes an actual Grey Council trait and expires its other bonuses",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:631"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:602",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.grey-member",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "identityKey": "fixture.grey-member",
+      "printedRace": "Minbari",
+      "boldTraits": [
+       "Grey Council Member"
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.grey-member",
+     "zone": "support",
+     "as": "member"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.grey-ordinary",
+     "from": "fixture.grey-member",
+     "set": {
+      "identityKey": "fixture.grey-ordinary",
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.grey-ordinary",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.grey-ordinary"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "value"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${member}.continuous",
+     "length": 0
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.grey-ordinary"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after1"
+    },
+    {
+     "op": "expect",
+     "path": "$after1",
+     "equals": {
+      "$add": [
+       "${value}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.grey-ordinary"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after2"
+    },
+    {
+     "op": "expect",
+     "path": "$after2",
+     "equals": {
+      "$add": [
+       "${value}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.grey-ordinary"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after3"
+    },
+    {
+     "op": "expect",
+     "path": "$after3",
+     "equals": "${value}"
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > Heralds snapshots an additional fleet choice and rejects a fleet that departed",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:631"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:602",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:602",
+     "zone": "support"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "activate-named-rotation"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "pv"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${pv}"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${fleet}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > Government Opposition's blanking expires and does not depend on the group remaining",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:598",
+      true
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "Narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "catalog.owner:598.printedCost",
+     "as": "cost"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${cost}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.chosenEffectRace",
+     "value": "Narn"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1267",
+     "set": {
+      "printedRace": "Narn"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1267",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "hostTextBlanked",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "blank"
+    },
+    {
+     "op": "expect",
+     "path": "$blank",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 14
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hostTextBlanked",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "blank1"
+    },
+    {
+     "op": "expect",
+     "path": "$blank1",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "hostTextBlanked",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "blank2"
+    },
+    {
+     "op": "expect",
+     "path": "$blank2",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > Government Opposition rejects an unaffordable printed cost before rotating",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:598"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.chosenEffectRace",
+     "value": "Narn"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1267",
+     "set": {
+      "printedRace": "Narn"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1267",
+     "zone": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 43
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > Influential Lords exposes both abilities for alternate-ability conflicts and a real multi-side choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:694"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.dip-win-inf-1",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].multiSide",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].alternateParticipationAbilities",
+     "value": [
+      "intrigue"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "intrigue"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "activate-group-support-side"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].sides.seat-narn",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].commitments",
+     "length": 0
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > Nightwatch's saved sign choice rejects a replaced source without changing unrest",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:1000"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.entryGeneration",
+     "as": "eg"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.entryGeneration",
+     "value": {
+      "$add": [
+       "${eg}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "delta:+2",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Group activation batch / R2:p49:e11,p80:e4,p102:e5-e8 > Saboteurs permits each player's separate sponsorship and ignores participation restrictions",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "group-activation-fixtures#groupSetup",
+     "args": [
+      "owner:1267"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.dip-win-inf-1",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].behaviorId",
+     "value": "conflict.rally-the-people"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.sponsoredBySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1267",
+     "zone": "hand",
+     "as": "other"
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${other}"
+      },
+      "support",
+      "seat-narn",
+      "sponsor"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].commitments",
+     "length": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${other}.sponsoredBySeat",
+     "equals": "seat-narn"
+    }
+   ]
+  }
+ ]
+}

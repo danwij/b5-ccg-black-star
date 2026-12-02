@@ -185,4 +185,6 @@ Rollback changes the backend selected for new matches. Existing Rust matches fin
 
 Migration is complete when the intended pool and profiles run through Rust with all parity, privacy, recovery, packaging, application acceptance and performance gates passing, and rollback has been exercised. The TypeScript server and browser continue to use their existing external contracts.
 
+Required before the port is called done (owner decision, 2026-12-02): port `TurnPlanningAgent`, the default computer player, to Rust as the last step, after the engine paths its sandbox simulates no longer return `Unsupported`. Scope: `turn-planning-agent.ts`, `turn-planning-sandbox.ts`, `public-state-reconstruction.ts`, `copied-definition.ts` and `planning-deadline.ts` (about 880 lines; `HeuristicAgent`, projection and seat agents are already ported). The wall-clock deadline needs a deterministic budget in Rust; that behavior change needs owner approval. Then translate the turn-planner tests now listed under `outOfScope` in `packages/rules-fixtures/cases/*.json` (56 on 2026-12-02).
+
 After card completion, the first implementation task is Milestone A: inventory engine consumers, freeze the completed reference and introduce the TypeScript adapter. Deliver its contract, acceptance inventory and passing reference results before implementing Rust gameplay.

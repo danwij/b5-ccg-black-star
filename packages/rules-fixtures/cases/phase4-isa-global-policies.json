@@ -1,0 +1,2830 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-isa-global-policies.test.ts",
+ "tests": [
+  {
+   "name": "Declaration of Principles authoritative predicates > blanks Chosen of God only for an ISA controller",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:321",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.isa.named",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "name": "Chosen of God"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.isa.named",
+     "zone": "support",
+     "as": "card"
+    },
+    {
+     "op": "call",
+     "function": "stats.cardTextBlanked",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "blanked"
+    },
+    {
+     "op": "expect",
+     "path": "$blanked",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.isa.members",
+     "value": [
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.cardTextBlanked",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "blanked2"
+    },
+    {
+     "op": "expect",
+     "path": "$blanked2",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Declaration of Principles authoritative predicates > blanks Defense in Depth only for an ISA controller",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:321",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.isa.named",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "name": "Defense in Depth"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.isa.named",
+     "zone": "support",
+     "as": "card"
+    },
+    {
+     "op": "call",
+     "function": "stats.cardTextBlanked",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "blanked"
+    },
+    {
+     "op": "expect",
+     "path": "$blanked",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.isa.members",
+     "value": [
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.cardTextBlanked",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "blanked2"
+    },
+    {
+     "op": "expect",
+     "path": "$blanked2",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Declaration of Principles authoritative predicates > blanks Full Mobilization only for an ISA controller",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:321",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.isa.named",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "name": "Full Mobilization"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.isa.named",
+     "zone": "support",
+     "as": "card"
+    },
+    {
+     "op": "call",
+     "function": "stats.cardTextBlanked",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "blanked"
+    },
+    {
+     "op": "expect",
+     "path": "$blanked",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.isa.members",
+     "value": [
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.cardTextBlanked",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "blanked2"
+    },
+    {
+     "op": "expect",
+     "path": "$blanked2",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Declaration of Principles authoritative predicates > blanks Seizing Advantage only for an ISA controller",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:321",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.isa.named",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "name": "Seizing Advantage"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.isa.named",
+     "zone": "support",
+     "as": "card"
+    },
+    {
+     "op": "call",
+     "function": "stats.cardTextBlanked",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "blanked"
+    },
+    {
+     "op": "expect",
+     "path": "$blanked",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.isa.members",
+     "value": [
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.cardTextBlanked",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "blanked2"
+    },
+    {
+     "op": "expect",
+     "path": "$blanked2",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Declaration of Principles authoritative predicates > blanks Show the Colors only for an ISA controller",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:321",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.isa.named",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "name": "Show the Colors"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.isa.named",
+     "zone": "support",
+     "as": "card"
+    },
+    {
+     "op": "call",
+     "function": "stats.cardTextBlanked",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "blanked"
+    },
+    {
+     "op": "expect",
+     "path": "$blanked",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.isa.members",
+     "value": [
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.cardTextBlanked",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "blanked2"
+    },
+    {
+     "op": "expect",
+     "path": "$blanked2",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Declaration of Principles authoritative predicates > blanks War Footing only for an ISA controller",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:321",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.isa.named",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "name": "War Footing"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.isa.named",
+     "zone": "support",
+     "as": "card"
+    },
+    {
+     "op": "call",
+     "function": "stats.cardTextBlanked",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "blanked"
+    },
+    {
+     "op": "expect",
+     "path": "$blanked",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.isa.members",
+     "value": [
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.cardTextBlanked",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "blanked2"
+    },
+    {
+     "op": "expect",
+     "path": "$blanked2",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Declaration of Principles authoritative predicates > is irrevocable even when a blanking effect attempts to suppress it",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:321",
+      "support"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.cardIrrevocable",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "irr"
+    },
+    {
+     "op": "expect",
+     "path": "$irr",
+     "equals": true
+    },
+    {
+     "op": "call",
+     "function": "stats.cardTextBlanked",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "blanked"
+    },
+    {
+     "op": "expect",
+     "path": "$blanked",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Declaration of Principles authoritative predicates > uses elder marks pictured on an agenda and a whole-word race/count predicate",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:321",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.isa.agenda",
+     "from": "owner:91",
+     "set": {
+      "printedText": "Count your fleets",
+      "effectiveTextByRuleset": {
+       "published-original-v1": "Count your fleets"
+      },
+      "printedRace": "Drakh",
+      "printedMarks": {},
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.isa.agenda",
+     "zone": "agenda",
+     "as": "card"
+    },
+    {
+     "op": "call",
+     "function": "stats.declarationBlanks",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "blanks"
+    },
+    {
+     "op": "expect",
+     "path": "$blanks",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${card}"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.isa.agenda",
+     "from": "owner:91",
+     "set": {
+      "printedText": "discount your fleets",
+      "effectiveTextByRuleset": {
+       "published-original-v1": "discount your fleets"
+      },
+      "printedRace": "Drakh",
+      "printedMarks": {},
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.isa.agenda",
+     "zone": "agenda",
+     "as": "card"
+    },
+    {
+     "op": "call",
+     "function": "stats.declarationBlanks",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "blanks"
+    },
+    {
+     "op": "expect",
+     "path": "$blanks",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${card}"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.isa.agenda",
+     "from": "owner:91",
+     "set": {
+      "printedText": "Count your fleets",
+      "effectiveTextByRuleset": {
+       "published-original-v1": "Count your fleets"
+      },
+      "printedRace": null,
+      "printedMarks": {},
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.isa.agenda",
+     "zone": "agenda",
+     "as": "card"
+    },
+    {
+     "op": "call",
+     "function": "stats.declarationBlanks",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "blanks"
+    },
+    {
+     "op": "expect",
+     "path": "$blanks",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${card}"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.isa.agenda",
+     "from": "owner:91",
+     "set": {
+      "printedText": "No count",
+      "effectiveTextByRuleset": {
+       "published-original-v1": "No count"
+      },
+      "printedRace": null,
+      "printedMarks": {
+       "shadow": 1
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.isa.agenda",
+     "zone": "agenda",
+     "as": "card"
+    },
+    {
+     "op": "call",
+     "function": "stats.declarationBlanks",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "blanks"
+    },
+    {
+     "op": "expect",
+     "path": "$blanks",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${card}"
+      },
+      "removed"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Declaration of Principles authoritative predicates > stops blanking when the global source leaves play and survives a snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:321",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.isa.pictured",
+     "from": "owner:91",
+     "set": {
+      "printedMarks": {
+       "vorlon": 1
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.isa.pictured",
+     "zone": "agenda",
+     "as": "card"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "call",
+     "function": "stats.cardTextBlanked",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "blanked"
+    },
+    {
+     "op": "expect",
+     "path": "$blanked",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.cardTextBlanked",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "blanked2"
+    },
+    {
+     "op": "expect",
+     "path": "$blanked2",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "The Rangers conditional policy > requires a current ISA sponsor and charges nine",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1505"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.isa.members",
+     "value": [
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "can"
+    },
+    {
+     "op": "expect",
+     "path": "$can",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.isa.members",
+     "value": [
+      "seat-human",
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 9
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "The Rangers conditional policy > does not treat the imported Irrevocable word as unconditional",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1505",
+      "support"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:1505\"].irrevocable",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.cardIrrevocable",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "irr1"
+    },
+    {
+     "op": "expect",
+     "path": "$irr1",
+     "equals": false
+    },
+    {
+     "op": "call",
+     "function": "stats.cardTextBlanked",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "blanked1"
+    },
+    {
+     "op": "expect",
+     "path": "$blanked1",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn]",
+     "as": "thirdFaction"
+    },
+    {
+     "op": "set",
+     "path": "$thirdFaction.seatId",
+     "value": "third"
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${thirdFaction}"
+    },
+    {
+     "op": "push",
+     "path": "state.isa.members",
+     "value": "third"
+    },
+    {
+     "op": "call",
+     "function": "stats.cardIrrevocable",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "irr2"
+    },
+    {
+     "op": "expect",
+     "path": "$irr2",
+     "equals": true
+    },
+    {
+     "op": "call",
+     "function": "stats.cardTextBlanked",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "blanked2"
+    },
+    {
+     "op": "expect",
+     "path": "$blanked2",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "The Rangers conditional policy > grants ISA to off-board Babylon 5 fleets and Shai Alyt Neroon, not ordinary fleets",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1505",
+      "support"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:708",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "call",
+     "function": "stats.effectiveTraits",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$card": "owner:708"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "traits"
+    },
+    {
+     "op": "expect",
+     "path": "$traits",
+     "contains": "ISA"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.effectiveTraits",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$card": "owner:708"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "traits2"
+    },
+    {
+     "op": "expect",
+     "path": "$traits2",
+     "notContains": "ISA"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1344",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "call",
+     "function": "stats.effectiveTraits",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$card": "owner:1344"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "traits"
+    },
+    {
+     "op": "expect",
+     "path": "$traits",
+     "contains": "ISA"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.effectiveTraits",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$card": "owner:1344"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "traits2"
+    },
+    {
+     "op": "expect",
+     "path": "$traits2",
+     "notContains": "ISA"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "call",
+     "function": "stats.effectiveTraits",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$card": "fixture.human.cruiser"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "traits"
+    },
+    {
+     "op": "expect",
+     "path": "$traits",
+     "notContains": "ISA"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.effectiveTraits",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$card": "fixture.human.cruiser"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "traits2"
+    },
+    {
+     "op": "expect",
+     "path": "$traits2",
+     "notContains": "ISA"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    }
+   ]
+  },
+  {
+   "name": "The Rangers conditional policy > prior controller chooses between members, preserving original ownership and saved action",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1505",
+      "support"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn]",
+     "as": "thirdFaction"
+    },
+    {
+     "op": "set",
+     "path": "$thirdFaction.seatId",
+     "value": "third"
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${thirdFaction}"
+    },
+    {
+     "op": "set",
+     "path": "state.isa.members",
+     "value": [
+      "seat-human",
+      "third"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:708",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "bind",
+     "path": "state.pending",
+     "as": "prior"
+    },
+    {
+     "op": "invoke",
+     "method": "promptRangersTransfer",
+     "args": [],
+     "as": "prompted"
+    },
+    {
+     "op": "expect",
+     "path": "$prompted",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.chooserSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "equals": [
+      "seat-human",
+      "third"
+     ]
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.controllerSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.ownerSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.isaFleetTransfer",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "$prior",
+     "defined": true
+    }
+   ]
+  },
+  {
+   "name": "The Rangers conditional policy > leaves the fleet in play if no member can receive it",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1505",
+      "support"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:708",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "set",
+     "path": "state.isa.members",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "promptRangersTransfer",
+     "args": [],
+     "as": "prompted"
+    },
+    {
+     "op": "expect",
+     "path": "$prompted",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.controllerSeat",
+     "equals": "seat-narn"
+    }
+   ]
+  },
+  {
+   "name": "The Rangers conditional policy > rejects a stale fleet entry without transferring the replacement",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1505",
+      "support"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.isa.members",
+     "value": [
+      "seat-human"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:708",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "invoke",
+     "method": "promptRangersTransfer",
+     "args": [],
+     "as": "prompted"
+    },
+    {
+     "op": "expect",
+     "path": "$prompted",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${fleet}.entryGeneration",
+     "as": "gen"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "seat-human",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.controllerSeat",
+     "equals": "seat-narn"
+    }
+   ]
+  },
+  {
+   "name": "Universal Policeman resolution capability and fleet census > successful conflict converts to a persistent public global aftermath",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1597"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+     "value": [
+      {
+       "id": "isa-win",
+       "sourceInstanceId": "${host}",
+       "amount": 3,
+       "role": "support",
+       "sideSeat": "seat-human"
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.cruiser",
+     "zone": "support",
+     "as": "otherFleet"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "behaviorId": "conflict.affirmation-of-power",
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.activeIsaAftermathPolicy",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "def",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "def"
+    },
+    {
+     "op": "expect",
+     "path": "$def.primaryType",
+     "equals": "aftermath"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.uncontrolledGlobal",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Universal Policeman resolution capability and fleet census > counts all current unneutralized member fleets at scoring, without adding participants",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1597"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+     "value": [
+      {
+       "id": "isa-win",
+       "sourceInstanceId": "${host}",
+       "amount": 3,
+       "role": "support",
+       "sideSeat": "seat-human"
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.cruiser",
+     "zone": "support",
+     "as": "otherFleet"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "behaviorId": "conflict.affirmation-of-power",
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "universalPolicemanOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "expect",
+     "path": "$before",
+     "atLeast": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${otherFleet}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "universalPolicemanOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": {
+      "$add": [
+       "${before}",
+       -1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.isa.members",
+     "value": [
+      "seat-human"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "universalPolicemanOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ],
+     "as": "after2"
+    },
+    {
+     "op": "expect",
+     "path": "$after2",
+     "lessThan": "${before}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].commitments",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Universal Policeman resolution capability and fleet census > requires both permitted Military and a typed influence-loss outcome",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1597"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+     "value": [
+      {
+       "id": "isa-win",
+       "sourceInstanceId": "${host}",
+       "amount": 3,
+       "role": "support",
+       "sideSeat": "seat-human"
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.cruiser",
+     "zone": "support",
+     "as": "otherFleet"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "behaviorId": "conflict.affirmation-of-power",
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].type",
+     "value": "diplomacy"
+    },
+    {
+     "op": "invoke",
+     "method": "universalPolicemanOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ],
+     "as": "opp1"
+    },
+    {
+     "op": "expect",
+     "path": "$opp1",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].alternateParticipationAbilities",
+     "value": [
+      "military"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "universalPolicemanOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ],
+     "as": "opp2"
+    },
+    {
+     "op": "expect",
+     "path": "$opp2",
+     "greaterThan": 0
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].behaviorId",
+     "value": "conflict.isa-free-trade"
+    },
+    {
+     "op": "invoke",
+     "method": "universalPolicemanOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ],
+     "as": "opp3"
+    },
+    {
+     "op": "expect",
+     "path": "$opp3",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Universal Policeman resolution capability and fleet census > checks who could lose influence, not merely the presence of a loss operation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1597"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+     "value": [
+      {
+       "id": "isa-win",
+       "sourceInstanceId": "${host}",
+       "amount": 3,
+       "role": "support",
+       "sideSeat": "seat-human"
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.cruiser",
+     "zone": "support",
+     "as": "otherFleet"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "behaviorId": "conflict.affirmation-of-power",
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.isa.members",
+     "value": [
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "universalPolicemanOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ],
+     "as": "opp1"
+    },
+    {
+     "op": "expect",
+     "path": "$opp1",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "universalPolicemanOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ],
+     "as": "opp2"
+    },
+    {
+     "op": "expect",
+     "path": "$opp2",
+     "greaterThan": 0
+    }
+   ]
+  },
+  {
+   "name": "Universal Policeman resolution capability and fleet census > suspends on source blanking or ISA dissolution and restores from snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1597"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+     "value": [
+      {
+       "id": "isa-win",
+       "sourceInstanceId": "${host}",
+       "amount": 3,
+       "role": "support",
+       "sideSeat": "seat-human"
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.cruiser",
+     "zone": "support",
+     "as": "otherFleet"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "behaviorId": "conflict.affirmation-of-power",
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "universalPolicemanOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "invoke",
+     "method": "universalPolicemanOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ],
+     "as": "restoredOpp"
+    },
+    {
+     "op": "expect",
+     "path": "$restoredOpp",
+     "equals": "${before}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "universalPolicemanOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ],
+     "as": "suppressedOpp"
+    },
+    {
+     "op": "expect",
+     "path": "$suppressedOpp",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.isa.exists",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "universalPolicemanOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ],
+     "as": "dissolvedOpp"
+    },
+    {
+     "op": "expect",
+     "path": "$dissolvedOpp",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "ISA distinguishing timing and sponsorship interactions > Declaration before reveal removes determined conflict rewards",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:321",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.isa.reveal",
+     "from": "owner:550",
+     "set": {
+      "name": "Show the Colors",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.affirmation-of-power"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.isa.reveal",
+     "zone": "support",
+     "as": "card"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": "${card}",
+       "revealedCardId": null,
+       "faceDown": false,
+       "status": "declared",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "behaviorId": "conflict.affirmation-of-power",
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "revealConflicts",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${card}].declarationBlankedAtReveal",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${card}].won",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${card}].rewardThresholdMet",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${card}].status",
+     "value": "resolved"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "as": "rating"
+    },
+    {
+     "op": "invoke",
+     "method": "applyConflictCardRewards",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${card}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": {
+      "$add": [
+       "${rating}",
+       0
+      ]
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.cardTextBlanked",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "blanked"
+    },
+    {
+     "op": "expect",
+     "path": "$blanked",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "ISA distinguishing timing and sponsorship interactions > Declaration after reveal preserves determined conflict rewards",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:321",
+      "hand"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.isa.reveal",
+     "from": "owner:550",
+     "set": {
+      "name": "Show the Colors",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.affirmation-of-power"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.isa.reveal",
+     "zone": "support",
+     "as": "card"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": "${card}",
+       "revealedCardId": null,
+       "faceDown": false,
+       "status": "declared",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "behaviorId": "conflict.affirmation-of-power",
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "revealConflicts",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${card}].declarationBlankedAtReveal",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${card}].won",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${card}].rewardThresholdMet",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${card}].status",
+     "value": "resolved"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "as": "rating"
+    },
+    {
+     "op": "invoke",
+     "method": "applyConflictCardRewards",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${card}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": {
+      "$add": [
+       "${rating}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.cardTextBlanked",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "blanked"
+    },
+    {
+     "op": "expect",
+     "path": "$blanked",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "ISA distinguishing timing and sponsorship interactions > The Rangers bypasses fleet admission at normal cost but still rotates a sponsor and preserves the fleet afterward",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:1505",
+      "support"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "catalog[\"fixture.human.cruiser\"]",
+     "as": "cruiser"
+    },
+    {
+     "op": "push",
+     "path": "$cruiser.subtypes",
+     "value": "Babylon 5"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.isa.restricted-fleet",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "subtypes": "${cruiser.subtypes}",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fleet.security-human"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.isa.restricted-fleet",
+     "zone": "hand",
+     "as": "fleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${fleet}"
+      }
+     ],
+     "as": "can"
+    },
+    {
+     "op": "expect",
+     "path": "$can",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${fleet}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[\"fixture.isa.restricted-fleet\"].printedCost",
+     "as": "cost"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${cost}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.isa.exists",
+     "value": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.controllerSeat",
+     "equals": "seat-human"
+    }
+   ]
+  },
+  {
+   "name": "ISA distinguishing timing and sponsorship interactions > an irrevocable global rejects direct enhancement discard targeting",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+     "args": [
+      "owner:321",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.isa.discard",
+     "from": "owner:442",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "event.eliminate-threats"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.isa.discard",
+     "zone": "hand",
+     "as": "source"
+    },
+    {
+     "op": "call",
+     "function": "card-behaviors.getBehavior",
+     "args": [
+      "event.eliminate-threats"
+     ],
+     "as": "beh"
+    },
+    {
+     "op": "invoke",
+     "method": "eventAdditionalTargetLegal",
+     "args": [
+      "seat-human",
+      {
+       "$path": "$beh.event"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

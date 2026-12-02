@@ -1,0 +1,5322 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-fleet-services-five.test.ts",
+ "tests": [
+  {
+   "name": "Fleet services five full printed texts > Arsenal target menu rejects a changed enhancement-entry before an automatic payer spends",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:90"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "s1"
+    },
+    {
+     "op": "serial",
+     "as": "s2"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.arsenal-enhancement-${s1}",
+     "from": "owner:90",
+     "set": {
+      "name": "Character enhancement",
+      "identityKey": "arsenal-${s2}",
+      "subtypes": [
+       "Character"
+      ],
+      "printedCost": 6,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.weapon-strife"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.arsenal-enhancement-${s1}",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${card}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "sponsor-enhancement-host"
+    },
+    {
+     "op": "bind",
+     "as": "gen0",
+     "path": "state.instances.${card}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${card}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen0}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > Arsenal target menu rejects a changed host-entry before an automatic payer spends",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:90"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "s1"
+    },
+    {
+     "op": "serial",
+     "as": "s2"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.arsenal-enhancement-${s1}",
+     "from": "owner:90",
+     "set": {
+      "name": "Character enhancement",
+      "identityKey": "arsenal-${s2}",
+      "subtypes": [
+       "Character"
+      ],
+      "printedCost": 6,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.weapon-strife"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.arsenal-enhancement-${s1}",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${card}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "sponsor-enhancement-host"
+    },
+    {
+     "op": "bind",
+     "as": "gen0",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen0}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > Arsenal target menu rejects a changed price before an automatic payer spends",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:90"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "s1"
+    },
+    {
+     "op": "serial",
+     "as": "s2"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.arsenal-enhancement-${s1}",
+     "from": "owner:90",
+     "set": {
+      "name": "Character enhancement",
+      "identityKey": "arsenal-${s2}",
+      "subtypes": [
+       "Character"
+      ],
+      "printedCost": 6,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.weapon-strife"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.arsenal-enhancement-${s1}",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${card}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "sponsor-enhancement-host"
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Corporate"
+       }
+      ],
+      [
+       "${host}"
+      ]
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > Security Fleet uses Llort Bodyguard's sourced two-faction permission",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:1307",
+      "hand"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Non-Aligned"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:814",
+     "zone": "support",
+     "as": "source"
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "can1"
+    },
+    {
+     "op": "expect",
+     "path": "$can1",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "can2"
+    },
+    {
+     "op": "expect",
+     "path": "$can2",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > War Council enters through ordinary sponsorship at its full cost",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:116",
+      "hand"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 6
+    },
+    {
+     "op": "serial",
+     "as": "s1"
+    },
+    {
+     "op": "serial",
+     "as": "s2"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.service-fleet-${s1}",
+     "from": "owner:1021",
+     "set": {
+      "name": "Service fleet",
+      "identityKey": "service-${s2}",
+      "printedRace": "Human",
+      "printedMarks": {},
+      "printedAbilities": {
+       "military": 12
+      },
+      "printedCost": 6,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fleet.vanilla"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.service-fleet-${s1}",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "invoke",
+     "method": "repairInfluenceCost",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      3
+     ],
+     "as": "rc"
+    },
+    {
+     "op": "expect",
+     "path": "$rc",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > An unaffordable repair after a mark change rejects without paying or rotating",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:116"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "s1"
+    },
+    {
+     "op": "serial",
+     "as": "s2"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.service-fleet-${s1}",
+     "from": "owner:1021",
+     "set": {
+      "name": "Service fleet",
+      "identityKey": "service-${s2}",
+      "printedRace": "Human",
+      "printedMarks": {},
+      "printedAbilities": {
+       "military": 12
+      },
+      "printedCost": 6,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fleet.vanilla"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.service-fleet-${s1}",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.normalDamage",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "repair:${fleet}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.shadow",
+     "value": 1
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "3",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.normalDamage",
+     "equals": 5
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > Nova discard choices stay private in recipient projections",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:1021"
+     ]
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "fixture-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "General"
+       }
+      ],
+      [
+       "${host}"
+      ]
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "hand",
+     "as": "cost"
+    },
+    {
+     "op": "invoke",
+     "method": "fleetRecoveryPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "expect",
+     "path": "$plans[0]",
+     "defined": true
+    },
+    {
+     "op": "bind",
+     "as": "planId",
+     "path": "$plans[0].id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "${planId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.visibility",
+     "equals": "chooser"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.pending.decision",
+     "notEquals": null
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.pending.decision",
+     "equals": null
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator.pending.decision",
+     "equals": null
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > Nova rejects a stale source entry before costs",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:1021"
+     ]
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "fixture-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "General"
+       }
+      ],
+      [
+       "${host}"
+      ]
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "hand",
+     "as": "cost"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1021",
+     "zone": "support",
+     "as": "source"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "fleetRecoveryPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "bind",
+     "as": "planId",
+     "path": "$plans[source.id=${source}].id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "${planId}"
+    },
+    {
+     "op": "bind",
+     "as": "gen0",
+     "path": "state.instances.${source}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen0}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${cost}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${cost}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > Nova rejects a stale target entry before costs",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:1021"
+     ]
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "fixture-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "General"
+       }
+      ],
+      [
+       "${host}"
+      ]
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "hand",
+     "as": "cost"
+    },
+    {
+     "op": "invoke",
+     "method": "fleetRecoveryPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "bind",
+     "as": "planId",
+     "path": "$plans[source.id=${subject}].id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "${planId}"
+    },
+    {
+     "op": "bind",
+     "as": "gen0",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen0}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${cost}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${cost}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > Nova rejects a stale hand entry before costs",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:1021"
+     ]
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "fixture-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "General"
+       }
+      ],
+      [
+       "${host}"
+      ]
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "hand",
+     "as": "cost"
+    },
+    {
+     "op": "invoke",
+     "method": "fleetRecoveryPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "bind",
+     "as": "planId",
+     "path": "$plans[source.id=${subject}].id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "${planId}"
+    },
+    {
+     "op": "bind",
+     "as": "gen0",
+     "path": "state.instances.${cost}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${cost}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen0}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${cost}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${cost}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > Reversing Glitch restores live Council services without undoing a later paid repair",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:116"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "s1"
+    },
+    {
+     "op": "serial",
+     "as": "s2"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.service-fleet-${s1}",
+     "from": "owner:1021",
+     "set": {
+      "name": "Service fleet",
+      "identityKey": "service-${s2}",
+      "printedRace": "Human",
+      "printedMarks": {},
+      "printedAbilities": {
+       "military": 12
+      },
+      "printedCost": 6,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fleet.vanilla"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.service-fleet-${s1}",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.normalDamage",
+     "value": 2
+    },
+    {
+     "op": "bind",
+     "as": "glitchId",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.glitch].id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${glitchId}",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "invoke",
+     "method": "repairInfluenceCost",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      2
+     ],
+     "as": "rc"
+    },
+    {
+     "op": "expect",
+     "path": "$rc",
+     "equals": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "repair:${fleet}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 8
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "counter"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${counter}"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${event}].reversed",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "repairInfluenceCost",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      2
+     ],
+     "as": "rc"
+    },
+    {
+     "op": "expect",
+     "path": "$rc",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 8
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > Vree retaliation is normal damage after exchange, not attack damage stopped by Refit",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:1647"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1307",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "serial",
+     "as": "s1"
+    },
+    {
+     "op": "serial",
+     "as": "s2"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.service-fleet-${s1}",
+     "from": "owner:1021",
+     "set": {
+      "name": "Service fleet",
+      "identityKey": "service-${s2}",
+      "printedRace": "Non-Aligned",
+      "printedMarks": {},
+      "printedAbilities": {
+       "military": 12
+      },
+      "printedCost": 6,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fleet.vanilla"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.service-fleet-${s1}",
+     "zone": "support",
+     "as": "attacker"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.military",
+     "value": -4
+    },
+    {
+     "op": "bind",
+     "as": "refitId",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.refit-1].id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${refitId}",
+     "zone": "support",
+     "as": "armor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${armor}.attachedTo",
+     "value": "${attacker}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${attacker}:${target}:outside"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.normalDamage",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > Vree's ready gate is evaluated after the attack neutralizes Vree itself",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:1647"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1307",
+     "zone": "support",
+     "as": "attacker"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${attacker}.printedDelta.military",
+     "value": 8
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${attacker}:${subject}:outside"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.normalDamage",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > Vree retaliation occurs once when a real pre-attack response resumes from snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:1647"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1307",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "serial",
+     "as": "s1"
+    },
+    {
+     "op": "serial",
+     "as": "s2"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.service-fleet-${s1}",
+     "from": "owner:1021",
+     "set": {
+      "name": "Service fleet",
+      "identityKey": "service-${s2}",
+      "printedRace": "Non-Aligned",
+      "printedMarks": {},
+      "printedAbilities": {
+       "military": 12
+      },
+      "printedCost": 6,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fleet.vanilla"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.service-fleet-${s1}",
+     "zone": "support",
+     "as": "attacker"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.military",
+     "value": -4
+    },
+    {
+     "op": "bind",
+     "as": "entrapId",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=contingency.entrap].id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${entrapId}",
+     "zone": "support",
+     "as": "contingency"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${contingency}.attachedTo",
+     "value": "${target}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${contingency}.faceDown",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${attacker}:${target}:outside"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.trigger",
+     "equals": "preAttack"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "bind",
+     "as": "pH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "pN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "pS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${pH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${pN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${pS}"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.normalDamage",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "as": "rvN2",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.normalDamage",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${rvN2}"
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > Nova payer selection exposes two real Generals and revalidates peace before committing",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:1021"
+     ]
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "fixture-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "General"
+       }
+      ],
+      [
+       "${host}"
+      ]
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "hand",
+     "as": "cost"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "support",
+     "as": "other"
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "General"
+       }
+      ],
+      [
+       "${other}"
+      ]
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "fleetRecoveryPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "expect",
+     "path": "$plans[0]",
+     "defined": true
+    },
+    {
+     "op": "bind",
+     "as": "planId",
+     "path": "$plans[0].id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "${planId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "fleet-recovery-general"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "contains": "${host}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "contains": "${other}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${other}"
+    },
+    {
+     "op": "set",
+     "path": "state.relations",
+     "value": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${cost}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${cost}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${other}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > Arsenal rejects a changed target entry before sponsorship payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:90"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "s1"
+    },
+    {
+     "op": "serial",
+     "as": "s2"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.arsenal-enhancement-${s1}",
+     "from": "owner:90",
+     "set": {
+      "name": "Character enhancement",
+      "identityKey": "arsenal-${s2}",
+      "subtypes": [
+       "Character"
+      ],
+      "printedCost": 6,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.weapon-strife"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.arsenal-enhancement-${s1}",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${card}"
+    },
+    {
+     "op": "bind",
+     "as": "gen0",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen0}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > whole printing owner:90",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:90"
+     ],
+     "as": "outer"
+    },
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:90"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "s1"
+    },
+    {
+     "op": "serial",
+     "as": "s2"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.arsenal-enhancement-${s1}",
+     "from": "owner:90",
+     "set": {
+      "name": "Character enhancement",
+      "identityKey": "arsenal-${s2}",
+      "subtypes": [
+       "Character"
+      ],
+      "printedCost": 6,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.weapon-strife"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.arsenal-enhancement-${s1}",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${card}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "bind",
+     "as": "pH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "pN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "pS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${pH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${pN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${pS}"
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > whole printing owner:116",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:116"
+     ],
+     "as": "outer"
+    },
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:116"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "s1"
+    },
+    {
+     "op": "serial",
+     "as": "s2"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.service-fleet-${s1}",
+     "from": "owner:1021",
+     "set": {
+      "name": "Service fleet",
+      "identityKey": "service-${s2}",
+      "printedRace": "Human",
+      "printedMarks": {},
+      "printedAbilities": {
+       "military": 12
+      },
+      "printedCost": 6,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fleet.vanilla"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.service-fleet-${s1}",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.normalDamage",
+     "value": 5
+    },
+    {
+     "op": "invoke",
+     "method": "repairInfluenceCost",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      5
+     ],
+     "as": "rc"
+    },
+    {
+     "op": "expect",
+     "path": "$rc",
+     "equals": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "repair:${fleet}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "3"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.normalDamage",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.shadow",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "repairInfluenceCost",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      5
+     ],
+     "as": "rc"
+    },
+    {
+     "op": "expect",
+     "path": "$rc",
+     "equals": 5
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "bind",
+     "as": "pH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "pN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "pS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${pH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${pN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${pS}"
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > whole printing owner:1021",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:1021"
+     ],
+     "as": "outer"
+    },
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:1021"
+     ]
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "fixture-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "General"
+       }
+      ],
+      [
+       "${host}"
+      ]
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "hand",
+     "as": "cost"
+    },
+    {
+     "op": "invoke",
+     "method": "fleetRecoveryPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "expect",
+     "path": "$plans[0]",
+     "defined": true
+    },
+    {
+     "op": "bind",
+     "as": "planId",
+     "path": "$plans[0].id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "${planId}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${cost}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.neutralized",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${cost}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": true
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "bind",
+     "as": "pH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "pN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "pS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${pH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${pN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${pS}"
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > whole printing owner:1307",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:1307"
+     ],
+     "as": "outer"
+    },
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:1307"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "s1"
+    },
+    {
+     "op": "serial",
+     "as": "s2"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.service-fleet-${s1}",
+     "from": "owner:1021",
+     "set": {
+      "name": "Service fleet",
+      "identityKey": "service-${s2}",
+      "printedRace": "Non-Aligned",
+      "printedMarks": {},
+      "printedAbilities": {
+       "military": 12
+      },
+      "printedCost": 6,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fleet.vanilla"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.service-fleet-${s1}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "invoke",
+     "method": "outsideAttackTargets",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "t1"
+    },
+    {
+     "op": "expect",
+     "path": "$t1.$map:id",
+     "contains": "${target}"
+    },
+    {
+     "op": "invoke",
+     "method": "outsideAttackTargets",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "t2"
+    },
+    {
+     "op": "expect",
+     "path": "$t2.$map:id",
+     "contains": "${subject}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${subject}:${target}:outside"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 4
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "bind",
+     "as": "pH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "pN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "pS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${pH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${pN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${pS}"
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > whole printing owner:1647",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:1647"
+     ],
+     "as": "outer"
+    },
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:1647"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 10
+    },
+    {
+     "op": "bind",
+     "as": "turn0",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn0}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "each": "state.factions.$map:seatId",
+     "path": "state.factions[seatId=${item}].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "each": "state.instances[*id~=].$map:id",
+     "path": "state.instances.${item}.rotated",
+     "value": false
+    },
+    {
+     "op": "serial",
+     "as": "s1"
+    },
+    {
+     "op": "serial",
+     "as": "s2"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.service-fleet-${s1}",
+     "from": "owner:1021",
+     "set": {
+      "name": "Service fleet",
+      "identityKey": "service-${s2}",
+      "printedRace": "Non-Aligned",
+      "printedMarks": {},
+      "printedAbilities": {
+       "military": 0
+      },
+      "printedCost": 6,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fleet.vanilla"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.service-fleet-${s1}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "serial",
+     "as": "s1"
+    },
+    {
+     "op": "serial",
+     "as": "s2"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.service-fleet-${s1}",
+     "from": "owner:1021",
+     "set": {
+      "name": "Service fleet",
+      "identityKey": "service-${s2}",
+      "printedRace": "Non-Aligned",
+      "printedMarks": {},
+      "printedAbilities": {
+       "military": 12
+      },
+      "printedCost": 6,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fleet.vanilla"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.service-fleet-${s1}",
+     "zone": "support",
+     "as": "attacker"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1307",
+     "zone": "support",
+     "as": "security"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${security}.printedDelta.military",
+     "value": -4
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${attacker}:${security}:outside"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.normalDamage",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${security}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.rotated",
+     "equals": false
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "bind",
+     "as": "pH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "pN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "pS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${pH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${pN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${pS}"
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > Security Fleet requires two qualifying factions at sponsorship",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:1307",
+      "hand"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Non-Aligned"
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "can"
+    },
+    {
+     "op": "expect",
+     "path": "$can",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Non-Aligned"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 6
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > Security Fleet count is admission only",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:1307",
+      "hand"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support",
+      "seat-human",
+      "returnToPlay"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "serial",
+     "as": "s1"
+    },
+    {
+     "op": "serial",
+     "as": "s2"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.service-fleet-${s1}",
+     "from": "owner:1021",
+     "set": {
+      "name": "Service fleet",
+      "identityKey": "service-${s2}",
+      "printedRace": "Non-Aligned",
+      "printedMarks": {},
+      "printedAbilities": {
+       "military": 12
+      },
+      "printedCost": 6,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fleet.vanilla"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.service-fleet-${s1}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "outsideAttackTargets",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "t1"
+    },
+    {
+     "op": "expect",
+     "path": "$t1.$map:id",
+     "contains": "${target}"
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > Security Fleet cannot use its permission against a Human fleet or its own fleet",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:1307"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "s1"
+    },
+    {
+     "op": "serial",
+     "as": "s2"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.service-fleet-${s1}",
+     "from": "owner:1021",
+     "set": {
+      "name": "Service fleet",
+      "identityKey": "service-${s2}",
+      "printedRace": "Human",
+      "printedMarks": {},
+      "printedAbilities": {
+       "military": 12
+      },
+      "printedCost": 6,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fleet.vanilla"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.service-fleet-${s1}",
+     "zone": "support",
+     "as": "human"
+    },
+    {
+     "op": "serial",
+     "as": "s1"
+    },
+    {
+     "op": "serial",
+     "as": "s2"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.service-fleet-${s1}",
+     "from": "owner:1021",
+     "set": {
+      "name": "Service fleet",
+      "identityKey": "service-${s2}",
+      "printedRace": "Non-Aligned",
+      "printedMarks": {},
+      "printedAbilities": {
+       "military": 12
+      },
+      "printedCost": 6,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fleet.vanilla"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.service-fleet-${s1}",
+     "zone": "support",
+     "as": "own"
+    },
+    {
+     "op": "invoke",
+     "method": "outsideAttackTargets",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "t1"
+    },
+    {
+     "op": "expect",
+     "path": "$t1.$map:id",
+     "notContains": "${human}"
+    },
+    {
+     "op": "invoke",
+     "method": "outsideAttackTargets",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "t2"
+    },
+    {
+     "op": "expect",
+     "path": "$t2.$map:id",
+     "notContains": "${own}"
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > Security Fleet's reciprocal grant disappears when blanked or removed",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:1307"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "s1"
+    },
+    {
+     "op": "serial",
+     "as": "s2"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.service-fleet-${s1}",
+     "from": "owner:1021",
+     "set": {
+      "name": "Service fleet",
+      "identityKey": "service-${s2}",
+      "printedRace": "Non-Aligned",
+      "printedMarks": {},
+      "printedAbilities": {
+       "military": 12
+      },
+      "printedCost": 6,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fleet.vanilla"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.service-fleet-${s1}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "invoke",
+     "method": "outsideAttackTargets",
+     "args": [
+      {
+       "$ref": "state.instances.${peer}"
+      }
+     ],
+     "as": "t1"
+    },
+    {
+     "op": "expect",
+     "path": "$t1.$map:id",
+     "contains": "${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "outsideAttackTargets",
+     "args": [
+      {
+       "$ref": "state.instances.${peer}"
+      }
+     ],
+     "as": "t2"
+    },
+    {
+     "op": "expect",
+     "path": "$t2.$map:id",
+     "notContains": "${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "outsideAttackTargets",
+     "args": [
+      {
+       "$ref": "state.instances.${peer}"
+      }
+     ],
+     "as": "t3"
+    },
+    {
+     "op": "expect",
+     "path": "$t3.$map:id",
+     "notContains": "${subject}"
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > Vree costs ten even for Human",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:1647",
+      "hand"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 10
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > Vree costs ten even for Non-Aligned",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:1647",
+      "hand"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Non-Aligned"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 10
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > War Council subtracts after the Vree multiplier",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:1647",
+      "hand"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:116",
+     "zone": "support"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 9
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > Vree grants no retaliation while rotated",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:1647"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1307",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "serial",
+     "as": "s1"
+    },
+    {
+     "op": "serial",
+     "as": "s2"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.service-fleet-${s1}",
+     "from": "owner:1021",
+     "set": {
+      "name": "Service fleet",
+      "identityKey": "service-${s2}",
+      "printedRace": "Non-Aligned",
+      "printedMarks": {},
+      "printedAbilities": {
+       "military": 12
+      },
+      "printedCost": 6,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fleet.vanilla"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.service-fleet-${s1}",
+     "zone": "support",
+     "as": "attacker"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.military",
+     "value": -4
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${attacker}:${target}:outside"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.normalDamage",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > Vree grants no retaliation while neutralized",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:1647"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1307",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "serial",
+     "as": "s1"
+    },
+    {
+     "op": "serial",
+     "as": "s2"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.service-fleet-${s1}",
+     "from": "owner:1021",
+     "set": {
+      "name": "Service fleet",
+      "identityKey": "service-${s2}",
+      "printedRace": "Non-Aligned",
+      "printedMarks": {},
+      "printedAbilities": {
+       "military": 12
+      },
+      "printedCost": 6,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fleet.vanilla"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.service-fleet-${s1}",
+     "zone": "support",
+     "as": "attacker"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.military",
+     "value": -4
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${attacker}:${target}:outside"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.normalDamage",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > Vree grants no retaliation while suppressed",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:1647"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1307",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "serial",
+     "as": "s1"
+    },
+    {
+     "op": "serial",
+     "as": "s2"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.service-fleet-${s1}",
+     "from": "owner:1021",
+     "set": {
+      "name": "Service fleet",
+      "identityKey": "service-${s2}",
+      "printedRace": "Non-Aligned",
+      "printedMarks": {},
+      "printedAbilities": {
+       "military": 12
+      },
+      "printedCost": 6,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fleet.vanilla"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.service-fleet-${s1}",
+     "zone": "support",
+     "as": "attacker"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.military",
+     "value": -4
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${attacker}:${target}:outside"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.normalDamage",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > Vree grants no retaliation while removed",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:1647"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1307",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "serial",
+     "as": "s1"
+    },
+    {
+     "op": "serial",
+     "as": "s2"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.service-fleet-${s1}",
+     "from": "owner:1021",
+     "set": {
+      "name": "Service fleet",
+      "identityKey": "service-${s2}",
+      "printedRace": "Non-Aligned",
+      "printedMarks": {},
+      "printedAbilities": {
+       "military": 12
+      },
+      "printedCost": 6,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fleet.vanilla"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.service-fleet-${s1}",
+     "zone": "support",
+     "as": "attacker"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.military",
+     "value": -4
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${attacker}:${target}:outside"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.normalDamage",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > War Council sponsorship rejects shadow marks",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:116",
+      "hand"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.shadow",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "can"
+    },
+    {
+     "op": "expect",
+     "path": "$can",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > War Council sponsorship rejects vorlon marks",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:116",
+      "hand"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.vorlon",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "can"
+    },
+    {
+     "op": "expect",
+     "path": "$can",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > War Council is table-wide and rechecks marks, blanking and departure",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:116"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "s1"
+    },
+    {
+     "op": "serial",
+     "as": "s2"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.service-fleet-${s1}",
+     "from": "owner:1021",
+     "set": {
+      "name": "Service fleet",
+      "identityKey": "service-${s2}",
+      "printedRace": "Human",
+      "printedMarks": {},
+      "printedAbilities": {
+       "military": 12
+      },
+      "printedCost": 6,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fleet.vanilla"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.service-fleet-${s1}",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "bind",
+     "as": "narnAmb",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+    },
+    {
+     "op": "invoke",
+     "method": "repairInfluenceCost",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      3
+     ],
+     "as": "rc"
+    },
+    {
+     "op": "expect",
+     "path": "$rc",
+     "equals": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${narnAmb}.marks.vorlon",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "repairInfluenceCost",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      3
+     ],
+     "as": "rc"
+    },
+    {
+     "op": "expect",
+     "path": "$rc",
+     "equals": 3
+    },
+    {
+     "op": "delete",
+     "path": "state.instances.${narnAmb}.marks.vorlon"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "repairInfluenceCost",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      3
+     ],
+     "as": "rc"
+    },
+    {
+     "op": "expect",
+     "path": "$rc",
+     "equals": 3
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "repairInfluenceCost",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      3
+     ],
+     "as": "rc"
+    },
+    {
+     "op": "expect",
+     "path": "$rc",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > War Council allows an affordable partial repair and rounds up odd amounts",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:116"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "s1"
+    },
+    {
+     "op": "serial",
+     "as": "s2"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.service-fleet-${s1}",
+     "from": "owner:1021",
+     "set": {
+      "name": "Service fleet",
+      "identityKey": "service-${s2}",
+      "printedRace": "Human",
+      "printedMarks": {},
+      "printedAbilities": {
+       "military": 12
+      },
+      "printedCost": 6,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fleet.vanilla"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.service-fleet-${s1}",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.normalDamage",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "repair:${fleet}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "equals": [
+      "1",
+      "2"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "1"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.normalDamage",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > War Council repair amount survives snapshots and revalidates mark changes",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:116"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "s1"
+    },
+    {
+     "op": "serial",
+     "as": "s2"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.service-fleet-${s1}",
+     "from": "owner:1021",
+     "set": {
+      "name": "Service fleet",
+      "identityKey": "service-${s2}",
+      "printedRace": "Human",
+      "printedMarks": {},
+      "printedAbilities": {
+       "military": 12
+      },
+      "printedCost": 6,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fleet.vanilla"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.service-fleet-${s1}",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.normalDamage",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "repair:${fleet}"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "bind",
+     "as": "pH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "pN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "pS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${pH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${pN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${pS}"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "3"
+    },
+    {
+     "op": "bind",
+     "as": "rvH2",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "3"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${rvH2}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.normalDamage",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > War Council never repairs severe damage or neutralized fleets",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:116"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "s1"
+    },
+    {
+     "op": "serial",
+     "as": "s2"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.service-fleet-${s1}",
+     "from": "owner:1021",
+     "set": {
+      "name": "Service fleet",
+      "identityKey": "service-${s2}",
+      "printedRace": "Human",
+      "printedMarks": {},
+      "printedAbilities": {
+       "military": 12
+      },
+      "printedCost": 6,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fleet.vanilla"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.service-fleet-${s1}",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.normalDamage",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.severeDamage",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "repair:${fleet}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.neutralized",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "repair:${fleet}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.severeDamage",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > War Council does not reduce a location repair price or stack its fixed repair ratio",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:116"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:116",
+     "zone": "support"
+    },
+    {
+     "op": "serial",
+     "as": "s1"
+    },
+    {
+     "op": "serial",
+     "as": "s2"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.service-fleet-${s1}",
+     "from": "owner:1021",
+     "set": {
+      "name": "Service fleet",
+      "identityKey": "service-${s2}",
+      "printedRace": "Human",
+      "printedMarks": {},
+      "printedAbilities": {
+       "military": 12
+      },
+      "printedCost": 6,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fleet.vanilla"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.service-fleet-${s1}",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "invoke",
+     "method": "repairInfluenceCost",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      5
+     ],
+     "as": "rc"
+    },
+    {
+     "op": "expect",
+     "path": "$rc",
+     "equals": 3
+    },
+    {
+     "op": "bind",
+     "as": "locId",
+     "path": "catalog[primaryType=location].id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${locId}",
+     "zone": "support",
+     "as": "location"
+    },
+    {
+     "op": "invoke",
+     "method": "repairInfluenceCost",
+     "args": [
+      {
+       "$ref": "state.instances.${location}"
+      },
+      5
+     ],
+     "as": "rc2"
+    },
+    {
+     "op": "expect",
+     "path": "$rc2",
+     "equals": 5
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > Nova recovery rejects peace without costs",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:1021"
+     ]
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "fixture-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "General"
+       }
+      ],
+      [
+       "${host}"
+      ]
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "hand",
+     "as": "cost"
+    },
+    {
+     "op": "set",
+     "path": "state.relations",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "fleetRecoveryPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "expect",
+     "path": "$plans",
+     "length": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > Nova recovery rejects no-general without costs",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:1021"
+     ]
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "fixture-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "General"
+       }
+      ],
+      [
+       "${host}"
+      ]
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "hand",
+     "as": "cost"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.acquiredTraits",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "fleetRecoveryPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "expect",
+     "path": "$plans",
+     "length": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > Nova recovery rejects rotated-general without costs",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:1021"
+     ]
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "fixture-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "General"
+       }
+      ],
+      [
+       "${host}"
+      ]
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "hand",
+     "as": "cost"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "fleetRecoveryPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "expect",
+     "path": "$plans",
+     "length": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > Nova recovery rejects no-hand without costs",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:1021"
+     ]
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "fixture-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "General"
+       }
+      ],
+      [
+       "${host}"
+      ]
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "hand",
+     "as": "cost"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "handCards"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "discard"
+     ],
+     "each": "$handCards.$map:id"
+    },
+    {
+     "op": "invoke",
+     "method": "fleetRecoveryPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "expect",
+     "path": "$plans",
+     "length": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > Nova recovery rejects blanked without costs",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:1021"
+     ]
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "fixture-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "General"
+       }
+      ],
+      [
+       "${host}"
+      ]
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "hand",
+     "as": "cost"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "fleetRecoveryPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "expect",
+     "path": "$plans",
+     "length": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > Nova accepts a rotated neutralized source without rotating it again",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:1021"
+     ]
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "fixture-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "General"
+       }
+      ],
+      [
+       "${host}"
+      ]
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "hand",
+     "as": "cost"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "invoke",
+     "method": "fleetRecoveryPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "expect",
+     "path": "$plans[0]",
+     "defined": true
+    },
+    {
+     "op": "bind",
+     "as": "planId",
+     "path": "$plans[0].id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "${planId}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${cost}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.entryGeneration",
+     "greaterThan": "${gen}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.marks",
+     "equals": {}
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.continuous",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > Nova can recover a different blanked copy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:1021"
+     ]
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "fixture-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "General"
+       }
+      ],
+      [
+       "${host}"
+      ]
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "hand",
+     "as": "cost"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1021",
+     "zone": "support",
+     "as": "copy"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${copy}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${copy}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "fleetRecoveryPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "bind",
+     "as": "planId",
+     "path": "$plans[target.id=${copy}].id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "${planId}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${cost}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${copy}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > Nova pending payment rejects a stale General without discarding or rotating",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:1021"
+     ]
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "fixture-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "General"
+       }
+      ],
+      [
+       "${host}"
+      ]
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "hand",
+     "as": "cost"
+    },
+    {
+     "op": "invoke",
+     "method": "fleetRecoveryPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "expect",
+     "path": "$plans[0]",
+     "defined": true
+    },
+    {
+     "op": "bind",
+     "as": "planId",
+     "path": "$plans[0].id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "${planId}"
+    },
+    {
+     "op": "bind",
+     "as": "gen0",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen0}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${cost}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${cost}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > Nova snapshots preserve the private discard choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:1021"
+     ]
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "fixture-war",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "General"
+       }
+      ],
+      [
+       "${host}"
+      ]
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "hand",
+     "as": "cost"
+    },
+    {
+     "op": "invoke",
+     "method": "fleetRecoveryPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "expect",
+     "path": "$plans[0]",
+     "defined": true
+    },
+    {
+     "op": "bind",
+     "as": "planId",
+     "path": "$plans[0].id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "${planId}"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "bind",
+     "as": "pH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "pN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "pS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${pH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${pN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${pS}"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${cost}"
+    },
+    {
+     "op": "bind",
+     "as": "rvH3",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${cost}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${rvH3}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > Arsenal uses four, not five, for a current Corporate host",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:90"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "s1"
+    },
+    {
+     "op": "serial",
+     "as": "s2"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.arsenal-enhancement-${s1}",
+     "from": "owner:90",
+     "set": {
+      "name": "Character enhancement",
+      "identityKey": "arsenal-${s2}",
+      "subtypes": [
+       "Character"
+      ],
+      "printedCost": 6,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.weapon-strife"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.arsenal-enhancement-${s1}",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Corporate"
+       }
+      ],
+      [
+       "${host}"
+      ]
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.arsenal-enhancement-${s1}"
+      },
+      "${host}"
+     ],
+     "as": "c1"
+    },
+    {
+     "op": "expect",
+     "path": "$c1",
+     "equals": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.arsenal-enhancement-${s1}"
+      },
+      "${host}"
+     ],
+     "as": "c2"
+    },
+    {
+     "op": "expect",
+     "path": "$c2",
+     "equals": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.arsenal-enhancement-${s1}"
+      },
+      "${host}"
+     ],
+     "as": "c3"
+    },
+    {
+     "op": "expect",
+     "path": "$c3",
+     "equals": 6
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > Arsenal uses four, not five, for a current Explorer host",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:90"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "s1"
+    },
+    {
+     "op": "serial",
+     "as": "s2"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.arsenal-enhancement-${s1}",
+     "from": "owner:90",
+     "set": {
+      "name": "Character enhancement",
+      "identityKey": "arsenal-${s2}",
+      "subtypes": [
+       "Character"
+      ],
+      "printedCost": 6,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.weapon-strife"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.arsenal-enhancement-${s1}",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Explorer"
+       }
+      ],
+      [
+       "${host}"
+      ]
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.arsenal-enhancement-${s1}"
+      },
+      "${host}"
+     ],
+     "as": "c1"
+    },
+    {
+     "op": "expect",
+     "path": "$c1",
+     "equals": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.arsenal-enhancement-${s1}"
+      },
+      "${host}"
+     ],
+     "as": "c2"
+    },
+    {
+     "op": "expect",
+     "path": "$c2",
+     "equals": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.arsenal-enhancement-${s1}"
+      },
+      "${host}"
+     ],
+     "as": "c3"
+    },
+    {
+     "op": "expect",
+     "path": "$c3",
+     "equals": 6
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > Arsenal discount also applies to a normal Inner Circle sponsor",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:90"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "s1"
+    },
+    {
+     "op": "serial",
+     "as": "s2"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.arsenal-enhancement-${s1}",
+     "from": "owner:90",
+     "set": {
+      "name": "Character enhancement",
+      "identityKey": "arsenal-${s2}",
+      "subtypes": [
+       "Character"
+      ],
+      "printedCost": 6,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.weapon-strife"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.arsenal-enhancement-${s1}",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${card}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card}.attachedTo",
+     "equals": "${host}"
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > Arsenal cannot sponsor a fleet or promote a character",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:90"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "s1"
+    },
+    {
+     "op": "serial",
+     "as": "s2"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.service-fleet-${s1}",
+     "from": "owner:1021",
+     "set": {
+      "name": "Service fleet",
+      "identityKey": "service-${s2}",
+      "printedRace": "Human",
+      "printedMarks": {},
+      "printedAbilities": {
+       "military": 12
+      },
+      "printedCost": 6,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fleet.vanilla"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.service-fleet-${s1}",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipSponsors",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${fleet}"
+      }
+     ],
+     "as": "sp"
+    },
+    {
+     "op": "expect",
+     "path": "$sp.$map:id",
+     "notContains": "${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "legalSponsors",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      "promote"
+     ],
+     "as": "lp"
+    },
+    {
+     "op": "expect",
+     "path": "$lp.$map:id",
+     "notContains": "${subject}"
+    }
+   ]
+  },
+  {
+   "name": "Fleet services five full printed texts > Arsenal sponsor choices preserve target and price across a snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-services-five-fixtures#fleetServicesSetup",
+     "args": [
+      "owner:90"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "s1"
+    },
+    {
+     "op": "serial",
+     "as": "s2"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.arsenal-enhancement-${s1}",
+     "from": "owner:90",
+     "set": {
+      "name": "Character enhancement",
+      "identityKey": "arsenal-${s2}",
+      "subtypes": [
+       "Character"
+      ],
+      "printedCost": 6,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.weapon-strife"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.arsenal-enhancement-${s1}",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${card}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "sponsor-pick"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "bind",
+     "as": "pH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "pN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "pS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${pH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${pN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${pS}"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "rvH4",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${rvH4}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    }
+   ]
+  }
+ ]
+}

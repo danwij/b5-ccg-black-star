@@ -1,0 +1,3802 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-morden-payments.test.ts",
+  "tests": [
+    {
+      "name": "Mr. Morden restricted entry applications / R2:p75:e7-e8 / printed and effect-text reversal > refunds only the restricted variable effect application",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ongoing-twenty-fixtures#serviceSetup",
+          "args": [
+            "owner:947"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "turnNo",
+          "path": "state.turn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:940",
+          "zone": "innerCircle",
+          "as": "old",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "optsSetup"
+        },
+        {
+          "op": "expect",
+          "path": "$optsSetup",
+          "none": {
+            "id": "sponsor:${subjectId}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts0"
+        },
+        {
+          "op": "expect",
+          "path": "$opts0",
+          "some": {
+            "id": "replace:${old}:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${old}:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subjectId}"
+            },
+            "shadow"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "infl",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": "${infl}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:49",
+          "zone": "hand",
+          "as": "event",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "ordinary",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "temp",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "shadow",
+          "path": "state.shadowInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts1"
+        },
+        {
+          "op": "expect",
+          "path": "$opts1",
+          "some": {
+            "id": "play:${event}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "option": "3"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${ordinary}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": "${temp}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionShadowUses[*turn=${turnNo}].$sum:amount",
+          "equals": 3,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": {
+            "$add": [
+              "${shadow}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionBudgetQuote",
+          "absent": true
+        },
+        {
+          "op": "bind",
+          "as": "opIds",
+          "path": "state.eventPlays[sourceInstanceId=${event}].operationIds"
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[*id in ${opIds}&kind=reactionPurse].$sum:amount",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[*id in ${opIds}&kind=effectTextApplication]",
+          "every": {
+            "ordinaryApplied": 0,
+            "temporaryApplied": 0
+          }
+        },
+        {
+          "op": "bind",
+          "as": "playId2",
+          "path": "state.eventPlays[sourceInstanceId=${event}].id"
+        },
+        {
+          "op": "bind",
+          "as": "notMeant3",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.not-meant-to-be].id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${notMeant3}",
+          "zone": "hand",
+          "as": "revCard4",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "eligibleReversiblePlays",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "elig5"
+        },
+        {
+          "op": "expect",
+          "path": "$elig5",
+          "some": {
+            "id": "${playId2}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts6"
+        },
+        {
+          "op": "expect",
+          "path": "$opts6",
+          "some": {
+            "id": "play:${revCard4}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${revCard4}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[id=${playId2}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionShadowUses[*turn=${turnNo}].$sum:amount",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${ordinary}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": "${temp}"
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": "${shadow}"
+        },
+        {
+          "op": "invoke",
+          "method": "reactionShadowBudget",
+          "args": [
+            "seat-human"
+          ],
+          "as": "bud1"
+        },
+        {
+          "op": "expect",
+          "path": "$bud1.$sum:amount",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionBudgetQuote",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Mr. Morden restricted entry applications / R2:p75:e7-e8 / printed and effect-text reversal > preserves the restricted and ordinary printed expense",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ongoing-twenty-fixtures#serviceSetup",
+          "args": [
+            "owner:947"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "turnNo",
+          "path": "state.turn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:940",
+          "zone": "innerCircle",
+          "as": "old",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "optsSetup"
+        },
+        {
+          "op": "expect",
+          "path": "$optsSetup",
+          "none": {
+            "id": "sponsor:${subjectId}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts7"
+        },
+        {
+          "op": "expect",
+          "path": "$opts7",
+          "some": {
+            "id": "replace:${old}:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${old}:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subjectId}"
+            },
+            "shadow"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "infl",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": {
+            "$add": [
+              "${infl}",
+              -5
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:684",
+          "zone": "hand",
+          "as": "event",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "ordinary",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "temp",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts8"
+        },
+        {
+          "op": "expect",
+          "path": "$opts8",
+          "some": {
+            "id": "play:${event}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${ordinary}",
+              5
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": "${temp}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionShadowUses[*turn=${turnNo}].$sum:amount",
+          "equals": 3,
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "as": "opIds",
+          "path": "state.eventPlays[sourceInstanceId=${event}].operationIds"
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[*id in ${opIds}&kind=reactionPurse]",
+          "equals": []
+        },
+        {
+          "op": "bind",
+          "as": "playId9",
+          "path": "state.eventPlays[sourceInstanceId=${event}].id"
+        },
+        {
+          "op": "bind",
+          "as": "notMeant10",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.not-meant-to-be].id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${notMeant10}",
+          "zone": "hand",
+          "as": "revCard11",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "eligibleReversiblePlays",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "elig12"
+        },
+        {
+          "op": "expect",
+          "path": "$elig12",
+          "some": {
+            "id": "${playId9}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts13"
+        },
+        {
+          "op": "expect",
+          "path": "$opts13",
+          "some": {
+            "id": "play:${revCard11}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${revCard11}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[id=${playId9}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionShadowUses[*turn=${turnNo}].$sum:amount",
+          "equals": 3,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${ordinary}",
+              5
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": "${temp}"
+        },
+        {
+          "op": "invoke",
+          "method": "reactionShadowBudget",
+          "args": [
+            "seat-human"
+          ],
+          "as": "bud2"
+        },
+        {
+          "op": "expect",
+          "path": "$bud2.$sum:amount",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionBudgetQuote",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Mr. Morden restricted entry applications / R2:p75:e7-e8 / printed and effect-text reversal > refunds only the restricted variable effect application after restarted choices",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ongoing-twenty-fixtures#serviceSetup",
+          "args": [
+            "owner:947"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "turnNo",
+          "path": "state.turn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:940",
+          "zone": "innerCircle",
+          "as": "old",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "optsSetup"
+        },
+        {
+          "op": "expect",
+          "path": "$optsSetup",
+          "none": {
+            "id": "sponsor:${subjectId}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts14"
+        },
+        {
+          "op": "expect",
+          "path": "$opts14",
+          "some": {
+            "id": "replace:${old}:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${old}:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subjectId}"
+            },
+            "shadow"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "infl",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": "${infl}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:49",
+          "zone": "hand",
+          "as": "event",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "ordinary",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "temp",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "shadow",
+          "path": "state.shadowInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts15"
+        },
+        {
+          "op": "expect",
+          "path": "$opts15",
+          "some": {
+            "id": "play:${event}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "3"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${ordinary}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": "${temp}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionShadowUses[*turn=${turnNo}].$sum:amount",
+          "equals": 3,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": {
+            "$add": [
+              "${shadow}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionBudgetQuote",
+          "absent": true
+        },
+        {
+          "op": "bind",
+          "as": "opIds",
+          "path": "state.eventPlays[sourceInstanceId=${event}].operationIds"
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[*id in ${opIds}&kind=reactionPurse].$sum:amount",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[*id in ${opIds}&kind=effectTextApplication]",
+          "every": {
+            "ordinaryApplied": 0,
+            "temporaryApplied": 0
+          }
+        },
+        {
+          "op": "bind",
+          "as": "playId16",
+          "path": "state.eventPlays[sourceInstanceId=${event}].id"
+        },
+        {
+          "op": "bind",
+          "as": "notMeant17",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.not-meant-to-be].id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${notMeant17}",
+          "zone": "hand",
+          "as": "revCard18",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "eligibleReversiblePlays",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "elig19"
+        },
+        {
+          "op": "expect",
+          "path": "$elig19",
+          "some": {
+            "id": "${playId16}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts20"
+        },
+        {
+          "op": "expect",
+          "path": "$opts20",
+          "some": {
+            "id": "play:${revCard18}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${revCard18}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[id=${playId16}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionShadowUses[*turn=${turnNo}].$sum:amount",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${ordinary}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": "${temp}"
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": "${shadow}"
+        },
+        {
+          "op": "invoke",
+          "method": "reactionShadowBudget",
+          "args": [
+            "seat-human"
+          ],
+          "as": "bud1"
+        },
+        {
+          "op": "expect",
+          "path": "$bud1.$sum:amount",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionBudgetQuote",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Mr. Morden restricted entry applications / R2:p75:e7-e8 / printed and effect-text reversal > preserves the restricted and ordinary printed expense after restarted choices",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ongoing-twenty-fixtures#serviceSetup",
+          "args": [
+            "owner:947"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "turnNo",
+          "path": "state.turn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:940",
+          "zone": "innerCircle",
+          "as": "old",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "optsSetup"
+        },
+        {
+          "op": "expect",
+          "path": "$optsSetup",
+          "none": {
+            "id": "sponsor:${subjectId}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts21"
+        },
+        {
+          "op": "expect",
+          "path": "$opts21",
+          "some": {
+            "id": "replace:${old}:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${old}:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subjectId}"
+            },
+            "shadow"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "infl",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": {
+            "$add": [
+              "${infl}",
+              -5
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:684",
+          "zone": "hand",
+          "as": "event",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "ordinary",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "temp",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts22"
+        },
+        {
+          "op": "expect",
+          "path": "$opts22",
+          "some": {
+            "id": "play:${event}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${ordinary}",
+              5
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": "${temp}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionShadowUses[*turn=${turnNo}].$sum:amount",
+          "equals": 3,
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "as": "opIds",
+          "path": "state.eventPlays[sourceInstanceId=${event}].operationIds"
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[*id in ${opIds}&kind=reactionPurse]",
+          "equals": []
+        },
+        {
+          "op": "bind",
+          "as": "playId23",
+          "path": "state.eventPlays[sourceInstanceId=${event}].id"
+        },
+        {
+          "op": "bind",
+          "as": "notMeant24",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.not-meant-to-be].id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${notMeant24}",
+          "zone": "hand",
+          "as": "revCard25",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "eligibleReversiblePlays",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "elig26"
+        },
+        {
+          "op": "expect",
+          "path": "$elig26",
+          "some": {
+            "id": "${playId23}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts27"
+        },
+        {
+          "op": "expect",
+          "path": "$opts27",
+          "some": {
+            "id": "play:${revCard25}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${revCard25}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[id=${playId23}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionShadowUses[*turn=${turnNo}].$sum:amount",
+          "equals": 3,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${ordinary}",
+              5
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": "${temp}"
+        },
+        {
+          "op": "invoke",
+          "method": "reactionShadowBudget",
+          "args": [
+            "seat-human"
+          ],
+          "as": "bud2"
+        },
+        {
+          "op": "expect",
+          "path": "$bud2.$sum:amount",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionBudgetQuote",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Mr. Morden / actual physical entry granted by another card > funds Arms Race's actual Shadow fleet and pairs the refund with that entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ongoing-twenty-fixtures#serviceSetup",
+          "args": [
+            "owner:947"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "turnNo",
+          "path": "state.turn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:940",
+          "zone": "innerCircle",
+          "as": "old",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "optsSetup"
+        },
+        {
+          "op": "expect",
+          "path": "$optsSetup",
+          "none": {
+            "id": "sponsor:${subjectId}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts28"
+        },
+        {
+          "op": "expect",
+          "path": "$opts28",
+          "some": {
+            "id": "replace:${old}:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${old}:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subjectId}"
+            },
+            "shadow"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "zones",
+          "value": [
+            "support",
+            "innerCircle"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "fleetIds",
+          "path": "catalog[*primaryType=fleet].$map:id"
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*zone in ${zones}&definitionId in ${fleetIds}].$map:id",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.morden-arms-race-discount-0",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "morden-arms-race-discount-0",
+            "primaryType": "fleet",
+            "subtypes": [],
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.morden-arms-race-discount-0",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.morden-arms-race-discount-0",
+          "zone": "support",
+          "as": "armsFleet29",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 4
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1333",
+          "zone": "hand",
+          "as": "fleet",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:88",
+          "zone": "hand",
+          "as": "event",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "infl",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": {
+            "$add": [
+              "${infl}",
+              -3
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "ordinary",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts30"
+        },
+        {
+          "op": "expect",
+          "path": "$opts30",
+          "some": {
+            "id": "play:${event}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "option": "Narn:${fleet}"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${ordinary}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionShadowUses[*turn=${turnNo}].$sum:amount",
+          "equals": 3,
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "as": "opIds",
+          "path": "state.eventPlays[sourceInstanceId=${event}].operationIds"
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[*id in ${opIds}&kind=sponsorAction][0].reactionPurse.$sum:amount",
+          "equals": 3
+        },
+        {
+          "op": "bind",
+          "as": "playId31",
+          "path": "state.eventPlays[sourceInstanceId=${event}].id"
+        },
+        {
+          "op": "bind",
+          "as": "notMeant32",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.not-meant-to-be].id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${notMeant32}",
+          "zone": "hand",
+          "as": "revCard33",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "eligibleReversiblePlays",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "elig34"
+        },
+        {
+          "op": "expect",
+          "path": "$elig34",
+          "some": {
+            "id": "${playId31}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts35"
+        },
+        {
+          "op": "expect",
+          "path": "$opts35",
+          "some": {
+            "id": "play:${revCard33}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${revCard33}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[id=${playId31}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${ordinary}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionShadowUses[*turn=${turnNo}].$sum:amount",
+          "equals": 0,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "name": "Mr. Morden / actual physical entry granted by another card > preserves a later fleet entry and its earlier spent allowance",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ongoing-twenty-fixtures#serviceSetup",
+          "args": [
+            "owner:947"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "turnNo",
+          "path": "state.turn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:940",
+          "zone": "innerCircle",
+          "as": "old",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "optsSetup"
+        },
+        {
+          "op": "expect",
+          "path": "$optsSetup",
+          "none": {
+            "id": "sponsor:${subjectId}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts36"
+        },
+        {
+          "op": "expect",
+          "path": "$opts36",
+          "some": {
+            "id": "replace:${old}:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${old}:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subjectId}"
+            },
+            "shadow"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "zones",
+          "value": [
+            "support",
+            "innerCircle"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "fleetIds",
+          "path": "catalog[*primaryType=fleet].$map:id"
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*zone in ${zones}&definitionId in ${fleetIds}].$map:id",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.morden-arms-race-discount-0",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "morden-arms-race-discount-0",
+            "primaryType": "fleet",
+            "subtypes": [],
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.morden-arms-race-discount-0",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.morden-arms-race-discount-0",
+          "zone": "support",
+          "as": "armsFleet37",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 4
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1333",
+          "zone": "hand",
+          "as": "fleet",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:88",
+          "zone": "hand",
+          "as": "event",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "infl",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": {
+            "$add": [
+              "${infl}",
+              -3
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts38"
+        },
+        {
+          "op": "expect",
+          "path": "$opts38",
+          "some": {
+            "id": "play:${event}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "option": "Narn:${fleet}"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "bind",
+          "as": "first",
+          "path": "state.instances.${fleet}.entryGeneration"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            "support",
+            "seat-human",
+            "putIntoPlay"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.entryGeneration",
+          "greaterThan": "${first}"
+        },
+        {
+          "op": "bind",
+          "as": "later",
+          "path": "state.instances.${fleet}.entryGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "playId39",
+          "path": "state.eventPlays[sourceInstanceId=${event}].id"
+        },
+        {
+          "op": "bind",
+          "as": "notMeant40",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.not-meant-to-be].id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${notMeant40}",
+          "zone": "hand",
+          "as": "revCard41",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "eligibleReversiblePlays",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "elig42"
+        },
+        {
+          "op": "expect",
+          "path": "$elig42",
+          "some": {
+            "id": "${playId39}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts43"
+        },
+        {
+          "op": "expect",
+          "path": "$opts43",
+          "some": {
+            "id": "play:${revCard41}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${revCard41}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[id=${playId39}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.entryGeneration",
+          "equals": "${later}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionShadowUses[*turn=${turnNo}].$sum:amount",
+          "equals": 3,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "name": "Mr. Morden / actual physical entry granted by another card > cannot spend the fleet allowance on an independent ambassador rotation fee",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ongoing-twenty-fixtures#serviceSetup",
+          "args": [
+            "owner:947"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "turnNo",
+          "path": "state.turn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:940",
+          "zone": "innerCircle",
+          "as": "old",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "optsSetup"
+        },
+        {
+          "op": "expect",
+          "path": "$optsSetup",
+          "none": {
+            "id": "sponsor:${subjectId}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts44"
+        },
+        {
+          "op": "expect",
+          "path": "$opts44",
+          "some": {
+            "id": "replace:${old}:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${old}:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subjectId}"
+            },
+            "shadow"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "zones",
+          "value": [
+            "support",
+            "innerCircle"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "fleetIds",
+          "path": "catalog[*primaryType=fleet].$map:id"
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*zone in ${zones}&definitionId in ${fleetIds}].$map:id",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.morden-arms-race-discount-0",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "morden-arms-race-discount-0",
+            "primaryType": "fleet",
+            "subtypes": [],
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.morden-arms-race-discount-0",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.morden-arms-race-discount-0",
+          "zone": "support",
+          "as": "armsFleet45",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.morden-arms-race-discount-1",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "morden-arms-race-discount-1",
+            "primaryType": "fleet",
+            "subtypes": [],
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.morden-arms-race-discount-1",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.morden-arms-race-discount-1",
+          "zone": "support",
+          "as": "armsFleet46",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.morden-arms-race-discount-2",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "morden-arms-race-discount-2",
+            "primaryType": "fleet",
+            "subtypes": [],
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.morden-arms-race-discount-2",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.morden-arms-race-discount-2",
+          "zone": "support",
+          "as": "armsFleet47",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.morden-arms-race-discount-3",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "morden-arms-race-discount-3",
+            "primaryType": "fleet",
+            "subtypes": [],
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.morden-arms-race-discount-3",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.morden-arms-race-discount-3",
+          "zone": "support",
+          "as": "armsFleet48",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 4
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1333",
+          "zone": "hand",
+          "as": "fleet",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:88",
+          "zone": "hand",
+          "as": "event",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "feeDef",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=aftermath.personal-enemies].id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${feeDef}",
+          "zone": "support",
+          "as": "fee",
+          "set": {
+            "marks": {},
+            "attachedTo": "${hostId}"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "infl",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": "${infl}"
+        },
+        {
+          "op": "invoke",
+          "method": "hostRotateInfluenceCost",
+          "args": [
+            {
+              "$ref": "state.instances.${hostId}"
+            }
+          ],
+          "as": "rc"
+        },
+        {
+          "op": "expect",
+          "path": "$rc",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "optsA3"
+        },
+        {
+          "op": "expect",
+          "path": "$optsA3",
+          "none": {
+            "id": "play:${event}"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "appliedBefore",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}",
+          "prefix": "service-action",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${appliedBefore}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionShadowUses[*turn=${turnNo}].$sum:amount",
+          "equals": 0,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "name": "Mr. Morden / actual physical entry granted by another card > funds a stored Shadow character's Consultants deployment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ongoing-twenty-fixtures#serviceSetup",
+          "args": [
+            "owner:947"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "turnNo",
+          "path": "state.turn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:940",
+          "zone": "innerCircle",
+          "as": "old",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "optsSetup"
+        },
+        {
+          "op": "expect",
+          "path": "$optsSetup",
+          "none": {
+            "id": "sponsor:${subjectId}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts49"
+        },
+        {
+          "op": "expect",
+          "path": "$opts49",
+          "some": {
+            "id": "replace:${old}:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${old}:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subjectId}"
+            },
+            "shadow"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "groupDef",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=group.consultants].id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${groupDef}",
+          "zone": "hand",
+          "as": "group",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts50"
+        },
+        {
+          "op": "expect",
+          "path": "$opts50",
+          "some": {
+            "id": "sponsor:${group}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${group}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "option": "${hostId}"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1329",
+          "zone": "hand",
+          "as": "card",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts51"
+        },
+        {
+          "op": "expect",
+          "path": "$opts51",
+          "some": {
+            "id": "consultants-store:${group}:${card}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "consultants-store:${group}:${card}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "outside"
+        },
+        {
+          "op": "bind",
+          "as": "infl",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": {
+            "$add": [
+              "${infl}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "ordinary",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts52"
+        },
+        {
+          "op": "expect",
+          "path": "$opts52",
+          "some": {
+            "id": "consultants-deploy:${card}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "consultants-deploy:${card}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.lastEntryMethod",
+          "equals": "consultants"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${ordinary}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionShadowUses[*turn=${turnNo}].$sum:amount",
+          "equals": 3,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionBudgetQuote",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Mr. Morden / actual physical entry granted by another card > funds Arms Race's actual Shadow fleet and pairs the refund with that entry after restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ongoing-twenty-fixtures#serviceSetup",
+          "args": [
+            "owner:947"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "turnNo",
+          "path": "state.turn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:940",
+          "zone": "innerCircle",
+          "as": "old",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "optsSetup"
+        },
+        {
+          "op": "expect",
+          "path": "$optsSetup",
+          "none": {
+            "id": "sponsor:${subjectId}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts53"
+        },
+        {
+          "op": "expect",
+          "path": "$opts53",
+          "some": {
+            "id": "replace:${old}:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${old}:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subjectId}"
+            },
+            "shadow"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "zones",
+          "value": [
+            "support",
+            "innerCircle"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "fleetIds",
+          "path": "catalog[*primaryType=fleet].$map:id"
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*zone in ${zones}&definitionId in ${fleetIds}].$map:id",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.morden-arms-race-discount-0",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "morden-arms-race-discount-0",
+            "primaryType": "fleet",
+            "subtypes": [],
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.morden-arms-race-discount-0",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.morden-arms-race-discount-0",
+          "zone": "support",
+          "as": "armsFleet54",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 4
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1333",
+          "zone": "hand",
+          "as": "fleet",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:88",
+          "zone": "hand",
+          "as": "event",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "infl",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": {
+            "$add": [
+              "${infl}",
+              -3
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "ordinary",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts55"
+        },
+        {
+          "op": "expect",
+          "path": "$opts55",
+          "some": {
+            "id": "play:${event}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "Narn:${fleet}"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${ordinary}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionShadowUses[*turn=${turnNo}].$sum:amount",
+          "equals": 3,
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "as": "opIds",
+          "path": "state.eventPlays[sourceInstanceId=${event}].operationIds"
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[*id in ${opIds}&kind=sponsorAction][0].reactionPurse.$sum:amount",
+          "equals": 3
+        },
+        {
+          "op": "bind",
+          "as": "playId56",
+          "path": "state.eventPlays[sourceInstanceId=${event}].id"
+        },
+        {
+          "op": "bind",
+          "as": "notMeant57",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.not-meant-to-be].id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${notMeant57}",
+          "zone": "hand",
+          "as": "revCard58",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "eligibleReversiblePlays",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "elig59"
+        },
+        {
+          "op": "expect",
+          "path": "$elig59",
+          "some": {
+            "id": "${playId56}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts60"
+        },
+        {
+          "op": "expect",
+          "path": "$opts60",
+          "some": {
+            "id": "play:${revCard58}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${revCard58}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[id=${playId56}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${ordinary}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionShadowUses[*turn=${turnNo}].$sum:amount",
+          "equals": 0,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "name": "Mr. Morden / actual physical entry granted by another card > preserves a later fleet entry and its earlier spent allowance after restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ongoing-twenty-fixtures#serviceSetup",
+          "args": [
+            "owner:947"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "turnNo",
+          "path": "state.turn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:940",
+          "zone": "innerCircle",
+          "as": "old",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "optsSetup"
+        },
+        {
+          "op": "expect",
+          "path": "$optsSetup",
+          "none": {
+            "id": "sponsor:${subjectId}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts61"
+        },
+        {
+          "op": "expect",
+          "path": "$opts61",
+          "some": {
+            "id": "replace:${old}:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${old}:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subjectId}"
+            },
+            "shadow"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "zones",
+          "value": [
+            "support",
+            "innerCircle"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "fleetIds",
+          "path": "catalog[*primaryType=fleet].$map:id"
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*zone in ${zones}&definitionId in ${fleetIds}].$map:id",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.morden-arms-race-discount-0",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "morden-arms-race-discount-0",
+            "primaryType": "fleet",
+            "subtypes": [],
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.morden-arms-race-discount-0",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.morden-arms-race-discount-0",
+          "zone": "support",
+          "as": "armsFleet62",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 4
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1333",
+          "zone": "hand",
+          "as": "fleet",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:88",
+          "zone": "hand",
+          "as": "event",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "infl",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": {
+            "$add": [
+              "${infl}",
+              -3
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts63"
+        },
+        {
+          "op": "expect",
+          "path": "$opts63",
+          "some": {
+            "id": "play:${event}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "Narn:${fleet}"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "bind",
+          "as": "first",
+          "path": "state.instances.${fleet}.entryGeneration"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            "support",
+            "seat-human",
+            "putIntoPlay"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.entryGeneration",
+          "greaterThan": "${first}"
+        },
+        {
+          "op": "bind",
+          "as": "later",
+          "path": "state.instances.${fleet}.entryGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "playId64",
+          "path": "state.eventPlays[sourceInstanceId=${event}].id"
+        },
+        {
+          "op": "bind",
+          "as": "notMeant65",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.not-meant-to-be].id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${notMeant65}",
+          "zone": "hand",
+          "as": "revCard66",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "eligibleReversiblePlays",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "elig67"
+        },
+        {
+          "op": "expect",
+          "path": "$elig67",
+          "some": {
+            "id": "${playId64}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts68"
+        },
+        {
+          "op": "expect",
+          "path": "$opts68",
+          "some": {
+            "id": "play:${revCard66}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${revCard66}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[id=${playId64}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.entryGeneration",
+          "equals": "${later}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionShadowUses[*turn=${turnNo}].$sum:amount",
+          "equals": 3,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "name": "Mr. Morden / actual physical entry granted by another card > cannot spend the fleet allowance on an independent ambassador rotation fee after restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ongoing-twenty-fixtures#serviceSetup",
+          "args": [
+            "owner:947"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "turnNo",
+          "path": "state.turn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:940",
+          "zone": "innerCircle",
+          "as": "old",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "optsSetup"
+        },
+        {
+          "op": "expect",
+          "path": "$optsSetup",
+          "none": {
+            "id": "sponsor:${subjectId}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts69"
+        },
+        {
+          "op": "expect",
+          "path": "$opts69",
+          "some": {
+            "id": "replace:${old}:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${old}:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subjectId}"
+            },
+            "shadow"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "zones",
+          "value": [
+            "support",
+            "innerCircle"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "fleetIds",
+          "path": "catalog[*primaryType=fleet].$map:id"
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*zone in ${zones}&definitionId in ${fleetIds}].$map:id",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.morden-arms-race-discount-0",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "morden-arms-race-discount-0",
+            "primaryType": "fleet",
+            "subtypes": [],
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.morden-arms-race-discount-0",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.morden-arms-race-discount-0",
+          "zone": "support",
+          "as": "armsFleet70",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.morden-arms-race-discount-1",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "morden-arms-race-discount-1",
+            "primaryType": "fleet",
+            "subtypes": [],
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.morden-arms-race-discount-1",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.morden-arms-race-discount-1",
+          "zone": "support",
+          "as": "armsFleet71",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.morden-arms-race-discount-2",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "morden-arms-race-discount-2",
+            "primaryType": "fleet",
+            "subtypes": [],
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.morden-arms-race-discount-2",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.morden-arms-race-discount-2",
+          "zone": "support",
+          "as": "armsFleet72",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.morden-arms-race-discount-3",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "morden-arms-race-discount-3",
+            "primaryType": "fleet",
+            "subtypes": [],
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.morden-arms-race-discount-3",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.morden-arms-race-discount-3",
+          "zone": "support",
+          "as": "armsFleet73",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 4
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1333",
+          "zone": "hand",
+          "as": "fleet",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:88",
+          "zone": "hand",
+          "as": "event",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "feeDef",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=aftermath.personal-enemies].id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${feeDef}",
+          "zone": "support",
+          "as": "fee",
+          "set": {
+            "marks": {},
+            "attachedTo": "${hostId}"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "infl",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": "${infl}"
+        },
+        {
+          "op": "invoke",
+          "method": "hostRotateInfluenceCost",
+          "args": [
+            {
+              "$ref": "state.instances.${hostId}"
+            }
+          ],
+          "as": "rc"
+        },
+        {
+          "op": "expect",
+          "path": "$rc",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "optsA3"
+        },
+        {
+          "op": "expect",
+          "path": "$optsA3",
+          "none": {
+            "id": "play:${event}"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "appliedBefore",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}",
+          "prefix": "service-action",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${appliedBefore}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionShadowUses[*turn=${turnNo}].$sum:amount",
+          "equals": 0,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "name": "Mr. Morden / actual physical entry granted by another card > funds a stored Shadow character's Consultants deployment after restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ongoing-twenty-fixtures#serviceSetup",
+          "args": [
+            "owner:947"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "turnNo",
+          "path": "state.turn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:940",
+          "zone": "innerCircle",
+          "as": "old",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "optsSetup"
+        },
+        {
+          "op": "expect",
+          "path": "$optsSetup",
+          "none": {
+            "id": "sponsor:${subjectId}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts74"
+        },
+        {
+          "op": "expect",
+          "path": "$opts74",
+          "some": {
+            "id": "replace:${old}:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${old}:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subjectId}"
+            },
+            "shadow"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "groupDef",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=group.consultants].id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${groupDef}",
+          "zone": "hand",
+          "as": "group",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts75"
+        },
+        {
+          "op": "expect",
+          "path": "$opts75",
+          "some": {
+            "id": "sponsor:${group}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${group}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "${hostId}"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1329",
+          "zone": "hand",
+          "as": "card",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts76"
+        },
+        {
+          "op": "expect",
+          "path": "$opts76",
+          "some": {
+            "id": "consultants-store:${group}:${card}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "consultants-store:${group}:${card}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "outside"
+        },
+        {
+          "op": "bind",
+          "as": "infl",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": {
+            "$add": [
+              "${infl}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "ordinary",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts77"
+        },
+        {
+          "op": "expect",
+          "path": "$opts77",
+          "some": {
+            "id": "consultants-deploy:${card}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "consultants-deploy:${card}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.lastEntryMethod",
+          "equals": "consultants"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${ordinary}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionShadowUses[*turn=${turnNo}].$sum:amount",
+          "equals": 3,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionBudgetQuote",
+          "absent": true
+        }
+      ]
+    }
+  ]
+}

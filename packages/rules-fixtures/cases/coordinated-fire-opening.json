@@ -1,0 +1,344 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/coordinated-fire-opening.test.ts",
+ "tests": [
+  {
+   "name": "Unchanged Narn War and Human Diplomacy submit and open, reverse=false",
+   "steps": [
+    {
+     "op": "base",
+     "base": "narn-final-deck-opening/forward"
+    },
+    {
+     "op": "invoke",
+     "method": "validateDeck",
+     "args": [
+      "seat-0",
+      "${deck0}"
+     ],
+     "as": "validation0"
+    },
+    {
+     "op": "expect",
+     "path": "$validation0",
+     "equals": null
+    },
+    {
+     "op": "command",
+     "actor": "seat-0",
+     "kind": "acknowledge",
+     "args": {}
+    },
+    {
+     "op": "expect",
+     "path": "result.error.message",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "command",
+     "actor": "seat-0",
+     "kind": "submitDeck",
+     "args": {
+      "deck": "${deck0}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "result.error.message",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "validateDeck",
+     "args": [
+      "seat-1",
+      "${deck1}"
+     ],
+     "as": "validation1"
+    },
+    {
+     "op": "expect",
+     "path": "$validation1",
+     "equals": null
+    },
+    {
+     "op": "command",
+     "actor": "seat-1",
+     "kind": "acknowledge",
+     "args": {}
+    },
+    {
+     "op": "expect",
+     "path": "result.error.message",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "command",
+     "actor": "seat-1",
+     "kind": "submitDeck",
+     "args": {
+      "deck": "${deck1}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "result.error.message",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "command",
+     "actor": "seat-0",
+     "kind": "selectOpening",
+     "args": {
+      "ambassadorId": "inst-37",
+      "otherIds": [
+       "inst-79",
+       "inst-117",
+       "inst-91"
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "result.error.message",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.inst-37.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "command",
+     "actor": "seat-1",
+     "kind": "selectOpening",
+     "args": {
+      "ambassadorId": "inst-165",
+      "otherIds": [
+       "inst-223",
+       "inst-121",
+       "inst-187"
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "result.error.message",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.inst-165.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  },
+  {
+   "name": "Unchanged Narn War and Human Diplomacy submit and open, reverse=true",
+   "steps": [
+    {
+     "op": "base",
+     "base": "narn-final-deck-opening/reverse"
+    },
+    {
+     "op": "invoke",
+     "method": "validateDeck",
+     "args": [
+      "seat-0",
+      "${deck0}"
+     ],
+     "as": "validation0"
+    },
+    {
+     "op": "expect",
+     "path": "$validation0",
+     "equals": null
+    },
+    {
+     "op": "command",
+     "actor": "seat-0",
+     "kind": "acknowledge",
+     "args": {}
+    },
+    {
+     "op": "expect",
+     "path": "result.error.message",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "command",
+     "actor": "seat-0",
+     "kind": "submitDeck",
+     "args": {
+      "deck": "${deck0}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "result.error.message",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "validateDeck",
+     "args": [
+      "seat-1",
+      "${deck1}"
+     ],
+     "as": "validation1"
+    },
+    {
+     "op": "expect",
+     "path": "$validation1",
+     "equals": null
+    },
+    {
+     "op": "command",
+     "actor": "seat-1",
+     "kind": "acknowledge",
+     "args": {}
+    },
+    {
+     "op": "expect",
+     "path": "result.error.message",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "command",
+     "actor": "seat-1",
+     "kind": "submitDeck",
+     "args": {
+      "deck": "${deck1}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "result.error.message",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "command",
+     "actor": "seat-0",
+     "kind": "selectOpening",
+     "args": {
+      "ambassadorId": "inst-37",
+      "otherIds": [
+       "inst-79",
+       "inst-117",
+       "inst-91"
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "result.error.message",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.inst-37.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "command",
+     "actor": "seat-1",
+     "kind": "selectOpening",
+     "args": {
+      "ambassadorId": "inst-165",
+      "otherIds": [
+       "inst-223",
+       "inst-121",
+       "inst-187"
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "result.error.message",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.inst-165.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    }
+   ]
+  }
+ ],
+ "outOfScope": [
+  {
+   "name": "G'Kar 566 starting metadata follows the exact supplied bold role",
+   "reason": "Builds no engine: it reads the card catalog (boldTraits, startingAmbassador) for owner:566 and owner:565 only."
+  }
+ ]
+}

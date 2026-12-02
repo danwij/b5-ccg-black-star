@@ -1,0 +1,4417 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-character-policies.test.ts",
+  "tests": [
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > owner:344 full behavior through semantic actions",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:344"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:792",
+          "zone": "hand",
+          "as": "lennier"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${lennier}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${lennier}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > owner:769 full behavior through semantic actions",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:769"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:769"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 3
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:769"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > owner:818 full behavior through semantic actions",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:818"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 7
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:818"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 7
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > owner:820 full behavior through semantic actions",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:820"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:258",
+          "zone": "hand",
+          "as": "w",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${w}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${w}.attachedTo",
+          "equals": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > owner:1098 full behavior through semantic actions",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:1098"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "np"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${np}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${np}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${np}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "serial",
+          "as": "cS"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cS}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "initiatingCardTraits": [
+                "Nightwatch."
+              ]
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cS}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[0].commitments[instanceId=${subject}]"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "pc"
+        },
+        {
+          "op": "expect",
+          "path": "$pc",
+          "equals": 8
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > owner:344 snapshot preserves live behavior and next action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:344"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:792",
+          "zone": "hand",
+          "as": "lennier"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${lennier}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${lennier}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "first"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "second"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > owner:769 snapshot preserves live behavior and next action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:769"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:769"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 3
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:769"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 4
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "first"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "second"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > owner:818 snapshot preserves live behavior and next action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:818"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 7
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:818"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 7
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "first"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "second"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > owner:820 snapshot preserves live behavior and next action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:820"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:258",
+          "zone": "hand",
+          "as": "w",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${w}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${w}.attachedTo",
+          "equals": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "first"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "second"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > owner:1098 snapshot preserves live behavior and next action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:1098"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "np"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${np}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${np}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${np}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "serial",
+          "as": "cS"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cS}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "initiatingCardTraits": [
+                "Nightwatch."
+              ]
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cS}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[0].commitments[instanceId=${subject}]"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "pc"
+        },
+        {
+          "op": "expect",
+          "path": "$pc",
+          "equals": 8
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "first"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "second"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > owner:769 cannot be sponsored without funds",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:769"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:769",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${seat}].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${copy}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${copy}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > owner:1098 cannot be sponsored without funds",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:1098"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1098",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${seat}].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${copy}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${copy}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > Delenn offers a specific sponsor choice, pays four less and does not rotate",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:344"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:792",
+          "zone": "hand",
+          "as": "lennier"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${lennier}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=${subject}].label",
+          "contains": "0 influence"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=${sponsor}].label",
+          "contains": "4 influence"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sponsor}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > Delenn can sponsor Lennier while rotated but another sponsor pays normal cost",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:344"
+          ],
+          "as": "s"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:792",
+          "zone": "hand",
+          "as": "lennier"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${lennier}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${lennier}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:344"
+          ],
+          "as": "t"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:792",
+          "zone": "hand",
+          "as": "lennierT"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${lennierT}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sponsor}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > Delenn does not discount Ranger Lennier, promotion, or another sponsor",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:344"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "dn"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${dn}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${dn}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Minbari",
+            "printedAbilities": {
+              "diplomacy": 5,
+              "intrigue": 5,
+              "psi": 5,
+              "leadership": 5
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${dn}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "patchCard",
+          "id": "fixture.faction-stat-${dn}",
+          "set": {
+            "name": "Ranger Lennier",
+            "printedCost": 8
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=${seat}]"
+            },
+            {
+              "$card": "fixture.faction-stat-${dn}"
+            },
+            {
+              "$undefined": true
+            },
+            "${subject}"
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": 8
+        },
+        {
+          "op": "patchCard",
+          "id": "fixture.faction-stat-${dn}",
+          "set": {
+            "name": "Lennier"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=${seat}]"
+            },
+            {
+              "$card": "fixture.faction-stat-${dn}"
+            },
+            {
+              "$undefined": true
+            },
+            "${subject}"
+          ],
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2",
+          "equals": 4
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=${seat}]"
+            },
+            {
+              "$card": "fixture.faction-stat-${dn}"
+            },
+            {
+              "$undefined": true
+            },
+            "${sponsor}"
+          ],
+          "as": "c3"
+        },
+        {
+          "op": "expect",
+          "path": "$c3",
+          "equals": 8
+        },
+        {
+          "op": "invoke",
+          "method": "factionCostDelta",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=${seat}]"
+            },
+            {
+              "$card": "fixture.faction-stat-${dn}"
+            },
+            true
+          ],
+          "as": "c4"
+        },
+        {
+          "op": "expect",
+          "path": "$c4",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > Delenn rechecks blank at the sponsor choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:344"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:792",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${seat}].influenceRating",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > Delenn rechecks neutralized at the sponsor choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:344"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:792",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${seat}].influenceRating",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > Delenn rechecks left at the sponsor choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:344"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:792",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${seat}].influenceRating",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > Delenn rechecks new-generation at the sponsor choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:344"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:792",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${seat}].influenceRating",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > Delenn's pending choice survives serialization and rejects the wrong seat",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:344"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:792",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "decisionId"
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${decisionId}",
+            "optionIds": [
+              "${subject}"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > Build Infrastructure exposes only affordable sponsors with 0 influence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:344"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ],
+          "each": "state.instances[*controllerSeat=seat-human&zone=agenda].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:176",
+          "zone": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${seat}].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:792",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > Build Infrastructure exposes only affordable sponsors with 50 influence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:344"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ],
+          "each": "state.instances[*controllerSeat=seat-human&zone=agenda].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:176",
+          "zone": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${seat}].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:792",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "faction"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > Lady Daggair counts both rows, neutralized wives, and foreign wives with opposite signs",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:769"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "lo"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${lo}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${lo}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": [
+              "Wife of Londo."
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${lo}",
+          "zone": "support",
+          "as": "own"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "lf"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${lf}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${lf}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": [
+              "Wife of Londo."
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${lf}",
+          "zone": "support",
+          "as": "foreign"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${own}.neutralized",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:769"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 3
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:769"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${foreign}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:769"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${own}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:769"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${own}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:769"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${own}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:769"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${own}.suppressedBoldTraits",
+          "value": [
+            "Wife of Londo."
+          ]
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:769"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > R1 Boldface: Lady Daggair loses her effect when blanked but retains Wife; fleet wives never count",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:769"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "lb"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${lb}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${lb}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "military": 5
+            },
+            "boldTraits": [
+              "Wife of Londo."
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${lb}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:769"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:769"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "effectiveBoldTraits",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "bt"
+        },
+        {
+          "op": "expect",
+          "path": "$bt",
+          "contains": "Wife of Londo."
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:769"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > Lady Daggair losing a wife rechecks the damage threshold",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:769"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "lw"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${lw}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${lw}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": [
+              "Wife of Londo."
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${lw}",
+          "zone": "support",
+          "as": "wife"
+        },
+        {
+          "op": "invoke",
+          "method": "damage",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            4,
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${wife}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > Londo Diplomat recalculates each two Babylon 5 influence, including continuous influence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:818"
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "pair": [
+              {
+                "inf": 1,
+                "exp": 4
+              },
+              {
+                "inf": 2,
+                "exp": 5
+              },
+              {
+                "inf": 7,
+                "exp": 7
+              },
+              {
+                "inf": 4,
+                "exp": 6
+              },
+              {
+                "inf": 0,
+                "exp": 4
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.babylon5Influence",
+              "value": "${pair.inf}"
+            },
+            {
+              "op": "call",
+              "function": "currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${subject}"
+                },
+                {
+                  "$card": "owner:818"
+                },
+                "diplomacy",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "r"
+            },
+            {
+              "op": "expect",
+              "path": "$r",
+              "equals": "${pair.exp}"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 10
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:818"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:818"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 9
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1606",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:818"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 11
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:818"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 9
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > Londo blocks new Shadow marks, not other marks or marks gained while blanked",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:818"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "ls"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${ls}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${ls}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${ls}",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            [
+              {
+                "op": "addMark",
+                "mark": "shadow",
+                "amount": 1
+              }
+            ],
+            [
+              "${subject}"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.shadow",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            [
+              {
+                "op": "addMark",
+                "mark": "doom",
+                "amount": 1
+              }
+            ],
+            [
+              "${subject}"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.doom",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            [
+              {
+                "op": "addMark",
+                "mark": "shadow",
+                "amount": 1
+              }
+            ],
+            [
+              "${subject}"
+            ]
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.shadow",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > Londo's prohibition does not prevent another character in his faction gaining Shadow marks",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:818"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "lp"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${lp}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${lp}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${lp}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "addMark",
+                "mark": "shadow",
+                "amount": 1
+              }
+            ],
+            [
+              "${peer}"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.marks.shadow",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > Londo refuses a bestowed Shadow mark attachment while his text is active",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:818"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.shadow-weapon",
+          "from": "owner:258",
+          "set": {
+            "identityKey": "fixture.shadow-weapon",
+            "printedMarks": {
+              "shadow": 1
+            },
+            "raceRestricted": false
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.shadow-weapon",
+          "zone": "support",
+          "as": "weapon"
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${weapon}"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "l1"
+        },
+        {
+          "op": "expect",
+          "path": "$l1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${weapon}"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "l2"
+        },
+        {
+          "op": "expect",
+          "path": "$l2",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > Londo keeps his personal Strife after losing a weapon, and a later first weapon triggers again",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:820"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:258",
+          "zone": "hand",
+          "as": "w1",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${w1}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${w1}.attachedTo",
+          "equals": "${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "m1"
+        },
+        {
+          "op": "expect",
+          "path": "$m1",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${w1}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "m2"
+        },
+        {
+          "op": "expect",
+          "path": "$m2",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:258",
+          "zone": "hand",
+          "as": "w2",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${w2}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${w2}.attachedTo",
+          "equals": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > Londo gains no bonus for a second weapon or reattaching the same weapon",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:820"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:258",
+          "zone": "hand",
+          "as": "w1",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${w1}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${w1}.attachedTo",
+          "equals": "${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "applyAttachEnhancement",
+          "args": [
+            "seat-human",
+            "${w1}",
+            "${subject}",
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.nonexclusive-weapon",
+          "from": "owner:258",
+          "set": {
+            "identityKey": "fixture.nonexclusive-weapon",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "enhancement.armor-1"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.nonexclusive-weapon",
+          "zone": "support",
+          "as": "second"
+        },
+        {
+          "op": "invoke",
+          "method": "applyAttachEnhancement",
+          "args": [
+            "seat-human",
+            "${second}",
+            "${subject}",
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > Londo's weapon trigger is suppressed by blanking",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:820"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:258",
+          "zone": "hand",
+          "as": "w",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${w}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${w}.attachedTo",
+          "equals": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 0,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > Pierce doubles the current contribution after bonuses and damage only in resolution support / D01",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:1098"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "np"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${np}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${np}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${np}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "serial",
+          "as": "cS"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cS}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "initiatingCardTraits": [
+                "Nightwatch."
+              ]
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cS}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.printedDelta.diplomacy",
+          "value": 1
+        },
+        {
+          "op": "push",
+          "path": "state.instances.${subject}.continuous",
+          "value": {
+            "sourceId": "${subject}",
+            "createsPsi": false,
+            "ability": "diplomacy",
+            "amount": 2,
+            "until": "endOfTurn"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[0].commitments[instanceId=${subject}]"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "pc"
+        },
+        {
+          "op": "expect",
+          "path": "$pc",
+          "equals": 12
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:1098"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 6
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.resolutionDouble",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[0].commitments[instanceId=${subject}]"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "pc"
+        },
+        {
+          "op": "expect",
+          "path": "$pc",
+          "equals": 24
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.resolutionDouble",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[0].commitments[instanceId=${subject}]"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "pc"
+        },
+        {
+          "op": "expect",
+          "path": "$pc",
+          "equals": 6
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[instanceId=${subject}].role",
+          "value": "oppose"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[0].commitments[instanceId=${subject}]"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "pc"
+        },
+        {
+          "op": "expect",
+          "path": "$pc",
+          "equals": 6
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > Pierce does not double when blank",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:1098"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "np"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${np}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${np}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${np}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "serial",
+          "as": "cS"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cS}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "initiatingCardTraits": [
+                "Nightwatch."
+              ]
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cS}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[0].commitments[instanceId=${subject}]"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "pc"
+        },
+        {
+          "op": "expect",
+          "path": "$pc",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > Pierce does not double when neutralized",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:1098"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "np"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${np}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${np}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${np}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "serial",
+          "as": "cS"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cS}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "initiatingCardTraits": [
+                "Nightwatch."
+              ]
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cS}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[0].commitments[instanceId=${subject}]"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "pc"
+        },
+        {
+          "op": "expect",
+          "path": "$pc",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > Pierce does not double when new-generation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:1098"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "np"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${np}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${np}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${np}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "serial",
+          "as": "cS"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cS}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "initiatingCardTraits": [
+                "Nightwatch."
+              ]
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cS}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[instanceId=${subject}].entryGeneration",
+          "value": "${gen}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[0].commitments[instanceId=${subject}]"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "pc"
+        },
+        {
+          "op": "expect",
+          "path": "$pc",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > Pierce does not double when not-nightwatch",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:1098"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "np"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${np}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${np}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${np}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "serial",
+          "as": "cS"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cS}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "initiatingCardTraits": [
+                "Nightwatch."
+              ]
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cS}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatingCardTraits",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[0].commitments[instanceId=${subject}]"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "pc"
+        },
+        {
+          "op": "expect",
+          "path": "$pc",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > Pierce recognizes the generating Nightwatch card even after it leaves or loses its trait",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:1098"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pn"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${pn}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${pn}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": [
+              "Nightwatch."
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${pn}",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            [
+              {
+                "op": "generateConflict",
+                "conflictType": "diplomacy"
+              }
+            ],
+            []
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:${cid}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[0].commitments[instanceId=${subject}]"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "pc"
+        },
+        {
+          "op": "expect",
+          "path": "$pc",
+          "equals": 8
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:1098"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].initiatingCardTraits",
+          "equals": [
+            "Nightwatch."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > Contact with Shadows records no forbidden mark and reversal only removes actual effects",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:818"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:273",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "bind",
+          "path": "state.shadowInfluence",
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.shadow",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "rev"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${rev}"
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.shadow",
+          "equals": 0,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > A Shadow mark gained while Londo is blank can be reversed after his text returns",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:818"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:273",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.shadow",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "rev"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${rev}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.shadow",
+          "equals": 0,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > Londo also forbids temporary marks, conversion choices and source-bestowed marks",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:818"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "lt"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${lt}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${lt}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${lt}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            [
+              {
+                "op": "temporaryMark",
+                "mark": "shadow",
+                "amount": 1
+              }
+            ],
+            [
+              "${subject}"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.temporaryMarkGrants",
+          "length": 0,
+          "default": []
+        },
+        {
+          "op": "invoke",
+          "method": "giveMarks",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=${seat}]"
+            },
+            {
+              "shadow": 1
+            },
+            "${peer}",
+            true
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.shadow",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:325",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "1:shadow"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "1:vorlon"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > Pierce's bonus applies to the scored conflict alone and never to ordinary attack abilities",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:1098"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "np"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${np}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${np}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${np}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "serial",
+          "as": "cS"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cS}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "initiatingCardTraits": [
+                "Nightwatch."
+              ]
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cS}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:1098"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 4
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].support",
+          "equals": 8
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0]",
+          "as": "other"
+        },
+        {
+          "op": "set",
+          "path": "$other.id",
+          "value": "other"
+        },
+        {
+          "op": "set",
+          "path": "$other.initiatingCardTraits",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[0].commitments[instanceId=${subject}]"
+            },
+            "${other}"
+          ],
+          "as": "pc2"
+        },
+        {
+          "op": "expect",
+          "path": "$pc2",
+          "equals": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.normalDamage",
+          "value": 4
+        },
+        {
+          "op": "invoke",
+          "method": "checkNeutralization",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Character policies / R1 Effects and R2 Londo, Pierce, Delenn > Delenn charges the live affordable price after her discount is blanked",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:344"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:792",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 4
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

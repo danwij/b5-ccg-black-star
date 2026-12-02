@@ -1,0 +1,2655 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-sponsor-event-cost-composition.test.ts",
+  "tests": [
+    {
+      "name": "Seductive source-event and actual Shadow entry keep their separate budget kind mode=generic exact=false restart=false R1costs/R2p75",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "agenda-rounds-five-fixtures#agendaRoundSetup",
+          "args": [
+            "owner:558"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:940",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "old"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:947",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "morden"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${old}:${morden}",
+          "prefix": "service-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${morden}"
+            },
+            "shadow"
+          ],
+          "as": "shadowTotal"
+        },
+        {
+          "op": "expect",
+          "path": "$shadowTotal",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.turnRules",
+          "value": [
+            {
+              "id": "native-sponsor-event-unrest",
+              "kind": "unrest-play-surcharge",
+              "sourceId": "${morden}",
+              "startTurn": 1,
+              "endTurn": 1,
+              "targetSeat": "seat-human",
+              "passedSeats": []
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1311",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "event"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1329",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "body"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1329.printedCost",
+          "equals": 7
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 83
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "reactionCardBudget",
+          "args": [
+            "seat-human",
+            {
+              "$path": "state.instances.${body}"
+            }
+          ],
+          "as": "budget"
+        },
+        {
+          "op": "expect",
+          "path": "$budget",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "options"
+        },
+        {
+          "op": "expect",
+          "path": "$options",
+          "none": {
+            "id": "play:${event}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}",
+          "prefix": "service-action",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${event}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${body}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 83
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionShadowUses.$sum:amount",
+          "equals": 0,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "name": "Seductive source-event and actual Shadow entry keep their separate budget kind mode=generic exact=true restart=false R1costs/R2p75",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "agenda-rounds-five-fixtures#agendaRoundSetup",
+          "args": [
+            "owner:558"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:940",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "old"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:947",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "morden"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${old}:${morden}",
+          "prefix": "service-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${morden}"
+            },
+            "shadow"
+          ],
+          "as": "shadowTotal"
+        },
+        {
+          "op": "expect",
+          "path": "$shadowTotal",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.turnRules",
+          "value": [
+            {
+              "id": "native-sponsor-event-unrest",
+              "kind": "unrest-play-surcharge",
+              "sourceId": "${morden}",
+              "startTurn": 1,
+              "endTurn": 1,
+              "targetSeat": "seat-human",
+              "passedSeats": []
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1311",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "event"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1329",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "body"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1329.printedCost",
+          "equals": 7
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 82
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "reactionCardBudget",
+          "args": [
+            "seat-human",
+            {
+              "$path": "state.instances.${body}"
+            }
+          ],
+          "as": "budget"
+        },
+        {
+          "op": "expect",
+          "path": "$budget",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "options"
+        },
+        {
+          "op": "expect",
+          "path": "$options",
+          "some": {
+            "id": "play:${event}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}",
+          "prefix": "service-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${body}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 90
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionShadowUses.$sum:amount",
+          "equals": 3,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${event}].influencePaid",
+          "equals": 11
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${event}].applicationContext.amount",
+          "equals": 11
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${event}].influencePaid",
+          "equals": 11
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${event}].influencePaid",
+          "equals": 11
+        }
+      ]
+    },
+    {
+      "name": "Seductive source-event and actual Shadow entry keep their separate budget kind mode=mobilization exact=false restart=false R1costs/R2p75",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "agenda-rounds-five-fixtures#agendaRoundSetup",
+          "args": [
+            "owner:558"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:940",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "old"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:947",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "morden"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${old}:${morden}",
+          "prefix": "service-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${morden}"
+            },
+            "shadow"
+          ],
+          "as": "shadowTotal"
+        },
+        {
+          "op": "expect",
+          "path": "$shadowTotal",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1311",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "event"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1329",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "body"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1329.printedCost",
+          "equals": 7
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 83
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "reactionCardBudget",
+          "args": [
+            "seat-human",
+            {
+              "$path": "state.instances.${body}"
+            }
+          ],
+          "as": "budget"
+        },
+        {
+          "op": "expect",
+          "path": "$budget",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "options"
+        },
+        {
+          "op": "expect",
+          "path": "$options",
+          "none": {
+            "id": "play:${event}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}",
+          "prefix": "service-action",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${event}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${body}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 83
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionShadowUses.$sum:amount",
+          "equals": 0,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "name": "Seductive source-event and actual Shadow entry keep their separate budget kind mode=mobilization exact=true restart=false R1costs/R2p75",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "agenda-rounds-five-fixtures#agendaRoundSetup",
+          "args": [
+            "owner:558"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:940",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "old"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:947",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "morden"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${old}:${morden}",
+          "prefix": "service-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${morden}"
+            },
+            "shadow"
+          ],
+          "as": "shadowTotal"
+        },
+        {
+          "op": "expect",
+          "path": "$shadowTotal",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1311",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "event"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1329",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "body"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1329.printedCost",
+          "equals": 7
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 82
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "reactionCardBudget",
+          "args": [
+            "seat-human",
+            {
+              "$path": "state.instances.${body}"
+            }
+          ],
+          "as": "budget"
+        },
+        {
+          "op": "expect",
+          "path": "$budget",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "options"
+        },
+        {
+          "op": "expect",
+          "path": "$options",
+          "some": {
+            "id": "play:${event}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}",
+          "prefix": "service-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${body}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 90
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionShadowUses.$sum:amount",
+          "equals": 3,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${event}].influencePaid",
+          "equals": 11
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${event}].applicationContext.amount",
+          "equals": 11
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${event}].influencePaid",
+          "equals": 11
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${event}].influencePaid",
+          "equals": 11
+        }
+      ]
+    },
+    {
+      "name": "Seductive source-event and actual Shadow entry keep their separate budget kind mode=both exact=false restart=false R1costs/R2p75",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "agenda-rounds-five-fixtures#agendaRoundSetup",
+          "args": [
+            "owner:558"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:940",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "old"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:947",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "morden"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${old}:${morden}",
+          "prefix": "service-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${morden}"
+            },
+            "shadow"
+          ],
+          "as": "shadowTotal"
+        },
+        {
+          "op": "expect",
+          "path": "$shadowTotal",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.turnRules",
+          "value": [
+            {
+              "id": "native-sponsor-event-unrest",
+              "kind": "unrest-play-surcharge",
+              "sourceId": "${morden}",
+              "startTurn": 1,
+              "endTurn": 1,
+              "targetSeat": "seat-human",
+              "passedSeats": []
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1311",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "event"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1329",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "body"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1329.printedCost",
+          "equals": 7
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 79
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "reactionCardBudget",
+          "args": [
+            "seat-human",
+            {
+              "$path": "state.instances.${body}"
+            }
+          ],
+          "as": "budget"
+        },
+        {
+          "op": "expect",
+          "path": "$budget",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "options"
+        },
+        {
+          "op": "expect",
+          "path": "$options",
+          "none": {
+            "id": "play:${event}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}",
+          "prefix": "service-action",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${event}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${body}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 79
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionShadowUses.$sum:amount",
+          "equals": 0,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "name": "Seductive source-event and actual Shadow entry keep their separate budget kind mode=both exact=true restart=false R1costs/R2p75",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "agenda-rounds-five-fixtures#agendaRoundSetup",
+          "args": [
+            "owner:558"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:940",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "old"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:947",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "morden"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${old}:${morden}",
+          "prefix": "service-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${morden}"
+            },
+            "shadow"
+          ],
+          "as": "shadowTotal"
+        },
+        {
+          "op": "expect",
+          "path": "$shadowTotal",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.turnRules",
+          "value": [
+            {
+              "id": "native-sponsor-event-unrest",
+              "kind": "unrest-play-surcharge",
+              "sourceId": "${morden}",
+              "startTurn": 1,
+              "endTurn": 1,
+              "targetSeat": "seat-human",
+              "passedSeats": []
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1311",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "event"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1329",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "body"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1329.printedCost",
+          "equals": 7
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 78
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "reactionCardBudget",
+          "args": [
+            "seat-human",
+            {
+              "$path": "state.instances.${body}"
+            }
+          ],
+          "as": "budget"
+        },
+        {
+          "op": "expect",
+          "path": "$budget",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "options"
+        },
+        {
+          "op": "expect",
+          "path": "$options",
+          "some": {
+            "id": "play:${event}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}",
+          "prefix": "service-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${body}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 90
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionShadowUses.$sum:amount",
+          "equals": 3,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${event}].influencePaid",
+          "equals": 15
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${event}].applicationContext.amount",
+          "equals": 15
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${event}].influencePaid",
+          "equals": 15
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${event}].influencePaid",
+          "equals": 15
+        }
+      ]
+    },
+    {
+      "name": "Seductive source-event and actual Shadow entry keep their separate budget kind mode=generic exact=false restart=true R1costs/R2p75",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "agenda-rounds-five-fixtures#agendaRoundSetup",
+          "args": [
+            "owner:558"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:940",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "old"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:947",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "morden"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${old}:${morden}",
+          "prefix": "service-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${morden}"
+            },
+            "shadow"
+          ],
+          "as": "shadowTotal"
+        },
+        {
+          "op": "expect",
+          "path": "$shadowTotal",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.turnRules",
+          "value": [
+            {
+              "id": "native-sponsor-event-unrest",
+              "kind": "unrest-play-surcharge",
+              "sourceId": "${morden}",
+              "startTurn": 1,
+              "endTurn": 1,
+              "targetSeat": "seat-human",
+              "passedSeats": []
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1311",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "event"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1329",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "body"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1329.printedCost",
+          "equals": 7
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 83
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "reactionCardBudget",
+          "args": [
+            "seat-human",
+            {
+              "$path": "state.instances.${body}"
+            }
+          ],
+          "as": "budget"
+        },
+        {
+          "op": "expect",
+          "path": "$budget",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "options"
+        },
+        {
+          "op": "expect",
+          "path": "$options",
+          "none": {
+            "id": "play:${event}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}",
+          "prefix": "service-action",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${event}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${body}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 83
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionShadowUses.$sum:amount",
+          "equals": 0,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "name": "Seductive source-event and actual Shadow entry keep their separate budget kind mode=generic exact=true restart=true R1costs/R2p75",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "agenda-rounds-five-fixtures#agendaRoundSetup",
+          "args": [
+            "owner:558"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:940",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "old"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:947",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "morden"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${old}:${morden}",
+          "prefix": "service-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${morden}"
+            },
+            "shadow"
+          ],
+          "as": "shadowTotal"
+        },
+        {
+          "op": "expect",
+          "path": "$shadowTotal",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.turnRules",
+          "value": [
+            {
+              "id": "native-sponsor-event-unrest",
+              "kind": "unrest-play-surcharge",
+              "sourceId": "${morden}",
+              "startTurn": 1,
+              "endTurn": 1,
+              "targetSeat": "seat-human",
+              "passedSeats": []
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1311",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "event"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1329",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "body"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1329.printedCost",
+          "equals": 7
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 82
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "reactionCardBudget",
+          "args": [
+            "seat-human",
+            {
+              "$path": "state.instances.${body}"
+            }
+          ],
+          "as": "budget"
+        },
+        {
+          "op": "expect",
+          "path": "$budget",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "options"
+        },
+        {
+          "op": "expect",
+          "path": "$options",
+          "some": {
+            "id": "play:${event}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}",
+          "prefix": "service-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${body}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 90
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionShadowUses.$sum:amount",
+          "equals": 3,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${event}].influencePaid",
+          "equals": 11
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${event}].applicationContext.amount",
+          "equals": 11
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${event}].influencePaid",
+          "equals": 11
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${event}].influencePaid",
+          "equals": 11
+        }
+      ]
+    },
+    {
+      "name": "Seductive source-event and actual Shadow entry keep their separate budget kind mode=mobilization exact=false restart=true R1costs/R2p75",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "agenda-rounds-five-fixtures#agendaRoundSetup",
+          "args": [
+            "owner:558"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:940",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "old"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:947",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "morden"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${old}:${morden}",
+          "prefix": "service-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${morden}"
+            },
+            "shadow"
+          ],
+          "as": "shadowTotal"
+        },
+        {
+          "op": "expect",
+          "path": "$shadowTotal",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1311",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "event"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1329",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "body"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1329.printedCost",
+          "equals": 7
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 83
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "reactionCardBudget",
+          "args": [
+            "seat-human",
+            {
+              "$path": "state.instances.${body}"
+            }
+          ],
+          "as": "budget"
+        },
+        {
+          "op": "expect",
+          "path": "$budget",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "options"
+        },
+        {
+          "op": "expect",
+          "path": "$options",
+          "none": {
+            "id": "play:${event}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}",
+          "prefix": "service-action",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${event}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${body}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 83
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionShadowUses.$sum:amount",
+          "equals": 0,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "name": "Seductive source-event and actual Shadow entry keep their separate budget kind mode=mobilization exact=true restart=true R1costs/R2p75",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "agenda-rounds-five-fixtures#agendaRoundSetup",
+          "args": [
+            "owner:558"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:940",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "old"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:947",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "morden"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${old}:${morden}",
+          "prefix": "service-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${morden}"
+            },
+            "shadow"
+          ],
+          "as": "shadowTotal"
+        },
+        {
+          "op": "expect",
+          "path": "$shadowTotal",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1311",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "event"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1329",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "body"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1329.printedCost",
+          "equals": 7
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 82
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "reactionCardBudget",
+          "args": [
+            "seat-human",
+            {
+              "$path": "state.instances.${body}"
+            }
+          ],
+          "as": "budget"
+        },
+        {
+          "op": "expect",
+          "path": "$budget",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "options"
+        },
+        {
+          "op": "expect",
+          "path": "$options",
+          "some": {
+            "id": "play:${event}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}",
+          "prefix": "service-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${body}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 90
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionShadowUses.$sum:amount",
+          "equals": 3,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${event}].influencePaid",
+          "equals": 11
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${event}].applicationContext.amount",
+          "equals": 11
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${event}].influencePaid",
+          "equals": 11
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${event}].influencePaid",
+          "equals": 11
+        }
+      ]
+    },
+    {
+      "name": "Seductive source-event and actual Shadow entry keep their separate budget kind mode=both exact=false restart=true R1costs/R2p75",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "agenda-rounds-five-fixtures#agendaRoundSetup",
+          "args": [
+            "owner:558"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:940",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "old"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:947",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "morden"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${old}:${morden}",
+          "prefix": "service-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${morden}"
+            },
+            "shadow"
+          ],
+          "as": "shadowTotal"
+        },
+        {
+          "op": "expect",
+          "path": "$shadowTotal",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.turnRules",
+          "value": [
+            {
+              "id": "native-sponsor-event-unrest",
+              "kind": "unrest-play-surcharge",
+              "sourceId": "${morden}",
+              "startTurn": 1,
+              "endTurn": 1,
+              "targetSeat": "seat-human",
+              "passedSeats": []
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1311",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "event"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1329",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "body"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1329.printedCost",
+          "equals": 7
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 79
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "reactionCardBudget",
+          "args": [
+            "seat-human",
+            {
+              "$path": "state.instances.${body}"
+            }
+          ],
+          "as": "budget"
+        },
+        {
+          "op": "expect",
+          "path": "$budget",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "options"
+        },
+        {
+          "op": "expect",
+          "path": "$options",
+          "none": {
+            "id": "play:${event}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}",
+          "prefix": "service-action",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${event}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${body}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 79
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionShadowUses.$sum:amount",
+          "equals": 0,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "name": "Seductive source-event and actual Shadow entry keep their separate budget kind mode=both exact=true restart=true R1costs/R2p75",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "agenda-rounds-five-fixtures#agendaRoundSetup",
+          "args": [
+            "owner:558"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:940",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "old"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:947",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "morden"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${old}:${morden}",
+          "prefix": "service-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${morden}"
+            },
+            "shadow"
+          ],
+          "as": "shadowTotal"
+        },
+        {
+          "op": "expect",
+          "path": "$shadowTotal",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.turnRules",
+          "value": [
+            {
+              "id": "native-sponsor-event-unrest",
+              "kind": "unrest-play-surcharge",
+              "sourceId": "${morden}",
+              "startTurn": 1,
+              "endTurn": 1,
+              "targetSeat": "seat-human",
+              "passedSeats": []
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1311",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "event"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1329",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "body"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1329.printedCost",
+          "equals": 7
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 78
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "reactionCardBudget",
+          "args": [
+            "seat-human",
+            {
+              "$path": "state.instances.${body}"
+            }
+          ],
+          "as": "budget"
+        },
+        {
+          "op": "expect",
+          "path": "$budget",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "options"
+        },
+        {
+          "op": "expect",
+          "path": "$options",
+          "some": {
+            "id": "play:${event}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}",
+          "prefix": "service-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${body}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 90
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].reactionShadowUses.$sum:amount",
+          "equals": 3,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${event}].influencePaid",
+          "equals": 15
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${event}].applicationContext.amount",
+          "equals": 15
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${event}].influencePaid",
+          "equals": 15
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${event}].influencePaid",
+          "equals": 15
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

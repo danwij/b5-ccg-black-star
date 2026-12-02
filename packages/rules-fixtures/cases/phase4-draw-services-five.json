@@ -1,0 +1,3837 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-draw-services-five.test.ts",
+  "tests": [
+    {
+      "name": "Draw services five > Efficiency refreshes the suspended choice for the changed hand and rotation costs",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:429"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "hostGen",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "draw-cycle:${host}:${hostGen}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${card}"
+        },
+        {
+          "op": "bind",
+          "as": "drawnId",
+          "path": "state.drawHistory[-1].instanceId"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "discard:${drawnId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "notContains": "discard:${card}"
+        },
+        {
+          "op": "bind",
+          "as": "hostGenAfter",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "notContains": "draw-cycle:${host}:${hostGenAfter}"
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > Efficiency's accepted rotation occurrence survives source removal without treating a new entry as its source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:429"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "hostGen",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "draw-cycle:${host}:${hostGen}"
+        },
+        {
+          "op": "bind",
+          "as": "offer",
+          "path": "state.drawRotationOffers[0]"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "support"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.entryGeneration",
+          "greaterThan": "${gen}"
+        },
+        {
+          "op": "expect",
+          "path": "$offer.sourceGeneration",
+          "equals": "${gen}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.drawHistory[-1]",
+          "partial": {
+            "sourceId": "${subject}",
+            "sourceGeneration": "${gen}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.drawRotationOffers",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > the shared 1-damage event records the actual reversible delta",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:411"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.damage-1",
+          "from": "fixture.event.gain-one",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.damage-1"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.damage-1",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${event}].operationIds",
+          "notEquals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.discardOnDrawTurn",
+          "equals": "${turn}"
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > the shared 2-damage event records the actual reversible delta",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:411"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.damage-2",
+          "from": "fixture.event.gain-one",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.damage-2"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.damage-2",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${event}].operationIds",
+          "notEquals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.discardOnDrawTurn",
+          "equals": "${turn}"
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > the shared 3-damage event records the actual reversible delta",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:411"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.damage-3",
+          "from": "fixture.event.gain-one",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.damage-3"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.damage-3",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${event}].operationIds",
+          "notEquals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": 3
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.discardOnDrawTurn",
+          "equals": "${turn}"
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > Sunhawk's triggered discard is independent of reversing its original damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:411"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:26",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${event}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.discardOnDrawTurn",
+          "equals": "${turn}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > Defeated does not discard Efficiency's effect draw",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:429"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:334",
+          "zone": "support",
+          "as": "defeated"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${defeated}.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "hostGen",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "draw-cycle:${host}:${hostGen}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${card}"
+        },
+        {
+          "op": "bind",
+          "as": "drawnId",
+          "path": "state.drawHistory[-1].instanceId"
+        },
+        {
+          "op": "expect",
+          "path": "state.drawHistory[-1].kind",
+          "equals": "card-effect"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${drawnId}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > Efficiency never triggers from rotating a neutralized Inner Circle character",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:429"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "markRotated",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.drawRotationOffers",
+          "equals": [],
+          "default": []
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > IPX can use its non-rotating service while rotated",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:670"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "subGen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "draw-crusade:${subject}:${subGen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${top}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > IPX use resets for a new turn and does not consume another player's allowance",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:670"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "subGen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "draw-crusade:${subject}:${subGen}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "crusade",
+          "as": "next"
+        },
+        {
+          "op": "set",
+          "path": "state.crusadeOrder.seat-human",
+          "value": [
+            "${next}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "subGen2",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "draw-crusade:${subject}:${subGen2}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${next}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > Trent's non-event strength cannot be reversed by Not Meant to Be",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:440"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "support:seat-narn:2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${counter}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].strengthAdjustments",
+          "some": {
+            "amount": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > Trent cannot pay more influence than remains available",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:440"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 29
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "support:seat-narn:2",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 29
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > owner:334 completes its mechanism",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:334"
+          ],
+          "as": "throwaway"
+        },
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:334"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "none"
+        },
+        {
+          "op": "bind",
+          "as": "drawnId",
+          "path": "state.drawHistory[*seatId=seat-human&kind=free][-1].instanceId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${drawnId}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "bind",
+          "as": "pH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "pN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "pS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${pH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${pN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${pS}"
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > owner:411 completes its mechanism",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:411"
+          ],
+          "as": "throwaway"
+        },
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:411"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:26",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "bind",
+          "as": "pH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "pN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "pS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${pH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${pN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${pS}"
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > owner:429 completes its mechanism",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:429"
+          ],
+          "as": "throwaway"
+        },
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:429"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "hostGen",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "draw-cycle:${host}:${hostGen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "draw-rotation-cycle"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.drawHistory",
+          "some": {
+            "kind": "card-effect",
+            "sourceId": "${subject}"
+          }
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "bind",
+          "as": "pH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "pN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "pS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${pH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${pN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${pS}"
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > owner:440 completes its mechanism",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:440"
+          ],
+          "as": "throwaway"
+        },
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:440"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "support:seat-narn:3"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].strengthAdjustments",
+          "some": {
+            "amount": 3
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.drawPenaltyTurn",
+          "equals": "${turn}"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "bind",
+          "as": "pH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "pN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "pS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${pH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${pN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${pS}"
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > owner:670 completes its mechanism",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:670"
+          ],
+          "as": "throwaway"
+        },
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:670"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "subGen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "draw-crusade:${subject}:${subGen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${top}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "drawServiceOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "none": {
+            "id": {
+              "$matches": "^draw-crusade:"
+            }
+          }
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "bind",
+          "as": "pH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "pN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "pS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${pH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${pN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${pS}"
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > owner:334 enters through its printed command",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:334",
+            true
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "loseInfluence",
+                "amount": 1
+              }
+            ],
+            []
+          ],
+          "flags": {
+            "conflictRewardContextId": "${conflict.id}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].won",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict.id}"
+        },
+        {
+          "op": "serial",
+          "as": "ser"
+        },
+        {
+          "op": "bind",
+          "as": "cardName",
+          "path": "catalog.owner:334.name"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "draw-after-${ser}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${cardName}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > owner:411 enters through its printed command",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:411",
+            true
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 8
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > owner:429 enters through its printed command",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:429",
+            true
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "cost",
+          "path": "catalog.owner:429.printedCost",
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${cost}"
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > owner:440 enters through its printed command",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:440",
+            true
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "cost",
+          "path": "catalog.owner:440.printedCost",
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${cost}"
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > owner:670 enters through its printed command",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:670",
+            true
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "cost",
+          "path": "catalog.owner:670.printedCost",
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${cost}"
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > Defeated requires actual positive conflict-origin loss by its chosen host faction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:334",
+            true
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].won",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathTargets",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            },
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${subject}"
+                  }
+                ],
+                "path": "aftermath.target"
+              }
+            },
+            null,
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${subject}"
+                  }
+                ],
+                "path": "aftermath"
+              }
+            }
+          ],
+          "as": "t1"
+        },
+        {
+          "op": "expect",
+          "path": "$t1",
+          "notContains": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "loseInfluence",
+                "amount": 1
+              }
+            ],
+            []
+          ],
+          "flags": {
+            "conflictRewardContextId": "${conflict.id}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathTargets",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            },
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${subject}"
+                  }
+                ],
+                "path": "aftermath.target"
+              }
+            },
+            null,
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${subject}"
+                  }
+                ],
+                "path": "aftermath"
+              }
+            }
+          ],
+          "as": "t2"
+        },
+        {
+          "op": "expect",
+          "path": "$t2",
+          "notContains": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "loseInfluence",
+                "amount": 1
+              }
+            ],
+            []
+          ],
+          "flags": {
+            "conflictRewardContextId": "${conflict.id}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathTargets",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            },
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${subject}"
+                  }
+                ],
+                "path": "aftermath.target"
+              }
+            },
+            null,
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${subject}"
+                  }
+                ],
+                "path": "aftermath"
+              }
+            }
+          ],
+          "as": "t3"
+        },
+        {
+          "op": "expect",
+          "path": "$t3",
+          "contains": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.operations[1].reversed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathTargets",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            },
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${subject}"
+                  }
+                ],
+                "path": "aftermath.target"
+              }
+            },
+            null,
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${subject}"
+                  }
+                ],
+                "path": "aftermath"
+              }
+            }
+          ],
+          "as": "t4"
+        },
+        {
+          "op": "expect",
+          "path": "$t4",
+          "notContains": "${host}"
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > Defeated ignores floor-clipped zero loss",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:334",
+            true
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].won",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "loseInfluence",
+                "amount": 1
+              }
+            ],
+            []
+          ],
+          "flags": {
+            "conflictRewardContextId": "${conflict.id}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathTargets",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            },
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${subject}"
+                  }
+                ],
+                "path": "aftermath.target"
+              }
+            },
+            null,
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${subject}"
+                  }
+                ],
+                "path": "aftermath"
+              }
+            }
+          ],
+          "as": "t"
+        },
+        {
+          "op": "expect",
+          "path": "$t",
+          "notContains": "${host}"
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > Defeated discards Bester's two free cards but retains purchased cards",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:334"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:127",
+          "zone": "support",
+          "as": "bester"
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "none"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "inst-23"
+        },
+        {
+          "op": "expect",
+          "path": "state.drawHistory[*seatId=seat-human&kind=free]",
+          "length": 2
+        },
+        {
+          "op": "bind",
+          "as": "freeIds",
+          "path": "state.drawHistory[*seatId=seat-human&kind=free].$map:instanceId"
+        },
+        {
+          "op": "bind",
+          "as": "freeCount",
+          "path": "state.drawHistory[*seatId=seat-human&kind=free].$size"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*id in ${freeIds}&zone=discard]",
+          "length": "${freeCount}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "buy"
+        },
+        {
+          "op": "bind",
+          "as": "lastId",
+          "path": "state.drawHistory[-1].instanceId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${lastId}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > Defeated departs on its host faction's initiated diplomacy win",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:334"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].type",
+          "value": "diplomacy"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "discardAftermathsOnHostFactionWin",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].initiatorSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "invoke",
+          "method": "discardAftermathsOnHostFactionWin",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > Defeated departs on its host faction's initiated intrigue win",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:334"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].type",
+          "value": "intrigue"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "discardAftermathsOnHostFactionWin",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].initiatorSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "invoke",
+          "method": "discardAftermathsOnHostFactionWin",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > Defeated departs on its host faction's initiated military win",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:334"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].type",
+          "value": "military"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "discardAftermathsOnHostFactionWin",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].initiatorSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "invoke",
+          "method": "discardAftermathsOnHostFactionWin",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > Defeated blanking suppresses its free-draw restriction and win cleanup",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:334"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "forfeitsFreeDraw",
+          "args": [
+            "seat-human"
+          ],
+          "as": "f1"
+        },
+        {
+          "op": "expect",
+          "path": "$f1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].initiatorSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "discardAftermathsOnHostFactionWin",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > Defeated tracks current host custody and teardown",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:334"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "forfeitsFreeDraw",
+          "args": [
+            "seat-human"
+          ],
+          "as": "f1"
+        },
+        {
+          "op": "expect",
+          "path": "$f1",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "forfeitsFreeDraw",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "f2"
+        },
+        {
+          "op": "expect",
+          "path": "$f2",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "forfeitsFreeDraw",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "f3"
+        },
+        {
+          "op": "expect",
+          "path": "$f3",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > Sunhawk uses normal cost for a Non-Aligned faction / R2:p34:e8",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:411",
+            true
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Non-Aligned"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > Sunhawk scheduled discard survives healing and later source blanking",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:411"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:26",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.normalDamage",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > Sunhawk damage during Draw schedules next turn rather than the current boundary",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:411"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "addNormalDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            1
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.discardOnDrawTurn",
+          "equals": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > Sunhawk zero damage and damage under blanking do not schedule a discard",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:411"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "addNormalDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            0
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.discardOnDrawTurn",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "addNormalDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            1
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.discardOnDrawTurn",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > Sunhawk severe damage also schedules, while source departure clears the entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:411"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "addSevereDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            1
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.discardOnDrawTurn",
+          "equals": "${turn}"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.discardOnDrawTurn",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > Sunhawk queued damage consequence is snapshot-safe",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:411"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:26",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${subject}"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "bind",
+          "as": "aH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "aN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "aS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${aH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${aN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${aS}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "bind",
+          "as": "bH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "bN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "bS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${bH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${bN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${bS}"
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > Efficiency offers an explicit discard choice after a real rotation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:429"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "hostGen",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "draw-cycle:${host}:${hostGen}"
+        },
+        {
+          "op": "invoke",
+          "method": "hand",
+          "args": [
+            "seat-human"
+          ],
+          "as": "handBefore"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "hand",
+          "args": [
+            "seat-human"
+          ],
+          "as": "handAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$handAfter.length",
+          "equals": "${handBefore.length}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > Efficiency offers an explicit decline choice after a real rotation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:429"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "hostGen",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "draw-cycle:${host}:${hostGen}"
+        },
+        {
+          "op": "invoke",
+          "method": "hand",
+          "args": [
+            "seat-human"
+          ],
+          "as": "handBefore"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "hand",
+          "args": [
+            "seat-human"
+          ],
+          "as": "handAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$handAfter.length",
+          "equals": "${handBefore.length}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > Efficiency rejects stale hand entries without moving a card",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:429"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "hostGen",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "draw-cycle:${host}:${hostGen}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${card}.secretKey",
+          "value": "new-entry"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${card}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > Efficiency preserves its suspended Draw choice across snapshot/restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:429"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "hostGen",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "draw-cycle:${host}:${hostGen}"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "bind",
+          "as": "aH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "aN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "aS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${aH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${aN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${aS}"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${card}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${card}"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "bind",
+          "as": "bH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "bN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "bS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${bH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${bN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${bS}"
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > Efficiency excludes supporting, neutralized and already rotated characters",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:429"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "extra"
+        },
+        {
+          "op": "invoke",
+          "method": "drawServiceOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "o1"
+        },
+        {
+          "op": "expect",
+          "path": "$o1",
+          "none": {
+            "id": {
+              "$includes": "${extra}"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "drawServiceOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "o2"
+        },
+        {
+          "op": "expect",
+          "path": "$o2",
+          "none": {
+            "id": {
+              "$includes": "${host}"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "drawServiceOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "o3"
+        },
+        {
+          "op": "expect",
+          "path": "$o3",
+          "none": {
+            "id": {
+              "$includes": "${host}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > Efficiency does not offer rotations while blanked or to another faction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:429"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "drawServiceOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "o1"
+        },
+        {
+          "op": "expect",
+          "path": "$o1",
+          "equals": []
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "drawServiceOptions",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "o2"
+        },
+        {
+          "op": "expect",
+          "path": "$o2",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > Efficiency also observes rotations paid through a different Draw effect",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:429"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "rotateCard",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "seat-human"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "draw-rotation-cycle"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > Trent rotates and provides only support under the published RE correction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:440"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id.$json",
+          "matches": "^\\[(\"support:[^\"]*\"(,\"support:[^\"]*\")*)?\\]$"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "support:seat-narn:4"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > Trent's accepted support persists after neutralization / R2:p36:e6",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:440"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "support:seat-narn:4"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "activeStrengthAdjustments",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ],
+          "as": "adj"
+        },
+        {
+          "op": "expect",
+          "path": "$adj.$sum:amount",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > Trent's random discard uses only her current faction hand at beginning Draw",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:440"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-3"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-7"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-37"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "hand",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "narnBefore"
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "hand",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "narnAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$narnAfter.$map:id",
+          "equals": "${narnBefore.$map:id}"
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > Trent in the Inner Circle or blanked skips her random discard",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:440"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "invoke",
+          "method": "hand",
+          "args": [
+            "seat-human"
+          ],
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "hand",
+          "args": [
+            "seat-human"
+          ],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1.length",
+          "equals": "${before1.length}"
+        },
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:440"
+          ],
+          "as": "blank"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "hand",
+          "args": [
+            "seat-human"
+          ],
+          "as": "before2"
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "hand",
+          "args": [
+            "seat-human"
+          ],
+          "as": "after2"
+        },
+        {
+          "op": "expect",
+          "path": "$after2.length",
+          "equals": "${before2.length}"
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > Trent's random result replays identically from a prior snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:440"
+          ]
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "bind",
+          "as": "aH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "aN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "aS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${aH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${aN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${aS}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "bind",
+          "as": "bH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "bN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "bS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${bH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${bN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${bS}"
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > IPX draws the top Crusade card without rotating or disturbing the main deck",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:670"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "deck",
+          "path": "state.deckOrder.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "subGen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "draw-crusade:${subject}:${subGen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${top}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human",
+          "equals": "${deck}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.drawHistory[-1]",
+          "partial": {
+            "pile": "crusade",
+            "sourceId": "${subject}",
+            "influencePaid": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > IPX's use is shared across copies and persists through departure and reentry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:670"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:670",
+          "zone": "support",
+          "as": "copy"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "crusade",
+          "as": "another"
+        },
+        {
+          "op": "push",
+          "path": "state.crusadeOrder.seat-human",
+          "value": "${another}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "subGen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "draw-crusade:${subject}:${subGen}"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "support"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "drawServiceOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "none": {
+            "id": {
+              "$includes": "${copy}"
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "none": {
+            "id": {
+              "$matches": "^draw-crusade:"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > IPX rejects insufficient resources, wrong phase, empty pile and source blanking",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:670"
+          ],
+          "as": "resources"
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 29
+        },
+        {
+          "op": "invoke",
+          "method": "drawServiceOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "equals": []
+        },
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:670"
+          ],
+          "as": "phase"
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "drawServiceOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "equals": []
+        },
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:670"
+          ],
+          "as": "empty"
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.crusadeOrder.seat-human",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "drawServiceOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "equals": []
+        },
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:670"
+          ],
+          "as": "blank"
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "drawServiceOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > IPX stale source generation rejects payment and hidden draw",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:670"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "subGen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.entryGeneration",
+          "value": {
+            "$add": [
+              "${subGen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "draw-crusade:${subject}:${subGen}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${top}.zone",
+          "equals": "crusade"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Draw services five > IPX's paid choice resumes from a snapshot with identical private views",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "draw-services-five-fixtures#drawSetup",
+          "args": [
+            "owner:670"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "subGen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "bind",
+          "as": "aH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "aN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "aS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${aH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${aN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${aS}"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "draw-crusade:${subject}:${subGen}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "as": "subGen2",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "draw-crusade:${subject}:${subGen2}"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "bind",
+          "as": "bH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "bN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "bS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${bH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${bN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${bS}"
+        }
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "Draw services five > Trent's RE correction is idempotent and preserves the raw printing",
+      "reason": "builds the owner card pool from the card source data (buildOwnerPool / loadOwnerCards) and never builds an engine"
+    },
+    {
+      "name": "Draw services five > Trent's mapping and erratum reject a changed source text",
+      "reason": "builds the owner card pool from changed card source data (buildOwnerPool) and never builds an engine"
+    }
+  ]
+}

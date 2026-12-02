@@ -1,0 +1,1123 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/heuristic-boost.test.ts",
+  "tests": [
+    {
+      "name": "temporary boost tactics > plays and legally targets Popular Support to close a visible deficit",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.diplomacy",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-human&zone=deck][0].id",
+          "as": "eventId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${eventId}.definitionId",
+          "value": "owner:1111"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${eventId}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.cards[viewRef=${target}].abilities.diplomacy",
+          "as": "baseDip"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].rewardMargin",
+          "value": {
+            "$add": [
+              "${baseDip}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].rewardMargin",
+          "as": "margin"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflictId"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "first"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "$first.command.args.optionIds",
+          "equals": [
+            "play:${eventId}"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${first.command.args.optionIds}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.pending.decision",
+          "as": "nextDecision"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.sourceRef",
+          "equals": "${eventId}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.sourceRef",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.pending.decision.sourceRef",
+          "absent": true
+        },
+        {
+          "op": "save",
+          "name": "saved"
+        },
+        {
+          "op": "restore",
+          "name": "saved"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision",
+          "equals": "${nextDecision}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view2"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view2",
+          "as": "selected"
+        },
+        {
+          "op": "expect",
+          "path": "$selected.command.args.optionIds",
+          "equals": [
+            "${target}"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${selected.command.args.optionIds}"
+        },
+        {
+          "op": "agent",
+          "create": "p",
+          "kind": "legal-pass"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "view3"
+        },
+        {
+          "op": "agent",
+          "decide": "p",
+          "observation": "$view3",
+          "as": "passed"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "options": "${passed.command.args.optionIds}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view4"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view4",
+          "as": "supported"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${supported.command.args.optionIds}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.conflicts[0].currentStrength.support",
+          "atLeast": "${margin}"
+        }
+      ]
+    },
+    {
+      "name": "temporary boost tactics > uses a boost to reach an achievable bonus reward margin",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.diplomacy",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-human&zone=deck][0].id",
+          "as": "eventId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${eventId}.definitionId",
+          "value": "owner:1111"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${eventId}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.cards[viewRef=${target}].abilities.diplomacy",
+          "as": "baseDip"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].rewardMargin",
+          "value": {
+            "$add": [
+              "${baseDip}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].rewardMargin",
+          "as": "margin"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflictId"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.conflicts[0].currentStrength.requiredMargin",
+          "as": "req"
+        },
+        {
+          "op": "set",
+          "path": "$view.conflicts[0].currentStrength.bonusMargin",
+          "value": "${req}"
+        },
+        {
+          "op": "set",
+          "path": "$view.conflicts[0].currentStrength.requiredMargin",
+          "value": 1
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$view",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.command.args.optionIds",
+          "equals": [
+            "play:${eventId}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$view.conflicts[0].currentStrength.bonusMargin",
+          "value": 100
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=play:${eventId}].score",
+          "lessThan": 0
+        }
+      ]
+    },
+    {
+      "name": "temporary boost tactics > withholds play when no legal ready target can close the gap",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.diplomacy",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-human&zone=deck][0].id",
+          "as": "eventId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${eventId}.definitionId",
+          "value": "owner:1111"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${eventId}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.cards[viewRef=${target}].abilities.diplomacy",
+          "as": "baseDip"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].rewardMargin",
+          "value": {
+            "$add": [
+              "${baseDip}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].rewardMargin",
+          "as": "margin"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflictId"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "expect",
+          "path": "$view.pending.decision.options[id=play:${eventId}].targetRefs",
+          "contains": "${target}"
+        },
+        {
+          "op": "set",
+          "path": "$view.pending.decision.options[id=play:${eventId}].targetRefs",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "$view.pending.decision.options[id=play:${eventId}].developmentChoices",
+          "value": []
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=play:${eventId}].score",
+          "lessThan": 0
+        }
+      ]
+    },
+    {
+      "name": "temporary boost tactics > does not spend the boost with ahead targets or strength",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.diplomacy",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-human&zone=deck][0].id",
+          "as": "eventId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${eventId}.definitionId",
+          "value": "owner:1111"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${eventId}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.cards[viewRef=${target}].abilities.diplomacy",
+          "as": "baseDip"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].rewardMargin",
+          "value": {
+            "$add": [
+              "${baseDip}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].rewardMargin",
+          "as": "margin"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflictId"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "set",
+          "path": "$view.conflicts[0].currentStrength.support",
+          "value": 100
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=play:${eventId}].score",
+          "lessThan": 0
+        }
+      ]
+    },
+    {
+      "name": "temporary boost tactics > does not spend the boost with unknown targets or strength",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.diplomacy",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-human&zone=deck][0].id",
+          "as": "eventId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${eventId}.definitionId",
+          "value": "owner:1111"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${eventId}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.cards[viewRef=${target}].abilities.diplomacy",
+          "as": "baseDip"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].rewardMargin",
+          "value": {
+            "$add": [
+              "${baseDip}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].rewardMargin",
+          "as": "margin"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflictId"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "delete",
+          "path": "$view.conflicts[0].currentStrength"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=play:${eventId}].score",
+          "lessThan": 0
+        }
+      ]
+    },
+    {
+      "name": "temporary boost tactics > does not spend the boost with no-marks targets or strength",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.diplomacy",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-human&zone=deck][0].id",
+          "as": "eventId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${eventId}.definitionId",
+          "value": "owner:1111"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${eventId}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.cards[viewRef=${target}].abilities.diplomacy",
+          "as": "baseDip"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].rewardMargin",
+          "value": {
+            "$add": [
+              "${baseDip}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].rewardMargin",
+          "as": "margin"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflictId"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.destiny",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=play:${eventId}].score",
+          "lessThan": 0
+        }
+      ]
+    },
+    {
+      "name": "temporary boost tactics > does not spend the boost with enemy targets or strength",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.diplomacy",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-human&zone=deck][0].id",
+          "as": "eventId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${eventId}.definitionId",
+          "value": "owner:1111"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${eventId}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.cards[viewRef=${target}].abilities.diplomacy",
+          "as": "baseDip"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].rewardMargin",
+          "value": {
+            "$add": [
+              "${baseDip}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].rewardMargin",
+          "as": "margin"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflictId"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=play:${eventId}].score",
+          "lessThan": 0
+        }
+      ]
+    },
+    {
+      "name": "temporary boost tactics > does not spend the boost with rotated targets or strength",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.diplomacy",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-human&zone=deck][0].id",
+          "as": "eventId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${eventId}.definitionId",
+          "value": "owner:1111"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${eventId}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.cards[viewRef=${target}].abilities.diplomacy",
+          "as": "baseDip"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].rewardMargin",
+          "value": {
+            "$add": [
+              "${baseDip}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].rewardMargin",
+          "as": "margin"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflictId"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$view",
+          "as": "ranked"
+        },
+        {
+          "op": "expect",
+          "path": "$ranked[id=play:${eventId}].score",
+          "lessThan": 0
+        }
+      ]
+    },
+    {
+      "name": "temporary boost tactics > keeps previews invariant under hidden opponent hand and deck changes",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.conflict.diplomacy",
+              "declareHuman": true
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-human&zone=deck][0].id",
+          "as": "eventId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${eventId}.definitionId",
+          "value": "owner:1111"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${eventId}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.cards[viewRef=${target}].abilities.diplomacy",
+          "as": "baseDip"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].rewardMargin",
+          "value": {
+            "$add": [
+              "${baseDip}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].rewardMargin",
+          "as": "margin"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflictId"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.pending.decision.options[id=play:${eventId}]",
+          "as": "beforeOpt"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-narn&zone=hand][0].id",
+          "as": "hiddenId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hiddenId}.definitionId",
+          "value": "fixture.event.power"
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder.seat-narn.$reversed",
+          "as": "rev"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${rev}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after.pending.decision.options[id=play:${eventId}]",
+          "equals": "${beforeOpt}"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$before",
+          "as": "rankBefore"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$after",
+          "as": "rankAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$rankAfter",
+          "equals": "${rankBefore}"
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

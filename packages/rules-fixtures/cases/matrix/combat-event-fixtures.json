@@ -1,0 +1,669 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/combat-event-fixtures.ts",
+  "templates": [
+    {
+      "id": "5eac929eb80964e1",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "combat-event-fixtures#combatEventSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${victim}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${source}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${victim}\"].combatRestrictions.length",
+          "greaterThan": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].operationIds.length",
+          "greaterThan": 0
+        }
+      ]
+    },
+    {
+      "id": "5eac929eb80964e1-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "combat-event-fixtures#combatEventSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${victim}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${source}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${victim}\"].combatRestrictions.length",
+          "greaterThan": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].operationIds.length",
+          "greaterThan": 0
+        }
+      ]
+    },
+    {
+      "id": "9cdb710fda0a5dc5",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "combat-event-fixtures#combatEventSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${source}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${victim}\"].combatRestrictions.length",
+          "greaterThan": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].operationIds.length",
+          "greaterThan": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${attacker}\"].controllerSeat",
+          "as": "attackerSeat"
+        },
+        {
+          "op": "action",
+          "actor": "${attackerSeat}",
+          "option": "attack:${attacker}:${victim}:${conflict.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "9cdb710fda0a5dc5-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "combat-event-fixtures#combatEventSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${source}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${victim}\"].combatRestrictions.length",
+          "greaterThan": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].operationIds.length",
+          "greaterThan": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${attacker}\"].controllerSeat",
+          "as": "attackerSeat"
+        },
+        {
+          "op": "action",
+          "actor": "${attackerSeat}",
+          "option": "attack:${attacker}:${victim}:${conflict.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "fa87ee78ec21b82e",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "combat-event-fixtures#combatEventSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${source}",
+          "allowError": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${victim}\"].combatRestrictions",
+          "default": [],
+          "as": "restrictions"
+        },
+        {
+          "op": "expect",
+          "path": "$restrictions",
+          "length": 0
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "5eac929eb80964e1",
+      "name": "enabled card: 'Skirmish' ('owner:1365') > layer mechanism — behavior:event.skirmish, op:grantCombatRestriction",
+      "args": {
+        "subject": "owner:1365"
+      }
+    },
+    {
+      "template": "5eac929eb80964e1",
+      "name": "enabled card: 'Mysterious Protections' ('owner:957') > layer mechanism — behavior:event.mysterious-protections, op:grantCombatRestriction",
+      "args": {
+        "subject": "owner:957"
+      }
+    },
+    {
+      "template": "5eac929eb80964e1",
+      "name": "enabled card: 'Inconclusive Strike' ('owner:688') > layer mechanism — behavior:event.inconclusive-strike, op:grantCombatRestriction",
+      "args": {
+        "subject": "owner:688"
+      }
+    },
+    {
+      "template": "5eac929eb80964e1-peer",
+      "name": "enabled card: 'Skirmish' ('owner:1365') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1365",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "5eac929eb80964e1-peer",
+      "name": "enabled card: 'Skirmish' ('owner:1365') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1365",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "5eac929eb80964e1-peer",
+      "name": "enabled card: 'Skirmish' ('owner:1365') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1365",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "5eac929eb80964e1-peer",
+      "name": "enabled card: 'Skirmish' ('owner:1365') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1365",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "5eac929eb80964e1-peer",
+      "name": "enabled card: 'Skirmish' ('owner:1365') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1365",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "5eac929eb80964e1-peer",
+      "name": "enabled card: 'Skirmish' ('owner:1365') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:1365",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "5eac929eb80964e1-peer",
+      "name": "enabled card: 'Skirmish' ('owner:1365') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:1365",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "5eac929eb80964e1-peer",
+      "name": "enabled card: 'Skirmish' ('owner:1365') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:1365",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "5eac929eb80964e1-peer",
+      "name": "enabled card: 'Mysterious Protections' ('owner:957') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:957",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "5eac929eb80964e1-peer",
+      "name": "enabled card: 'Mysterious Protections' ('owner:957') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:957",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "5eac929eb80964e1-peer",
+      "name": "enabled card: 'Mysterious Protections' ('owner:957') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:957",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "5eac929eb80964e1-peer",
+      "name": "enabled card: 'Mysterious Protections' ('owner:957') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:957",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "5eac929eb80964e1-peer",
+      "name": "enabled card: 'Mysterious Protections' ('owner:957') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:957",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "5eac929eb80964e1-peer",
+      "name": "enabled card: 'Mysterious Protections' ('owner:957') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:957",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "5eac929eb80964e1-peer",
+      "name": "enabled card: 'Mysterious Protections' ('owner:957') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:957",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "5eac929eb80964e1-peer",
+      "name": "enabled card: 'Mysterious Protections' ('owner:957') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:957",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "5eac929eb80964e1-peer",
+      "name": "enabled card: 'Mysterious Protections' ('owner:957') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:957",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "5eac929eb80964e1-peer",
+      "name": "enabled card: 'Mysterious Protections' ('owner:957') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:957",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "5eac929eb80964e1-peer",
+      "name": "enabled card: 'Inconclusive Strike' ('owner:688') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:688",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "5eac929eb80964e1-peer",
+      "name": "enabled card: 'Inconclusive Strike' ('owner:688') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:688",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "5eac929eb80964e1-peer",
+      "name": "enabled card: 'Inconclusive Strike' ('owner:688') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:688",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "5eac929eb80964e1-peer",
+      "name": "enabled card: 'Inconclusive Strike' ('owner:688') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:688",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "5eac929eb80964e1-peer",
+      "name": "enabled card: 'Inconclusive Strike' ('owner:688') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:688",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "5eac929eb80964e1-peer",
+      "name": "enabled card: 'Inconclusive Strike' ('owner:688') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:688",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "5eac929eb80964e1-peer",
+      "name": "enabled card: 'Inconclusive Strike' ('owner:688') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:688",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "5eac929eb80964e1-peer",
+      "name": "enabled card: 'Inconclusive Strike' ('owner:688') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:688",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "5eac929eb80964e1-peer",
+      "name": "enabled card: 'Inconclusive Strike' ('owner:688') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:688",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "5eac929eb80964e1-peer",
+      "name": "enabled card: 'Inconclusive Strike' ('owner:688') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:688",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "9cdb710fda0a5dc5",
+      "name": "enabled card: 'Written in the Stars' ('owner:1706') > layer mechanism — behavior:event.written-in-stars, op:grantCombatRestriction",
+      "args": {
+        "subject": "owner:1706"
+      }
+    },
+    {
+      "template": "9cdb710fda0a5dc5",
+      "name": "enabled card: 'Diplomatic Immunity' ('owner:366') > layer mechanism — behavior:event.diplomatic-immunity, op:grantCombatRestriction",
+      "args": {
+        "subject": "owner:366"
+      }
+    },
+    {
+      "template": "9cdb710fda0a5dc5-peer",
+      "name": "enabled card: 'Written in the Stars' ('owner:1706') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1706",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "9cdb710fda0a5dc5-peer",
+      "name": "enabled card: 'Written in the Stars' ('owner:1706') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1706",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "9cdb710fda0a5dc5-peer",
+      "name": "enabled card: 'Written in the Stars' ('owner:1706') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1706",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "9cdb710fda0a5dc5-peer",
+      "name": "enabled card: 'Written in the Stars' ('owner:1706') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1706",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "9cdb710fda0a5dc5-peer",
+      "name": "enabled card: 'Written in the Stars' ('owner:1706') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1706",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "9cdb710fda0a5dc5-peer",
+      "name": "enabled card: 'Written in the Stars' ('owner:1706') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:1706",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "9cdb710fda0a5dc5-peer",
+      "name": "enabled card: 'Written in the Stars' ('owner:1706') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:1706",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "9cdb710fda0a5dc5-peer",
+      "name": "enabled card: 'Written in the Stars' ('owner:1706') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:1706",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "9cdb710fda0a5dc5-peer",
+      "name": "enabled card: 'Written in the Stars' ('owner:1706') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:1706",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "9cdb710fda0a5dc5-peer",
+      "name": "enabled card: 'Written in the Stars' ('owner:1706') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:1706",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "9cdb710fda0a5dc5-peer",
+      "name": "enabled card: 'Diplomatic Immunity' ('owner:366') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:366",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "9cdb710fda0a5dc5-peer",
+      "name": "enabled card: 'Diplomatic Immunity' ('owner:366') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:366",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "9cdb710fda0a5dc5-peer",
+      "name": "enabled card: 'Diplomatic Immunity' ('owner:366') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:366",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "9cdb710fda0a5dc5-peer",
+      "name": "enabled card: 'Diplomatic Immunity' ('owner:366') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:366",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "9cdb710fda0a5dc5-peer",
+      "name": "enabled card: 'Diplomatic Immunity' ('owner:366') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:366",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "9cdb710fda0a5dc5-peer",
+      "name": "enabled card: 'Diplomatic Immunity' ('owner:366') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:366",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "9cdb710fda0a5dc5-peer",
+      "name": "enabled card: 'Diplomatic Immunity' ('owner:366') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:366",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "9cdb710fda0a5dc5-peer",
+      "name": "enabled card: 'Diplomatic Immunity' ('owner:366') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:366",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "9cdb710fda0a5dc5-peer",
+      "name": "enabled card: 'Diplomatic Immunity' ('owner:366') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:366",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "9cdb710fda0a5dc5-peer",
+      "name": "enabled card: 'Diplomatic Immunity' ('owner:366') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:366",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "fa87ee78ec21b82e",
+      "name": "enabled card: 'Skirmish' ('owner:1365') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:1365",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "fa87ee78ec21b82e",
+      "name": "enabled card: 'Skirmish' ('owner:1365') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:1365",
+        "peer": "owner:329"
+      }
+    }
+  ]
+}

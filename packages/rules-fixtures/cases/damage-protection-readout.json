@@ -1,0 +1,1321 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/damage-protection-readout.test.ts",
+  "tests": [
+    {
+      "name": "recipient-safe attack protection explanations > explains the actual Safety in Numbers deduction without changing state",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1252"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:165",
+          "zone": "support",
+          "as": "merchant"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${merchant}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1269",
+          "zone": "agenda",
+          "as": "agenda"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1010",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1010",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1010",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${merchant}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflict"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[viewRef=${merchant}].damageProtection",
+          "partial": {
+            "resistance": 2,
+            "conditional": false,
+            "sources": [
+              {
+                "sourceRef": "${agenda}",
+                "sourceName": "Safety in Numbers",
+                "kind": "resistance",
+                "amount": 2,
+                "active": true
+              }
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${merchant}:${conflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${merchant}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.attackHistory[-1].damage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "recipient-safe attack protection explanations > shows an unmet participation condition with a hollow-shield readout",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1252"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:165",
+          "zone": "support",
+          "as": "merchant"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${merchant}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1269",
+          "zone": "agenda",
+          "as": "agenda"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1010",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1010",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1010",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${merchant}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "value": []
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[viewRef=${merchant}].damageProtection",
+          "partial": {
+            "resistance": 0,
+            "conditional": true,
+            "sources": [
+              {
+                "sourceName": "Safety in Numbers",
+                "amount": 2,
+                "active": false
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "recipient-safe attack protection explanations > does not retain protection from a stale commitment generation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1252"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:165",
+          "zone": "support",
+          "as": "merchant"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${merchant}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1269",
+          "zone": "agenda",
+          "as": "agenda"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1010",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1010",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1010",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${merchant}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflict"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${merchant}.entryGeneration",
+          "as": "generation"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].commitments[0].entryGeneration",
+          "value": {
+            "$add": [
+              "${generation}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[viewRef=${merchant}].damageProtection",
+          "partial": {
+            "resistance": 0,
+            "conditional": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "recipient-safe attack protection explanations > does not show blanked or hidden opposing agenda sources",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1252"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:165",
+          "zone": "support",
+          "as": "merchant"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${merchant}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1269",
+          "zone": "agenda",
+          "as": "agenda"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1010",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1010",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1010",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${merchant}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${agenda}.suppressed",
+          "value": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[viewRef=${merchant}].damageProtection",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${agenda}.suppressed",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${agenda}.faceDown",
+          "value": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[viewRef=${merchant}].damageProtection",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[viewRef=${agenda}].$json",
+          "default": "null",
+          "notContains": "Safety in Numbers"
+        }
+      ]
+    },
+    {
+      "name": "recipient-safe attack protection explanations > totals simultaneous resistance sources and names both",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1252"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:165",
+          "zone": "support",
+          "as": "merchant"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${merchant}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1269",
+          "zone": "agenda",
+          "as": "agenda"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1010",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1010",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1010",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${merchant}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflict"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:937",
+          "zone": "support",
+          "as": "second"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[viewRef=${merchant}].damageProtection.resistance",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[viewRef=${merchant}].damageProtection.sources.$map:sourceName",
+          "contains": "Safety in Numbers"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[viewRef=${merchant}].damageProtection.sources.$map:sourceName",
+          "contains": "Monks"
+        }
+      ]
+    },
+    {
+      "name": "recipient-safe attack protection explanations > does not reveal concealed Inner Circle inputs through an agenda's numeric total",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1252"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:165",
+          "zone": "support",
+          "as": "merchant"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${merchant}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1269",
+          "zone": "agenda",
+          "as": "agenda"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1010",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1010",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1010",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${merchant}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflict"
+        },
+        {
+          "op": "find",
+          "definition": "owner:1010",
+          "seat": "seat-narn",
+          "zone": "innerCircle",
+          "index": 0,
+          "as": "member"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${member}.faceDown",
+          "value": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[viewRef=${merchant}].damageProtection",
+          "partial": {
+            "resistance": 0,
+            "conditional": true
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[viewRef=${merchant}].damageProtection.sources[sourceName=Safety in Numbers].amount",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "recipient-safe attack protection explanations > keeps conflict-specific resistance conditional when participation contexts differ",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1252"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:165",
+          "zone": "support",
+          "as": "merchant"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${merchant}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1269",
+          "zone": "agenda",
+          "as": "agenda"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1010",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1010",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1010",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${merchant}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflict"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${agenda}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1423",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.enhancedFactionSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0]",
+          "as": "diplomacy"
+        },
+        {
+          "op": "serial",
+          "as": "intrigueSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            "${diplomacy}",
+            {
+              "id": "wave-conflict-${intrigueSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${merchant}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[1]",
+          "as": "intrigue"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[viewRef=${merchant}].damageProtection",
+          "partial": {
+            "resistance": 0,
+            "conditional": true,
+            "sources": [
+              {
+                "sourceName": "Supplement Security",
+                "amount": 2,
+                "condition": "When attacked in intrigue conflicts"
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            "${intrigue}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[viewRef=${merchant}].damageProtection",
+          "partial": {
+            "resistance": 2,
+            "conditional": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "recipient-safe attack protection explanations > names Counterintelligence as halving rather than adding a flat resistance",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1252"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:165",
+          "zone": "support",
+          "as": "merchant"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${merchant}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1269",
+          "zone": "agenda",
+          "as": "agenda"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1010",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1010",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1010",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${merchant}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflict"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${agenda}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${merchant}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].type",
+          "value": "intrigue"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].commitments[0].seatId",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].commitments[0].sideSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:288",
+          "zone": "support",
+          "as": "counter"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[viewRef=${merchant}].damageProtection",
+          "partial": {
+            "resistance": 0,
+            "sources": [
+              {
+                "sourceName": "Counterintelligence",
+                "kind": "half",
+                "active": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "recipient-safe attack protection explanations > rebuilds the same readout after restoring a snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1252"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:165",
+          "zone": "support",
+          "as": "merchant"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${merchant}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1269",
+          "zone": "agenda",
+          "as": "agenda"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1010",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1010",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1010",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${merchant}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "conflict"
+        },
+        {
+          "op": "save",
+          "name": "snapshot"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.cards[viewRef=${merchant}].damageProtection",
+          "as": "first"
+        },
+        {
+          "op": "restore",
+          "name": "snapshot"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[viewRef=${merchant}].damageProtection",
+          "equals": "${first}"
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

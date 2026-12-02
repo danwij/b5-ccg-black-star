@@ -1,0 +1,4487 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-recovery-constraints-five.test.ts",
+  "tests": [
+    {
+      "name": "recovery constraint release and Ready costs > Fame prices all current Destiny marks rather than its printed cost",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:1503"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.destiny",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyInfluenceCost",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "$cost",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.destiny",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyInfluenceCost",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "cost2"
+        },
+        {
+          "op": "expect",
+          "path": "$cost2",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "recovery constraint release and Ready costs > Fame cannot be purged away with zero Destiny / R2:p123:e4",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:1503"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "recoveryReleaseOptions",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "recovery constraint release and Ready costs > Fame purge cost rounds half up and leaves the other mark",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:1503"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.destiny",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "recoveryReleaseOptions",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "bind",
+          "path": "$opts[0].id",
+          "as": "optId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "${optId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.destiny",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "recovery constraint release and Ready costs > only the host controller can release Fame",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:1503"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.destiny",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "recoveryReleaseOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "recovery constraint release and Ready costs > Fame does not allow a neutralized character to take its purge action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:1503"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.destiny",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "recoveryReleaseOptions",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "recovery constraint release and Ready costs > Incantation prevents ordinary and effect-based readying",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:435"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyingBlocked",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "expect",
+          "path": "$b1",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyingBlocked",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            true
+          ],
+          "as": "b2"
+        },
+        {
+          "op": "expect",
+          "path": "$b2",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "recovery constraint release and Ready costs > Incantation offers return for half printed cost, rounded up, and discard for cost plus three",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:435"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "recoveryReleaseOptions",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts.$map:label",
+          "equals": [
+            "Apply 4: return Electron Incantation",
+            "Apply 10: discard Electron Incantation"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "recovery constraint release and Ready costs > Incantation return pays the correct price and releases readying",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:435"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "recoveryReleaseOptions",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "bind",
+          "path": "$opts[id$=:return].id",
+          "as": "optId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "${optId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.controllerSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyingBlocked",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "blk"
+        },
+        {
+          "op": "expect",
+          "path": "$blk",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "recovery constraint release and Ready costs > Incantation discard pays the correct price and releases readying",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:435"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "recoveryReleaseOptions",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "bind",
+          "path": "$opts[id$=:discard].id",
+          "as": "optId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "${optId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 10
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.controllerSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyingBlocked",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "blk"
+        },
+        {
+          "op": "expect",
+          "path": "$blk",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "recovery constraint release and Ready costs > Incantation cannot be released if its printed cost is undefined",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:435"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "fixture.recovery-host",
+          "set": {
+            "printedCost": null
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "recoveryReleaseOptions",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "recovery constraint release and Ready costs > a stale release quote rejects before payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:435"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "recoveryReleaseOptions",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "bind",
+          "path": "$opts[0].id",
+          "as": "optId"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${source}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "${optId}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "recovery constraint release and Ready costs > a release opportunity survives a serialized snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:435"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "recoveryReleaseOptions",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "options"
+        },
+        {
+          "op": "restart",
+          "as": "clone"
+        },
+        {
+          "op": "invoke",
+          "method": "recoveryReleaseOptions",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "cloneOpts"
+        },
+        {
+          "op": "expect",
+          "path": "$cloneOpts",
+          "equals": "${options}"
+        },
+        {
+          "op": "bind",
+          "path": "$options[0].id",
+          "as": "optId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "${optId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "recovery constraint effects and native participation > Futility charges the current source ability actually used to participate",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:560"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cn"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "value": "wave-conflict-${cn}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "${conflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "value": []
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.recovery-host"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ability"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "support:${host}:${conflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": "${ability}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${host}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "recovery constraint effects and native participation > Futility disallows an unaffordable participant without rotating it",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:560"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cn"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "value": "wave-conflict-${cn}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "${conflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "support:${host}:${conflict}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "recovery constraint effects and native participation > blanking Futility removes its participation charge",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:560"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "futilityParticipationCost",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "diplomacy"
+          ],
+          "as": "c"
+        },
+        {
+          "op": "expect",
+          "path": "$c",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "recovery constraint effects and native participation > Futility requires the initiator's loss margin to reach ten",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:560"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cn"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "value": "wave-conflict-${cn}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "${conflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.attachedTo",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].won",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].support",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].opposition",
+          "value": 11
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ],
+          "as": "al1"
+        },
+        {
+          "op": "expect",
+          "path": "$al1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].opposition",
+          "value": 12
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ],
+          "as": "al2"
+        },
+        {
+          "op": "expect",
+          "path": "$al2",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "recovery constraint effects and native participation > Medical Assistance treats the neutralized supporting target as actual Inner Circle for targeting / R2:p71:e12/e13",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:892"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hgen"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.medicalTreatment.generation",
+          "equals": "${hgen}"
+        }
+      ]
+    },
+    {
+      "name": "recovery constraint effects and native participation > Medical Assistance stops treating its target as Inner Circle after recovery",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:892"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            [
+              {
+                "op": "medicalAssistance"
+              }
+            ],
+            [
+              "${host}"
+            ]
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.neutralized",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileRecoveryConstraints",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.medicalTreatment",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "recovery constraint effects and native participation > Medical Assistance does not target an already Inner Circle or unneutralized character",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:892"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.neutralized",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "eventAdditionalTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${source}"
+                  }
+                ],
+                "path": "event"
+              }
+            },
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "t1"
+        },
+        {
+          "op": "expect",
+          "path": "$t1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.neutralized",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "invoke",
+          "method": "eventAdditionalTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${source}"
+                  }
+                ],
+                "path": "event"
+              }
+            },
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "t2"
+        },
+        {
+          "op": "expect",
+          "path": "$t2",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "recovery constraint effects and native participation > Medical Assistance may treat a character prohibited from actual promotion as Inner Circle",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:892"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "fixture.recovery-host",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.soul-hunter"
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            [
+              {
+                "op": "medicalAssistance"
+              }
+            ],
+            [
+              "${host}"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.zone",
+          "equals": "innerCircle"
+        }
+      ]
+    },
+    {
+      "name": "recovery aftermath native choices > owner:435 enters play through the actual aftermath window",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:435"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.attachedTo",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.destiny",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.neutralized",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "cn"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "value": "wave-conflict-${cn}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "${conflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].won",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].support",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].opposition",
+          "value": 0
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.recovery-mage",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.recovery-mage",
+            "boldTraits": [
+              "Techno-mage."
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.recovery-mage",
+          "zone": "support",
+          "as": "mage"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            [
+              {
+                "op": "gainInfluence",
+                "amount": 1
+              }
+            ],
+            []
+          ],
+          "flags": {
+            "conflictRewardContextId": "${conflict}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "aftermath:${source}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${mage}.rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${source}",
+          "as": "srcAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$srcAfter",
+          "partial": {
+            "zone": "support",
+            "attachedTo": "${host}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "recovery aftermath native choices > owner:560 enters play through the actual aftermath window",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:560"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.attachedTo",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.destiny",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.neutralized",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "cn"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "value": "wave-conflict-${cn}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "${conflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].won",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].support",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].opposition",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "value": [
+            {
+              "instanceId": "${host}",
+              "seatId": "seat-narn",
+              "sideSeat": "seat-narn",
+              "role": "support",
+              "sourceAbility": "diplomacy",
+              "asAbility": "diplomacy"
+            }
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.recovery-mage",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.recovery-mage",
+            "boldTraits": [
+              "Techno-mage."
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.recovery-mage",
+          "zone": "support",
+          "as": "mage"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "aftermath:${source}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${source}",
+          "as": "srcAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$srcAfter",
+          "partial": {
+            "zone": "support",
+            "attachedTo": "${host}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "recovery aftermath native choices > owner:1503 enters play through the actual aftermath window",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:1503"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.attachedTo",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.destiny",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.neutralized",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "cn"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "value": "wave-conflict-${cn}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "${conflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].won",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].support",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].opposition",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "value": [
+            {
+              "instanceId": "${host}",
+              "seatId": "seat-narn",
+              "sideSeat": "seat-narn",
+              "role": "support",
+              "sourceAbility": "diplomacy",
+              "asAbility": "diplomacy"
+            }
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.recovery-mage",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.recovery-mage",
+            "boldTraits": [
+              "Techno-mage."
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.recovery-mage",
+          "zone": "support",
+          "as": "mage"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "aftermath:${source}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${source}",
+          "as": "srcAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$srcAfter",
+          "partial": {
+            "zone": "support",
+            "attachedTo": "${host}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "recovery aftermath native choices > Medical Assistance is reversed through Not Meant to Be with its original paid cost retained",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:892"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${source}"
+        },
+        {
+          "op": "bind",
+          "path": "state.eventPlays[sourceInstanceId=${source}].id",
+          "as": "origId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[id=${origId}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.medicalTreatment",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Shakat paid healing > normal healing pays for every point removed",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:1345"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "heal:${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Shakat paid healing > severe healing costs one, while unneutralizing without damage costs zero",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:1345"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "innerCircle"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.neutralized",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.neutralizedAtTurn",
+          "value": {
+            "$add": [
+              "${turn}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.severeDamage",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "heal:${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.severeDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "heal:${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Shakat paid healing > Shakat cannot start a natural heal whose whole cost cannot be paid",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:1345"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "canHeal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "ch"
+        },
+        {
+          "op": "expect",
+          "path": "$ch",
+          "equals": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "heal:${host}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.normalDamage",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Shakat paid healing > a healer's damage-removal effect charges Shakat's controller rather than the healer",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:1345"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            [
+              {
+                "op": "removeDamage",
+                "kind": "normal",
+                "amount": 2
+              }
+            ],
+            [
+              "${host}"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Shakat paid healing > an explicit non-healing removal does not charge Shakat",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:1345"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            [
+              {
+                "op": "removeDamage",
+                "kind": "normal",
+                "amount": 2,
+                "withoutHealing": true
+              }
+            ],
+            [
+              "${host}"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Shakat paid healing > blanked Shakat pays no special healing fee",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:1345"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.suppressed",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "heal:${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Shakat healing boundary composition > unneutralizing clears lingering normal damage and pays only the points removed / R1 Heal",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:1345"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "innerCircle"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.neutralized",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.neutralizedAtTurn",
+          "value": {
+            "$add": [
+              "${turn}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "heal:${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Shakat healing boundary composition > full restoration charges both normal and severe damage, with no extra charge for the neutralization flag",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:1345"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.severeDamage",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            [
+              {
+                "op": "fullyHealCharacter"
+              }
+            ],
+            [
+              "${host}"
+            ]
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.normalDamage",
+          "as": "nd"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.severeDamage",
+          "as": "sd"
+        },
+        {
+          "op": "bind",
+          "as": "total",
+          "value": {
+            "$add": [
+              "${nd}",
+              "${sd}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$total",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Shakat healing boundary composition > Non-Aligned Agent's severe removal also charges Shakat",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:1345"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.severeDamage",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            [
+              {
+                "op": "clearSevereDamage"
+              }
+            ],
+            [
+              "${host}"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.severeDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "recovery Ready choices and composition > Fame offers a real Ready payment choice: pay",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:1503"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.destiny",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "ready"
+        },
+        {
+          "op": "invoke",
+          "method": "finishReady",
+          "args": [
+            {
+              "$set": []
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "ready-round-fee"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "options": [
+            "pay"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "recovery Ready choices and composition > Fame offers a real Ready payment choice: decline",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:1503"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.destiny",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "ready"
+        },
+        {
+          "op": "invoke",
+          "method": "finishReady",
+          "args": [
+            {
+              "$set": []
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "ready-round-fee"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "options": [
+            "decline"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "recovery Ready choices and composition > Fame's unpaid Ready choice survives a snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:1503"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.destiny",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "ready"
+        },
+        {
+          "op": "invoke",
+          "method": "finishReady",
+          "args": [
+            {
+              "$set": []
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "ready-round-fee"
+        },
+        {
+          "op": "restart",
+          "as": "clone"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "options": [
+            "decline"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "recovery Ready choices and composition > Medical Assistance persists through snapshot and ends on ordinary healing",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:892"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${source}"
+        },
+        {
+          "op": "restart",
+          "as": "clone"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "heal:${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.medicalTreatment",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "recovery Ready choices and composition > Medical Assistance gives Shakat the ordinary IC healing action and retains his per-damage price",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:1345"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.neutralized",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.neutralizedAtTurn",
+          "value": {
+            "$add": [
+              "${turn}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.severeDamage",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            [
+              {
+                "op": "medicalAssistance"
+              }
+            ],
+            [
+              "${host}"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "heal:${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.severeDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "temporary Medical Assistance treatment follows the current entry > treatment ends after its receipt is reversed even if control changed",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:892"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${source}"
+        },
+        {
+          "op": "invoke",
+          "method": "transferControl",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "seat-human",
+            {
+              "until": "permanent"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.medicalTreatment.operationId",
+          "as": "opId"
+        },
+        {
+          "op": "set",
+          "path": "state.operations[id=${opId}].reversed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileRecoveryConstraints",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.controllerSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.medicalTreatment",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "temporary Medical Assistance treatment follows the current entry > ordinary recovery turns the treated character face up and restores its supporting row",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:892"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.faceDown",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            [
+              {
+                "op": "medicalAssistance"
+              }
+            ],
+            [
+              "${host}"
+            ]
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "heal:${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.faceDown",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "temporary Medical Assistance treatment follows the current entry > an independent ambassador appointment keeps its required Inner Circle row when treatment expires",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:892"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            [
+              {
+                "op": "medicalAssistance"
+              }
+            ],
+            [
+              "${host}"
+            ]
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "value": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.neutralized",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileRecoveryConstraints",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.medicalTreatment",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "release quotes bind their exact recipient and amount > a retargeted Incantation does not reuse a quote for a different same-generation host",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:435"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "recoveryReleaseOptions",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "bind",
+          "path": "$opts[0].id",
+          "as": "optId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.recovery-host",
+          "zone": "support",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hgen"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${other}.entryGeneration",
+          "equals": "${hgen}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.attachedTo",
+          "value": "${other}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "${optId}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "release quotes bind their exact recipient and amount > a changed Destiny purge price rejects before any marks are purged",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:1503"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.destiny",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "recoveryReleaseOptions",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "bind",
+          "path": "$opts[0].id",
+          "as": "optId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.destiny",
+          "value": 5
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "${optId}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.destiny",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "healing choices reserve both the healer's price and Shakat's surcharge > Lazarenn omits an unaffordable Shakat treatment rather than offering an invalid choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:1345"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:781",
+          "zone": "support",
+          "as": "healer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.severeDamage",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 5
+        },
+        {
+          "op": "invoke",
+          "method": "medicalLazarenn",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${healer}"
+            }
+          ],
+          "as": "ops1"
+        },
+        {
+          "op": "expect",
+          "path": "$ops1",
+          "none": {
+            "id": "${host}|severe1"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 6
+        },
+        {
+          "op": "invoke",
+          "method": "medicalLazarenn",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${healer}"
+            }
+          ],
+          "as": "ops2"
+        },
+        {
+          "op": "expect",
+          "path": "$ops2",
+          "some": {
+            "id": "${host}|severe1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "healing choices reserve both the healer's price and Shakat's surcharge > Lazarenn's proxy price and Shakat's exact healing fee are charged once each",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:1345"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:781",
+          "zone": "support",
+          "as": "healer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.severeDamage",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 6
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "activate:${healer}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "options": [
+            "${host}|severe1"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.severeDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 6
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${healer}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "R1 one named aftermath per target > owner:435 excludes a host already carrying the same aftermath",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:435"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:435",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "serial",
+          "as": "cn"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "value": "wave-conflict-${cn}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "${conflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].won",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].support",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].opposition",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${copy}"
+            }
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "bind",
+          "path": "$beh.aftermath.target",
+          "as": "tgt",
+          "default": "none"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathTargets",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            },
+            "${tgt}",
+            {
+              "$undefined": true
+            },
+            {
+              "$path": "$beh.aftermath"
+            }
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "notContains": "${host}"
+        }
+      ]
+    },
+    {
+      "name": "R1 one named aftermath per target > owner:560 excludes a host already carrying the same aftermath",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:560"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:560",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "serial",
+          "as": "cn"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "value": "wave-conflict-${cn}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "${conflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].won",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].support",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].opposition",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${copy}"
+            }
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "bind",
+          "path": "$beh.aftermath.target",
+          "as": "tgt",
+          "default": "none"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathTargets",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            },
+            "${tgt}",
+            {
+              "$undefined": true
+            },
+            {
+              "$path": "$beh.aftermath"
+            }
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "notContains": "${host}"
+        }
+      ]
+    },
+    {
+      "name": "R1 one named aftermath per target > owner:1503 excludes a host already carrying the same aftermath",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:1503"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1503",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "serial",
+          "as": "cn"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "value": "wave-conflict-${cn}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "${conflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].won",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].support",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].opposition",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${copy}"
+            }
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "bind",
+          "path": "$beh.aftermath.target",
+          "as": "tgt",
+          "default": "none"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathTargets",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            },
+            "${tgt}",
+            {
+              "$undefined": true
+            },
+            {
+              "$path": "$beh.aftermath"
+            }
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "notContains": "${host}"
+        }
+      ]
+    },
+    {
+      "name": "Medical Assistance expires at the actual recovery boundary > full healing settles temporary IC treatment before the next scripted effect",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:892"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.faceDown",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            [
+              {
+                "op": "medicalAssistance"
+              }
+            ],
+            [
+              "${host}"
+            ]
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            [
+              {
+                "op": "fullyHealCharacter"
+              }
+            ],
+            [
+              "${host}"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.faceDown",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.medicalTreatment",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Medical Assistance expires at the actual recovery boundary > leaving play clears treatment even before a command-boundary reconciliation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:892"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            [
+              {
+                "op": "medicalAssistance"
+              }
+            ],
+            [
+              "${host}"
+            ]
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.medicalTreatment",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "printed Lost and Participant scope / R2:p5:e1 and p139:e12 > owner:560 targets only a participant belonging to the conflict initiator",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:560"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cn"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "value": "wave-conflict-${cn}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "${conflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.attachedTo",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].won",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].support",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].opposition",
+          "value": 10
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "bind",
+          "path": "$beh.aftermath.target",
+          "as": "tgt",
+          "default": "none"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathTargets",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            },
+            "${tgt}",
+            {
+              "$undefined": true
+            },
+            {
+              "$path": "$beh.aftermath"
+            }
+          ],
+          "as": "t1"
+        },
+        {
+          "op": "expect",
+          "path": "$t1",
+          "notContains": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathTargets",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            },
+            "${tgt}",
+            {
+              "$undefined": true
+            },
+            {
+              "$path": "$beh.aftermath"
+            }
+          ],
+          "as": "t2"
+        },
+        {
+          "op": "expect",
+          "path": "$t2",
+          "contains": "${host}"
+        }
+      ]
+    },
+    {
+      "name": "printed Lost and Participant scope / R2:p5:e1 and p139:e12 > owner:1503 targets only a participant belonging to the conflict initiator",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:1503"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cn"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "value": "wave-conflict-${cn}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "${conflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.attachedTo",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].won",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].support",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].opposition",
+          "value": 10
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "bind",
+          "path": "$beh.aftermath.target",
+          "as": "tgt",
+          "default": "none"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathTargets",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            },
+            "${tgt}",
+            {
+              "$undefined": true
+            },
+            {
+              "$path": "$beh.aftermath"
+            }
+          ],
+          "as": "t1"
+        },
+        {
+          "op": "expect",
+          "path": "$t1",
+          "notContains": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathTargets",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            },
+            "${tgt}",
+            {
+              "$undefined": true
+            },
+            {
+              "$path": "$beh.aftermath"
+            }
+          ],
+          "as": "t2"
+        },
+        {
+          "op": "expect",
+          "path": "$t2",
+          "contains": "${host}"
+        }
+      ]
+    },
+    {
+      "name": "printed Lost and Participant scope / R2:p5:e1 and p139:e12 > Price of Fame's printed Lost condition excludes a won conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:1503"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cn"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "value": "wave-conflict-${cn}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "${conflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.attachedTo",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].won",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ],
+          "as": "l1"
+        },
+        {
+          "op": "expect",
+          "path": "$l1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].won",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ],
+          "as": "l2"
+        },
+        {
+          "op": "expect",
+          "path": "$l2",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Shakat restoration choice affordability > Watch Your Back retains attachment-only restoration without offering unpaid healing",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:1345"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1667",
+          "zone": "support",
+          "as": "wyb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${wyb}.convertedCardType",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${wyb}.enhancedFactionSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${wyb}"
+            }
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "bind",
+          "path": "$beh.aftermath.activated",
+          "as": "ability"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${wyb}"
+            },
+            "${ability}",
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1503",
+          "zone": "support",
+          "as": "attached"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attached}.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${wyb}"
+            },
+            "${ability}",
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "finishActivate",
+          "args": [
+            "seat-narn",
+            "${wyb}",
+            "${host}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "activated-restoration"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "equals": [
+            "discard:${attached}"
+          ]
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "options": [
+            "discard:${attached}"
+          ],
+          "commandId": "restoration-restart"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "options": [
+            "discard:${attached}"
+          ],
+          "commandId": "restoration-restart"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "sMain"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "sCopy"
+        },
+        {
+          "op": "expect",
+          "path": "$sCopy",
+          "equals": "${sMain}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.normalDamage",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attached}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Shakat restoration choice affordability > Watch Your Back offers healing when paid",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "recovery-constraints-five-fixtures#setup",
+          "args": [
+            "owner:1345"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1667",
+          "zone": "support",
+          "as": "wyb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${wyb}.convertedCardType",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${wyb}.enhancedFactionSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${wyb}"
+            }
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "bind",
+          "path": "$beh.aftermath.activated",
+          "as": "ability"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${wyb}"
+            },
+            "${ability}",
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1503",
+          "zone": "support",
+          "as": "attached"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attached}.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${wyb}"
+            },
+            "${ability}",
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "finishActivate",
+          "args": [
+            "seat-narn",
+            "${wyb}",
+            "${host}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "activated-restoration"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "equals": [
+            "heal",
+            "discard:${attached}",
+            "both:${attached}"
+          ]
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "options": [
+            "both:${attached}"
+          ],
+          "commandId": "restoration-restart"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "options": [
+            "both:${attached}"
+          ],
+          "commandId": "restoration-restart"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "sMain"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "sCopy"
+        },
+        {
+          "op": "expect",
+          "path": "$sCopy",
+          "equals": "${sMain}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attached}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 2
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

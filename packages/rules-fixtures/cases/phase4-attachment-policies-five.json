@@ -1,0 +1,2456 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-attachment-policies-five.test.ts",
+ "tests": [
+  {
+   "name": "Attachment policies / R1 actions, enhancements, victory; R2:p59:e2-e6,p68:e10,p91:e3 > owner:689 native sponsorship and material result",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attachment-policies-five-fixtures#attachmentSetup",
+     "args": [
+      "owner:689"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${locationId}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 4
+    },
+    {
+     "op": "invoke",
+     "method": "hostTextBlanked",
+     "args": [
+      {
+       "$ref": "state.instances.${locationId}"
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "expect",
+     "path": "$b1",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "hostTextBlanked",
+     "args": [
+      {
+       "$ref": "state.instances.${locationId}"
+      }
+     ],
+     "as": "b2"
+    },
+    {
+     "op": "expect",
+     "path": "$b2",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 4
+    },
+    {
+     "op": "invoke",
+     "method": "generatedDiscardTypes",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "g1"
+    },
+    {
+     "op": "expect",
+     "path": "$g1",
+     "equals": [
+      "military"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "generatedDiscardTypes",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "g2"
+    },
+    {
+     "op": "expect",
+     "path": "$g2",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Attachment policies / R1 actions, enhancements, victory; R2:p59:e2-e6,p68:e10,p91:e3 > owner:689 resumes each choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attachment-policies-five-fixtures#attachmentSetup",
+     "args": [
+      "owner:689"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "restart",
+     "as": "r1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "restart",
+     "as": "r2"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${locationId}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 4
+    },
+    {
+     "op": "invoke",
+     "method": "hostTextBlanked",
+     "args": [
+      {
+       "$ref": "state.instances.${locationId}"
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "expect",
+     "path": "$b1",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "hostTextBlanked",
+     "args": [
+      {
+       "$ref": "state.instances.${locationId}"
+      }
+     ],
+     "as": "b2"
+    },
+    {
+     "op": "expect",
+     "path": "$b2",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 4
+    },
+    {
+     "op": "invoke",
+     "method": "generatedDiscardTypes",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "g1"
+    },
+    {
+     "op": "expect",
+     "path": "$g1",
+     "equals": [
+      "military"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "generatedDiscardTypes",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "g2"
+    },
+    {
+     "op": "expect",
+     "path": "$g2",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Attachment policies / R1 actions, enhancements, victory; R2:p59:e2-e6,p68:e10,p91:e3 > owner:757 native sponsorship and material result",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attachment-policies-five-fixtures#attachmentSetup",
+     "args": [
+      "owner:757"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${ownId}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 11
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${ownId}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attachment-action:${subject}:2",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${ownId}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.immediateActionBurst.remaining",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.chooserSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "ownCopy",
+     "path": "state.instances.${ownId}"
+    },
+    {
+     "op": "set",
+     "path": "$ownCopy.rotated",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "canRotateCard",
+     "args": [
+      {
+       "$path": "$ownCopy"
+      },
+      "seat-human"
+     ],
+     "as": "cr1"
+    },
+    {
+     "op": "expect",
+     "path": "$cr1",
+     "equals": false
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.immediateActionBurst.remaining",
+     "equals": 1
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.immediateActionBurst",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Attachment policies / R1 actions, enhancements, victory; R2:p59:e2-e6,p68:e10,p91:e3 > owner:757 resumes each choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attachment-policies-five-fixtures#attachmentSetup",
+     "args": [
+      "owner:757"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "restart",
+     "as": "r1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${ownId}"
+    },
+    {
+     "op": "restart",
+     "as": "r2"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "restart",
+     "as": "r3"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 11
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${ownId}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attachment-action:${subject}:2",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${ownId}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.immediateActionBurst.remaining",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.chooserSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "ownCopy",
+     "path": "state.instances.${ownId}"
+    },
+    {
+     "op": "set",
+     "path": "$ownCopy.rotated",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "canRotateCard",
+     "args": [
+      {
+       "$path": "$ownCopy"
+      },
+      "seat-human"
+     ],
+     "as": "cr1"
+    },
+    {
+     "op": "expect",
+     "path": "$cr1",
+     "equals": false
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.immediateActionBurst.remaining",
+     "equals": 1
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "expect",
+     "path": "state.immediateActionBurst",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Attachment policies / R1 actions, enhancements, victory; R2:p59:e2-e6,p68:e10,p91:e3 > owner:860 native sponsorship and material result",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attachment-policies-five-fixtures#attachmentSetup",
+     "args": [
+      "owner:860"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 12
+    },
+    {
+     "op": "bind",
+     "as": "cc",
+     "path": "state.conflicts[id=${conflictId}]"
+    },
+    {
+     "op": "set",
+     "path": "$cc.status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "$cc.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "$cc.cardInstanceId",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "$cc.multiSide",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "addConflict",
+     "args": [
+      {
+       "$path": "$cc"
+      }
+     ],
+     "as": "c"
+    },
+    {
+     "op": "bind",
+     "as": "conflictId",
+     "path": "$c.id"
+    },
+    {
+     "op": "invoke",
+     "method": "conflictStrength",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflictId}]"
+      }
+     ],
+     "as": "cs1"
+    },
+    {
+     "op": "expect",
+     "path": "$cs1.opposition",
+     "equals": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attachment-action:${subject}:2",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${conflictId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "conflictStrength",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflictId}]"
+      }
+     ],
+     "as": "cs2"
+    },
+    {
+     "op": "expect",
+     "path": "$cs2.opposition",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Attachment policies / R1 actions, enhancements, victory; R2:p59:e2-e6,p68:e10,p91:e3 > owner:860 resumes each choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attachment-policies-five-fixtures#attachmentSetup",
+     "args": [
+      "owner:860"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "restart",
+     "as": "r1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "restart",
+     "as": "r2"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 12
+    },
+    {
+     "op": "bind",
+     "as": "cc",
+     "path": "state.conflicts[id=${conflictId}]"
+    },
+    {
+     "op": "set",
+     "path": "$cc.status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "$cc.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "$cc.cardInstanceId",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "$cc.multiSide",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "addConflict",
+     "args": [
+      {
+       "$path": "$cc"
+      }
+     ],
+     "as": "c"
+    },
+    {
+     "op": "bind",
+     "as": "conflictId",
+     "path": "$c.id"
+    },
+    {
+     "op": "invoke",
+     "method": "conflictStrength",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflictId}]"
+      }
+     ],
+     "as": "cs1"
+    },
+    {
+     "op": "expect",
+     "path": "$cs1.opposition",
+     "equals": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attachment-action:${subject}:2",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "restart",
+     "as": "r3"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${conflictId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "conflictStrength",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflictId}]"
+      }
+     ],
+     "as": "cs2"
+    },
+    {
+     "op": "expect",
+     "path": "$cs2.opposition",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Attachment policies / R1 actions, enhancements, victory; R2:p59:e2-e6,p68:e10,p91:e3 > owner:1126 native sponsorship and material result",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attachment-policies-five-fixtures#attachmentSetup",
+     "args": [
+      "owner:1126"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 7
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${agendaId}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${agendaId}.faceDown",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${agendaId}"
+      }
+     ],
+     "as": "beh1"
+    },
+    {
+     "op": "expect",
+     "path": "$beh1.agenda.major",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "standardVictoryBlocked",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "svb"
+    },
+    {
+     "op": "expect",
+     "path": "$svb",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "preeminenceVictory",
+     "args": [
+      "seat-human"
+     ],
+     "as": "pv"
+    },
+    {
+     "op": "expect",
+     "path": "$pv",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "some": {
+      "seatId": "seat-human",
+      "method": "agenda"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Attachment policies / R1 actions, enhancements, victory; R2:p59:e2-e6,p68:e10,p91:e3 > owner:1126 resumes each choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attachment-policies-five-fixtures#attachmentSetup",
+     "args": [
+      "owner:1126"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "restart",
+     "as": "r1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "restart",
+     "as": "r2"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 7
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${agendaId}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${agendaId}.faceDown",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${agendaId}"
+      }
+     ],
+     "as": "beh1"
+    },
+    {
+     "op": "expect",
+     "path": "$beh1.agenda.major",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "standardVictoryBlocked",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "svb"
+    },
+    {
+     "op": "expect",
+     "path": "$svb",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "preeminenceVictory",
+     "args": [
+      "seat-human"
+     ],
+     "as": "pv"
+    },
+    {
+     "op": "expect",
+     "path": "$pv",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "some": {
+      "seatId": "seat-human",
+      "method": "agenda"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Attachment policies / R1 actions, enhancements, victory; R2:p59:e2-e6,p68:e10,p91:e3 > owner:1180 native sponsorship and material result",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attachment-policies-five-fixtures#attachmentSetup",
+     "args": [
+      "owner:1180"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${ownId}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${ownId}"
+    },
+    {
+     "op": "invoke",
+     "method": "cannotDeclareAttack",
+     "args": [
+      {
+       "$ref": "state.instances.${ownId}"
+      }
+     ],
+     "as": "c1"
+    },
+    {
+     "op": "expect",
+     "path": "$c1",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "participationTextAllows",
+     "args": [
+      {
+       "$ref": "state.instances.${ownId}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflictId}]"
+      }
+     ],
+     "as": "p1"
+    },
+    {
+     "op": "expect",
+     "path": "$p1",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attachment-action:${subject}:2",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${destinationId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${destinationId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 15
+    },
+    {
+     "op": "invoke",
+     "method": "cannotDeclareAttack",
+     "args": [
+      {
+       "$ref": "state.instances.${ownId}"
+      }
+     ],
+     "as": "c2"
+    },
+    {
+     "op": "expect",
+     "path": "$c2",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "cannotDeclareAttack",
+     "args": [
+      {
+       "$ref": "state.instances.${destinationId}"
+      }
+     ],
+     "as": "c3"
+    },
+    {
+     "op": "expect",
+     "path": "$c3",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Attachment policies / R1 actions, enhancements, victory; R2:p59:e2-e6,p68:e10,p91:e3 > owner:1180 resumes each choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attachment-policies-five-fixtures#attachmentSetup",
+     "args": [
+      "owner:1180"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "restart",
+     "as": "r1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${ownId}"
+    },
+    {
+     "op": "restart",
+     "as": "r2"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "restart",
+     "as": "r3"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${ownId}"
+    },
+    {
+     "op": "invoke",
+     "method": "cannotDeclareAttack",
+     "args": [
+      {
+       "$ref": "state.instances.${ownId}"
+      }
+     ],
+     "as": "c1"
+    },
+    {
+     "op": "expect",
+     "path": "$c1",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "participationTextAllows",
+     "args": [
+      {
+       "$ref": "state.instances.${ownId}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflictId}]"
+      }
+     ],
+     "as": "p1"
+    },
+    {
+     "op": "expect",
+     "path": "$p1",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attachment-action:${subject}:2",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "restart",
+     "as": "r4"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${destinationId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${destinationId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 15
+    },
+    {
+     "op": "invoke",
+     "method": "cannotDeclareAttack",
+     "args": [
+      {
+       "$ref": "state.instances.${ownId}"
+      }
+     ],
+     "as": "c2"
+    },
+    {
+     "op": "expect",
+     "path": "$c2",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "cannotDeclareAttack",
+     "args": [
+      {
+       "$ref": "state.instances.${destinationId}"
+      }
+     ],
+     "as": "c3"
+    },
+    {
+     "op": "expect",
+     "path": "$c3",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Attachment policies / R1 actions, enhancements, victory; R2:p59:e2-e6,p68:e10,p91:e3 > Preeminence cannot enter before the Shadow War has begun",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attachment-policies-five-fixtures#attachmentSetup",
+     "args": [
+      "owner:1126"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWarHasBegun",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "cs"
+    },
+    {
+     "op": "expect",
+     "path": "$cs",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support",
+      "seat-human"
+     ],
+     "throws": true
+    }
+   ]
+  },
+  {
+   "name": "Attachment policies / R1 actions, enhancements, victory; R2:p59:e2-e6,p68:e10,p91:e3 > Preeminence removal restores the ordinary agenda and strict ties fail its victory",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attachment-policies-five-fixtures#attachmentSetup",
+     "args": [
+      "owner:1126"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 7
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "invoke",
+     "method": "preeminenceVictory",
+     "args": [
+      "seat-human"
+     ],
+     "as": "pv"
+    },
+    {
+     "op": "expect",
+     "path": "$pv",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${agendaId}"
+      }
+     ],
+     "as": "bh"
+    },
+    {
+     "op": "expect",
+     "path": "$bh.agenda.major",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Attachment policies / R1 actions, enhancements, victory; R2:p59:e2-e6,p68:e10,p91:e3 > Quarantine permits exactly three global copies and rejects a fourth through native entry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attachment-policies-five-fixtures#attachmentSetup",
+     "args": [
+      "owner:1180"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1180",
+     "zone": "hand",
+     "as": "q0"
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${q0}"
+      },
+      "support",
+      "seat-human"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1180",
+     "zone": "hand",
+     "as": "q1"
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${q1}"
+      },
+      "support",
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1180",
+     "zone": "hand",
+     "as": "q2"
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${q2}"
+      },
+      "support",
+      "seat-human"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "cs"
+    },
+    {
+     "op": "expect",
+     "path": "$cs",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support",
+      "seat-human"
+     ],
+     "throws": true
+    }
+   ]
+  },
+  {
+   "name": "Attachment policies / R1 actions, enhancements, victory; R2:p59:e2-e6,p68:e10,p91:e3 > Quarantine movement rejects a newly promoted offered destination without spending",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attachment-policies-five-fixtures#attachmentSetup",
+     "args": [
+      "owner:1180"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${ownId}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.tactical.actor",
+     "zone": "support",
+     "as": "destination"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attachment-action:${subject}:2",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${destination}"
+      },
+      "innerCircle"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${destination}"
+     ],
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    }
+   ]
+  },
+  {
+   "name": "Attachment policies / R1 actions, enhancements, victory; R2:p59:e2-e6,p68:e10,p91:e3 > Knowledge, Then Action nests as faction actions and excludes the rotating hosts",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attachment-policies-five-fixtures#attachmentSetup",
+     "args": [
+      "owner:757"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${ownId}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 11
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.tactical.actor",
+     "zone": "support",
+     "as": "otherHost"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:757",
+     "zone": "support",
+     "as": "second"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${second}.attachedTo",
+     "value": "${otherHost}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attachment-action:${subject}:2",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "attachment-action:${second}:1"
+    },
+    {
+     "op": "expect",
+     "path": "state.immediateActionBurst.remaining",
+     "equals": 3
+    },
+    {
+     "op": "bind",
+     "as": "ownCopy",
+     "path": "state.instances.${ownId}"
+    },
+    {
+     "op": "set",
+     "path": "$ownCopy.rotated",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "canRotateCard",
+     "args": [
+      {
+       "$path": "$ownCopy"
+      },
+      "seat-human"
+     ],
+     "as": "cr1"
+    },
+    {
+     "op": "expect",
+     "path": "$cr1",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "as": "otherCopy",
+     "path": "state.instances.${otherHost}"
+    },
+    {
+     "op": "set",
+     "path": "$otherCopy.rotated",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "canRotateCard",
+     "args": [
+      {
+       "$path": "$otherCopy"
+      },
+      "seat-human"
+     ],
+     "as": "cr2"
+    },
+    {
+     "op": "expect",
+     "path": "$cr2",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "actionChanceOrdinal",
+     "args": [
+      "seat-human"
+     ],
+     "as": "ord"
+    },
+    {
+     "op": "expect",
+     "path": "$ord",
+     "greaterThan": 1
+    }
+   ]
+  },
+  {
+   "name": "Attachment policies / R1 actions, enhancements, victory; R2:p59:e2-e6,p68:e10,p91:e3 > Man for All Seasons does not retroactively affect a conflict initiated before entry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attachment-policies-five-fixtures#attachmentSetup",
+     "args": [
+      "owner:860"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyInitiationSupport",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflictId}]"
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 12
+    },
+    {
+     "op": "invoke",
+     "method": "seasonsOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflictId}]"
+      }
+     ],
+     "as": "so"
+    },
+    {
+     "op": "expect",
+     "path": "$so",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Attachment policies / R1 actions, enhancements, victory; R2:p59:e2-e6,p68:e10,p91:e3 > Independence offers its discard challenge only to the location's controller",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attachment-policies-five-fixtures#attachmentSetup",
+     "args": [
+      "owner:689"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${locationId}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 4
+    },
+    {
+     "op": "invoke",
+     "method": "hostTextBlanked",
+     "args": [
+      {
+       "$ref": "state.instances.${locationId}"
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "expect",
+     "path": "$b1",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "hostTextBlanked",
+     "args": [
+      {
+       "$ref": "state.instances.${locationId}"
+      }
+     ],
+     "as": "b2"
+    },
+    {
+     "op": "expect",
+     "path": "$b2",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 4
+    },
+    {
+     "op": "invoke",
+     "method": "generatedDiscardTypes",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "g1"
+    },
+    {
+     "op": "expect",
+     "path": "$g1",
+     "equals": [
+      "military"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "generatedDiscardTypes",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "g2"
+    },
+    {
+     "op": "expect",
+     "path": "$g2",
+     "equals": []
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare-discard:${subject}:2"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[-1].discardSourceOnWin.id",
+     "equals": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[-1].hostMilitaryOpposition.id",
+     "equals": "${locationId}"
+    },
+    {
+     "op": "invoke",
+     "method": "conflictStrength",
+     "args": [
+      {
+       "$ref": "state.conflicts[-1]"
+      }
+     ],
+     "as": "cs1"
+    },
+    {
+     "op": "expect",
+     "path": "$cs1.opposition",
+     "equals": 4
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${locationId}.printedDelta.military",
+     "value": 2
+    },
+    {
+     "op": "invoke",
+     "method": "conflictStrength",
+     "args": [
+      {
+       "$ref": "state.conflicts[-1]"
+      }
+     ],
+     "as": "cs2"
+    },
+    {
+     "op": "expect",
+     "path": "$cs2.opposition",
+     "equals": 6
+    }
+   ]
+  },
+  {
+   "name": "Attachment policies / R1 actions, enhancements, victory; R2:p59:e2-e6,p68:e10,p91:e3 > Preeminence follows a live attachment and its effective behavior",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attachment-policies-five-fixtures#attachmentSetup",
+     "args": [
+      "owner:1126"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 7
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${agendaId}"
+      }
+     ],
+     "as": "live1"
+    },
+    {
+     "op": "expect",
+     "path": "$live1.agenda.major",
+     "equals": true
+    },
+    {
+     "op": "call",
+     "function": "stats.withProjectionStatCache",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      },
+      {
+       "$fn": {
+        "$invoke": {
+         "method": "behavior",
+         "args": [
+          {
+           "$ref": "state.instances.${agendaId}"
+          }
+         ],
+         "path": "agenda.major"
+        }
+       }
+      }
+     ],
+     "as": "cached1"
+    },
+    {
+     "op": "expect",
+     "path": "$cached1",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${agendaId}"
+      }
+     ],
+     "as": "live2"
+    },
+    {
+     "op": "expect",
+     "path": "$live2.agenda.major",
+     "equals": false
+    },
+    {
+     "op": "call",
+     "function": "stats.withProjectionStatCache",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      },
+      {
+       "$fn": {
+        "$invoke": {
+         "method": "behavior",
+         "args": [
+          {
+           "$ref": "state.instances.${agendaId}"
+          }
+         ],
+         "path": "agenda.major"
+        }
+       }
+      }
+     ],
+     "as": "cached2"
+    },
+    {
+     "op": "expect",
+     "path": "$cached2",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${agendaId}"
+      }
+     ],
+     "as": "live3"
+    },
+    {
+     "op": "expect",
+     "path": "$live3.agenda.major",
+     "equals": false
+    },
+    {
+     "op": "call",
+     "function": "stats.withProjectionStatCache",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      },
+      {
+       "$fn": {
+        "$invoke": {
+         "method": "behavior",
+         "args": [
+          {
+           "$ref": "state.instances.${agendaId}"
+          }
+         ],
+         "path": "agenda.major"
+        }
+       }
+      }
+     ],
+     "as": "cached3"
+    },
+    {
+     "op": "expect",
+     "path": "$cached3",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${ownId}"
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${agendaId}"
+      }
+     ],
+     "as": "live4"
+    },
+    {
+     "op": "expect",
+     "path": "$live4.agenda.major",
+     "equals": false
+    },
+    {
+     "op": "call",
+     "function": "stats.withProjectionStatCache",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      },
+      {
+       "$fn": {
+        "$invoke": {
+         "method": "behavior",
+         "args": [
+          {
+           "$ref": "state.instances.${agendaId}"
+          }
+         ],
+         "path": "agenda.major"
+        }
+       }
+      }
+     ],
+     "as": "cached4"
+    },
+    {
+     "op": "expect",
+     "path": "$cached4",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${agendaId}"
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${agendaId}"
+      }
+     ],
+     "as": "live5"
+    },
+    {
+     "op": "expect",
+     "path": "$live5.agenda.major",
+     "equals": true
+    },
+    {
+     "op": "call",
+     "function": "stats.withProjectionStatCache",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      },
+      {
+       "$fn": {
+        "$invoke": {
+         "method": "behavior",
+         "args": [
+          {
+           "$ref": "state.instances.${agendaId}"
+          }
+         ],
+         "path": "agenda.major"
+        }
+       }
+      }
+     ],
+     "as": "cached5"
+    },
+    {
+     "op": "expect",
+     "path": "$cached5",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": null
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:757",
+     "zone": "support",
+     "as": "copy"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${copy}.attachedTo",
+     "value": "${agendaId}"
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${agendaId}"
+      }
+     ],
+     "as": "live6"
+    },
+    {
+     "op": "expect",
+     "path": "$live6.agenda.major",
+     "equals": false
+    },
+    {
+     "op": "call",
+     "function": "stats.withProjectionStatCache",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      },
+      {
+       "$fn": {
+        "$invoke": {
+         "method": "behavior",
+         "args": [
+          {
+           "$ref": "state.instances.${agendaId}"
+          }
+         ],
+         "path": "agenda.major"
+        }
+       }
+      }
+     ],
+     "as": "cached6"
+    },
+    {
+     "op": "expect",
+     "path": "$cached6",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${copy}.entryGeneration",
+     "as": "gen"
+    },
+    {
+     "op": "bind",
+     "path": "catalog.owner:1126",
+     "as": "def"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${copy}.copiedCard",
+     "value": {
+      "generation": {
+       "$add": [
+        "${gen}",
+        0
+       ]
+      },
+      "scope": "all",
+      "definition": "${def}"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${agendaId}"
+      }
+     ],
+     "as": "live7"
+    },
+    {
+     "op": "expect",
+     "path": "$live7.agenda.major",
+     "equals": true
+    },
+    {
+     "op": "call",
+     "function": "stats.withProjectionStatCache",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      },
+      {
+       "$fn": {
+        "$invoke": {
+         "method": "behavior",
+         "args": [
+          {
+           "$ref": "state.instances.${agendaId}"
+          }
+         ],
+         "path": "agenda.major"
+        }
+       }
+      }
+     ],
+     "as": "cached7"
+    },
+    {
+     "op": "expect",
+     "path": "$cached7",
+     "equals": true
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

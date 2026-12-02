@@ -1,0 +1,2638 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-babylon-fleet-cards.test.ts",
+  "tests": [
+    {
+      "name": "five Babylon fleet owner printings / R1 effects, R2:p55:e3,p123:e11,p124:e1,p138:e11 > Victory applies seven only while actually opposing fixture.conflict.elder-mark at resolution",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "babylon-fleet-fixtures#fleetSetup",
+          "args": [
+            "owner:1624"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${fleet}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].behaviorId",
+          "value": "fixture.conflict.elder-mark"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "owner:1624"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "amount"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].opposition",
+          "equals": {
+            "$add": [
+              "${amount}",
+              7
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].behaviorId",
+          "value": "conflict.military"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].opposition",
+          "equals": "${amount}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].behaviorId",
+          "value": "fixture.conflict.elder-mark"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].opposition",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "five Babylon fleet owner printings / R1 effects, R2:p55:e3,p123:e11,p124:e1,p138:e11 > Victory applies seven only while actually opposing fixture.conflict.drakh-only at resolution",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "babylon-fleet-fixtures#fleetSetup",
+          "args": [
+            "owner:1624"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${fleet}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].behaviorId",
+          "value": "fixture.conflict.drakh-only"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "owner:1624"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "amount"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].opposition",
+          "equals": {
+            "$add": [
+              "${amount}",
+              7
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].behaviorId",
+          "value": "conflict.military"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].opposition",
+          "equals": "${amount}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].behaviorId",
+          "value": "fixture.conflict.drakh-only"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].opposition",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "five Babylon fleet owner printings / R1 effects, R2:p55:e3,p123:e11,p124:e1,p138:e11 > White Star Fleet's elder assault preserves halving but bypasses flat resistance and target Strife",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "babylon-fleet-fixtures#fleetSetup",
+          "args": [
+            "owner:1685"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.elder-half",
+          "from": "fixture.narn.cruiser",
+          "set": {
+            "printedRace": "Vorlon",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.markab"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.elder-half",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks",
+          "value": {
+            "strife": 2
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.attackDamageResistUntilEot",
+          "value": 9
+        },
+        {
+          "op": "set",
+          "path": "state.attackContext",
+          "value": {
+            "attackerId": "${fleet}",
+            "targetId": "${target}",
+            "conflictId": "test"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            "strife"
+          ],
+          "as": "mt1"
+        },
+        {
+          "op": "expect",
+          "path": "$mt1",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "strifeAttackDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "sad1"
+        },
+        {
+          "op": "expect",
+          "path": "$sad1",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "resist",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            12,
+            "military",
+            true,
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            true
+          ],
+          "as": "rs1"
+        },
+        {
+          "op": "expect",
+          "path": "$rs1",
+          "equals": 6
+        },
+        {
+          "op": "set",
+          "path": "state.attackContext",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            "strife"
+          ],
+          "as": "mt2"
+        },
+        {
+          "op": "expect",
+          "path": "$mt2",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "strifeAttackDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "sad2"
+        },
+        {
+          "op": "expect",
+          "path": "$sad2",
+          "equals": 4
+        },
+        {
+          "op": "invoke",
+          "method": "resist",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            12,
+            "military",
+            true,
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            true
+          ],
+          "as": "rs2"
+        },
+        {
+          "op": "expect",
+          "path": "$rs2",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "five Babylon fleet owner printings / R1 effects, R2:p55:e3,p123:e11,p124:e1,p138:e11 > White Star Fleet gains no assault mark while defending or attacking an ordinary fleet",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "babylon-fleet-fixtures#fleetSetup",
+          "args": [
+            "owner:1685"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.attackContext",
+          "value": {
+            "attackerId": "${target}",
+            "targetId": "${fleet}",
+            "conflictId": "test"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            "strife"
+          ],
+          "as": "m1"
+        },
+        {
+          "op": "expect",
+          "path": "$m1",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.attackContext",
+          "value": {
+            "attackerId": "${fleet}",
+            "targetId": "${target}",
+            "conflictId": "test"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            "strife"
+          ],
+          "as": "m2"
+        },
+        {
+          "op": "expect",
+          "path": "$m2",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "five Babylon fleet owner printings / R1 effects, R2:p55:e3,p123:e11,p124:e1,p138:e11 > White Star aid excludes self, enemy fleets and characters before payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "babylon-fleet-fixtures#fleetSetup",
+          "args": [
+            "owner:1516"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "enemy"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "own"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1624",
+          "zone": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${fleet}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "${own}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${enemy}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${fleet}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${host}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "five Babylon fleet owner printings / R1 effects, R2:p55:e3,p123:e11,p124:e1,p138:e11 > White Star target choice rejects a changed entry across a snapshot before rotation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "babylon-fleet-fixtures#fleetSetup",
+          "args": [
+            "owner:1516"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1624",
+          "zone": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${target}.entryGeneration"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "five Babylon fleet owner printings / R1 effects, R2:p55:e3,p123:e11,p124:e1,p138:e11 > Intervention mandatory opposition does not interrupt an atomic attack or act while blanked",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "babylon-fleet-fixtures#fleetSetup",
+          "args": [
+            "owner:708"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": "location",
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "promptMandatoryFleetOpposition",
+          "args": [],
+          "as": "p1"
+        },
+        {
+          "op": "expect",
+          "path": "$p1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.suppressed",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "promptMandatoryFleetOpposition",
+          "args": [],
+          "as": "p2"
+        },
+        {
+          "op": "expect",
+          "path": "$p2",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "five Babylon fleet owner printings / R1 effects, R2:p55:e3,p123:e11,p124:e1,p138:e11 > White Star aid follows cancellation/reversal receipts rather than restoring a match snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "babylon-fleet-fixtures#fleetSetup",
+          "args": [
+            "owner:1516"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "owner:1516"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "amount"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${fleet}"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v1"
+        },
+        {
+          "op": "expect",
+          "path": "$v1",
+          "equals": {
+            "$add": [
+              "${before}",
+              "${amount}"
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.setActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            false
+          ],
+          "as": "receipt"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v2"
+        },
+        {
+          "op": "expect",
+          "path": "$v2",
+          "equals": "${before}"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.reverseActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${receipt}"
+          ],
+          "as": "rv"
+        },
+        {
+          "op": "expect",
+          "path": "$rv",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v3"
+        },
+        {
+          "op": "expect",
+          "path": "$v3",
+          "equals": {
+            "$add": [
+              "${before}",
+              "${amount}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "five Babylon fleet owner printings / R1 effects, R2:p55:e3,p123:e11,p124:e1,p138:e11 > White Star aid ends when its source leaves; target neutralization cannot hit a departed generation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "babylon-fleet-fixtures#fleetSetup",
+          "args": [
+            "owner:1516"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${fleet}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            "support",
+            "seat-human",
+            "sponsor"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "markNeutralized",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "five Babylon fleet owner printings / R1 effects, R2:p55:e3,p123:e11,p124:e1,p138:e11 > White Star protection applies to the actual simultaneous attack exchange",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "babylon-fleet-fixtures#fleetSetup",
+          "args": [
+            "owner:1516"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.white-star-target",
+          "from": "fixture.narn.cruiser",
+          "set": {
+            "printedAbilities": {
+              "military": 1
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.white-star-target",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${fleet}:${target}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "five Babylon fleet owner printings / R1 effects, R2:p55:e3,p123:e11,p124:e1,p138:e11 > Victory applies no resolution bonus after its opposition action is canceled",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "babylon-fleet-fixtures#fleetSetup",
+          "args": [
+            "owner:1624"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "fixture.conflict.elder-mark",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${fleet}:wave-conflict-${cs}"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].opposition",
+          "equals": 12
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.setActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            false
+          ],
+          "as": "receipt"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].opposition",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "five Babylon fleet owner printings / R1 effects, R2:p55:e3,p123:e11,p124:e1,p138:e11 > owner:61 legal command path, full owner text and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "babylon-fleet-fixtures#fleetSetup",
+          "args": [
+            "owner:61",
+            "hand"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${fleet}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "cost",
+          "path": "catalog.owner:61.printedCost"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${cost}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.neutralized",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks",
+          "value": {}
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "owner:61"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.destiny",
+          "value": 1
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "owner:61"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": {
+            "$add": [
+              "${before}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "owner:61"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": "${r1}"
+        },
+        {
+          "op": "set",
+          "path": "state.isa.members",
+          "value": [
+            "seat-narn"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "promptRangersTransfer",
+          "args": [],
+          "as": "pr"
+        },
+        {
+          "op": "expect",
+          "path": "$pr",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.controllerSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.ownerSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "projection",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${projection}"
+        }
+      ]
+    },
+    {
+      "name": "five Babylon fleet owner printings / R1 effects, R2:p55:e3,p123:e11,p124:e1,p138:e11 > owner:708 legal command path, full owner text and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "babylon-fleet-fixtures#fleetSetup",
+          "args": [
+            "owner:708",
+            "hand"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${fleet}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "cost",
+          "path": "catalog.owner:708.printedCost"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${cost}"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.affirmation-of-power",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-narn",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "canParticipate",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            },
+            "support"
+          ],
+          "as": "cp"
+        },
+        {
+          "op": "expect",
+          "path": "$cp",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "cannotDeclareAttack",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "cda"
+        },
+        {
+          "op": "expect",
+          "path": "$cda",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "projection",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${projection}"
+        }
+      ]
+    },
+    {
+      "name": "five Babylon fleet owner printings / R1 effects, R2:p55:e3,p123:e11,p124:e1,p138:e11 > owner:1516 legal command path, full owner text and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "babylon-fleet-fixtures#fleetSetup",
+          "args": [
+            "owner:1516",
+            "hand"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${fleet}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "cost",
+          "path": "catalog.owner:1516.printedCost"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${cost}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "owner:1516"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "amount"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${fleet}"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              "${amount}"
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markNeutralized",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "projection",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${projection}"
+        }
+      ]
+    },
+    {
+      "name": "five Babylon fleet owner printings / R1 effects, R2:p55:e3,p123:e11,p124:e1,p138:e11 > owner:1624 legal command path, full owner text and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "babylon-fleet-fixtures#fleetSetup",
+          "args": [
+            "owner:1624",
+            "hand"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${fleet}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "cost",
+          "path": "catalog.owner:1624.printedCost"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${cost}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "isa-repair:${fleet}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "isa-repair:${fleet}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "2"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "projection",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${projection}"
+        }
+      ]
+    },
+    {
+      "name": "five Babylon fleet owner printings / R1 effects, R2:p55:e3,p123:e11,p124:e1,p138:e11 > owner:1685 legal command path, full owner text and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "babylon-fleet-fixtures#fleetSetup",
+          "args": [
+            "owner:1685",
+            "hand"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${fleet}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "cost",
+          "path": "catalog.owner:1685.printedCost"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${cost}"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.elder-opponent",
+          "from": "fixture.narn.cruiser",
+          "set": {
+            "printedRace": "Shadow",
+            "printedAbilities": {
+              "military": 8
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.fleet.elder-resistance"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.elder-opponent",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "strife": 2
+            }
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${fleet}:${target}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.severeDamage",
+          "equals": 6
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 6
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.marks.strife",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "as": "projection",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${projection}"
+        }
+      ]
+    },
+    {
+      "name": "five Babylon fleet owner printings / R1 effects, R2:p55:e3,p123:e11,p124:e1,p138:e11 > White Star Fleet cannot support during the active war but can attack / R2:p138:e11",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "babylon-fleet-fixtures#fleetSetup",
+          "args": [
+            "owner:1685"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.shadowWar",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "canParticipate",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            },
+            "support"
+          ],
+          "as": "cp1"
+        },
+        {
+          "op": "expect",
+          "path": "$cp1",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "cannotDeclareAttack",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "cda"
+        },
+        {
+          "op": "expect",
+          "path": "$cda",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.shadowWar",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "canParticipate",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            },
+            "support"
+          ],
+          "as": "cp2"
+        },
+        {
+          "op": "expect",
+          "path": "$cp2",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "five Babylon fleet owner printings / R1 effects, R2:p55:e3,p123:e11,p124:e1,p138:e11 > Victory repair is another ISA faction's action and rechecks the ambassador after snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "babylon-fleet-fixtures#fleetSetup",
+          "args": [
+            "owner:1624"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 4
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=${other}].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "isa-repair:${fleet}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "length": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[0].id",
+          "equals": "1"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[1].id",
+          "equals": "2"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[2].id",
+          "equals": "3"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[3].id",
+          "equals": "4"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "3"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${amb}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.controllerSeat",
+          "equals": "seat-human"
+        }
+      ]
+    },
+    {
+      "name": "five Babylon fleet owner printings / R1 effects, R2:p55:e3,p123:e11,p124:e1,p138:e11 > Victory rejects a nonmember repair atomically",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "babylon-fleet-fixtures#fleetSetup",
+          "args": [
+            "owner:1624"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 4
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=${other}].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "isa-repair:${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.isa.members",
+          "value": [
+            "seat-human"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "2",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${amb}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "five Babylon fleet owner printings / R1 effects, R2:p55:e3,p123:e11,p124:e1,p138:e11 > Intervention chooses between military location conflicts without spending an ordinary action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "babylon-fleet-fixtures#fleetSetup",
+          "args": [
+            "owner:708"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": "location-a",
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            },
+            {
+              "id": "second-location-conflict",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": "location-b",
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "state.cursor"
+        },
+        {
+          "op": "invoke",
+          "method": "promptMandatoryFleetOpposition",
+          "args": [],
+          "as": "pm"
+        },
+        {
+          "op": "expect",
+          "path": "$pm",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[0].id",
+          "equals": "wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[1].id",
+          "equals": "second-location-conflict"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "length": 2
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "second-location-conflict"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[1].commitments",
+          "some": {
+            "instanceId": "${fleet}",
+            "role": "oppose"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.cursor",
+          "equals": "${cursor}"
+        }
+      ],
+      "notes": [
+        "expect(prior).not.toBeUndefined() checks a structuredClone the test took of state.pending before the call, not engine state, so it has no expectation."
+      ]
+    },
+    {
+      "name": "five Babylon fleet owner printings / R1 effects, R2:p55:e3,p123:e11,p124:e1,p138:e11 > White Star aid uses current Military including leadership fixed at activation / R2:p124:e1",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "babylon-fleet-fixtures#fleetSetup",
+          "args": [
+            "owner:1516"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.printedDelta.leadership",
+          "value": 4
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "owner:1516"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "amount"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.printedDelta.leadership",
+          "value": 9
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              "${amount}"
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "stopSustainedAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "markNeutralized",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "five Babylon fleet owner printings / R1 effects, R2:p55:e3,p123:e11,p124:e1,p138:e11 > White Star first-point protection survives resistance bypass and never prevents ordinary damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "babylon-fleet-fixtures#fleetSetup",
+          "args": [
+            "owner:1516"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "opponent"
+        },
+        {
+          "op": "invoke",
+          "method": "attackDamageProposal",
+          "args": [
+            {
+              "$ref": "state.instances.${opponent}"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            3,
+            "military",
+            true,
+            false
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "set",
+          "path": "$packet.ignoreResistance",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "attackPacketAmount",
+          "args": [
+            {
+              "$ref": "$packet"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$ref": "state.instances.${opponent}"
+            }
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "equals": 2
+        },
+        {
+          "op": "set",
+          "path": "$packet.attack",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "attackPacketAmount",
+          "args": [
+            {
+              "$ref": "$packet"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$ref": "state.instances.${opponent}"
+            }
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.suppressed",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "$packet.attack",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "attackPacketAmount",
+          "args": [
+            {
+              "$ref": "$packet"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$ref": "state.instances.${opponent}"
+            }
+          ],
+          "as": "a3"
+        },
+        {
+          "op": "expect",
+          "path": "$a3",
+          "equals": 3
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

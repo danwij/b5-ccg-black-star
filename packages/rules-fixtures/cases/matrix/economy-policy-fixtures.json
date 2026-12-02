@@ -1,0 +1,2354 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/economy-policy-fixtures.ts",
+  "templates": [
+    {
+      "id": "909e6a76de6a6585",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "economy-policy-fixtures#economySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "subjectInstance"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subjectInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectInstance}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-human&zone=hand].length",
+          "as": "humanHandCount"
+        },
+        {
+          "op": "invoke",
+          "method": "paidDrawCost",
+          "args": [
+            "seat-human"
+          ],
+          "as": "humanPaidDrawCost"
+        },
+        {
+          "op": "expect",
+          "path": "$humanPaidDrawCost",
+          "equals": {
+            "$add": [
+              3,
+              {
+                "$floorDiv": [
+                  "${humanHandCount}",
+                  4
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "paidDrawCost",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "narnPaidDrawCost"
+        },
+        {
+          "op": "expect",
+          "path": "$narnPaidDrawCost",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "id": "909e6a76de6a6585-merit",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "economy-policy-fixtures#economySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "subjectInstance"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subjectInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectInstance}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "victoryCheckBlocked",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            }
+          ],
+          "as": "blockedBefore"
+        },
+        {
+          "op": "expect",
+          "path": "$blockedBefore",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${sponsor}.controllerSeat",
+          "as": "sponsorController"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serial"
+        },
+        {
+          "op": "set",
+          "path": "state.nextSerial",
+          "value": {
+            "$add": [
+              "${serial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${serial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${sponsor}",
+                  "seatId": "${sponsorController}",
+                  "sideSeat": "${sponsorController}",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "victoryCheckBlocked",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            }
+          ],
+          "as": "blockedAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$blockedAfter",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "909e6a76de6a6585-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "economy-policy-fixtures#economySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "subjectInstance"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subjectInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectInstance}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "hand"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-human&zone=hand].length",
+          "as": "humanHandCount"
+        },
+        {
+          "op": "invoke",
+          "method": "paidDrawCost",
+          "args": [
+            "seat-human"
+          ],
+          "as": "humanPaidDrawCost"
+        },
+        {
+          "op": "expect",
+          "path": "$humanPaidDrawCost",
+          "equals": {
+            "$add": [
+              3,
+              {
+                "$floorDiv": [
+                  "${humanHandCount}",
+                  4
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "paidDrawCost",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "narnPaidDrawCost"
+        },
+        {
+          "op": "expect",
+          "path": "$narnPaidDrawCost",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "id": "909e6a76de6a6585-merit-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "economy-policy-fixtures#economySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "subjectInstance"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subjectInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectInstance}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "victoryCheckBlocked",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            }
+          ],
+          "as": "blockedBefore"
+        },
+        {
+          "op": "expect",
+          "path": "$blockedBefore",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${sponsor}.controllerSeat",
+          "as": "sponsorController"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serial"
+        },
+        {
+          "op": "set",
+          "path": "state.nextSerial",
+          "value": {
+            "$add": [
+              "${serial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "conflictCard"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${peer}.behaviorRefsByRuleset.published-original-v1",
+          "as": "peerBehavior"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${serial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": "${conflictCard}",
+              "revealedCardId": null,
+              "behaviorId": "${peerBehavior}",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${sponsor}",
+                  "seatId": "${sponsorController}",
+                  "sideSeat": "${sponsorController}",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "victoryCheckBlocked",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            }
+          ],
+          "as": "blockedAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$blockedAfter",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "af5ffa5b236a7a39",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "economy-policy-fixtures#economySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "economySource"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${economySource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${economySource}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "shadowCardSurcharge",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:49"
+            }
+          ],
+          "as": "surcharge"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${economySource}\"].suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:49"
+            }
+          ],
+          "as": "baseSponsorCost"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${economySource}\"].suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:49"
+            }
+          ],
+          "as": "activeSponsorCost"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$in": [
+              "${surcharge}",
+              [
+                0,
+                6
+              ]
+            ]
+          },
+          "as": "validSurcharge"
+        },
+        {
+          "op": "expect",
+          "path": "$validSurcharge",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:49",
+          "zone": "hand",
+          "as": "economyCandidate"
+        },
+        {
+          "op": "invoke",
+          "method": "eventInfluenceCost",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances[\"${economyCandidate}\"]"
+            },
+            null
+          ],
+          "as": "activeEventCost"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${economySource}\"].suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "eventInfluenceCost",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances[\"${economyCandidate}\"]"
+            },
+            null
+          ],
+          "as": "baseEventCost"
+        },
+        {
+          "op": "expect",
+          "path": "$activeEventCost",
+          "equals": {
+            "$add": [
+              "${baseEventCost}",
+              "${surcharge}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${economySource}\"].suppressed",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "af5ffa5b236a7a39-event-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "economy-policy-fixtures#economySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "economySource"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${economySource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${economySource}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "shadowCardSurcharge",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "${peer}"
+            }
+          ],
+          "as": "surcharge"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${economySource}\"].suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "${peer}"
+            }
+          ],
+          "as": "baseSponsorCost"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${economySource}\"].suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "${peer}"
+            }
+          ],
+          "as": "activeSponsorCost"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$in": [
+              "${surcharge}",
+              [
+                0,
+                6
+              ]
+            ]
+          },
+          "as": "validSurcharge"
+        },
+        {
+          "op": "expect",
+          "path": "$validSurcharge",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "hand",
+          "as": "economyCandidate"
+        },
+        {
+          "op": "invoke",
+          "method": "eventInfluenceCost",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances[\"${economyCandidate}\"]"
+            },
+            null
+          ],
+          "as": "activeEventCost"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${economySource}\"].suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "eventInfluenceCost",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances[\"${economyCandidate}\"]"
+            },
+            null
+          ],
+          "as": "baseEventCost"
+        },
+        {
+          "op": "expect",
+          "path": "$activeEventCost",
+          "equals": {
+            "$add": [
+              "${baseEventCost}",
+              "${surcharge}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${economySource}\"].suppressed",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "af5ffa5b236a7a39-sponsorship-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "economy-policy-fixtures#economySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "economySource"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${economySource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${economySource}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "shadowCardSurcharge",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "${peer}"
+            }
+          ],
+          "as": "surcharge"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${economySource}\"].suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "${peer}"
+            }
+          ],
+          "as": "baseSponsorCost"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${economySource}\"].suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "${peer}"
+            }
+          ],
+          "as": "activeSponsorCost"
+        },
+        {
+          "op": "expect",
+          "path": "$activeSponsorCost",
+          "equals": {
+            "$add": [
+              "${baseSponsorCost}",
+              "${surcharge}"
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$in": [
+              "${surcharge}",
+              [
+                0,
+                6
+              ]
+            ]
+          },
+          "as": "validSurcharge"
+        },
+        {
+          "op": "expect",
+          "path": "$validSurcharge",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "af5ffa5b236a7a39-domestic",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "economy-policy-fixtures#economySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "economySource"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.$values[*ownerSeat=seat-human&zone=hand].$size",
+          "as": "preSponsorHandCount"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${economySource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${economySource}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.$values[*ownerSeat=seat-human&zone=hand].$size",
+          "equals": "${preSponsorHandCount}"
+        },
+        {
+          "op": "invoke",
+          "method": "paidDrawCost",
+          "args": [
+            "seat-human"
+          ],
+          "as": "drawCost"
+        },
+        {
+          "op": "expect",
+          "path": "$drawCost",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "id": "f6d4a2688862b4d5",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "economy-policy-fixtures#economySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "economySource"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${economySource}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${economySource}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "shadowCardSurcharge",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "${peer}"
+            }
+          ],
+          "as": "surcharge"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${economySource}\"].suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "${peer}"
+            }
+          ],
+          "as": "baseSponsorCost"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${economySource}\"].suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "${peer}"
+            }
+          ],
+          "as": "activeSponsorCost"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$in": [
+              "${surcharge}",
+              [
+                0,
+                6
+              ]
+            ]
+          },
+          "as": "validSurcharge"
+        },
+        {
+          "op": "expect",
+          "path": "$validSurcharge",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "c540be83dd6d734f",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "economy-policy-fixtures#economySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "economySource"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${economySource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${economySource}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "shadowCardSurcharge",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "${peer}"
+            }
+          ],
+          "as": "surcharge"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${economySource}\"].suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "${peer}"
+            }
+          ],
+          "as": "baseSponsorCost"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${economySource}\"].suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "${peer}"
+            }
+          ],
+          "as": "activeSponsorCost"
+        },
+        {
+          "op": "expect",
+          "path": "$activeSponsorCost",
+          "equals": {
+            "$add": [
+              "${baseSponsorCost}",
+              "${surcharge}"
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$in": [
+              "${surcharge}",
+              [
+                0,
+                6
+              ]
+            ]
+          },
+          "as": "validSurcharge"
+        },
+        {
+          "op": "expect",
+          "path": "$validSurcharge",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "hand",
+          "as": "economyCandidate"
+        },
+        {
+          "op": "invoke",
+          "method": "eventInfluenceCost",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances[\"${economyCandidate}\"]"
+            },
+            null
+          ],
+          "as": "activeEventCost"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${economySource}\"].suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "eventInfluenceCost",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances[\"${economyCandidate}\"]"
+            },
+            null
+          ],
+          "as": "baseEventCost"
+        },
+        {
+          "op": "expect",
+          "path": "$activeEventCost",
+          "equals": {
+            "$add": [
+              "${baseEventCost}",
+              "${surcharge}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${economySource}\"].suppressed",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "c540be83dd6d734f-reconstruction",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "economy-policy-fixtures#economySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "economySource"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${economySource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${economySource}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "equals": null
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "${subject}"
+            }
+          ],
+          "as": "reconstructionSponsorCost"
+        },
+        {
+          "op": "expect",
+          "path": "$reconstructionSponsorCost",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "reconstructionPower"
+        },
+        {
+          "op": "expect",
+          "path": "$reconstructionPower",
+          "equals": 58
+        }
+      ]
+    },
+    {
+      "id": "353e018dbc5ed5cf",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "economy-policy-fixtures#economySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "economySource"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${economySource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${economySource}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "equals": null
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "${subject}"
+            }
+          ],
+          "as": "reconstructionSponsorCost"
+        },
+        {
+          "op": "expect",
+          "path": "$reconstructionSponsorCost",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "reconstructionPower"
+        },
+        {
+          "op": "expect",
+          "path": "$reconstructionPower",
+          "equals": 58
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "agenda",
+          "as": "sampledTradeAgenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${economySource}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "preReconstructionPeerPower"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${economySource}.suppressed",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "postReconstructionPeerPower"
+        },
+        {
+          "op": "expect",
+          "path": "$postReconstructionPeerPower",
+          "equals": {
+            "$add": [
+              "${preReconstructionPeerPower}",
+              -2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sampledTradeAgenda}.definitionId",
+          "equals": "${peer}"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "909e6a76de6a6585",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer mechanism — behavior:enhancement.bureaucracy",
+      "args": {
+        "subject": "owner:177"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-merit",
+      "name": "enabled card: 'Test of Merit' ('owner:1474') > layer mechanism — behavior:enhancement.test-of-merit",
+      "args": {
+        "subject": "owner:1474"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × contingency (sample≤5; 5/60) > vs No One Returns",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:1005"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × contingency (sample≤5; 5/60) > vs Shady Dealings",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:1343"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × contingency (sample≤5; 5/60) > vs Unity",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:1595"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × contingency (sample≤5; 5/60) > vs Double-cross",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:399"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × contingency (sample≤5; 5/60) > vs Hard Lessons",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:618"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × event (sample≤5; 5/353) > vs 50 Credits a Week",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:1"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × event (sample≤5; 5/353) > vs Play for Keeps",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:1104"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × event (sample≤5; 5/353) > vs Search for Direction",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:1282"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × event (sample≤5; 5/353) > vs Triple-cross",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:1563"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × event (sample≤5; 5/353) > vs Contact with Vorlons",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:274"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-peer",
+      "name": "enabled card: 'Bureaucracy' ('owner:177') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:177",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-merit-peer",
+      "name": "enabled card: 'Test of Merit' ('owner:1474') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:1474",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-merit-peer",
+      "name": "enabled card: 'Test of Merit' ('owner:1474') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:1474",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-merit-peer",
+      "name": "enabled card: 'Test of Merit' ('owner:1474') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:1474",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-merit-peer",
+      "name": "enabled card: 'Test of Merit' ('owner:1474') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:1474",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "909e6a76de6a6585-merit-peer",
+      "name": "enabled card: 'Test of Merit' ('owner:1474') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:1474",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "af5ffa5b236a7a39",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer mechanism — behavior:enhancement.afraid-of-the-dark",
+      "args": {
+        "subject": "owner:41"
+      }
+    },
+    {
+      "template": "af5ffa5b236a7a39-event-peer",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × event (sample≤5; 5/353) > vs Search for Direction",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:1282"
+      }
+    },
+    {
+      "template": "af5ffa5b236a7a39-event-peer",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × event (sample≤5; 5/353) > vs Triple-cross",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:1563"
+      }
+    },
+    {
+      "template": "af5ffa5b236a7a39-sponsorship-peer",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "af5ffa5b236a7a39-sponsorship-peer",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "af5ffa5b236a7a39-sponsorship-peer",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "af5ffa5b236a7a39-sponsorship-peer",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "af5ffa5b236a7a39-sponsorship-peer",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "af5ffa5b236a7a39-sponsorship-peer",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "af5ffa5b236a7a39-sponsorship-peer",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "af5ffa5b236a7a39-sponsorship-peer",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "af5ffa5b236a7a39-sponsorship-peer",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "af5ffa5b236a7a39-sponsorship-peer",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "af5ffa5b236a7a39-sponsorship-peer",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "af5ffa5b236a7a39-sponsorship-peer",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "af5ffa5b236a7a39-sponsorship-peer",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "af5ffa5b236a7a39-sponsorship-peer",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "af5ffa5b236a7a39-sponsorship-peer",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "af5ffa5b236a7a39-sponsorship-peer",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "af5ffa5b236a7a39-sponsorship-peer",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "af5ffa5b236a7a39-sponsorship-peer",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "af5ffa5b236a7a39-sponsorship-peer",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "af5ffa5b236a7a39-sponsorship-peer",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "af5ffa5b236a7a39-sponsorship-peer",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "af5ffa5b236a7a39-sponsorship-peer",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "af5ffa5b236a7a39-sponsorship-peer",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "af5ffa5b236a7a39-sponsorship-peer",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "af5ffa5b236a7a39-sponsorship-peer",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "af5ffa5b236a7a39-sponsorship-peer",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "af5ffa5b236a7a39-domestic",
+      "name": "enabled card: 'Domestic Concerns' ('owner:394') > layer mechanism — behavior:enhancement.domestic-concerns",
+      "args": {
+        "subject": "owner:394"
+      }
+    },
+    {
+      "template": "f6d4a2688862b4d5",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "f6d4a2688862b4d5",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "f6d4a2688862b4d5",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "f6d4a2688862b4d5",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "f6d4a2688862b4d5",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "f6d4a2688862b4d5",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "f6d4a2688862b4d5",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × contingency (sample≤5; 5/60) > vs No One Returns",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:1005"
+      }
+    },
+    {
+      "template": "f6d4a2688862b4d5",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × contingency (sample≤5; 5/60) > vs Shady Dealings",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:1343"
+      }
+    },
+    {
+      "template": "f6d4a2688862b4d5",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × contingency (sample≤5; 5/60) > vs Unity",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:1595"
+      }
+    },
+    {
+      "template": "f6d4a2688862b4d5",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × contingency (sample≤5; 5/60) > vs Double-cross",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:399"
+      }
+    },
+    {
+      "template": "f6d4a2688862b4d5",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × contingency (sample≤5; 5/60) > vs Hard Lessons",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:618"
+      }
+    },
+    {
+      "template": "f6d4a2688862b4d5",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "f6d4a2688862b4d5",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "f6d4a2688862b4d5",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "f6d4a2688862b4d5",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "f6d4a2688862b4d5",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "f6d4a2688862b4d5",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "f6d4a2688862b4d5",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "f6d4a2688862b4d5",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "c540be83dd6d734f",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × event (sample≤5; 5/353) > vs 50 Credits a Week",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:1"
+      }
+    },
+    {
+      "template": "c540be83dd6d734f",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × event (sample≤5; 5/353) > vs Play for Keeps",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:1104"
+      }
+    },
+    {
+      "template": "c540be83dd6d734f",
+      "name": "enabled card: 'Afraid of the Dark' ('owner:41') > layer type-interaction × event (sample≤5; 5/353) > vs Contact with Vorlons",
+      "args": {
+        "subject": "owner:41",
+        "peer": "owner:274"
+      }
+    },
+    {
+      "template": "c540be83dd6d734f-reconstruction",
+      "name": "enabled card: 'Guerillas' ('owner:610') > layer mechanism — behavior:enhancement.guerillas",
+      "args": {
+        "subject": "owner:610"
+      }
+    },
+    {
+      "template": "353e018dbc5ed5cf",
+      "name": "enabled card: 'Guerillas' ('owner:610') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:610",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "353e018dbc5ed5cf",
+      "name": "enabled card: 'Guerillas' ('owner:610') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:610",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "353e018dbc5ed5cf",
+      "name": "enabled card: 'Guerillas' ('owner:610') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:610",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "353e018dbc5ed5cf",
+      "name": "enabled card: 'Guerillas' ('owner:610') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:610",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "353e018dbc5ed5cf",
+      "name": "enabled card: 'Guerillas' ('owner:610') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:610",
+        "peer": "owner:63"
+      }
+    }
+  ]
+}

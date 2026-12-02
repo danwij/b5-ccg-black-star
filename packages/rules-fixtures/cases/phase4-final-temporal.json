@@ -1,0 +1,2311 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-final-temporal.test.ts",
+ "tests": [
+  {
+   "name": "final temporal card native boundaries > Prolonged Talks preserves actual totals and reinitiates without prior participants restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "finite-services-five-fixtures#serviceSetup",
+     "args": [
+      "owner:1138"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "hand",
+     "as": "physical",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "delete",
+     "path": "state.reactionPresidentConflictSeat"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "declare"
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "as": "cursorIdx",
+     "path": "$order.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursorIdx}"
+    },
+    {
+     "op": "set",
+     "each": "state.factions.$map:seatId",
+     "path": "state.factions[seatId=${item}].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${physical}"
+    },
+    {
+     "op": "bind",
+     "as": "conflict",
+     "path": "state.conflicts[-1].id"
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[-1].status",
+     "equals": "initiated"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[-1].faceDown",
+     "equals": false
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.temporal-supporter",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "temporal-supporter",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 8
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.temporal-supporter",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.temporal-supporter",
+     "zone": "support",
+     "as": "supporter",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.temporal-opponent",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "temporal-opponent",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.temporal-opponent",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.temporal-opponent",
+     "zone": "support",
+     "as": "opponent",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts1"
+    },
+    {
+     "op": "expect",
+     "path": "$opts1.$map:id",
+     "contains": "support:${supporter}:${conflict}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${supporter}:${conflict}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-narn",
+      false
+     ],
+     "as": "opts2"
+    },
+    {
+     "op": "expect",
+     "path": "$opts2.$map:id",
+     "contains": "oppose:${opponent}:${conflict}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "oppose:${opponent}:${conflict}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "bind",
+     "as": "paid",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "invoke",
+     "method": "conflictStrength",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict}]"
+      }
+     ],
+     "as": "totals"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts3"
+    },
+    {
+     "op": "expect",
+     "path": "$opts3.$map:id",
+     "contains": "play:${subjectId}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${paid}",
+       3
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "pass",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "pass",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "notEquals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].status",
+     "equals": "postponed"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].won",
+     "equals": null
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${physical}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].support",
+     "equals": "${totals.support}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].opposition",
+     "equals": "${totals.opposition}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.conflict.psi",
+     "zone": "hand",
+     "as": "addA",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.conflict.military",
+     "zone": "hand",
+     "as": "addB",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "none",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "none",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${addA}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${addB}"
+    },
+    {
+     "op": "bind",
+     "as": "freshId",
+     "path": "state.prolongedTalks[conflictId=${conflict}].reinitiatedConflictId"
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${freshId}].id",
+     "notEquals": "${conflict}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${freshId}].cardInstanceId",
+     "equals": "${physical}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${freshId}].commitments",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${freshId}].initiatedTurn",
+     "equals": {
+      "$add": [
+       "${turn}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${freshId}].initiatedPhase",
+     "equals": "conflict"
+    },
+    {
+     "op": "invoke",
+     "method": "conflictStrength",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${freshId}]"
+      }
+     ],
+     "as": "freshStrength"
+    },
+    {
+     "op": "expect",
+     "path": "$freshStrength",
+     "partial": {
+      "support": "${totals.support}",
+      "opposition": "${totals.opposition}",
+      "opposingParticipants": 0
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${addA}&declaredTurn=${turnNow}].id",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${addB}&declaredTurn=${turnNow}].id",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].extraCardConflictsUsed",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${opponent}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "conflictStrength",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${freshId}]"
+      }
+     ],
+     "as": "freshStrengthAfter"
+    },
+    {
+     "op": "expect",
+     "path": "$freshStrengthAfter.opposition",
+     "equals": "${totals.opposition}"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts4"
+    },
+    {
+     "op": "expect",
+     "path": "$opts4.$map:id",
+     "contains": "support:${supporter}:${freshId}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${supporter}:${freshId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "invoke",
+     "method": "conflictStrength",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${freshId}]"
+      }
+     ],
+     "as": "freshStrengthSupported"
+    },
+    {
+     "op": "expect",
+     "path": "$freshStrengthSupported.support",
+     "equals": {
+      "$add": [
+       "${totals.support}",
+       8
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "pass",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "pass",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "notEquals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${freshId}].status",
+     "equals": "resolved"
+    }
+   ]
+  },
+  {
+   "name": "final temporal card native boundaries > The Third Age draws four only for two qualifying printings restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "finite-services-five-fixtures#serviceSetup",
+     "args": [
+      "owner:1511"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "handStart"
+    },
+    {
+     "op": "invoke",
+     "method": "deck",
+     "args": [
+      "seat-human"
+     ],
+     "as": "deckBefore"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.third-age-first",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "third-age-first",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 12,
+       "intrigue": 12,
+       "psi": 8,
+       "leadership": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.third-age-first",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {},
+      "printingCopyrightYear": 2000
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.third-age-second",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "third-age-second",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 12,
+       "intrigue": 12,
+       "psi": 8,
+       "leadership": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.third-age-second",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {},
+      "printingCopyrightYear": 1999
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.third-age-extra-one",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "third-age-extra-one",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 12,
+       "intrigue": 12,
+       "psi": 8,
+       "leadership": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.third-age-extra-one",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {},
+      "printingCopyrightYear": 1997
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.third-age-extra-two",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "third-age-extra-two",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 12,
+       "intrigue": 12,
+       "psi": 8,
+       "leadership": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.third-age-extra-two",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {},
+      "printingCopyrightYear": 2000
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.third-age-first",
+     "zone": "deck",
+     "as": "card0",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.third-age-second",
+     "zone": "deck",
+     "as": "card1",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.third-age-extra-one",
+     "zone": "deck",
+     "as": "card2",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.third-age-extra-two",
+     "zone": "deck",
+     "as": "card3",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "each": "$deckBefore.$map:id",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "setDeckOrder",
+     "args": [
+      "seat-human",
+      [
+       "${card0}",
+       "${card1}",
+       "${card2}",
+       "${card3}"
+      ]
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts5"
+    },
+    {
+     "op": "expect",
+     "path": "$opts5.$map:id",
+     "contains": "play:${subjectId}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "handNow"
+    },
+    {
+     "op": "expect",
+     "path": "$handNow.length",
+     "equals": {
+      "$add": [
+       "${handStart.length}",
+       3
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card0}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card1}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card2}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card3}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subjectId}].irreversibleReason",
+     "contains": "Private"
+    }
+   ]
+  },
+  {
+   "name": "final temporal card native boundaries > The Third Age returns two with private chosen order at the 1999 boundary restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "finite-services-five-fixtures#serviceSetup",
+     "args": [
+      "owner:1511"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "handStart"
+    },
+    {
+     "op": "invoke",
+     "method": "deck",
+     "args": [
+      "seat-human"
+     ],
+     "as": "deckBefore"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.third-age-first",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "third-age-first",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 12,
+       "intrigue": 12,
+       "psi": 8,
+       "leadership": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.third-age-first",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {},
+      "printingCopyrightYear": 1998
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.third-age-second",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "third-age-second",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 12,
+       "intrigue": 12,
+       "psi": 8,
+       "leadership": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.third-age-second",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {},
+      "printingCopyrightYear": 1999
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.third-age-extra-one",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "third-age-extra-one",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 12,
+       "intrigue": 12,
+       "psi": 8,
+       "leadership": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.third-age-extra-one",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {},
+      "printingCopyrightYear": 1997
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.third-age-extra-two",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "third-age-extra-two",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 12,
+       "intrigue": 12,
+       "psi": 8,
+       "leadership": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.third-age-extra-two",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {},
+      "printingCopyrightYear": 2000
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.third-age-first",
+     "zone": "deck",
+     "as": "card0",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.third-age-second",
+     "zone": "deck",
+     "as": "card1",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.third-age-extra-one",
+     "zone": "deck",
+     "as": "card2",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.third-age-extra-two",
+     "zone": "deck",
+     "as": "card3",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "each": "$deckBefore.$map:id",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "setDeckOrder",
+     "args": [
+      "seat-human",
+      [
+       "${card0}",
+       "${card1}",
+       "${card2}",
+       "${card3}"
+      ]
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts6"
+    },
+    {
+     "op": "expect",
+     "path": "$opts6.$map:id",
+     "contains": "play:${subjectId}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "third-age-order"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.pending.decision",
+     "equals": null
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${card0}"
+    },
+    {
+     "op": "invoke",
+     "method": "deck",
+     "args": [
+      "seat-human"
+     ],
+     "as": "deckNow"
+    },
+    {
+     "op": "expect",
+     "path": "$deckNow[0].id",
+     "equals": "${card0}"
+    },
+    {
+     "op": "expect",
+     "path": "$deckNow[1].id",
+     "equals": "${card1}"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "handNow"
+    },
+    {
+     "op": "expect",
+     "path": "$handNow.length",
+     "equals": {
+      "$add": [
+       "${handStart.length}",
+       -1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subjectId}].irreversibleReason",
+     "contains": "Private"
+    }
+   ]
+  },
+  {
+   "name": "final temporal card native boundaries > Prolonged Talks preserves actual totals and reinitiates without prior participants restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "finite-services-five-fixtures#serviceSetup",
+     "args": [
+      "owner:1138"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "hand",
+     "as": "physical",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "delete",
+     "path": "state.reactionPresidentConflictSeat"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "declare"
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "as": "cursorIdx",
+     "path": "$order.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursorIdx}"
+    },
+    {
+     "op": "set",
+     "each": "state.factions.$map:seatId",
+     "path": "state.factions[seatId=${item}].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${physical}"
+    },
+    {
+     "op": "bind",
+     "as": "conflict",
+     "path": "state.conflicts[-1].id"
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[-1].status",
+     "equals": "initiated"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[-1].faceDown",
+     "equals": false
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.temporal-supporter",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "temporal-supporter",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 8
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.temporal-supporter",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.temporal-supporter",
+     "zone": "support",
+     "as": "supporter",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.temporal-opponent",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "temporal-opponent",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.temporal-opponent",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.temporal-opponent",
+     "zone": "support",
+     "as": "opponent",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts7"
+    },
+    {
+     "op": "expect",
+     "path": "$opts7.$map:id",
+     "contains": "support:${supporter}:${conflict}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${supporter}:${conflict}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-narn",
+      false
+     ],
+     "as": "opts8"
+    },
+    {
+     "op": "expect",
+     "path": "$opts8.$map:id",
+     "contains": "oppose:${opponent}:${conflict}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "oppose:${opponent}:${conflict}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "bind",
+     "as": "paid",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "invoke",
+     "method": "conflictStrength",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict}]"
+      }
+     ],
+     "as": "totals"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts9"
+    },
+    {
+     "op": "expect",
+     "path": "$opts9.$map:id",
+     "contains": "play:${subjectId}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${paid}",
+       3
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "pass",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "pass",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "notEquals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].status",
+     "equals": "postponed"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].won",
+     "equals": null
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${physical}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].support",
+     "equals": "${totals.support}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].opposition",
+     "equals": "${totals.opposition}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.conflict.psi",
+     "zone": "hand",
+     "as": "addA",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.conflict.military",
+     "zone": "hand",
+     "as": "addB",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "none",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "none",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${addA}"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${addB}"
+    },
+    {
+     "op": "bind",
+     "as": "freshId",
+     "path": "state.prolongedTalks[conflictId=${conflict}].reinitiatedConflictId"
+    },
+    {
+     "op": "bind",
+     "as": "turnNow",
+     "path": "state.turn"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${freshId}].id",
+     "notEquals": "${conflict}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${freshId}].cardInstanceId",
+     "equals": "${physical}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${freshId}].commitments",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${freshId}].initiatedTurn",
+     "equals": {
+      "$add": [
+       "${turn}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${freshId}].initiatedPhase",
+     "equals": "conflict"
+    },
+    {
+     "op": "invoke",
+     "method": "conflictStrength",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${freshId}]"
+      }
+     ],
+     "as": "freshStrength"
+    },
+    {
+     "op": "expect",
+     "path": "$freshStrength",
+     "partial": {
+      "support": "${totals.support}",
+      "opposition": "${totals.opposition}",
+      "opposingParticipants": 0
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${addA}&declaredTurn=${turnNow}].id",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${addB}&declaredTurn=${turnNow}].id",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].extraCardConflictsUsed",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${opponent}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "conflictStrength",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${freshId}]"
+      }
+     ],
+     "as": "freshStrengthAfter"
+    },
+    {
+     "op": "expect",
+     "path": "$freshStrengthAfter.opposition",
+     "equals": "${totals.opposition}"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts10"
+    },
+    {
+     "op": "expect",
+     "path": "$opts10.$map:id",
+     "contains": "support:${supporter}:${freshId}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${supporter}:${freshId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "invoke",
+     "method": "conflictStrength",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${freshId}]"
+      }
+     ],
+     "as": "freshStrengthSupported"
+    },
+    {
+     "op": "expect",
+     "path": "$freshStrengthSupported.support",
+     "equals": {
+      "$add": [
+       "${totals.support}",
+       8
+      ]
+     }
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "pass",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "pass",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "notEquals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${freshId}].status",
+     "equals": "resolved"
+    }
+   ]
+  },
+  {
+   "name": "final temporal card native boundaries > The Third Age draws four only for two qualifying printings restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "finite-services-five-fixtures#serviceSetup",
+     "args": [
+      "owner:1511"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "handStart"
+    },
+    {
+     "op": "invoke",
+     "method": "deck",
+     "args": [
+      "seat-human"
+     ],
+     "as": "deckBefore"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.third-age-first",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "third-age-first",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 12,
+       "intrigue": 12,
+       "psi": 8,
+       "leadership": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.third-age-first",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {},
+      "printingCopyrightYear": 2000
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.third-age-second",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "third-age-second",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 12,
+       "intrigue": 12,
+       "psi": 8,
+       "leadership": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.third-age-second",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {},
+      "printingCopyrightYear": 1999
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.third-age-extra-one",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "third-age-extra-one",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 12,
+       "intrigue": 12,
+       "psi": 8,
+       "leadership": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.third-age-extra-one",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {},
+      "printingCopyrightYear": 1997
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.third-age-extra-two",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "third-age-extra-two",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 12,
+       "intrigue": 12,
+       "psi": 8,
+       "leadership": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.third-age-extra-two",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {},
+      "printingCopyrightYear": 2000
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.third-age-first",
+     "zone": "deck",
+     "as": "card0",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.third-age-second",
+     "zone": "deck",
+     "as": "card1",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.third-age-extra-one",
+     "zone": "deck",
+     "as": "card2",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.third-age-extra-two",
+     "zone": "deck",
+     "as": "card3",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "each": "$deckBefore.$map:id",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "setDeckOrder",
+     "args": [
+      "seat-human",
+      [
+       "${card0}",
+       "${card1}",
+       "${card2}",
+       "${card3}"
+      ]
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts11"
+    },
+    {
+     "op": "expect",
+     "path": "$opts11.$map:id",
+     "contains": "play:${subjectId}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "handNow"
+    },
+    {
+     "op": "expect",
+     "path": "$handNow.length",
+     "equals": {
+      "$add": [
+       "${handStart.length}",
+       3
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card0}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card1}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card2}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card3}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subjectId}].irreversibleReason",
+     "contains": "Private"
+    }
+   ]
+  },
+  {
+   "name": "final temporal card native boundaries > The Third Age returns two with private chosen order at the 1999 boundary restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "finite-services-five-fixtures#serviceSetup",
+     "args": [
+      "owner:1511"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "handStart"
+    },
+    {
+     "op": "invoke",
+     "method": "deck",
+     "args": [
+      "seat-human"
+     ],
+     "as": "deckBefore"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.third-age-first",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "third-age-first",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 12,
+       "intrigue": 12,
+       "psi": 8,
+       "leadership": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.third-age-first",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {},
+      "printingCopyrightYear": 1998
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.third-age-second",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "third-age-second",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 12,
+       "intrigue": 12,
+       "psi": 8,
+       "leadership": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.third-age-second",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {},
+      "printingCopyrightYear": 1999
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.third-age-extra-one",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "third-age-extra-one",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 12,
+       "intrigue": 12,
+       "psi": 8,
+       "leadership": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.third-age-extra-one",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {},
+      "printingCopyrightYear": 1997
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.third-age-extra-two",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "third-age-extra-two",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 12,
+       "intrigue": 12,
+       "psi": 8,
+       "leadership": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.third-age-extra-two",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {},
+      "printingCopyrightYear": 2000
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.third-age-first",
+     "zone": "deck",
+     "as": "card0",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.third-age-second",
+     "zone": "deck",
+     "as": "card1",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.third-age-extra-one",
+     "zone": "deck",
+     "as": "card2",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.third-age-extra-two",
+     "zone": "deck",
+     "as": "card3",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "each": "$deckBefore.$map:id",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "setDeckOrder",
+     "args": [
+      "seat-human",
+      [
+       "${card0}",
+       "${card1}",
+       "${card2}",
+       "${card3}"
+      ]
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts12"
+    },
+    {
+     "op": "expect",
+     "path": "$opts12.$map:id",
+     "contains": "play:${subjectId}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "third-age-order"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.pending.decision",
+     "equals": null
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${card0}"
+    },
+    {
+     "op": "invoke",
+     "method": "deck",
+     "args": [
+      "seat-human"
+     ],
+     "as": "deckNow"
+    },
+    {
+     "op": "expect",
+     "path": "$deckNow[0].id",
+     "equals": "${card0}"
+    },
+    {
+     "op": "expect",
+     "path": "$deckNow[1].id",
+     "equals": "${card1}"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "handNow"
+    },
+    {
+     "op": "expect",
+     "path": "$handNow.length",
+     "equals": {
+      "$add": [
+       "${handStart.length}",
+       -1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subjectId}].irreversibleReason",
+     "contains": "Private"
+    }
+   ]
+  },
+  {
+   "name": "final temporal card native boundaries > full gameplay copies retain the physical printing's copyright metadata",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "finite-services-five-fixtures#serviceSetup",
+     "args": [
+      "owner:1511"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.copy.raw",
+     "from": "owner:1511",
+     "set": {
+      "printingCopyrightYear": 1997,
+      "printingCopyrightBasis": "owner-approved-edition"
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.copy.donor",
+     "from": "owner:1511",
+     "set": {
+      "printingCopyrightYear": 2000
+     }
+    },
+    {
+     "op": "call",
+     "function": "copied-definition.composeCopiedDefinition",
+     "args": [
+      {
+       "$card": "fixture.copy.raw"
+      },
+      {
+       "$card": "fixture.copy.donor"
+      },
+      "all"
+     ],
+     "as": "composed"
+    },
+    {
+     "op": "expect",
+     "path": "$composed.printingCopyrightYear",
+     "equals": 1997
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

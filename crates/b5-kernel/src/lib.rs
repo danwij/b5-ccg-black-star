@@ -3,6 +3,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod agent;
 pub mod card_rules;
 mod deck_validation;
 pub mod engine;

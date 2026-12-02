@@ -1,0 +1,95 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-abbut.test.ts",
+  "tests": [
+    {
+      "name": "Abbut / R1 halves round up; bottom inspection preserves order > rotates to privately inspect the bottom ten of another deck",
+      "steps": [
+        { "op": "base", "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup" },
+        { "op": "bind", "as": "order", "path": "state.deckOrder.seat-narn" },
+        { "op": "bind", "as": "tail", "path": "state.deckOrder.seat-narn.$from:31" },
+        { "op": "action", "actor": "seat-human", "option": "activate:${subject}" },
+        { "op": "choose", "actor": "seat-human", "option": "inspect" },
+        { "op": "choose", "actor": "seat-human", "option": "inst-91" },
+        { "op": "expect", "path": "state.instances.${subject}.rotated", "equals": true },
+        { "op": "expect", "path": "state.pending.resume.cards.$map:id", "equals": "${tail}" },
+        { "op": "expect", "path": "state.deckOrder.seat-narn", "equals": "${order}" },
+        { "op": "expect", "path": "view.seat-narn.pending.decision", "equals": null }
+      ]
+    },
+    {
+      "name": "Abbut / R1 halves round up; bottom inspection preserves order > may choose its own deck and resume a saved target choice",
+      "steps": [
+        { "op": "base", "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup" },
+        { "op": "action", "actor": "seat-human", "option": "activate:${subject}" },
+        { "op": "choose", "actor": "seat-human", "option": "inspect" },
+        { "op": "expect", "path": "state.pending.resume.flow", "equals": "activate-target" },
+        { "op": "restart", "as": "restored" },
+        { "op": "choose", "actor": "seat-human", "option": "${host}" },
+        { "op": "expect", "path": "state.instances.${subject}.rotated", "equals": true },
+        { "op": "expect", "path": "state.pending.resume.zone", "equals": "deck" }
+      ]
+    },
+    {
+      "name": "Abbut / R1 halves round up; bottom inspection preserves order > pays ceil half current Intrigue without rotating, and can do so while rotated",
+      "steps": [
+        { "op": "base", "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup" },
+        { "op": "set", "path": "state.instances.${subject}.rotated", "value": true },
+        { "op": "set", "path": "state.instances.${subject}.normalDamage", "value": 2 },
+        { "op": "action", "actor": "seat-human", "option": "activate:${subject}" },
+        { "op": "expect", "path": "state.factions[seatId=seat-human].appliedInfluence", "equals": 2 },
+        { "op": "bind", "as": "turn", "path": "state.turn" },
+        { "op": "expect", "path": "state.instances.${subject}.abilityConversions", "some": { "source": "intrigue", "as": "psi", "untilTurn": "${turn}" } },
+        { "op": "expect", "path": "state.instances.${subject}.rotated", "equals": true }
+      ]
+    },
+    {
+      "name": "Abbut / R1 halves round up; bottom inspection preserves order > conversion does not change printed/current Psi and expires at end of turn",
+      "steps": [
+        { "op": "base", "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup" },
+        { "op": "bind", "as": "turn", "path": "state.turn" },
+        { "op": "call", "function": "stats.currentAbility", "args": [ { "$ref": "state" }, { "$ref": "state.instances.${subject}" }, { "$card": "owner:24" }, "psi", { "$catalog": true } ], "as": "before" },
+        { "op": "action", "actor": "seat-human", "option": "activate:${subject}" },
+        { "op": "choose", "actor": "seat-human", "option": "conversion" },
+        { "op": "expect", "path": "state.factions[seatId=seat-human].appliedInfluence", "equals": 3 },
+        { "op": "call", "function": "stats.currentAbility", "args": [ { "$ref": "state" }, { "$ref": "state.instances.${subject}" }, { "$card": "owner:24" }, "psi", { "$catalog": true } ], "as": "after" },
+        { "op": "expect", "path": "$after", "equals": "${before}" },
+        { "op": "invoke", "method": "conversionSources", "args": [ { "$ref": "state.instances.${subject}" }, "psi" ], "as": "sourcesBefore" },
+        { "op": "expect", "path": "$sourcesBefore", "contains": "intrigue" },
+        { "op": "set", "path": "state.turn", "value": { "$add": [ "${turn}", 1 ] } },
+        { "op": "invoke", "method": "conversionSources", "args": [ { "$ref": "state.instances.${subject}" }, "psi" ], "as": "sourcesAfter" },
+        { "op": "expect", "path": "$sourcesAfter", "notContains": "intrigue" }
+      ]
+    },
+    {
+      "name": "Abbut / R1 halves round up; bottom inspection preserves order > rejects an unaffordable conversion without payment or rotation",
+      "steps": [
+        { "op": "base", "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup" },
+        { "op": "set", "path": "state.instances.${subject}.rotated", "value": true },
+        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 48 },
+        { "op": "action", "actor": "seat-human", "option": "activate:${subject}", "allowError": true },
+        { "op": "expect", "path": "result.ok", "equals": false },
+        { "op": "expect", "path": "state.instances.${subject}.abilityConversions", "default": [], "length": 0 },
+        { "op": "expect", "path": "state.factions[seatId=seat-human].appliedInfluence", "equals": 48 }
+      ]
+    },
+    {
+      "name": "Abbut / R1 halves round up; bottom inspection preserves order > rejects a suppressed source",
+      "steps": [
+        { "op": "base", "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup" },
+        { "op": "set", "path": "state.instances.${subject}.suppressed", "value": true },
+        { "op": "action", "actor": "seat-human", "option": "activate:${subject}", "allowError": true },
+        { "op": "expect", "path": "result.ok", "equals": false }
+      ]
+    },
+    {
+      "name": "Abbut / R1 halves round up; bottom inspection preserves order > rejects a neutralized source",
+      "steps": [
+        { "op": "base", "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup" },
+        { "op": "set", "path": "state.instances.${subject}.neutralized", "value": true },
+        { "op": "action", "actor": "seat-human", "option": "activate:${subject}", "allowError": true },
+        { "op": "expect", "path": "result.ok", "equals": false }
+      ]
+    }
+  ]
+}

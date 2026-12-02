@@ -1,0 +1,5008 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-conflict-allegiance-five.test.ts",
+ "tests": [
+  {
+   "name": "Conflict allegiance five > owner:95 complete native command path",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:95"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "support:seat-human:3"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       3
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].strengthAdjustments[-1].amount",
+     "equals": 6
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "equals": []
+    },
+    {
+     "op": "bind",
+     "as": "vH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > owner:1002 complete native command path",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1002"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "narnAmb",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${character}.marks.vorlon",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${narnAmb}.marks",
+     "value": {
+      "shadow": 1
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "abilityUseAllowed",
+     "args": [
+      {
+       "$ref": "state.instances.${character}"
+      },
+      "diplomacy",
+      "support",
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "allowSupport"
+    },
+    {
+     "op": "expect",
+     "path": "$allowSupport",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "abilityUseAllowed",
+     "args": [
+      {
+       "$ref": "state.instances.${character}"
+      },
+      "diplomacy",
+      "oppose",
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "allowOppose"
+    },
+    {
+     "op": "expect",
+     "path": "$allowOppose",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "as": "vH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > owner:1482 complete native command path",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1482"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "as": "charGen",
+     "path": "state.instances.${character}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].type",
+     "value": "diplomacy"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": [
+      {
+       "instanceId": "${character}",
+       "entryGeneration": "${charGen}",
+       "seatId": "seat-human",
+       "sideSeat": "seat-human",
+       "role": "support",
+       "sourceAbility": "diplomacy",
+       "asAbility": "diplomacy"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].won",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.effectCounters.dreaming",
+     "equals": 1
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].won",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "oppose:1"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.effectCounters.dreaming",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].strengthAdjustments[-1].amount",
+     "equals": 1
+    },
+    {
+     "op": "bind",
+     "as": "vH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > owner:1631 complete native command path",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1631"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "locDef",
+     "path": "state.instances.${location}.definitionId"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${location}"
+      },
+      {
+       "$card": "${locDef}"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "baseMil"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${location}"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${location}"
+      },
+      {
+       "$card": "${locDef}"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r1"
+    },
+    {
+     "op": "expect",
+     "path": "$r1",
+     "equals": {
+      "$add": [
+       "${baseMil}",
+       5
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].targetLocationId",
+     "value": "${location}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].behaviorId",
+     "value": "fixture.conflict.elder-mark"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${location}"
+      },
+      {
+       "$card": "${locDef}"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r2"
+    },
+    {
+     "op": "expect",
+     "path": "$r2",
+     "equals": {
+      "$add": [
+       "${baseMil}",
+       5,
+       10
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].targetLocationId",
+     "value": "${enemyLocation}"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${location}"
+      },
+      {
+       "$card": "${locDef}"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r3"
+    },
+    {
+     "op": "expect",
+     "path": "$r3",
+     "equals": {
+      "$add": [
+       "${baseMil}",
+       5
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${location}"
+      },
+      "vorlon"
+     ],
+     "as": "mt"
+    },
+    {
+     "op": "expect",
+     "path": "$mt",
+     "equals": 1
+    },
+    {
+     "op": "bind",
+     "as": "vH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > owner:1653 complete native command path",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1653"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "charDef",
+     "path": "state.instances.${character}.definitionId"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${character}"
+      },
+      {
+       "$card": "${charDef}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "baseChar"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${character}"
+      },
+      {
+       "$card": "${charDef}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r1"
+    },
+    {
+     "op": "expect",
+     "path": "$r1",
+     "equals": {
+      "$add": [
+       "${baseChar}",
+       -1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].strengthAdjustments[-1].amount",
+     "equals": 2
+    },
+    {
+     "op": "bind",
+     "as": "vH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > owner:95 rejects unavailable sponsorship payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:95"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 80
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > owner:1002 rejects unavailable sponsorship payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1002"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 80
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > owner:1482 rejects unavailable sponsorship payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1482"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 80
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > owner:1631 rejects unavailable sponsorship payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1631"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 80
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > owner:1653 rejects unavailable sponsorship payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1653"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 80
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > owner:95 snapshot projection and restored source",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:95"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "bind",
+     "as": "vH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > owner:1002 snapshot projection and restored source",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1002"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "bind",
+     "as": "vH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > owner:1482 snapshot projection and restored source",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1482"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "bind",
+     "as": "vH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > owner:1631 snapshot projection and restored source",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1631"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "bind",
+     "as": "vH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > owner:1653 snapshot projection and restored source",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1653"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "bind",
+     "as": "vH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > 95 rejects a Military conflict without a location target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:95"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].targetLocationId",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].targetFactionSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > 95 beneficiary, not sponsor, owns the paid action",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:95"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "support:seat-human:2"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].strengthAdjustments[-1].amount",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > 95 zero payment and repeated unrotated activations are real choices",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:95"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "support:seat-human:0"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].strengthAdjustments",
+     "length": 0,
+     "default": []
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "support:seat-human:1"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].strengthAdjustments[-1].amount",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > 95 stale affordability rejects without spending or support",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:95"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 80
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "support:seat-human:2",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].strengthAdjustments",
+     "length": 0,
+     "default": []
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > 95 source blanking does not undo already paid support",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:95"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "support:seat-human:2"
+    },
+    {
+     "op": "bind",
+     "as": "paid",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "activeStrengthAdjustments",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "active"
+    },
+    {
+     "op": "expect",
+     "path": "$active[-1].amount",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > 95 location target replacement while payment is pending rejects",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:95"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].targetLocationId",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].targetFactionSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "paid",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "support:seat-human:2",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > 95 paid side selection for a multisided Military conflict",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:95"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].multiSide",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "support:seat-narn:2"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].strengthAdjustments[-1]",
+     "partial": {
+      "amount": 4,
+      "role": "support",
+      "sideSeat": "seat-narn"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > 95 pending source generation revalidation and restored choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:95"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "vH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "bind",
+     "as": "egen",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.entryGeneration",
+     "value": {
+      "$add": [
+       "${egen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "support:seat-human:2",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "support:seat-human:2"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].strengthAdjustments[-1].amount",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > 1002 blocks support in both allegiance directions, never opposition or attacks",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1002"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "narnAmb",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${narnAmb}.marks",
+     "value": {
+      "vorlon": 1
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${character}.marks",
+     "value": {
+      "shadow": 1
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "abilityUseAllowed",
+     "args": [
+      {
+       "$ref": "state.instances.${character}"
+      },
+      "diplomacy",
+      "support",
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "a1"
+    },
+    {
+     "op": "expect",
+     "path": "$a1",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "abilityUseAllowed",
+     "args": [
+      {
+       "$ref": "state.instances.${character}"
+      },
+      "diplomacy",
+      "oppose",
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "a2"
+    },
+    {
+     "op": "expect",
+     "path": "$a2",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "abilityUseAllowed",
+     "args": [
+      {
+       "$ref": "state.instances.${character}"
+      },
+      "diplomacy",
+      "attack",
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "a3"
+    },
+    {
+     "op": "expect",
+     "path": "$a3",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${narnAmb}.marks",
+     "value": {
+      "shadow": 1
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${character}.marks",
+     "value": {
+      "vorlon": 1
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "abilityUseAllowed",
+     "args": [
+      {
+       "$ref": "state.instances.${character}"
+      },
+      "diplomacy",
+      "support",
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "a4"
+    },
+    {
+     "op": "expect",
+     "path": "$a4",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > 1002 opposable-only prohibition disappears with source blanking or removal",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1002"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "narnAmb",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${narnAmb}.marks",
+     "value": {
+      "shadow": 1
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${character}.marks",
+     "value": {
+      "vorlon": 1
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].multiSide",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "abilityUseAllowed",
+     "args": [
+      {
+       "$ref": "state.instances.${character}"
+      },
+      "diplomacy",
+      "support",
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "a1"
+    },
+    {
+     "op": "expect",
+     "path": "$a1",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].multiSide",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "abilityUseAllowed",
+     "args": [
+      {
+       "$ref": "state.instances.${character}"
+      },
+      "diplomacy",
+      "support",
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "a2"
+    },
+    {
+     "op": "expect",
+     "path": "$a2",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "abilityUseAllowed",
+     "args": [
+      {
+       "$ref": "state.instances.${character}"
+      },
+      "diplomacy",
+      "support",
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "a3"
+    },
+    {
+     "op": "expect",
+     "path": "$a3",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > 1002 legal menu and forged native support both enforce the ban",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1002"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "narnAmb",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${narnAmb}.marks",
+     "value": {
+      "shadow": 1
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${character}.marks",
+     "value": {
+      "vorlon": 1
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].type",
+     "value": "diplomacy"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].targetLocationId",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "canParticipate",
+     "args": [
+      {
+       "$ref": "state.instances.${character}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      },
+      "support"
+     ],
+     "as": "cp"
+    },
+    {
+     "op": "expect",
+     "path": "$cp",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${character}:${conflict.id}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${character}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > 1002 Shadow fleets are restricted by race even without personal marks",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1002"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "narnAmb",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.elder-Shadow",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "id": "fixture.elder-Shadow",
+      "identityKey": "fixture.elder-Shadow",
+      "printedRace": "Shadow",
+      "printedMarks": {},
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.elder-Shadow",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${narnAmb}.marks",
+     "value": {
+      "vorlon": 1
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "abilityUseAllowed",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      "military",
+      "support",
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "a1"
+    },
+    {
+     "op": "expect",
+     "path": "$a1",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${narnAmb}.marks",
+     "value": {}
+    },
+    {
+     "op": "invoke",
+     "method": "abilityUseAllowed",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      "military",
+      "support",
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "a2"
+    },
+    {
+     "op": "expect",
+     "path": "$a2",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > 1002 Vorlon fleets are restricted by race even without personal marks",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1002"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "narnAmb",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.elder-Vorlon",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "id": "fixture.elder-Vorlon",
+      "identityKey": "fixture.elder-Vorlon",
+      "printedRace": "Vorlon",
+      "printedMarks": {},
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.elder-Vorlon",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${narnAmb}.marks",
+     "value": {
+      "shadow": 1
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "abilityUseAllowed",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      "military",
+      "support",
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "a1"
+    },
+    {
+     "op": "expect",
+     "path": "$a1",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${narnAmb}.marks",
+     "value": {}
+    },
+    {
+     "op": "invoke",
+     "method": "abilityUseAllowed",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      "military",
+      "support",
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "a2"
+    },
+    {
+     "op": "expect",
+     "path": "$a2",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > 1002 blanking the recipient does not erase the relevant marks or prohibition",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1002"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "narnAmb",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${narnAmb}.marks",
+     "value": {
+      "shadow": 1
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${character}.marks",
+     "value": {
+      "vorlon": 1
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${character}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "abilityUseAllowed",
+     "args": [
+      {
+       "$ref": "state.instances.${character}"
+      },
+      "diplomacy",
+      "support",
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "a1"
+    },
+    {
+     "op": "expect",
+     "path": "$a1",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > 1482 win ledger is idempotent and does not reward losses or another initiator",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1482"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].won",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "recordEnhancementConflictWin",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "recordEnhancementConflictWin",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.effectCounters.dreaming",
+     "equals": 1
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].id",
+     "value": "${conflict.id}next"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].won",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "recordEnhancementConflictWin",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].won",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "recordEnhancementConflictWin",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.effectCounters.dreaming",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > 1482 must spend all counters, remains in play and can accumulate again",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1482"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.effectCounters",
+     "value": {
+      "dreaming": 3
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "equals": [
+      "support:seat-human:3",
+      "oppose:3"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "oppose:3"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.effectCounters.dreaming",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].won",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "recordEnhancementConflictWin",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.effectCounters.dreaming",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > 1482 stale counter quantity is rejected after restore",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1482"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.effectCounters",
+     "value": {
+      "dreaming": 3
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "vH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.effectCounters.dreaming",
+     "value": 4
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "oppose:3",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.effectCounters.dreaming",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > 1482 zero counters allows a zero-strength action without discarding",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1482"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "oppose:0"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].strengthAdjustments",
+     "length": 0,
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.effectCounters.dreaming",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].won",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "recordEnhancementConflictWin",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.effectCounters.dreaming",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > 1482 reversing Glitch restores accumulation without refunding spent counters",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1482"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.effectCounters",
+     "value": {
+      "dreaming": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "oppose:4"
+    },
+    {
+     "op": "bind",
+     "as": "glitch",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.glitch]"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${glitch.id}",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.effectCounters.dreaming",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].won",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "recordEnhancementConflictWin",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.effectCounters.dreaming",
+     "equals": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "counter"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${counter}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.effectCounters.dreaming",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "recordEnhancementConflictWin",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.effectCounters.dreaming",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].id",
+     "value": "${conflict.id}-later"
+    },
+    {
+     "op": "invoke",
+     "method": "recordEnhancementConflictWin",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.effectCounters.dreaming",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > 1482 multisided win uses the actual scoring boundary exactly once",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1482"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "bind",
+     "as": "charGen",
+     "path": "state.instances.${character}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].multiSide",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].type",
+     "value": "diplomacy"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": [
+      {
+       "instanceId": "${character}",
+       "entryGeneration": "${charGen}",
+       "seatId": "seat-human",
+       "sideSeat": "seat-human",
+       "role": "support",
+       "sourceAbility": "diplomacy",
+       "asAbility": "diplomacy"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].won",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.effectCounters.dreaming",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.effectCounters.dreaming",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > 1482 a missed blanked win is not replayed after text returns",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1482"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].won",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "recordEnhancementConflictWin",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "recordEnhancementConflictWin",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.effectCounters.dreaming",
+     "equals": 0,
+     "default": 0
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].id",
+     "value": "${conflict.id}-new"
+    },
+    {
+     "op": "invoke",
+     "method": "recordEnhancementConflictWin",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.effectCounters.dreaming",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > 1482 source re-entry clears its old counters",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1482"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.effectCounters",
+     "value": {
+      "dreaming": 5
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "hand"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.effectCounters.dreaming",
+     "equals": 0,
+     "default": 0
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > 1631 requires three Vorlon Marks and own location",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1631"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.vorlon",
+     "value": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1631"
+     ],
+     "as": "fresh"
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementAttachmentLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.instances.${enemyLocation}"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > 1631 counts its location mark once and removes source-bound benefits",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1631"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "locDef",
+     "path": "state.instances.${location}.definitionId"
+    },
+    {
+     "op": "invoke",
+     "method": "factionMarkTotal",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      "vorlon"
+     ],
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "invoke",
+     "method": "factionMarkTotal",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      "vorlon"
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${location}"
+      },
+      {
+       "$card": "${locDef}"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r1"
+    },
+    {
+     "op": "expect",
+     "path": "$r1",
+     "equals": 10
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${location}"
+      },
+      "vorlon"
+     ],
+     "as": "mt1"
+    },
+    {
+     "op": "expect",
+     "path": "$mt1",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${location}"
+      },
+      {
+       "$card": "${locDef}"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r2"
+    },
+    {
+     "op": "expect",
+     "path": "$r2",
+     "equals": 10
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${location}"
+      },
+      "vorlon"
+     ],
+     "as": "mt2"
+    },
+    {
+     "op": "expect",
+     "path": "$mt2",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > 1631 requires a direct target and actual Shadow-mark requirement",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1631"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "locDef",
+     "path": "state.instances.${location}.definitionId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].targetLocationId",
+     "value": "${location}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].behaviorId",
+     "value": "conflict.diplomacy"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${location}"
+      },
+      {
+       "$card": "${locDef}"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r1"
+    },
+    {
+     "op": "expect",
+     "path": "$r1",
+     "equals": 15
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].behaviorId",
+     "value": "fixture.conflict.elder-mark"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "value": "canceled"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${location}"
+      },
+      {
+       "$card": "${locDef}"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r2"
+    },
+    {
+     "op": "expect",
+     "path": "$r2",
+     "equals": 15
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${location}"
+      },
+      {
+       "$card": "${locDef}"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r3"
+    },
+    {
+     "op": "expect",
+     "path": "$r3",
+     "equals": 25
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].targetLocationId",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].targetFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${location}"
+      },
+      {
+       "$card": "${locDef}"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r4"
+    },
+    {
+     "op": "expect",
+     "path": "$r4",
+     "equals": 15
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > 1631 a purged granted Vorlon mark does not regenerate on projection",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1631"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "locDef",
+     "path": "state.instances.${location}.definitionId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${host}"
+      },
+      [
+       {
+        "op": "purgeMark",
+        "mark": "vorlon",
+        "amount": 1
+       }
+      ],
+      [
+       "${location}"
+      ]
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${location}"
+      },
+      "vorlon"
+     ],
+     "as": "mt1"
+    },
+    {
+     "op": "expect",
+     "path": "$mt1",
+     "equals": 0
+    },
+    {
+     "op": "bind",
+     "as": "vH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${location}"
+      },
+      "vorlon"
+     ],
+     "as": "mt2"
+    },
+    {
+     "op": "expect",
+     "path": "$mt2",
+     "equals": 0
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${location}"
+      },
+      {
+       "$card": "${locDef}"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r"
+    },
+    {
+     "op": "expect",
+     "path": "$r",
+     "equals": 15
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > 1631 multiple qualifying conflicts provide one ten-point bonus",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1631"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "locDef",
+     "path": "state.instances.${location}.definitionId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].targetLocationId",
+     "value": "${location}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].behaviorId",
+     "value": "fixture.conflict.elder-mark"
+    },
+    {
+     "op": "bind",
+     "as": "second",
+     "path": "state.conflicts[id=${conflict.id}]"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts",
+     "value": "${second}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].id",
+     "value": "second-shadow-target"
+    },
+    {
+     "op": "bind",
+     "as": "locGen",
+     "path": "state.instances.${location}.entryGeneration"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${location}"
+      },
+      {
+       "$card": "${locDef}"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r1"
+    },
+    {
+     "op": "expect",
+     "path": "$r1",
+     "equals": 25
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.entryGeneration",
+     "value": {
+      "$add": [
+       "${locGen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].targetCardGeneration",
+     "value": {
+      "$add": [
+       "${locGen}",
+       1,
+       -1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=second-shadow-target].targetCardGeneration",
+     "value": {
+      "$add": [
+       "${locGen}",
+       1,
+       -1
+      ]
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${location}"
+      },
+      {
+       "$card": "${locDef}"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r2"
+    },
+    {
+     "op": "expect",
+     "path": "$r2",
+     "equals": 15
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > 1631 reversing Glitch restores both Military and the granted location mark",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1631"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "locDef",
+     "path": "state.instances.${location}.definitionId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "bind",
+     "as": "glitch",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.glitch]"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${glitch.id}",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${location}"
+      },
+      {
+       "$card": "${locDef}"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r1"
+    },
+    {
+     "op": "expect",
+     "path": "$r1",
+     "equals": 10
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${location}"
+      },
+      "vorlon"
+     ],
+     "as": "mt1"
+    },
+    {
+     "op": "expect",
+     "path": "$mt1",
+     "equals": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "counter"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${counter}"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${location}"
+      },
+      {
+       "$card": "${locDef}"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r2"
+    },
+    {
+     "op": "expect",
+     "path": "$r2",
+     "equals": 15
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${location}"
+      },
+      "vorlon"
+     ],
+     "as": "mt2"
+    },
+    {
+     "op": "expect",
+     "path": "$mt2",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > 1653 all own characters lose Diplomacy, including later entrants",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1653"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "charDef",
+     "path": "state.instances.${character}.definitionId"
+    },
+    {
+     "op": "bind",
+     "as": "hostDef",
+     "path": "state.instances.${host}.definitionId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${character}"
+      },
+      {
+       "$card": "${charDef}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r1"
+    },
+    {
+     "op": "expect",
+     "path": "$r1",
+     "equals": 7
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${hostDef}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r2"
+    },
+    {
+     "op": "expect",
+     "path": "$r2",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${character}"
+      },
+      {
+       "$card": "${charDef}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r3"
+    },
+    {
+     "op": "expect",
+     "path": "$r3",
+     "equals": 8
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${character}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${character}"
+      },
+      {
+       "$card": "${charDef}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r4"
+    },
+    {
+     "op": "expect",
+     "path": "$r4",
+     "equals": 8
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > 1653 supports own Military conflict targeting another faction or its card",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1653"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].targetLocationId",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].targetFactionSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].strengthAdjustments[-1].amount",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > 1653 rejects own targets, race-only targets, wrong initiator and conflict type",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1653"
+     ],
+     "as": "own"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].targetLocationId",
+     "value": "${location}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1653"
+     ],
+     "as": "race"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].targetLocationId",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].targetRace",
+     "value": "Narn"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1653"
+     ],
+     "as": "initiator"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1653"
+     ],
+     "as": "type"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].type",
+     "value": "intrigue"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > 1653 current directed tension fixes strength when activated",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1653"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->Narn",
+     "value": 4
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].strengthAdjustments[-1].amount",
+     "equals": 4
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->Narn",
+     "value": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].strengthAdjustments[-1].amount",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Conflict allegiance five > 1653 source departure removes the faction penalty but not applied strength",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-allegiance-five-fixtures#allegianceSetup",
+     "args": [
+      "owner:1653"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "charDef",
+     "path": "state.instances.${character}.definitionId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${character}"
+      },
+      {
+       "$card": "${charDef}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r1"
+    },
+    {
+     "op": "expect",
+     "path": "$r1",
+     "equals": 8
+    },
+    {
+     "op": "invoke",
+     "method": "activeStrengthAdjustments",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "active"
+    },
+    {
+     "op": "expect",
+     "path": "$active[-1].amount",
+     "equals": 2
+    }
+   ]
+  }
+ ]
+}

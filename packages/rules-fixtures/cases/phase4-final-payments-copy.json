@@ -1,0 +1,8251 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-final-payments-copy.test.ts",
+ "tests": [
+  {
+   "name": "Final payment actions native boundaries > Premonition finishes a Puppeteer child before restoring the interrupted window restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "final-payments-copy-fixtures#paymentsCopySetup",
+     "args": [
+      "owner:1128"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.premonition-caster",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "premonition-caster",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "psi": 8
+      },
+      "printedMarks": {},
+      "boldTraits": [
+       "Seeress"
+      ],
+      "normalizedTraits": [
+       "Seeress"
+      ],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.premonition-caster",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.premonition-caster",
+     "zone": "innerCircle",
+     "set": {
+      "marks": {}
+     },
+     "as": "caster"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1171",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "stored"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subjectId}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.visibility",
+     "equals": "chooser"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${stored}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.faceDown",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.attachedTo",
+     "equals": "${subjectId}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subjectId}.entryGeneration",
+     "as": "subjGen"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.premonitionStored.sourceGeneration",
+     "equals": "${subjGen}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards[viewRef=${stored}].definitionId",
+     "equals": "owner:1171"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards",
+     "none": {
+      "viewRef": "${stored}"
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${stored}.secretKey",
+     "as": "sk1"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards",
+     "none": {
+      "viewRef": "${sk1}"
+     }
+    },
+    {
+     "op": "call",
+     "function": "capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-narn",
+      {
+       "$catalog": true
+      },
+      {
+       "$path": "view.seat-narn"
+      }
+     ],
+     "as": "ctx"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "premonitionStored"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "premonitionReplays"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "copiedApplication"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventDefinitionSnapshot"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationDraft"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationActual"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationStart"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "characterPayments"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "paymentReceipts"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "applicationPayments"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 9
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 9
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${hostId}.marks.shadow",
+     "value": 7
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${narnAmb}.marks.shadow",
+     "value": 7
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.prem-puppet-original-target",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "prem-puppet-original-target",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 12,
+       "intrigue": 12,
+       "psi": 8,
+       "leadership": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.prem-puppet-original-target",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.prem-puppet-original-target",
+     "zone": "innerCircle",
+     "set": {
+      "marks": {}
+     },
+     "as": "originalTarget"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.prem-puppet-replay-target",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "prem-puppet-replay-target",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 12,
+       "intrigue": 12,
+       "psi": 8,
+       "leadership": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.prem-puppet-replay-target",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.prem-puppet-replay-target",
+     "zone": "innerCircle",
+     "set": {
+      "marks": {}
+     },
+     "as": "replayTarget"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1171",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "original"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${original}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "${subjectId}|premonition"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subjectId}|premonition"
+    },
+    {
+     "op": "bind",
+     "path": "state.pending.resume.saved",
+     "as": "saved"
+    },
+    {
+     "op": "expect",
+     "path": "state.initiative",
+     "equals": [
+      "seat-human",
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$saved.pending",
+     "equals": null
+    },
+    {
+     "op": "expect",
+     "path": "$saved.resumeStack",
+     "equals": [
+      {
+       "type": "after-action",
+       "actor": "seat-narn",
+       "substantive": true
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.initiative.$indexOf:seat-narn",
+     "as": "idx2"
+    },
+    {
+     "op": "expect",
+     "path": "$saved.cursor",
+     "equals": "${idx2}"
+    },
+    {
+     "op": "expect",
+     "path": "$saved.actionOpportunitySeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "play"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "play"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "foreign-character-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.premonitionReplays",
+     "length": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.foreignCharacterAction.sourceId",
+     "equals": "${stored}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "build:${replayTarget}"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "build:${replayTarget}"
+    },
+    {
+     "op": "expect",
+     "path": "state.foreignCharacterAction",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "state.premonitionReplays",
+     "default": [],
+     "length": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.resumeStack",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.cursor",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.actionOpportunitySeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "partial": {
+      "kind": "action",
+      "chooserSeat": "seat-human",
+      "resume": {
+       "flow": "action"
+      }
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 8
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 10
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${replayTarget}",
+     "partial": {
+      "controllerSeat": "seat-narn",
+      "ownerSeat": "seat-narn",
+      "rotated": true
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${originalTarget}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays",
+     "none": {
+      "sourceInstanceId": "${original}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays",
+     "some": {
+      "sourceInstanceId": "${stored}"
+     }
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Final payment actions native boundaries > Premonition preserves zero original application when negating a sponsorship effect restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "final-payments-copy-fixtures#paymentsCopySetup",
+     "args": [
+      "owner:1128"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.premonition-caster",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "premonition-caster",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "psi": 8
+      },
+      "printedMarks": {},
+      "boldTraits": [
+       "Seeress"
+      ],
+      "normalizedTraits": [
+       "Seeress"
+      ],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.premonition-caster",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.premonition-caster",
+     "zone": "innerCircle",
+     "set": {
+      "marks": {}
+     },
+     "as": "caster"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1311",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "stored"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subjectId}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.visibility",
+     "equals": "chooser"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${stored}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.faceDown",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.attachedTo",
+     "equals": "${subjectId}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subjectId}.entryGeneration",
+     "as": "subjGen"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.premonitionStored.sourceGeneration",
+     "equals": "${subjGen}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards[viewRef=${stored}].definitionId",
+     "equals": "owner:1311"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards",
+     "none": {
+      "viewRef": "${stored}"
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${stored}.secretKey",
+     "as": "sk3"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards",
+     "none": {
+      "viewRef": "${sk3}"
+     }
+    },
+    {
+     "op": "call",
+     "function": "capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-narn",
+      {
+       "$catalog": true
+      },
+      {
+       "$path": "view.seat-narn"
+      }
+     ],
+     "as": "ctx"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "premonitionStored"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "premonitionReplays"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "copiedApplication"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventDefinitionSnapshot"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationDraft"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationActual"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationStart"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "characterPayments"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "paymentReceipts"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "applicationPayments"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.prem-seductive-original",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "prem-seductive-original",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 12,
+       "intrigue": 12,
+       "psi": 8,
+       "leadership": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 3,
+      "personalityKey": null,
+      "identityKey": "fixture.services.prem-seductive-original",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.prem-seductive-original",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "originalBody"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.prem-seductive-copy",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "prem-seductive-copy",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 12,
+       "intrigue": 12,
+       "psi": 8,
+       "leadership": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 3,
+      "personalityKey": null,
+      "identityKey": "fixture.services.prem-seductive-copy",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.prem-seductive-copy",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "copiedBody"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1311",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "original"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${original}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "${subjectId}|premonition"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subjectId}|premonition"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "final-premonition-replay"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "equals": [
+      "discard"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.version",
+     "as": "ver"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "play",
+     "allowError": true,
+     "commandId": "prem-illegal-sponsor-${ver}"
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${originalBody}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${copiedBody}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays",
+     "none": {
+      "sourceInstanceId": "${original}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "discard"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${original}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays",
+     "none": {
+      "sourceInstanceId": "${stored}"
+     }
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Final payment actions native boundaries > Coincidence uses native Seductive Arguments sponsorship and complete payment snapshot restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "final-payments-copy-fixtures#paymentsCopySetup",
+     "args": [
+      "owner:240"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.copy-seductive-original",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "copy-seductive-original",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 12,
+       "intrigue": 12,
+       "psi": 8,
+       "leadership": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 3,
+      "personalityKey": null,
+      "identityKey": "fixture.services.copy-seductive-original",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.copy-seductive-original",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "originalBody"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.copy-seductive-new",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "copy-seductive-new",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 12,
+       "intrigue": 12,
+       "psi": 8,
+       "leadership": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 3,
+      "personalityKey": null,
+      "identityKey": "fixture.services.copy-seductive-new",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.copy-seductive-new",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "copiedBody"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1311",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "original"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${original}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${originalBody}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${original}].influencePaid",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${original}].effectiveDefinition.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.seductive-arguments"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${copiedBody}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${copiedBody}.controllerSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 6
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subjectId}].influencePaid",
+     "equals": 6
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subjectId}].effectiveDefinition.id",
+     "equals": "owner:240"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[\"owner:1311\"].printedText",
+     "as": "printed1311"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subjectId}].effectiveDefinition.effectiveTextByRuleset.published-original-v1",
+     "contains": "${printed1311}"
+    },
+    {
+     "op": "bind",
+     "path": "state.eventPlays[sourceInstanceId=${subjectId}].operationIds",
+     "as": "copyOps"
+    },
+    {
+     "op": "expect",
+     "path": "state.operations[*id in ${copyOps}&kind=sponsorAction]",
+     "length": 1
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Final payment actions native boundaries > Coincidence remains independent when a third player reverses the donor restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "final-payments-copy-fixtures#paymentsCopySetup",
+     "args": [
+      "owner:240"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn]",
+     "as": "narnFaction"
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${narnFaction}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[-1].seatId",
+     "value": "copy-reversal-third"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[-1].factionId",
+     "value": "copy-reversal-third"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[-1].displayName",
+     "value": "Third faction"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[-1].ambassadorInstanceId",
+     "value": null
+    },
+    {
+     "op": "push",
+     "path": "state.initiative",
+     "value": "copy-reversal-third"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.copy-reversal-third",
+     "value": {
+      "autoDeclineOptional": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.copy-reversal-third",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.crusadeOrder.copy-reversal-third",
+     "value": []
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.copy-third-ambassador",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "copy-third-ambassador",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 12,
+       "intrigue": 12,
+       "psi": 8,
+       "leadership": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.copy-third-ambassador",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "copy-reversal-third",
+     "definition": "fixture.services.copy-third-ambassador",
+     "zone": "innerCircle",
+     "set": {
+      "marks": {}
+     },
+     "as": "ambassador"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=copy-reversal-third].ambassadorInstanceId",
+     "value": "${ambassador}"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.not-meant-to-be&coverageByRuleset.published-original-v1=enabled&printingIds~=owner:1016]",
+     "defined": true
+    },
+    {
+     "op": "bind",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.not-meant-to-be&coverageByRuleset.published-original-v1=enabled&printingIds~=owner:1016].id",
+     "as": "reversalId"
+    },
+    {
+     "op": "inject",
+     "seat": "copy-reversal-third",
+     "definition": "${reversalId}",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "reversal"
+    },
+    {
+     "op": "bind",
+     "path": "state.vorlonInfluence",
+     "as": "global"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:274",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "original"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${original}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.eventPlays[sourceInstanceId=${original}].id",
+     "as": "playId"
+    },
+    {
+     "op": "bind",
+     "path": "state.eventPlays[sourceInstanceId=${original}].operationIds",
+     "as": "playOps"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${hostId}"
+      },
+      "vorlon"
+     ],
+     "as": "hm1"
+    },
+    {
+     "op": "expect",
+     "path": "$hm1",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.operations[*id in ${playOps}&kind=markGrant&targetInstanceId=${narnAmb}&mark=vorlon&amount=1]",
+     "length": 1
+    },
+    {
+     "op": "action",
+     "actor": "copy-reversal-third",
+     "option": "play:${reversal}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "copy-reversal-third",
+     "option": "${playId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[id=${playId}].reversed",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subjectId}].reversed",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${hostId}"
+      },
+      "vorlon"
+     ],
+     "as": "hm2"
+    },
+    {
+     "op": "expect",
+     "path": "$hm2",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${narnAmb}"
+      },
+      "vorlon"
+     ],
+     "as": "am"
+    },
+    {
+     "op": "expect",
+     "path": "$am",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.vorlonInfluence",
+     "equals": {
+      "$add": [
+       "${global}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "discard"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Final payment actions native boundaries > Coincidence distinguishes actual play costs from forced effect application restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "final-payments-copy-fixtures#paymentsCopySetup",
+     "args": [
+      "owner:240"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 2
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:766",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "original"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${original}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${narnAmb}"
+    },
+    {
+     "op": "bind",
+     "path": "state.eventPlays[sourceInstanceId=${original}].id",
+     "as": "playId"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${original}].influencePaid",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${original}].applicationContext.amount",
+     "equals": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${hostId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 8
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subjectId}].influencePaid",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.operations[*kind=forcedApplication].$map:amount",
+     "equals": [
+      4,
+      4
+     ]
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Final payment actions native boundaries > Corporation preserves the attempted action when a foreign payer declines restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "final-payments-copy-fixtures#paymentsCopySetup",
+     "args": [
+      "owner:707"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts4"
+    },
+    {
+     "op": "expect",
+     "path": "$opts4",
+     "some": {
+      "id": "sponsor:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "gs5"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.corporation-gain-${gs5}",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "corporation-gain-${gs5}",
+      "primaryType": "event",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {},
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.corporation-gain-${gs5}",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.mobilization.gain-three"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.corporation-gain-${gs5}",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "gain6"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${gain6}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "as": "hr"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": "${hr}"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "bOwn"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "as": "bForeign"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "as": "bRating"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1564",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "trivial7"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${trivial7}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "[\"seat-narn\",9]"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "[\"seat-narn\",9]"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "decline"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "corporation-refusal"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "abandon"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "abandon"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${trivial7}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${bOwn}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": "${bForeign}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": "${bRating}"
+    },
+    {
+     "op": "expect",
+     "path": "state.corporateDebts",
+     "default": [],
+     "length": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.kind",
+     "equals": "action"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Final payment actions native boundaries > Coincidence pays original plus three and uses new native target restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "final-payments-copy-fixtures#paymentsCopySetup",
+     "args": [
+      "owner:240"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.vorlonInfluence",
+     "as": "vorlonBefore"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:274",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "contact8"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${contact8}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:320",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "alternative"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${alternative}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${narnAmb}"
+    },
+    {
+     "op": "bind",
+     "path": "state.eventPlays[sourceInstanceId=${contact8}].id",
+     "as": "playId"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${contact8}].influencePaid",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${contact8}].effectiveDefinition.name",
+     "equals": "Contact with Vorlons"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${narnAmb}"
+      },
+      "vorlon"
+     ],
+     "as": "originalMark"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${hostId}"
+      },
+      "vorlon"
+     ],
+     "as": "humanMark"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "${playId}"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${playId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 2
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${hostId}"
+      },
+      "vorlon"
+     ],
+     "as": "humanMark2"
+    },
+    {
+     "op": "expect",
+     "path": "$humanMark2",
+     "equals": {
+      "$add": [
+       "${humanMark}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${narnAmb}"
+      },
+      "vorlon"
+     ],
+     "as": "originalMark2"
+    },
+    {
+     "op": "expect",
+     "path": "$originalMark2",
+     "equals": "${originalMark}"
+    },
+    {
+     "op": "expect",
+     "path": "state.vorlonInfluence",
+     "equals": {
+      "$add": [
+       "${vorlonBefore}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subjectId}].influencePaid",
+     "equals": 4
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Final payment actions native boundaries > Coincidence rejects absent event history without payment restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "final-payments-copy-fixtures#paymentsCopySetup",
+     "args": [
+      "owner:240"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subjectId}",
+     "as": "subj"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}",
+     "prefix": "service-action",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}",
+     "equals": "${subj}"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Final payment actions native boundaries > Premonition stores at native sponsorship and negates/replays restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "final-payments-copy-fixtures#paymentsCopySetup",
+     "args": [
+      "owner:1128"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.premonition-caster",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "premonition-caster",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "psi": 8
+      },
+      "printedMarks": {},
+      "boldTraits": [
+       "Seeress"
+      ],
+      "normalizedTraits": [
+       "Seeress"
+      ],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.premonition-caster",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.premonition-caster",
+     "zone": "innerCircle",
+     "set": {
+      "marks": {}
+     },
+     "as": "caster"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:274",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "stored"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subjectId}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.visibility",
+     "equals": "chooser"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${stored}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.faceDown",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.attachedTo",
+     "equals": "${subjectId}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subjectId}.entryGeneration",
+     "as": "subjGen"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.premonitionStored.sourceGeneration",
+     "equals": "${subjGen}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards[viewRef=${stored}].definitionId",
+     "equals": "owner:274"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards",
+     "none": {
+      "viewRef": "${stored}"
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${stored}.secretKey",
+     "as": "sk9"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards",
+     "none": {
+      "viewRef": "${sk9}"
+     }
+    },
+    {
+     "op": "call",
+     "function": "capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-narn",
+      {
+       "$catalog": true
+      },
+      {
+       "$path": "view.seat-narn"
+      }
+     ],
+     "as": "ctx"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "premonitionStored"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "premonitionReplays"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "copiedApplication"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventDefinitionSnapshot"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationDraft"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationActual"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationStart"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "characterPayments"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "paymentReceipts"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "applicationPayments"
+    },
+    {
+     "op": "bind",
+     "path": "state.vorlonInfluence",
+     "as": "before"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:274",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "contact10"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${contact10}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "${subjectId}|premonition"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subjectId}|premonition"
+    },
+    {
+     "op": "bind",
+     "path": "state.pending.resume.saved",
+     "as": "saved"
+    },
+    {
+     "op": "expect",
+     "path": "state.initiative",
+     "equals": [
+      "seat-human",
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$saved.pending",
+     "equals": null
+    },
+    {
+     "op": "expect",
+     "path": "$saved.resumeStack",
+     "equals": [
+      {
+       "type": "after-action",
+       "actor": "seat-narn",
+       "substantive": true
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.initiative.$indexOf:seat-narn",
+     "as": "idx11"
+    },
+    {
+     "op": "expect",
+     "path": "$saved.cursor",
+     "equals": "${idx11}"
+    },
+    {
+     "op": "expect",
+     "path": "$saved.actionOpportunitySeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${contact10}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.vorlonInfluence",
+     "equals": "${before}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${narnAmb}"
+      },
+      "vorlon"
+     ],
+     "as": "mk"
+    },
+    {
+     "op": "expect",
+     "path": "$mk",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards",
+     "none": {
+      "viewRef": "${stored}"
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${stored}.secretKey",
+     "as": "sk12"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards",
+     "none": {
+      "viewRef": "${sk12}"
+     }
+    },
+    {
+     "op": "call",
+     "function": "capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-narn",
+      {
+       "$catalog": true
+      },
+      {
+       "$path": "view.seat-narn"
+      }
+     ],
+     "as": "ctx"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "premonitionStored"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "premonitionReplays"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "copiedApplication"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventDefinitionSnapshot"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationDraft"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationActual"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationStart"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "characterPayments"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "paymentReceipts"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "applicationPayments"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.pending.decision",
+     "equals": null
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "play"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "play"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards",
+     "none": {
+      "viewRef": "${stored}"
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${stored}.secretKey",
+     "as": "sk13"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards",
+     "none": {
+      "viewRef": "${sk13}"
+     }
+    },
+    {
+     "op": "call",
+     "function": "capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-narn",
+      {
+       "$catalog": true
+      },
+      {
+       "$path": "view.seat-narn"
+      }
+     ],
+     "as": "ctx"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "premonitionStored"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "premonitionReplays"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "copiedApplication"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventDefinitionSnapshot"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationDraft"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationActual"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationStart"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "characterPayments"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "paymentReceipts"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "applicationPayments"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${hostId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.vorlonInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${hostId}"
+      },
+      "vorlon"
+     ],
+     "as": "hostMark"
+    },
+    {
+     "op": "expect",
+     "path": "$hostMark",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.premonitionReplays",
+     "default": [],
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays",
+     "none": {
+      "sourceInstanceId": "${contact10}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${stored}].influencePaid",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.resumeStack",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.cursor",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.actionOpportunitySeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "partial": {
+      "kind": "action",
+      "chooserSeat": "seat-human",
+      "resume": {
+       "flow": "action"
+      }
+     }
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Final payment actions native boundaries > Premonition may decline its stored replay restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "final-payments-copy-fixtures#paymentsCopySetup",
+     "args": [
+      "owner:1128"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.premonition-caster",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "premonition-caster",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "psi": 8
+      },
+      "printedMarks": {},
+      "boldTraits": [
+       "Seeress"
+      ],
+      "normalizedTraits": [
+       "Seeress"
+      ],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.premonition-caster",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.premonition-caster",
+     "zone": "innerCircle",
+     "set": {
+      "marks": {}
+     },
+     "as": "caster"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:274",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "stored"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subjectId}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.visibility",
+     "equals": "chooser"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${stored}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.faceDown",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.attachedTo",
+     "equals": "${subjectId}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subjectId}.entryGeneration",
+     "as": "subjGen"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.premonitionStored.sourceGeneration",
+     "equals": "${subjGen}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards[viewRef=${stored}].definitionId",
+     "equals": "owner:274"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards",
+     "none": {
+      "viewRef": "${stored}"
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${stored}.secretKey",
+     "as": "sk14"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards",
+     "none": {
+      "viewRef": "${sk14}"
+     }
+    },
+    {
+     "op": "call",
+     "function": "capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-narn",
+      {
+       "$catalog": true
+      },
+      {
+       "$path": "view.seat-narn"
+      }
+     ],
+     "as": "ctx"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "premonitionStored"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "premonitionReplays"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "copiedApplication"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventDefinitionSnapshot"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationDraft"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationActual"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationStart"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "characterPayments"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "paymentReceipts"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "applicationPayments"
+    },
+    {
+     "op": "bind",
+     "path": "state.vorlonInfluence",
+     "as": "before"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:274",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "contact15"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${contact15}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "${subjectId}|premonition"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subjectId}|premonition"
+    },
+    {
+     "op": "bind",
+     "path": "state.pending.resume.saved",
+     "as": "saved"
+    },
+    {
+     "op": "expect",
+     "path": "state.initiative",
+     "equals": [
+      "seat-human",
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$saved.pending",
+     "equals": null
+    },
+    {
+     "op": "expect",
+     "path": "$saved.resumeStack",
+     "equals": [
+      {
+       "type": "after-action",
+       "actor": "seat-narn",
+       "substantive": true
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.initiative.$indexOf:seat-narn",
+     "as": "idx16"
+    },
+    {
+     "op": "expect",
+     "path": "$saved.cursor",
+     "equals": "${idx16}"
+    },
+    {
+     "op": "expect",
+     "path": "$saved.actionOpportunitySeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${contact15}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.vorlonInfluence",
+     "equals": "${before}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${narnAmb}"
+      },
+      "vorlon"
+     ],
+     "as": "mk"
+    },
+    {
+     "op": "expect",
+     "path": "$mk",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards",
+     "none": {
+      "viewRef": "${stored}"
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${stored}.secretKey",
+     "as": "sk17"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards",
+     "none": {
+      "viewRef": "${sk17}"
+     }
+    },
+    {
+     "op": "call",
+     "function": "capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-narn",
+      {
+       "$catalog": true
+      },
+      {
+       "$path": "view.seat-narn"
+      }
+     ],
+     "as": "ctx"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "premonitionStored"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "premonitionReplays"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "copiedApplication"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventDefinitionSnapshot"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationDraft"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationActual"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationStart"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "characterPayments"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "paymentReceipts"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "applicationPayments"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.pending.decision",
+     "equals": null
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "discard"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.vorlonInfluence",
+     "equals": "${before}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${hostId}"
+      },
+      "vorlon"
+     ],
+     "as": "hostMark"
+    },
+    {
+     "op": "expect",
+     "path": "$hostMark",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.premonitionReplays",
+     "default": [],
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays",
+     "none": {
+      "sourceInstanceId": "${contact15}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.resumeStack",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.cursor",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.actionOpportunitySeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "partial": {
+      "kind": "action",
+      "chooserSeat": "seat-human",
+      "resume": {
+       "flow": "action"
+      }
+     }
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Final payment actions native boundaries > Premonition preserves its qualified sponsor requirement restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "final-payments-copy-fixtures#paymentsCopySetup",
+     "args": [
+      "owner:1128"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:274",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "unused"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subjectId}",
+     "as": "subj"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${hostId}",
+     "as": "host"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subjectId}",
+     "prefix": "service-action",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}",
+     "equals": "${subj}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hostId}",
+     "equals": "${host}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Final payment actions native boundaries > Credit Chip pays only one for its host's protected build restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "final-payments-copy-fixtures#paymentsCopySetup",
+     "args": [
+      "owner:295"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts18"
+    },
+    {
+     "op": "expect",
+     "path": "$opts18",
+     "some": {
+      "id": "sponsor:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.attachedTo",
+     "equals": "${hostId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 9
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 8
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${hostId}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "build:${hostId}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "discard"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 9
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 10
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hostId}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.paymentReceipts[-1]",
+     "partial": {
+      "actor": "seat-human",
+      "payer": "seat-human",
+      "amount": 1,
+      "discount": 2,
+      "characterId": "${hostId}"
+     }
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Final payment actions native boundaries > Credit Chip cannot finance another character's action restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "final-payments-copy-fixtures#paymentsCopySetup",
+     "args": [
+      "owner:295"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts19"
+    },
+    {
+     "op": "expect",
+     "path": "$opts19",
+     "some": {
+      "id": "sponsor:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.chip-neighbor-IC",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "chip-neighbor-IC",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 12,
+       "intrigue": 12,
+       "psi": 8,
+       "leadership": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.chip-neighbor-IC",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.chip-neighbor-IC",
+     "zone": "innerCircle",
+     "set": {
+      "marks": {}
+     },
+     "as": "other"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 9
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 8
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subjectId}",
+     "as": "beforeChip"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${hostId}",
+     "as": "beforeHost"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${other}",
+     "as": "beforeOther"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "beforePaid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "build:${other}",
+     "prefix": "service-action",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}",
+     "equals": "${beforeChip}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hostId}",
+     "equals": "${beforeHost}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${other}",
+     "equals": "${beforeOther}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${beforePaid}"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Final payment actions native boundaries > Corporation applies actual willing foreign resources restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "final-payments-copy-fixtures#paymentsCopySetup",
+     "args": [
+      "owner:707"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts20"
+    },
+    {
+     "op": "expect",
+     "path": "$opts20",
+     "some": {
+      "id": "sponsor:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 4
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "as": "rating"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "gs21"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.corporation-gain-${gs21}",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "corporation-gain-${gs21}",
+      "primaryType": "event",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {},
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.corporation-gain-${gs21}",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.mobilization.gain-three"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.corporation-gain-${gs21}",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "gain22"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${gain22}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "as": "hr"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": "${hr}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1564",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "trivial23"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${trivial23}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "[\"seat-narn\",9]"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "[\"seat-narn\",9]"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "require"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "require"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "accept"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "accept"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": "${rating}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 6
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "as": "hr2"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${hr2}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${trivial23}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "bind",
+     "path": "state.corporateDebts[-1].id",
+     "as": "debtId"
+    },
+    {
+     "op": "expect",
+     "path": "state.corporateDebts[-1]",
+     "partial": {
+      "borrower": "seat-human",
+      "lender": "seat-narn",
+      "amount": 9,
+      "turn": "${turn}",
+      "settled": false
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.paymentReceipts[-1]",
+     "partial": {
+      "actor": "seat-human",
+      "payer": "seat-narn",
+      "amount": 9
+     }
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Final payment actions native boundaries > Corporation accepted future application survives source departure restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "final-payments-copy-fixtures#paymentsCopySetup",
+     "args": [
+      "owner:707"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts24"
+    },
+    {
+     "op": "expect",
+     "path": "$opts24",
+     "some": {
+      "id": "sponsor:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 4
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "as": "rating"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "gs25"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.corporation-gain-${gs25}",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "corporation-gain-${gs25}",
+      "primaryType": "event",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {},
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.corporation-gain-${gs25}",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.mobilization.gain-three"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.corporation-gain-${gs25}",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "gain26"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${gain26}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "as": "hr"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": "${hr}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1564",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "trivial27"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${trivial27}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "[\"seat-narn\",9]"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "[\"seat-narn\",9]"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "require"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "require"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "accept"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "accept"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": "${rating}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 6
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "as": "hr2"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${hr2}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${trivial27}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "bind",
+     "path": "state.corporateDebts[-1].id",
+     "as": "debtId"
+    },
+    {
+     "op": "expect",
+     "path": "state.corporateDebts[-1]",
+     "partial": {
+      "borrower": "seat-human",
+      "lender": "seat-narn",
+      "amount": 9,
+      "turn": "${turn}",
+      "settled": false
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.paymentReceipts[-1]",
+     "partial": {
+      "actor": "seat-human",
+      "payer": "seat-narn",
+      "amount": 9
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subjectId}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "as": "human"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "gs28"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.corporation-gain-${gs28}",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "corporation-gain-${gs28}",
+      "primaryType": "event",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {},
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.corporation-gain-${gs28}",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.mobilization.gain-three"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.corporation-gain-${gs28}",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "gain29"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${gain29}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1564",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "trivial30"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${trivial30}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "require"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "require"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": "${human}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 6
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.paymentReceipts[-1]",
+     "partial": {
+      "actor": "seat-narn",
+      "payer": "seat-human",
+      "amount": 9
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.corporateDebts[id=${debtId}].settled",
+     "equals": true
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Final payment actions native boundaries > Premonition finishes a Puppeteer child before restoring the interrupted window restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "final-payments-copy-fixtures#paymentsCopySetup",
+     "args": [
+      "owner:1128"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.premonition-caster",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "premonition-caster",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "psi": 8
+      },
+      "printedMarks": {},
+      "boldTraits": [
+       "Seeress"
+      ],
+      "normalizedTraits": [
+       "Seeress"
+      ],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.premonition-caster",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.premonition-caster",
+     "zone": "innerCircle",
+     "set": {
+      "marks": {}
+     },
+     "as": "caster"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1171",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "stored"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subjectId}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.visibility",
+     "equals": "chooser"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${stored}"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.faceDown",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.attachedTo",
+     "equals": "${subjectId}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subjectId}.entryGeneration",
+     "as": "subjGen"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.premonitionStored.sourceGeneration",
+     "equals": "${subjGen}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards[viewRef=${stored}].definitionId",
+     "equals": "owner:1171"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards",
+     "none": {
+      "viewRef": "${stored}"
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${stored}.secretKey",
+     "as": "sk31"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards",
+     "none": {
+      "viewRef": "${sk31}"
+     }
+    },
+    {
+     "op": "call",
+     "function": "capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-narn",
+      {
+       "$catalog": true
+      },
+      {
+       "$path": "view.seat-narn"
+      }
+     ],
+     "as": "ctx"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "premonitionStored"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "premonitionReplays"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "copiedApplication"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventDefinitionSnapshot"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationDraft"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationActual"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationStart"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "characterPayments"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "paymentReceipts"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "applicationPayments"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 9
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 9
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${hostId}.marks.shadow",
+     "value": 7
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${narnAmb}.marks.shadow",
+     "value": 7
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.prem-puppet-original-target",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "prem-puppet-original-target",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 12,
+       "intrigue": 12,
+       "psi": 8,
+       "leadership": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.prem-puppet-original-target",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.prem-puppet-original-target",
+     "zone": "innerCircle",
+     "set": {
+      "marks": {}
+     },
+     "as": "originalTarget"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.prem-puppet-replay-target",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "prem-puppet-replay-target",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 12,
+       "intrigue": 12,
+       "psi": 8,
+       "leadership": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.prem-puppet-replay-target",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.prem-puppet-replay-target",
+     "zone": "innerCircle",
+     "set": {
+      "marks": {}
+     },
+     "as": "replayTarget"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1171",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "original"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${original}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "${subjectId}|premonition"
+     }
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subjectId}|premonition"
+    },
+    {
+     "op": "bind",
+     "path": "state.pending.resume.saved",
+     "as": "saved"
+    },
+    {
+     "op": "expect",
+     "path": "state.initiative",
+     "equals": [
+      "seat-human",
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$saved.pending",
+     "equals": null
+    },
+    {
+     "op": "expect",
+     "path": "$saved.resumeStack",
+     "equals": [
+      {
+       "type": "after-action",
+       "actor": "seat-narn",
+       "substantive": true
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.initiative.$indexOf:seat-narn",
+     "as": "idx32"
+    },
+    {
+     "op": "expect",
+     "path": "$saved.cursor",
+     "equals": "${idx32}"
+    },
+    {
+     "op": "expect",
+     "path": "$saved.actionOpportunitySeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "play"
+     }
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "play"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "foreign-character-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.premonitionReplays",
+     "length": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.foreignCharacterAction.sourceId",
+     "equals": "${stored}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "build:${replayTarget}"
+     }
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "build:${replayTarget}"
+    },
+    {
+     "op": "expect",
+     "path": "state.foreignCharacterAction",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "state.premonitionReplays",
+     "default": [],
+     "length": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.resumeStack",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.cursor",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.actionOpportunitySeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "partial": {
+      "kind": "action",
+      "chooserSeat": "seat-human",
+      "resume": {
+       "flow": "action"
+      }
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 8
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 10
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${replayTarget}",
+     "partial": {
+      "controllerSeat": "seat-narn",
+      "ownerSeat": "seat-narn",
+      "rotated": true
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${originalTarget}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays",
+     "none": {
+      "sourceInstanceId": "${original}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays",
+     "some": {
+      "sourceInstanceId": "${stored}"
+     }
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Final payment actions native boundaries > Premonition preserves zero original application when negating a sponsorship effect restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "final-payments-copy-fixtures#paymentsCopySetup",
+     "args": [
+      "owner:1128"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.premonition-caster",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "premonition-caster",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "psi": 8
+      },
+      "printedMarks": {},
+      "boldTraits": [
+       "Seeress"
+      ],
+      "normalizedTraits": [
+       "Seeress"
+      ],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.premonition-caster",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.premonition-caster",
+     "zone": "innerCircle",
+     "set": {
+      "marks": {}
+     },
+     "as": "caster"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1311",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "stored"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subjectId}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.visibility",
+     "equals": "chooser"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${stored}"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.faceDown",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.attachedTo",
+     "equals": "${subjectId}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subjectId}.entryGeneration",
+     "as": "subjGen"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.premonitionStored.sourceGeneration",
+     "equals": "${subjGen}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards[viewRef=${stored}].definitionId",
+     "equals": "owner:1311"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards",
+     "none": {
+      "viewRef": "${stored}"
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${stored}.secretKey",
+     "as": "sk33"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards",
+     "none": {
+      "viewRef": "${sk33}"
+     }
+    },
+    {
+     "op": "call",
+     "function": "capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-narn",
+      {
+       "$catalog": true
+      },
+      {
+       "$path": "view.seat-narn"
+      }
+     ],
+     "as": "ctx"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "premonitionStored"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "premonitionReplays"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "copiedApplication"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventDefinitionSnapshot"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationDraft"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationActual"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationStart"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "characterPayments"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "paymentReceipts"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "applicationPayments"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.prem-seductive-original",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "prem-seductive-original",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 12,
+       "intrigue": 12,
+       "psi": 8,
+       "leadership": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 3,
+      "personalityKey": null,
+      "identityKey": "fixture.services.prem-seductive-original",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.prem-seductive-original",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "originalBody"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.prem-seductive-copy",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "prem-seductive-copy",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 12,
+       "intrigue": 12,
+       "psi": 8,
+       "leadership": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 3,
+      "personalityKey": null,
+      "identityKey": "fixture.services.prem-seductive-copy",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.prem-seductive-copy",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "copiedBody"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1311",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "original"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${original}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "${subjectId}|premonition"
+     }
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subjectId}|premonition"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "final-premonition-replay"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "equals": [
+      "discard"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.version",
+     "as": "ver"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "play",
+     "allowError": true,
+     "commandId": "prem-illegal-sponsor-${ver}"
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${originalBody}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${copiedBody}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays",
+     "none": {
+      "sourceInstanceId": "${original}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "discard"
+     }
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${original}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays",
+     "none": {
+      "sourceInstanceId": "${stored}"
+     }
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Final payment actions native boundaries > Coincidence uses native Seductive Arguments sponsorship and complete payment snapshot restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "final-payments-copy-fixtures#paymentsCopySetup",
+     "args": [
+      "owner:240"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.copy-seductive-original",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "copy-seductive-original",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 12,
+       "intrigue": 12,
+       "psi": 8,
+       "leadership": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 3,
+      "personalityKey": null,
+      "identityKey": "fixture.services.copy-seductive-original",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.copy-seductive-original",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "originalBody"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.copy-seductive-new",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "copy-seductive-new",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 12,
+       "intrigue": 12,
+       "psi": 8,
+       "leadership": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 3,
+      "personalityKey": null,
+      "identityKey": "fixture.services.copy-seductive-new",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.copy-seductive-new",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "copiedBody"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1311",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "original"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${original}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${originalBody}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${original}].influencePaid",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${original}].effectiveDefinition.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.seductive-arguments"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${copiedBody}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${copiedBody}.controllerSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 6
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subjectId}].influencePaid",
+     "equals": 6
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subjectId}].effectiveDefinition.id",
+     "equals": "owner:240"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[\"owner:1311\"].printedText",
+     "as": "printed1311"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subjectId}].effectiveDefinition.effectiveTextByRuleset.published-original-v1",
+     "contains": "${printed1311}"
+    },
+    {
+     "op": "bind",
+     "path": "state.eventPlays[sourceInstanceId=${subjectId}].operationIds",
+     "as": "copyOps"
+    },
+    {
+     "op": "expect",
+     "path": "state.operations[*id in ${copyOps}&kind=sponsorAction]",
+     "length": 1
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Final payment actions native boundaries > Coincidence remains independent when a third player reverses the donor restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "final-payments-copy-fixtures#paymentsCopySetup",
+     "args": [
+      "owner:240"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn]",
+     "as": "narnFaction"
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${narnFaction}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[-1].seatId",
+     "value": "copy-reversal-third"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[-1].factionId",
+     "value": "copy-reversal-third"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[-1].displayName",
+     "value": "Third faction"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[-1].ambassadorInstanceId",
+     "value": null
+    },
+    {
+     "op": "push",
+     "path": "state.initiative",
+     "value": "copy-reversal-third"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.copy-reversal-third",
+     "value": {
+      "autoDeclineOptional": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.copy-reversal-third",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.crusadeOrder.copy-reversal-third",
+     "value": []
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.copy-third-ambassador",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "copy-third-ambassador",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 12,
+       "intrigue": 12,
+       "psi": 8,
+       "leadership": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.copy-third-ambassador",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "copy-reversal-third",
+     "definition": "fixture.services.copy-third-ambassador",
+     "zone": "innerCircle",
+     "set": {
+      "marks": {}
+     },
+     "as": "ambassador"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=copy-reversal-third].ambassadorInstanceId",
+     "value": "${ambassador}"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.not-meant-to-be&coverageByRuleset.published-original-v1=enabled&printingIds~=owner:1016]",
+     "defined": true
+    },
+    {
+     "op": "bind",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.not-meant-to-be&coverageByRuleset.published-original-v1=enabled&printingIds~=owner:1016].id",
+     "as": "reversalId"
+    },
+    {
+     "op": "inject",
+     "seat": "copy-reversal-third",
+     "definition": "${reversalId}",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "reversal"
+    },
+    {
+     "op": "bind",
+     "path": "state.vorlonInfluence",
+     "as": "global"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:274",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "original"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${original}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.eventPlays[sourceInstanceId=${original}].id",
+     "as": "playId"
+    },
+    {
+     "op": "bind",
+     "path": "state.eventPlays[sourceInstanceId=${original}].operationIds",
+     "as": "playOps"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${hostId}"
+      },
+      "vorlon"
+     ],
+     "as": "hm1"
+    },
+    {
+     "op": "expect",
+     "path": "$hm1",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.operations[*id in ${playOps}&kind=markGrant&targetInstanceId=${narnAmb}&mark=vorlon&amount=1]",
+     "length": 1
+    },
+    {
+     "op": "action",
+     "actor": "copy-reversal-third",
+     "option": "play:${reversal}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "copy-reversal-third",
+     "option": "${playId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[id=${playId}].reversed",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subjectId}].reversed",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${hostId}"
+      },
+      "vorlon"
+     ],
+     "as": "hm2"
+    },
+    {
+     "op": "expect",
+     "path": "$hm2",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${narnAmb}"
+      },
+      "vorlon"
+     ],
+     "as": "am"
+    },
+    {
+     "op": "expect",
+     "path": "$am",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.vorlonInfluence",
+     "equals": {
+      "$add": [
+       "${global}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "discard"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Final payment actions native boundaries > Coincidence distinguishes actual play costs from forced effect application restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "final-payments-copy-fixtures#paymentsCopySetup",
+     "args": [
+      "owner:240"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 2
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:766",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "original"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${original}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${narnAmb}"
+    },
+    {
+     "op": "bind",
+     "path": "state.eventPlays[sourceInstanceId=${original}].id",
+     "as": "playId"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${original}].influencePaid",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${original}].applicationContext.amount",
+     "equals": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${hostId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 8
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subjectId}].influencePaid",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.operations[*kind=forcedApplication].$map:amount",
+     "equals": [
+      4,
+      4
+     ]
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Final payment actions native boundaries > Corporation preserves the attempted action when a foreign payer declines restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "final-payments-copy-fixtures#paymentsCopySetup",
+     "args": [
+      "owner:707"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts34"
+    },
+    {
+     "op": "expect",
+     "path": "$opts34",
+     "some": {
+      "id": "sponsor:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "gs35"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.corporation-gain-${gs35}",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "corporation-gain-${gs35}",
+      "primaryType": "event",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {},
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.corporation-gain-${gs35}",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.mobilization.gain-three"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.corporation-gain-${gs35}",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "gain36"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${gain36}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "as": "hr"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": "${hr}"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "bOwn"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "as": "bForeign"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "as": "bRating"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1564",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "trivial37"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${trivial37}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "[\"seat-narn\",9]"
+     }
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "[\"seat-narn\",9]"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "decline"
+     }
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "corporation-refusal"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "abandon"
+     }
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "abandon"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${trivial37}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${bOwn}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": "${bForeign}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": "${bRating}"
+    },
+    {
+     "op": "expect",
+     "path": "state.corporateDebts",
+     "default": [],
+     "length": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.kind",
+     "equals": "action"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Final payment actions native boundaries > Coincidence pays original plus three and uses new native target restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "final-payments-copy-fixtures#paymentsCopySetup",
+     "args": [
+      "owner:240"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.vorlonInfluence",
+     "as": "vorlonBefore"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:274",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "contact38"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${contact38}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:320",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "alternative"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${alternative}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${narnAmb}"
+    },
+    {
+     "op": "bind",
+     "path": "state.eventPlays[sourceInstanceId=${contact38}].id",
+     "as": "playId"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${contact38}].influencePaid",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${contact38}].effectiveDefinition.name",
+     "equals": "Contact with Vorlons"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${narnAmb}"
+      },
+      "vorlon"
+     ],
+     "as": "originalMark"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${hostId}"
+      },
+      "vorlon"
+     ],
+     "as": "humanMark"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "${playId}"
+     }
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${playId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 2
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${hostId}"
+      },
+      "vorlon"
+     ],
+     "as": "humanMark2"
+    },
+    {
+     "op": "expect",
+     "path": "$humanMark2",
+     "equals": {
+      "$add": [
+       "${humanMark}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${narnAmb}"
+      },
+      "vorlon"
+     ],
+     "as": "originalMark2"
+    },
+    {
+     "op": "expect",
+     "path": "$originalMark2",
+     "equals": "${originalMark}"
+    },
+    {
+     "op": "expect",
+     "path": "state.vorlonInfluence",
+     "equals": {
+      "$add": [
+       "${vorlonBefore}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subjectId}].influencePaid",
+     "equals": 4
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Final payment actions native boundaries > Coincidence rejects absent event history without payment restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "final-payments-copy-fixtures#paymentsCopySetup",
+     "args": [
+      "owner:240"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subjectId}",
+     "as": "subj"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}",
+     "prefix": "service-action",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}",
+     "equals": "${subj}"
+    },
+    {
+     "op": "restart"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Final payment actions native boundaries > Premonition stores at native sponsorship and negates/replays restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "final-payments-copy-fixtures#paymentsCopySetup",
+     "args": [
+      "owner:1128"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.premonition-caster",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "premonition-caster",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "psi": 8
+      },
+      "printedMarks": {},
+      "boldTraits": [
+       "Seeress"
+      ],
+      "normalizedTraits": [
+       "Seeress"
+      ],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.premonition-caster",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.premonition-caster",
+     "zone": "innerCircle",
+     "set": {
+      "marks": {}
+     },
+     "as": "caster"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:274",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "stored"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subjectId}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.visibility",
+     "equals": "chooser"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${stored}"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.faceDown",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.attachedTo",
+     "equals": "${subjectId}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subjectId}.entryGeneration",
+     "as": "subjGen"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.premonitionStored.sourceGeneration",
+     "equals": "${subjGen}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards[viewRef=${stored}].definitionId",
+     "equals": "owner:274"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards",
+     "none": {
+      "viewRef": "${stored}"
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${stored}.secretKey",
+     "as": "sk39"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards",
+     "none": {
+      "viewRef": "${sk39}"
+     }
+    },
+    {
+     "op": "call",
+     "function": "capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-narn",
+      {
+       "$catalog": true
+      },
+      {
+       "$path": "view.seat-narn"
+      }
+     ],
+     "as": "ctx"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "premonitionStored"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "premonitionReplays"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "copiedApplication"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventDefinitionSnapshot"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationDraft"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationActual"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationStart"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "characterPayments"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "paymentReceipts"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "applicationPayments"
+    },
+    {
+     "op": "bind",
+     "path": "state.vorlonInfluence",
+     "as": "before"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:274",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "contact40"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${contact40}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "${subjectId}|premonition"
+     }
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subjectId}|premonition"
+    },
+    {
+     "op": "bind",
+     "path": "state.pending.resume.saved",
+     "as": "saved"
+    },
+    {
+     "op": "expect",
+     "path": "state.initiative",
+     "equals": [
+      "seat-human",
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$saved.pending",
+     "equals": null
+    },
+    {
+     "op": "expect",
+     "path": "$saved.resumeStack",
+     "equals": [
+      {
+       "type": "after-action",
+       "actor": "seat-narn",
+       "substantive": true
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.initiative.$indexOf:seat-narn",
+     "as": "idx41"
+    },
+    {
+     "op": "expect",
+     "path": "$saved.cursor",
+     "equals": "${idx41}"
+    },
+    {
+     "op": "expect",
+     "path": "$saved.actionOpportunitySeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${contact40}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.vorlonInfluence",
+     "equals": "${before}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${narnAmb}"
+      },
+      "vorlon"
+     ],
+     "as": "mk"
+    },
+    {
+     "op": "expect",
+     "path": "$mk",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards",
+     "none": {
+      "viewRef": "${stored}"
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${stored}.secretKey",
+     "as": "sk42"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards",
+     "none": {
+      "viewRef": "${sk42}"
+     }
+    },
+    {
+     "op": "call",
+     "function": "capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-narn",
+      {
+       "$catalog": true
+      },
+      {
+       "$path": "view.seat-narn"
+      }
+     ],
+     "as": "ctx"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "premonitionStored"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "premonitionReplays"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "copiedApplication"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventDefinitionSnapshot"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationDraft"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationActual"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationStart"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "characterPayments"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "paymentReceipts"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "applicationPayments"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.pending.decision",
+     "equals": null
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "play"
+     }
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "play"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards",
+     "none": {
+      "viewRef": "${stored}"
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${stored}.secretKey",
+     "as": "sk43"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards",
+     "none": {
+      "viewRef": "${sk43}"
+     }
+    },
+    {
+     "op": "call",
+     "function": "capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-narn",
+      {
+       "$catalog": true
+      },
+      {
+       "$path": "view.seat-narn"
+      }
+     ],
+     "as": "ctx"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "premonitionStored"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "premonitionReplays"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "copiedApplication"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventDefinitionSnapshot"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationDraft"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationActual"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationStart"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "characterPayments"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "paymentReceipts"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "applicationPayments"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${hostId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.vorlonInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${hostId}"
+      },
+      "vorlon"
+     ],
+     "as": "hostMark"
+    },
+    {
+     "op": "expect",
+     "path": "$hostMark",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.premonitionReplays",
+     "default": [],
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays",
+     "none": {
+      "sourceInstanceId": "${contact40}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${stored}].influencePaid",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.resumeStack",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.cursor",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.actionOpportunitySeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "partial": {
+      "kind": "action",
+      "chooserSeat": "seat-human",
+      "resume": {
+       "flow": "action"
+      }
+     }
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Final payment actions native boundaries > Premonition may decline its stored replay restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "final-payments-copy-fixtures#paymentsCopySetup",
+     "args": [
+      "owner:1128"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.premonition-caster",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "premonition-caster",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "psi": 8
+      },
+      "printedMarks": {},
+      "boldTraits": [
+       "Seeress"
+      ],
+      "normalizedTraits": [
+       "Seeress"
+      ],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.premonition-caster",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.premonition-caster",
+     "zone": "innerCircle",
+     "set": {
+      "marks": {}
+     },
+     "as": "caster"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:274",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "stored"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subjectId}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.visibility",
+     "equals": "chooser"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${stored}"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.faceDown",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.attachedTo",
+     "equals": "${subjectId}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subjectId}.entryGeneration",
+     "as": "subjGen"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.premonitionStored.sourceGeneration",
+     "equals": "${subjGen}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards[viewRef=${stored}].definitionId",
+     "equals": "owner:274"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards",
+     "none": {
+      "viewRef": "${stored}"
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${stored}.secretKey",
+     "as": "sk44"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards",
+     "none": {
+      "viewRef": "${sk44}"
+     }
+    },
+    {
+     "op": "call",
+     "function": "capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-narn",
+      {
+       "$catalog": true
+      },
+      {
+       "$path": "view.seat-narn"
+      }
+     ],
+     "as": "ctx"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "premonitionStored"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "premonitionReplays"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "copiedApplication"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventDefinitionSnapshot"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationDraft"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationActual"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationStart"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "characterPayments"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "paymentReceipts"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "applicationPayments"
+    },
+    {
+     "op": "bind",
+     "path": "state.vorlonInfluence",
+     "as": "before"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:274",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "contact45"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${contact45}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "${subjectId}|premonition"
+     }
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subjectId}|premonition"
+    },
+    {
+     "op": "bind",
+     "path": "state.pending.resume.saved",
+     "as": "saved"
+    },
+    {
+     "op": "expect",
+     "path": "state.initiative",
+     "equals": [
+      "seat-human",
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$saved.pending",
+     "equals": null
+    },
+    {
+     "op": "expect",
+     "path": "$saved.resumeStack",
+     "equals": [
+      {
+       "type": "after-action",
+       "actor": "seat-narn",
+       "substantive": true
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.initiative.$indexOf:seat-narn",
+     "as": "idx46"
+    },
+    {
+     "op": "expect",
+     "path": "$saved.cursor",
+     "equals": "${idx46}"
+    },
+    {
+     "op": "expect",
+     "path": "$saved.actionOpportunitySeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${contact45}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.vorlonInfluence",
+     "equals": "${before}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${narnAmb}"
+      },
+      "vorlon"
+     ],
+     "as": "mk"
+    },
+    {
+     "op": "expect",
+     "path": "$mk",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards",
+     "none": {
+      "viewRef": "${stored}"
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${stored}.secretKey",
+     "as": "sk47"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards",
+     "none": {
+      "viewRef": "${sk47}"
+     }
+    },
+    {
+     "op": "call",
+     "function": "capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-narn",
+      {
+       "$catalog": true
+      },
+      {
+       "$path": "view.seat-narn"
+      }
+     ],
+     "as": "ctx"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "premonitionStored"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "premonitionReplays"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "copiedApplication"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventDefinitionSnapshot"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationDraft"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationActual"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationStart"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "characterPayments"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "paymentReceipts"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "applicationPayments"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.pending.decision",
+     "equals": null
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "discard"
+     }
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.vorlonInfluence",
+     "equals": "${before}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${hostId}"
+      },
+      "vorlon"
+     ],
+     "as": "hostMark"
+    },
+    {
+     "op": "expect",
+     "path": "$hostMark",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.premonitionReplays",
+     "default": [],
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays",
+     "none": {
+      "sourceInstanceId": "${contact45}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.resumeStack",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.cursor",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.actionOpportunitySeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "partial": {
+      "kind": "action",
+      "chooserSeat": "seat-human",
+      "resume": {
+       "flow": "action"
+      }
+     }
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Final payment actions native boundaries > Premonition preserves its qualified sponsor requirement restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "final-payments-copy-fixtures#paymentsCopySetup",
+     "args": [
+      "owner:1128"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:274",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "unused"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subjectId}",
+     "as": "subj"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${hostId}",
+     "as": "host"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subjectId}",
+     "prefix": "service-action",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}",
+     "equals": "${subj}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hostId}",
+     "equals": "${host}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    },
+    {
+     "op": "restart"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Final payment actions native boundaries > Credit Chip pays only one for its host's protected build restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "final-payments-copy-fixtures#paymentsCopySetup",
+     "args": [
+      "owner:295"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts48"
+    },
+    {
+     "op": "expect",
+     "path": "$opts48",
+     "some": {
+      "id": "sponsor:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.attachedTo",
+     "equals": "${hostId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 9
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 8
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${hostId}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "build:${hostId}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "discard"
+     }
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 9
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 10
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hostId}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.paymentReceipts[-1]",
+     "partial": {
+      "actor": "seat-human",
+      "payer": "seat-human",
+      "amount": 1,
+      "discount": 2,
+      "characterId": "${hostId}"
+     }
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Final payment actions native boundaries > Credit Chip cannot finance another character's action restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "final-payments-copy-fixtures#paymentsCopySetup",
+     "args": [
+      "owner:295"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts49"
+    },
+    {
+     "op": "expect",
+     "path": "$opts49",
+     "some": {
+      "id": "sponsor:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.chip-neighbor-IC",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "chip-neighbor-IC",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 12,
+       "intrigue": 12,
+       "psi": 8,
+       "leadership": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.chip-neighbor-IC",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.chip-neighbor-IC",
+     "zone": "innerCircle",
+     "set": {
+      "marks": {}
+     },
+     "as": "other"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 9
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 8
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subjectId}",
+     "as": "beforeChip"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${hostId}",
+     "as": "beforeHost"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${other}",
+     "as": "beforeOther"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "beforePaid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "build:${other}",
+     "prefix": "service-action",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}",
+     "equals": "${beforeChip}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hostId}",
+     "equals": "${beforeHost}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${other}",
+     "equals": "${beforeOther}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${beforePaid}"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "support"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Final payment actions native boundaries > Corporation applies actual willing foreign resources restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "final-payments-copy-fixtures#paymentsCopySetup",
+     "args": [
+      "owner:707"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts50"
+    },
+    {
+     "op": "expect",
+     "path": "$opts50",
+     "some": {
+      "id": "sponsor:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 4
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "as": "rating"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "gs51"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.corporation-gain-${gs51}",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "corporation-gain-${gs51}",
+      "primaryType": "event",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {},
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.corporation-gain-${gs51}",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.mobilization.gain-three"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.corporation-gain-${gs51}",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "gain52"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${gain52}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "as": "hr"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": "${hr}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1564",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "trivial53"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${trivial53}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "[\"seat-narn\",9]"
+     }
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "[\"seat-narn\",9]"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "require"
+     }
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "require"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "accept"
+     }
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "accept"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": "${rating}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 6
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "as": "hr2"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${hr2}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${trivial53}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "bind",
+     "path": "state.corporateDebts[-1].id",
+     "as": "debtId"
+    },
+    {
+     "op": "expect",
+     "path": "state.corporateDebts[-1]",
+     "partial": {
+      "borrower": "seat-human",
+      "lender": "seat-narn",
+      "amount": 9,
+      "turn": "${turn}",
+      "settled": false
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.paymentReceipts[-1]",
+     "partial": {
+      "actor": "seat-human",
+      "payer": "seat-narn",
+      "amount": 9
+     }
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Final payment actions native boundaries > Corporation accepted future application survives source departure restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "final-payments-copy-fixtures#paymentsCopySetup",
+     "args": [
+      "owner:707"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts54"
+    },
+    {
+     "op": "expect",
+     "path": "$opts54",
+     "some": {
+      "id": "sponsor:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 4
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "as": "rating"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "gs55"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.corporation-gain-${gs55}",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "corporation-gain-${gs55}",
+      "primaryType": "event",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {},
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.corporation-gain-${gs55}",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.mobilization.gain-three"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.corporation-gain-${gs55}",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "gain56"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${gain56}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "as": "hr"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": "${hr}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1564",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "trivial57"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${trivial57}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "[\"seat-narn\",9]"
+     }
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "[\"seat-narn\",9]"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "require"
+     }
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "require"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "accept"
+     }
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "accept"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": "${rating}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 6
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "as": "hr2"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${hr2}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${trivial57}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "bind",
+     "path": "state.corporateDebts[-1].id",
+     "as": "debtId"
+    },
+    {
+     "op": "expect",
+     "path": "state.corporateDebts[-1]",
+     "partial": {
+      "borrower": "seat-human",
+      "lender": "seat-narn",
+      "amount": 9,
+      "turn": "${turn}",
+      "settled": false
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.paymentReceipts[-1]",
+     "partial": {
+      "actor": "seat-human",
+      "payer": "seat-narn",
+      "amount": 9
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subjectId}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "as": "human"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "gs58"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.corporation-gain-${gs58}",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "corporation-gain-${gs58}",
+      "primaryType": "event",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {},
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.corporation-gain-${gs58}",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.mobilization.gain-three"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.corporation-gain-${gs58}",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "gain59"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${gain59}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1564",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "trivial60"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${trivial60}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "require"
+     }
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "require"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": "${human}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 6
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.paymentReceipts[-1]",
+     "partial": {
+      "actor": "seat-narn",
+      "payer": "seat-human",
+      "amount": 9
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.corporateDebts[id=${debtId}].settled",
+     "equals": true
+    }
+   ],
+   "notes": []
+  }
+ ],
+ "outOfScope": []
+}

@@ -1,0 +1,1478 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-conditions-events-five.test.ts",
+  "tests": [
+    {
+      "name": "conditions-events / published original native command and restart > owner:172 native",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "finite-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:172"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.allegiance-target",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "allegiance-target",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 12,
+              "intrigue": 12,
+              "psi": 8,
+              "leadership": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.allegiance-target",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.allegiance-target",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "as": "paid"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "option": "pay"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hostId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "conditions-events / published original native command and restart > owner:172 restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "finite-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:172"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.allegiance-target",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "allegiance-target",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 12,
+              "intrigue": 12,
+              "psi": 8,
+              "leadership": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.allegiance-target",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.allegiance-target",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "as": "paid"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "pay"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hostId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "conditions-events / published original native command and restart > owner:464 native",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "finite-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:464"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.corporate-payer",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "corporate-payer",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "intrigue": 4
+            },
+            "printedMarks": {},
+            "boldTraits": [
+              "Corporate"
+            ],
+            "normalizedTraits": [
+              "Corporate"
+            ],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.corporate-payer",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.corporate-payer",
+          "zone": "innerCircle",
+          "as": "payer"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.price-target",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "price-target",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Neutral",
+            "printedAbilities": {
+              "diplomacy": 12,
+              "intrigue": 12,
+              "psi": 8,
+              "leadership": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.price-target",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.price-target",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "conditions-events / published original native command and restart > owner:464 restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "finite-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:464"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.corporate-payer",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "corporate-payer",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "intrigue": 4
+            },
+            "printedMarks": {},
+            "boldTraits": [
+              "Corporate"
+            ],
+            "normalizedTraits": [
+              "Corporate"
+            ],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.corporate-payer",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.corporate-payer",
+          "zone": "innerCircle",
+          "as": "payer"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.price-target",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "price-target",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Neutral",
+            "printedAbilities": {
+              "diplomacy": 12,
+              "intrigue": 12,
+              "psi": 8,
+              "leadership": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.price-target",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.price-target",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "conditions-events / published original native command and restart > owner:1280 native",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "finite-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1280"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 3
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.schism-target",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "schism-target",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 12,
+              "intrigue": 12,
+              "psi": 8,
+              "leadership": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.schism-target",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.schism-target",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.schism-attached",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "schism-attached",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 12,
+              "intrigue": 12,
+              "psi": 8,
+              "leadership": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.schism-attached",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.schism-attached",
+          "zone": "support",
+          "as": "attached"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.schism-attachment",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "schism-attachment",
+            "primaryType": "enhancement",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.schism-attachment",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.schism-attachment",
+          "zone": "support",
+          "as": "attachment"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachment}.attachedTo",
+          "value": "${attached}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${attached}"
+          }
+        },
+        {
+          "op": "choose",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-narn",
+          "contains": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.secretKey",
+          "as": "secret"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.$json",
+          "notContains": "${secret}"
+        }
+      ]
+    },
+    {
+      "name": "conditions-events / published original native command and restart > owner:1280 restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "finite-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1280"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 3
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.schism-target",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "schism-target",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 12,
+              "intrigue": 12,
+              "psi": 8,
+              "leadership": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.schism-target",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.schism-target",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.schism-attached",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "schism-attached",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 12,
+              "intrigue": 12,
+              "psi": 8,
+              "leadership": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.schism-attached",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.schism-attached",
+          "zone": "support",
+          "as": "attached"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.schism-attachment",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "schism-attachment",
+            "primaryType": "enhancement",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.schism-attachment",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.schism-attachment",
+          "zone": "support",
+          "as": "attachment"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachment}.attachedTo",
+          "value": "${attached}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${attached}"
+          }
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-narn",
+          "contains": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.secretKey",
+          "as": "secret"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.$json",
+          "notContains": "${secret}"
+        }
+      ]
+    },
+    {
+      "name": "conditions-events / published original native command and restart > owner:1273 native",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "finite-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1273"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "support",
+          "as": "conflictCard"
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "cardInstanceId": "${conflictCard}",
+              "behaviorId": "fixture.conflict.diplomacy",
+              "type": "psi",
+              "initiatorSeat": "seat-narn",
+              "war": false,
+              "multiSide": false,
+              "automaticOpposition": 0,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "faceDown": false
+            }
+          ],
+          "as": "cref"
+        },
+        {
+          "op": "bind",
+          "path": "$cref.id",
+          "as": "psi"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${psi}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${psi}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.sanctity-character",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "sanctity-character",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 9,
+              "intrigue": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.sanctity-character",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.sanctity-character",
+          "zone": "innerCircle",
+          "as": "target"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "invoke",
+          "method": "sanctityActions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "sanctity"
+        },
+        {
+          "op": "expect",
+          "path": "$sanctity",
+          "length": 1
+        },
+        {
+          "op": "bind",
+          "path": "$sanctity[0].id",
+          "as": "sanctityOpt"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${sanctityOpt}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "contextualParticipationOptions",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$ref": "state.conflicts[id=${psi}]"
+            },
+            "oppose"
+          ],
+          "as": "partOpts"
+        },
+        {
+          "op": "expect",
+          "path": "$partOpts",
+          "some": {
+            "source": "diplomacy",
+            "as": "diplomacy"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${target}:${psi}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "option": "diplomacy:diplomacy:full"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${psi}].commitments",
+          "some": {
+            "instanceId": "${target}",
+            "role": "oppose"
+          }
+        }
+      ]
+    },
+    {
+      "name": "conditions-events / published original native command and restart > owner:1273 restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "finite-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1273"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "support",
+          "as": "conflictCard"
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "cardInstanceId": "${conflictCard}",
+              "behaviorId": "fixture.conflict.diplomacy",
+              "type": "psi",
+              "initiatorSeat": "seat-narn",
+              "war": false,
+              "multiSide": false,
+              "automaticOpposition": 0,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "faceDown": false
+            }
+          ],
+          "as": "cref"
+        },
+        {
+          "op": "bind",
+          "path": "$cref.id",
+          "as": "psi"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${psi}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${psi}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.sanctity-character",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "sanctity-character",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 9,
+              "intrigue": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.sanctity-character",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.sanctity-character",
+          "zone": "innerCircle",
+          "as": "target"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "invoke",
+          "method": "sanctityActions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "sanctity"
+        },
+        {
+          "op": "expect",
+          "path": "$sanctity",
+          "length": 1
+        },
+        {
+          "op": "bind",
+          "path": "$sanctity[0].id",
+          "as": "sanctityOpt"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${sanctityOpt}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "contextualParticipationOptions",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$ref": "state.conflicts[id=${psi}]"
+            },
+            "oppose"
+          ],
+          "as": "partOpts"
+        },
+        {
+          "op": "expect",
+          "path": "$partOpts",
+          "some": {
+            "source": "diplomacy",
+            "as": "diplomacy"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${target}:${psi}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "diplomacy:diplomacy:full"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${psi}].commitments",
+          "some": {
+            "instanceId": "${target}",
+            "role": "oppose"
+          }
+        }
+      ]
+    },
+    {
+      "name": "conditions-events / published original native command and restart > owner:1698 native",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "finite-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1698"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.nightwatch-one",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "nightwatch-one",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "intrigue": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [
+              "Nightwatch"
+            ],
+            "normalizedTraits": [
+              "Nightwatch"
+            ],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.nightwatch-one",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.nightwatch-one",
+          "zone": "support",
+          "as": "watcher"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.nightwatch-two",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "nightwatch-two",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "intrigue": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [
+              "Nightwatch"
+            ],
+            "normalizedTraits": [
+              "Nightwatch"
+            ],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.nightwatch-two",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.nightwatch-two",
+          "zone": "support",
+          "as": "watcher2"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.nightwatch-three",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "nightwatch-three",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "intrigue": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [
+              "Nightwatch"
+            ],
+            "normalizedTraits": [
+              "Nightwatch"
+            ],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.nightwatch-three",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.nightwatch-three",
+          "zone": "support",
+          "as": "watcher3"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${watcher}.loyaltyRace",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${watcher2}.loyaltyRace",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${watcher3}.loyaltyRace",
+          "value": "Narn"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.foreign-purge-target",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "foreign-purge-target",
+            "primaryType": "fleet",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 8
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.foreign-purge-target",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.foreign-purge-target",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "option": "purge"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "option": "none"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "option": "none"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${watcher}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "conditions-events / published original native command and restart > owner:1698 restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "finite-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1698"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.nightwatch-one",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "nightwatch-one",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "intrigue": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [
+              "Nightwatch"
+            ],
+            "normalizedTraits": [
+              "Nightwatch"
+            ],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.nightwatch-one",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.nightwatch-one",
+          "zone": "support",
+          "as": "watcher"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.nightwatch-two",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "nightwatch-two",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "intrigue": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [
+              "Nightwatch"
+            ],
+            "normalizedTraits": [
+              "Nightwatch"
+            ],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.nightwatch-two",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.nightwatch-two",
+          "zone": "support",
+          "as": "watcher2"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.nightwatch-three",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "nightwatch-three",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "intrigue": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [
+              "Nightwatch"
+            ],
+            "normalizedTraits": [
+              "Nightwatch"
+            ],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.nightwatch-three",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.nightwatch-three",
+          "zone": "support",
+          "as": "watcher3"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${watcher}.loyaltyRace",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${watcher2}.loyaltyRace",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${watcher3}.loyaltyRace",
+          "value": "Narn"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.foreign-purge-target",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "foreign-purge-target",
+            "primaryType": "fleet",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 8
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.foreign-purge-target",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.foreign-purge-target",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "purge"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "beginDraw",
+          "args": []
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "none"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "none"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${watcher}.zone",
+          "equals": "support"
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

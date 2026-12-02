@@ -1,0 +1,3790 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-future-economy.test.ts",
+ "tests": [
+  {
+   "name": "Future economy / R1 temporary influence and exact next-turn windows > owner:45: legal full event, delayed effect and snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "future-economy-fixtures#futureSetup",
+     "args": [
+      "owner:45"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "bind",
+     "path": "$definition.printedCost",
+     "as": "cost",
+     "default": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${cost}"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "catalog[primaryType=location]",
+     "as": "probeLoc"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      "${probeLoc}"
+     ],
+     "as": "actual45"
+    },
+    {
+     "op": "set",
+     "path": "state.turnRules",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      "${probeLoc}"
+     ],
+     "as": "baseCost45"
+    },
+    {
+     "op": "expect",
+     "path": "$actual45",
+     "equals": {
+      "$max": [
+       0,
+       {
+        "$add": [
+         "${baseCost45}",
+         -2
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "viewBefore"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${viewBefore}"
+    }
+   ]
+  },
+  {
+   "name": "Future economy / R1 temporary influence and exact next-turn windows > owner:45: event reversal removes all scheduled policies before activation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "future-economy-fixtures#futureSetup",
+     "args": [
+      "owner:45"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].operationIds",
+     "as": "opIds"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[id=${item}]"
+      }
+     ],
+     "each": "state.operations[*id in ${opIds}].$map:id"
+    },
+    {
+     "op": "expect",
+     "path": "state.readyPayments",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.turnRules",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].scheduledInfluence",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Future economy / R1 temporary influence and exact next-turn windows > owner:45: paid events require available influence; Rebuilding Effort has no payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "future-economy-fixtures#futureSetup",
+     "args": [
+      "owner:45"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 50
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 50
+    }
+   ]
+  },
+  {
+   "name": "Future economy / R1 temporary influence and exact next-turn windows > owner:45: next-turn effects expire after their single turn",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "future-economy-fixtures#futureSetup",
+     "args": [
+      "owner:45"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow2"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow2}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "activeTurnRules",
+     "args": [
+      "location-sponsorship"
+     ],
+     "as": "rules"
+    },
+    {
+     "op": "expect",
+     "path": "$rules",
+     "equals": []
+    },
+    {
+     "op": "invoke",
+     "method": "extraCardConflictAvailable",
+     "args": [
+      "seat-human"
+     ],
+     "as": "extra"
+    },
+    {
+     "op": "expect",
+     "path": "$extra",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "characterSponsorAllowance",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.human.diplomat"
+      }
+     ],
+     "as": "allow"
+    },
+    {
+     "op": "expect",
+     "path": "$allow",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Future economy / R1 temporary influence and exact next-turn windows > owner:259: legal full event, delayed effect and snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "future-economy-fixtures#futureSetup",
+     "args": [
+      "owner:259"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "bind",
+     "path": "$definition.printedCost",
+     "as": "cost",
+     "default": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${cost}"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "extraCardConflictAvailable",
+     "args": [
+      "seat-human"
+     ],
+     "as": "ext0"
+    },
+    {
+     "op": "expect",
+     "path": "$ext0",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "hand",
+     "as": "first"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "hand"
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${first}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "every": {
+      "id": {
+       "$matches": "^(declare:|decline$)"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].extraCardConflictUsed",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "viewBefore"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${viewBefore}"
+    }
+   ]
+  },
+  {
+   "name": "Future economy / R1 temporary influence and exact next-turn windows > owner:259: event reversal removes all scheduled policies before activation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "future-economy-fixtures#futureSetup",
+     "args": [
+      "owner:259"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].operationIds",
+     "as": "opIds"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[id=${item}]"
+      }
+     ],
+     "each": "state.operations[*id in ${opIds}].$map:id"
+    },
+    {
+     "op": "expect",
+     "path": "state.readyPayments",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.turnRules",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].scheduledInfluence",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Future economy / R1 temporary influence and exact next-turn windows > owner:259: paid events require available influence; Rebuilding Effort has no payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "future-economy-fixtures#futureSetup",
+     "args": [
+      "owner:259"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 50
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 50
+    }
+   ]
+  },
+  {
+   "name": "Future economy / R1 temporary influence and exact next-turn windows > owner:259: next-turn effects expire after their single turn",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "future-economy-fixtures#futureSetup",
+     "args": [
+      "owner:259"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow2"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow2}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "activeTurnRules",
+     "args": [
+      "location-sponsorship"
+     ],
+     "as": "rules"
+    },
+    {
+     "op": "expect",
+     "path": "$rules",
+     "equals": []
+    },
+    {
+     "op": "invoke",
+     "method": "extraCardConflictAvailable",
+     "args": [
+      "seat-human"
+     ],
+     "as": "extra"
+    },
+    {
+     "op": "expect",
+     "path": "$extra",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "characterSponsorAllowance",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.human.diplomat"
+      }
+     ],
+     "as": "allow"
+    },
+    {
+     "op": "expect",
+     "path": "$allow",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Future economy / R1 temporary influence and exact next-turn windows > owner:948: legal full event, delayed effect and snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "future-economy-fixtures#futureSetup",
+     "args": [
+      "owner:948"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "bind",
+     "path": "$definition.printedCost",
+     "as": "cost",
+     "default": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${cost}"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "characterSponsorAllowance",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.human.diplomat"
+      }
+     ],
+     "as": "allow948"
+    },
+    {
+     "op": "expect",
+     "path": "$allow948",
+     "equals": 4
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "viewBefore"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${viewBefore}"
+    }
+   ]
+  },
+  {
+   "name": "Future economy / R1 temporary influence and exact next-turn windows > owner:948: event reversal removes all scheduled policies before activation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "future-economy-fixtures#futureSetup",
+     "args": [
+      "owner:948"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].operationIds",
+     "as": "opIds"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[id=${item}]"
+      }
+     ],
+     "each": "state.operations[*id in ${opIds}].$map:id"
+    },
+    {
+     "op": "expect",
+     "path": "state.readyPayments",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.turnRules",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].scheduledInfluence",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Future economy / R1 temporary influence and exact next-turn windows > owner:948: paid events require available influence; Rebuilding Effort has no payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "future-economy-fixtures#futureSetup",
+     "args": [
+      "owner:948"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 50
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 50
+    }
+   ]
+  },
+  {
+   "name": "Future economy / R1 temporary influence and exact next-turn windows > owner:948: next-turn effects expire after their single turn",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "future-economy-fixtures#futureSetup",
+     "args": [
+      "owner:948"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow2"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow2}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "activeTurnRules",
+     "args": [
+      "location-sponsorship"
+     ],
+     "as": "rules"
+    },
+    {
+     "op": "expect",
+     "path": "$rules",
+     "equals": []
+    },
+    {
+     "op": "invoke",
+     "method": "extraCardConflictAvailable",
+     "args": [
+      "seat-human"
+     ],
+     "as": "extra"
+    },
+    {
+     "op": "expect",
+     "path": "$extra",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "characterSponsorAllowance",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.human.diplomat"
+      }
+     ],
+     "as": "allow"
+    },
+    {
+     "op": "expect",
+     "path": "$allow",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Future economy / R1 temporary influence and exact next-turn windows > owner:1207: legal full event, delayed effect and snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "future-economy-fixtures#futureSetup",
+     "args": [
+      "owner:1207"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "bind",
+     "path": "$definition.printedCost",
+     "as": "cost",
+     "default": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${cost}"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 2
+    },
+    {
+     "op": "invoke",
+     "method": "collectReadyPayments",
+     "args": [
+      "endReady"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 3
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "viewBefore"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${viewBefore}"
+    }
+   ]
+  },
+  {
+   "name": "Future economy / R1 temporary influence and exact next-turn windows > owner:1207: event reversal removes all scheduled policies before activation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "future-economy-fixtures#futureSetup",
+     "args": [
+      "owner:1207"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].operationIds",
+     "as": "opIds"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[id=${item}]"
+      }
+     ],
+     "each": "state.operations[*id in ${opIds}].$map:id"
+    },
+    {
+     "op": "expect",
+     "path": "state.readyPayments",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.turnRules",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].scheduledInfluence",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Future economy / R1 temporary influence and exact next-turn windows > owner:1207: paid events require available influence; Rebuilding Effort has no payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "future-economy-fixtures#futureSetup",
+     "args": [
+      "owner:1207"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 50
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 50
+    }
+   ]
+  },
+  {
+   "name": "Future economy / R1 temporary influence and exact next-turn windows > owner:1207: next-turn effects expire after their single turn",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "future-economy-fixtures#futureSetup",
+     "args": [
+      "owner:1207"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow2"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow2}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "activeTurnRules",
+     "args": [
+      "location-sponsorship"
+     ],
+     "as": "rules"
+    },
+    {
+     "op": "expect",
+     "path": "$rules",
+     "equals": []
+    },
+    {
+     "op": "invoke",
+     "method": "extraCardConflictAvailable",
+     "args": [
+      "seat-human"
+     ],
+     "as": "extra"
+    },
+    {
+     "op": "expect",
+     "path": "$extra",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "characterSponsorAllowance",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.human.diplomat"
+      }
+     ],
+     "as": "allow"
+    },
+    {
+     "op": "expect",
+     "path": "$allow",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Future economy / R1 temporary influence and exact next-turn windows > owner:1210: legal full event, delayed effect and snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "future-economy-fixtures#futureSetup",
+     "args": [
+      "owner:1210"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "bind",
+     "path": "$definition.printedCost",
+     "as": "cost",
+     "default": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${otherAmb}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.diplomat",
+     "zone": "hand"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.diplomat",
+     "zone": "hand"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.diplomat",
+     "zone": "hand"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.diplomat",
+     "zone": "hand"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.diplomat",
+     "zone": "hand"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.diplomat",
+     "zone": "hand"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.diplomat",
+     "zone": "hand"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.diplomat",
+     "zone": "hand"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.diplomat",
+     "zone": "hand"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.diplomat",
+     "zone": "hand"
+    },
+    {
+     "op": "invoke",
+     "method": "paidDrawCost",
+     "args": [
+      "seat-human"
+     ],
+     "as": "pd"
+    },
+    {
+     "op": "expect",
+     "path": "$pd",
+     "equals": 2
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "viewBefore"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${viewBefore}"
+    }
+   ]
+  },
+  {
+   "name": "Future economy / R1 temporary influence and exact next-turn windows > owner:1210: event reversal removes all scheduled policies before activation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "future-economy-fixtures#futureSetup",
+     "args": [
+      "owner:1210"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${otherAmb}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].operationIds",
+     "as": "opIds"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[id=${item}]"
+      }
+     ],
+     "each": "state.operations[*id in ${opIds}].$map:id"
+    },
+    {
+     "op": "expect",
+     "path": "state.readyPayments",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.turnRules",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].scheduledInfluence",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Future economy / R1 temporary influence and exact next-turn windows > owner:1210: paid events require available influence; Rebuilding Effort has no payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "future-economy-fixtures#futureSetup",
+     "args": [
+      "owner:1210"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 50
+    },
+    {
+     "op": "expect",
+     "path": "$definition.printedCost",
+     "equals": null
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${otherAmb}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 50
+    }
+   ]
+  },
+  {
+   "name": "Future economy / R1 temporary influence and exact next-turn windows > owner:1210: next-turn effects expire after their single turn",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "future-economy-fixtures#futureSetup",
+     "args": [
+      "owner:1210"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${otherAmb}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow2"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow2}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "activeTurnRules",
+     "args": [
+      "location-sponsorship"
+     ],
+     "as": "rules"
+    },
+    {
+     "op": "expect",
+     "path": "$rules",
+     "equals": []
+    },
+    {
+     "op": "invoke",
+     "method": "extraCardConflictAvailable",
+     "args": [
+      "seat-human"
+     ],
+     "as": "extra"
+    },
+    {
+     "op": "expect",
+     "path": "$extra",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "characterSponsorAllowance",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.human.diplomat"
+      }
+     ],
+     "as": "allow"
+    },
+    {
+     "op": "expect",
+     "path": "$allow",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Future economy / R1 temporary influence and exact next-turn windows > Age of Exploration applies only next turn, gives others one discount and only actor rotation permission",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "future-economy-fixtures#futureSetup",
+     "args": [
+      "owner:45"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[primaryType=location&printedRace=Human]",
+     "as": "def"
+    },
+    {
+     "op": "set",
+     "path": "$def.printedCost",
+     "value": 3
+    },
+    {
+     "op": "expect",
+     "path": "$def",
+     "defined": true
+    },
+    {
+     "op": "bind",
+     "path": "$def.id",
+     "as": "defId"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${defId}",
+     "zone": "hand",
+     "as": "location"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      "${def}"
+     ],
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      "${def}"
+     ],
+     "as": "afterPlay"
+    },
+    {
+     "op": "expect",
+     "path": "$afterPlay",
+     "equals": "${before}"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "factionMaySponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${location}"
+      }
+     ],
+     "as": "may"
+    },
+    {
+     "op": "expect",
+     "path": "$may",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      "${def}"
+     ],
+     "as": "afterNext"
+    },
+    {
+     "op": "expect",
+     "path": "$afterNext",
+     "equals": {
+      "$max": [
+       0,
+       {
+        "$add": [
+         "${before}",
+         -2
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "factionMaySponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-narn]"
+      },
+      {
+       "$ref": "state.instances.${location}"
+      }
+     ],
+     "as": "mayOther"
+    },
+    {
+     "op": "expect",
+     "path": "$mayOther",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Future economy / R1 temporary influence and exact next-turn windows > Mu Tai ties award nobody and the unique leader may be another faction",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "future-economy-fixtures#futureSetup",
+     "args": [
+      "owner:948"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${otherAmb}.marks.strife",
+     "value": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "characterSponsorAllowance",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.human.diplomat"
+      }
+     ],
+     "as": "allowSeat0"
+    },
+    {
+     "op": "expect",
+     "path": "$allowSeat0",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "characterSponsorAllowance",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-narn]"
+      },
+      {
+       "$card": "fixture.human.diplomat"
+      }
+     ],
+     "as": "allowOther0"
+    },
+    {
+     "op": "expect",
+     "path": "$allowOther0",
+     "equals": 0
+    },
+    {
+     "op": "base",
+     "fixture": "future-economy-fixtures#futureSetup",
+     "args": [
+      "owner:948"
+     ],
+     "as": "second"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${otherAmb}.marks.strife",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "characterSponsorAllowance",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.human.diplomat"
+      }
+     ],
+     "as": "allowSeat1"
+    },
+    {
+     "op": "expect",
+     "path": "$allowSeat1",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "characterSponsorAllowance",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-narn]"
+      },
+      {
+       "$card": "fixture.human.diplomat"
+      }
+     ],
+     "as": "allowOther1"
+    },
+    {
+     "op": "expect",
+     "path": "$allowOther1",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Future economy / R1 temporary influence and exact next-turn windows > Mu Tai funds character sponsorship only and consumed funds do not reduce rating or buy cards",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "future-economy-fixtures#futureSetup",
+     "args": [
+      "owner:948"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "call",
+     "function": "stats.applyInfluence",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      1
+     ],
+     "as": "influenceRes"
+    },
+    {
+     "op": "expect",
+     "path": "$influenceRes",
+     "equals": "Not enough influence."
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${card}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 50
+    },
+    {
+     "op": "bind",
+     "path": "catalog[\"fixture.human.diplomat\"].printedCost",
+     "as": "dipCost"
+    },
+    {
+     "op": "invoke",
+     "method": "characterSponsorAllowance",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.human.diplomat"
+      }
+     ],
+     "as": "allowMuTai"
+    },
+    {
+     "op": "expect",
+     "path": "$allowMuTai",
+     "equals": {
+      "$add": [
+       4,
+       {
+        "$mul": [
+         "${dipCost}",
+         -1
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 50
+    }
+   ]
+  },
+  {
+   "name": "Future economy / R1 temporary influence and exact next-turn windows > Reap evaluates Doom at end Ready and Destiny at next Ready activation, not at event play",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "future-economy-fixtures#futureSetup",
+     "args": [
+      "owner:1207"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks.destiny",
+     "value": 4
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks.doom",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "invoke",
+     "method": "collectReadyPayments",
+     "args": [
+      "endReady"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 50
+    }
+   ]
+  },
+  {
+   "name": "Future economy / R1 temporary influence and exact next-turn windows > Rebuilding Effort stops permanently at parity and uses current target hand size before parity",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "future-economy-fixtures#futureSetup",
+     "args": [
+      "owner:1210"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${otherAmb}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.diplomat",
+     "zone": "hand"
+    },
+    {
+     "op": "invoke",
+     "method": "paidDrawCost",
+     "args": [
+      "seat-human"
+     ],
+     "as": "pd5a"
+    },
+    {
+     "op": "expect",
+     "path": "$pd5a",
+     "equals": 2
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "hand"
+    },
+    {
+     "op": "invoke",
+     "method": "offerBuy",
+     "args": [
+      "seat-human"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "paidDrawCost",
+     "args": [
+      "seat-human"
+     ],
+     "as": "pd5b"
+    },
+    {
+     "op": "expect",
+     "path": "$pd5b",
+     "equals": 3
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.diplomat",
+     "zone": "hand"
+    },
+    {
+     "op": "invoke",
+     "method": "paidDrawCost",
+     "args": [
+      "seat-human"
+     ],
+     "as": "pd5c"
+    },
+    {
+     "op": "expect",
+     "path": "$pd5c",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Future economy / R1 temporary influence and exact next-turn windows > Concentrated Effort offers a real second card declaration and rejects generated war",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "future-economy-fixtures#futureSetup",
+     "args": [
+      "owner:259"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "hand",
+     "as": "one"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "hand",
+     "as": "two"
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${one}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.chooserSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "declare-war"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${two}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[*initiatorSeat=seat-human]",
+     "length": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "action"
+    },
+    {
+     "op": "invoke",
+     "method": "extraCardConflictAvailable",
+     "args": [
+      "seat-human"
+     ],
+     "as": "extra6"
+    },
+    {
+     "op": "expect",
+     "path": "$extra6",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Future economy / R1 temporary influence and exact next-turn windows > future source departure does not cancel committed policies",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "future-economy-fixtures#futureSetup",
+     "args": [
+      "owner:45"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "base",
+     "fixture": "future-economy-fixtures#futureSetup",
+     "args": [
+      "owner:259"
+     ],
+     "as": "e1"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "extraCardConflictAvailable",
+     "args": [
+      "seat-human"
+     ],
+     "as": "ext7_1"
+    },
+    {
+     "op": "expect",
+     "path": "$ext7_1",
+     "equals": true
+    },
+    {
+     "op": "base",
+     "fixture": "future-economy-fixtures#futureSetup",
+     "args": [
+      "owner:948"
+     ],
+     "as": "e2"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].scheduledInfluence[0].remaining",
+     "equals": 4
+    },
+    {
+     "op": "base",
+     "fixture": "future-economy-fixtures#futureSetup",
+     "args": [
+      "owner:1207"
+     ],
+     "as": "e3"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 2
+    },
+    {
+     "op": "base",
+     "fixture": "future-economy-fixtures#futureSetup",
+     "args": [
+      "owner:1210"
+     ],
+     "as": "e4"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${otherAmb}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    }
+   ]
+  },
+  {
+   "name": "Future economy / R1 temporary influence and exact next-turn windows > unrestricted temporary spending cannot consume Mu Tai's character-only grant",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "future-economy-fixtures#futureSetup",
+     "args": [
+      "owner:948"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "value": 2
+    },
+    {
+     "op": "call",
+     "function": "stats.applyInfluence",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      2
+     ],
+     "as": "unrestricted"
+    },
+    {
+     "op": "expect",
+     "path": "$unrestricted",
+     "equals": null
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].scheduledInfluence[0].remaining",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Future economy / R1 temporary influence and exact next-turn windows > reversing an active restricted grant preserves unrelated temporary influence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "future-economy-fixtures#futureSetup",
+     "args": [
+      "owner:948"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "value": 7
+    },
+    {
+     "op": "bind",
+     "path": "state.operations[kind=scheduledInfluence].id",
+     "as": "schedOp"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[id=${schedOp}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 7
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].scheduledInfluence",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Future economy / R1 temporary influence and exact next-turn windows > Age of Exploration really sponsors without rotating, with ordinary cost reductions",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "future-economy-fixtures#futureSetup",
+     "args": [
+      "owner:45"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "catalog[primaryType=location&printedRace=Human]",
+     "as": "baseLoc"
+    },
+    {
+     "op": "bind",
+     "path": "$baseLoc.id",
+     "as": "baseLocId"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.future-location",
+     "from": "${baseLocId}",
+     "set": {
+      "identityKey": "fixture.future-location",
+      "printedCost": 5,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.future-location",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[*primaryType=character].$map:id",
+     "as": "charIds"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${item}.rotated",
+     "value": true,
+     "each": "state.instances[*controllerSeat=seat-human&definitionId in ${charIds}].$map:id"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "appliedBefore"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${card}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${appliedBefore}",
+       3
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Future economy / R1 temporary influence and exact next-turn windows > Reap's delayed forced payments have event provenance and reverse their actual amount",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "future-economy-fixtures#futureSetup",
+     "args": [
+      "owner:1207"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "state.operations[kind=forcedApplication&seatId=seat-human].id",
+     "as": "opId"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].operationIds",
+     "contains": "${opId}"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[id=${opId}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Future economy / R1 temporary influence and exact next-turn windows > second declaration survives snapshot and rejects non-card origins without spending the chance",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "future-economy-fixtures#futureSetup",
+     "args": [
+      "owner:259"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "hand"
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${card}"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "viewBefore"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${viewBefore}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare-war",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].extraCardConflictUsed",
+     "equals": false,
+     "default": false
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].extraCardConflictUsed",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Future economy / R1 temporary influence and exact next-turn windows > Rebuilding Effort rejects a player who leaves before target selection",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "future-economy-fixtures#futureSetup",
+     "args": [
+      "owner:1210"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "target13"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].eliminated",
+     "value": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target13}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.turnRules",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Future economy / R1 temporary influence and exact next-turn windows > Rebuilding Effort charges two for an actual extra draw then three at parity",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "future-economy-fixtures#futureSetup",
+     "args": [
+      "owner:1210"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${otherAmb}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turnNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.diplomat",
+     "zone": "hand"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "deck",
+     "as": "deck1"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${deck1}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "deck",
+     "as": "deck2"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${deck2}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "deck",
+     "as": "deck3"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${deck3}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "draw"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before14"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.seat-human.autoDeclineOptional",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "offerBuy",
+     "args": [
+      "seat-human"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "buy"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before14}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "paidDrawCost",
+     "args": [
+      "seat-human"
+     ],
+     "as": "pd14"
+    },
+    {
+     "op": "expect",
+     "path": "$pd14",
+     "equals": 3
+    }
+   ]
+  }
+ ]
+}

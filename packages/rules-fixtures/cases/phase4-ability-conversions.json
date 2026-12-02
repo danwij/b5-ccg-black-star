@@ -1,0 +1,4325 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-ability-conversions.test.ts",
+ "tests": [
+  {
+   "name": "Ability conversion foundation / R1 Used As, C16/C17, R2:p131:e6 > Black Ops grants a temporary permission through its actual activated action",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "faction-stat-fixtures#factionStatSetup",
+     "args": [
+      "owner:141"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:141",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.black-ops-consultant"
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "targetN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${targetN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 2,
+       "intrigue": 2,
+       "psi": 2,
+       "leadership": 2
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${targetN}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "set": {
+      "printedAbilities": {
+       "diplomacy": 20,
+       "intrigue": 2,
+       "leadership": 7,
+       "psi": 0
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.abilityConversions",
+     "partial": [
+      {
+       "source": "leadership",
+       "as": "intrigue",
+       "untilTurn": "${turn}"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.faction-stat-${targetN}"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "ability"
+    },
+    {
+     "op": "expect",
+     "path": "$ability",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Ability conversion foundation / R1 Used As, C16/C17, R2:p131:e6 > Black Ops can target another faction's character",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "faction-stat-fixtures#factionStatSetup",
+     "args": [
+      "owner:141"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:141",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.black-ops-consultant"
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "targetN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${targetN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 2,
+       "intrigue": 2,
+       "psi": 2,
+       "leadership": 2
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${targetN}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "set": {
+      "printedAbilities": {
+       "diplomacy": 20,
+       "intrigue": 2,
+       "leadership": 7,
+       "psi": 0
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.abilityConversions",
+     "partial": [
+      {
+       "source": "leadership",
+       "as": "intrigue",
+       "untilTurn": "${turn}"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Ability conversion foundation / R1 Used As, C16/C17, R2:p131:e6 > native versus converted intrigue remains a meaningful choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "faction-stat-fixtures#factionStatSetup",
+     "args": [
+      "owner:141"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:141",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.black-ops-consultant"
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "targetN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${targetN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 2,
+       "intrigue": 2,
+       "psi": 2,
+       "leadership": 2
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${targetN}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "set": {
+      "printedAbilities": {
+       "diplomacy": 20,
+       "intrigue": 2,
+       "leadership": 7,
+       "psi": 0
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.abilityConversions",
+     "partial": [
+      {
+       "source": "leadership",
+       "as": "intrigue",
+       "untilTurn": "${turn}"
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "uenN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${uenN}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${uenN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${uenN}",
+     "zone": "support",
+     "as": "uen"
+    },
+    {
+     "op": "serial",
+     "as": "ucS"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${ucS}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${uen}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${target}:wave-conflict-${ucS}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "character-ability-use"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "intrigue"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=wave-conflict-${ucS}].commitments[instanceId=${target}].sourceAbility",
+     "equals": "intrigue"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=wave-conflict-${ucS}].commitments[instanceId=${target}].asAbility",
+     "equals": "intrigue"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${ucS}].commitments[instanceId=${target}]"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${ucS}]"
+      }
+     ],
+     "as": "ct"
+    },
+    {
+     "op": "expect",
+     "path": "$ct",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Ability conversion foundation / R1 Used As, C16/C17, R2:p131:e6 > native versus converted leadership remains a meaningful choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "faction-stat-fixtures#factionStatSetup",
+     "args": [
+      "owner:141"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:141",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.black-ops-consultant"
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "targetN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${targetN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 2,
+       "intrigue": 2,
+       "psi": 2,
+       "leadership": 2
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${targetN}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "set": {
+      "printedAbilities": {
+       "diplomacy": 20,
+       "intrigue": 2,
+       "leadership": 7,
+       "psi": 0
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.abilityConversions",
+     "partial": [
+      {
+       "source": "leadership",
+       "as": "intrigue",
+       "untilTurn": "${turn}"
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "uenN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${uenN}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${uenN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${uenN}",
+     "zone": "support",
+     "as": "uen"
+    },
+    {
+     "op": "serial",
+     "as": "ucS"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${ucS}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${uen}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${target}:wave-conflict-${ucS}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "character-ability-use"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "leadership"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=wave-conflict-${ucS}].commitments[instanceId=${target}].sourceAbility",
+     "equals": "leadership"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=wave-conflict-${ucS}].commitments[instanceId=${target}].asAbility",
+     "equals": "intrigue"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${ucS}].commitments[instanceId=${target}]"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${ucS}]"
+      }
+     ],
+     "as": "ct"
+    },
+    {
+     "op": "expect",
+     "path": "$ct",
+     "equals": 7
+    }
+   ]
+  },
+  {
+   "name": "Ability conversion foundation / R1 Used As, C16/C17, R2:p131:e6 > destination bonuses do not add to the chosen source rating",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "faction-stat-fixtures#factionStatSetup",
+     "args": [
+      "owner:141"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:141",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.black-ops-consultant"
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "targetN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${targetN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 2,
+       "intrigue": 2,
+       "psi": 2,
+       "leadership": 2
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${targetN}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "set": {
+      "printedAbilities": {
+       "diplomacy": 20,
+       "intrigue": 2,
+       "leadership": 7,
+       "psi": 0
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.abilityConversions",
+     "partial": [
+      {
+       "source": "leadership",
+       "as": "intrigue",
+       "untilTurn": "${turn}"
+      }
+     ]
+    },
+    {
+     "op": "push",
+     "path": "state.instances.${target}.continuous",
+     "value": {
+      "sourceId": "${target}",
+      "ability": "intrigue",
+      "amount": 8,
+      "until": "endOfTurn",
+      "createsPsi": false
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "uenN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${uenN}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${uenN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${uenN}",
+     "zone": "support",
+     "as": "uen"
+    },
+    {
+     "op": "serial",
+     "as": "ucS"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${ucS}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${uen}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${target}:wave-conflict-${ucS}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "character-ability-use"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "leadership"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${ucS}].commitments[instanceId=${target}]"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${ucS}]"
+      }
+     ],
+     "as": "ct"
+    },
+    {
+     "op": "expect",
+     "path": "$ct",
+     "equals": 7
+    }
+   ]
+  },
+  {
+   "name": "Ability conversion foundation / R1 Used As, C16/C17, R2:p131:e6 > a granted permission survives the grantor leaving play",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "faction-stat-fixtures#factionStatSetup",
+     "args": [
+      "owner:141"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:141",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.black-ops-consultant"
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "targetN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${targetN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 2,
+       "intrigue": 2,
+       "psi": 2,
+       "leadership": 2
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${targetN}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "set": {
+      "printedAbilities": {
+       "diplomacy": 20,
+       "intrigue": 2,
+       "leadership": 7,
+       "psi": 0
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.abilityConversions",
+     "partial": [
+      {
+       "source": "leadership",
+       "as": "intrigue",
+       "untilTurn": "${turn}"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "uenN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${uenN}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${uenN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${uenN}",
+     "zone": "support",
+     "as": "uen"
+    },
+    {
+     "op": "serial",
+     "as": "ucS"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${ucS}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${uen}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${target}:wave-conflict-${ucS}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "character-ability-use"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "leadership"
+    }
+   ]
+  },
+  {
+   "name": "Ability conversion foundation / R1 Used As, C16/C17, R2:p131:e6 > grantor blanking after activation does not revoke a completed grant",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "faction-stat-fixtures#factionStatSetup",
+     "args": [
+      "owner:141"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:141",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.black-ops-consultant"
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "targetN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${targetN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 2,
+       "intrigue": 2,
+       "psi": 2,
+       "leadership": 2
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${targetN}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "set": {
+      "printedAbilities": {
+       "diplomacy": 20,
+       "intrigue": 2,
+       "leadership": 7,
+       "psi": 0
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.abilityConversions",
+     "partial": [
+      {
+       "source": "leadership",
+       "as": "intrigue",
+       "untilTurn": "${turn}"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "uenN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${uenN}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${uenN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${uenN}",
+     "zone": "support",
+     "as": "uen"
+    },
+    {
+     "op": "serial",
+     "as": "ucS"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${ucS}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${uen}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${target}:wave-conflict-${ucS}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "character-ability-use"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "leadership"
+    }
+   ]
+  },
+  {
+   "name": "Ability conversion foundation / R1 Used As, C16/C17, R2:p131:e6 > the conversion expires at end of turn",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "faction-stat-fixtures#factionStatSetup",
+     "args": [
+      "owner:141"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:141",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.black-ops-consultant"
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "targetN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${targetN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 2,
+       "intrigue": 2,
+       "psi": 2,
+       "leadership": 2
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${targetN}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "set": {
+      "printedAbilities": {
+       "diplomacy": 20,
+       "intrigue": 2,
+       "leadership": 7,
+       "psi": 0
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.abilityConversions",
+     "partial": [
+      {
+       "source": "leadership",
+       "as": "intrigue",
+       "untilTurn": "${turn}"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "conversionSources",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "intrigue"
+     ],
+     "as": "cs"
+    },
+    {
+     "op": "expect",
+     "path": "$cs",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Ability conversion foundation / R1 Used As, C16/C17, R2:p131:e6 > leaving and re-entering clears the target's grant",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "faction-stat-fixtures#factionStatSetup",
+     "args": [
+      "owner:141"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:141",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.black-ops-consultant"
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "targetN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${targetN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 2,
+       "intrigue": 2,
+       "psi": 2,
+       "leadership": 2
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${targetN}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "set": {
+      "printedAbilities": {
+       "diplomacy": 20,
+       "intrigue": 2,
+       "leadership": 7,
+       "psi": 0
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.abilityConversions",
+     "partial": [
+      {
+       "source": "leadership",
+       "as": "intrigue",
+       "untilTurn": "${turn}"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "support",
+      "seat-human",
+      "putIntoPlay"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.abilityConversions",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Ability conversion foundation / R1 Used As, C16/C17, R2:p131:e6 > Black Ops cannot activate while rotated",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "faction-stat-fixtures#factionStatSetup",
+     "args": [
+      "owner:141"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:141",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.black-ops-consultant"
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "targetN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${targetN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 2,
+       "intrigue": 2,
+       "psi": 2,
+       "leadership": 2
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${targetN}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "set": {
+      "printedAbilities": {
+       "diplomacy": 20,
+       "intrigue": 2,
+       "leadership": 7,
+       "psi": 0
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Ability conversion foundation / R1 Used As, C16/C17, R2:p131:e6 > Black Ops cannot activate while blanked",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "faction-stat-fixtures#factionStatSetup",
+     "args": [
+      "owner:141"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:141",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.black-ops-consultant"
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "targetN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${targetN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 2,
+       "intrigue": 2,
+       "psi": 2,
+       "leadership": 2
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${targetN}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "set": {
+      "printedAbilities": {
+       "diplomacy": 20,
+       "intrigue": 2,
+       "leadership": 7,
+       "psi": 0
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Ability conversion foundation / R1 Used As, C16/C17, R2:p131:e6 > Black Ops cannot activate while neutralized",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "faction-stat-fixtures#factionStatSetup",
+     "args": [
+      "owner:141"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:141",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.black-ops-consultant"
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "targetN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${targetN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 2,
+       "intrigue": 2,
+       "psi": 2,
+       "leadership": 2
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${targetN}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "set": {
+      "printedAbilities": {
+       "diplomacy": 20,
+       "intrigue": 2,
+       "leadership": 7,
+       "psi": 0
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Ability conversion foundation / R1 Used As, C16/C17, R2:p131:e6 > Black Ops cannot target a fleet",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "faction-stat-fixtures#factionStatSetup",
+     "args": [
+      "owner:141"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:141",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.black-ops-consultant"
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "targetN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${targetN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 2,
+       "intrigue": 2,
+       "psi": 2,
+       "leadership": 2
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${targetN}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "set": {
+      "printedAbilities": {
+       "diplomacy": 20,
+       "intrigue": 2,
+       "leadership": 7,
+       "psi": 0
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "fleetN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${fleetN}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${fleetN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${fleetN}",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${fleet}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Ability conversion foundation / R1 Used As, C16/C17, R2:p131:e6 > conversion choice rejects a target's new entry without rotating it",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "faction-stat-fixtures#factionStatSetup",
+     "args": [
+      "owner:141"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:141",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.black-ops-consultant"
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "targetN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${targetN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 2,
+       "intrigue": 2,
+       "psi": 2,
+       "leadership": 2
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${targetN}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "set": {
+      "printedAbilities": {
+       "diplomacy": 20,
+       "intrigue": 2,
+       "leadership": 7,
+       "psi": 0
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.abilityConversions",
+     "partial": [
+      {
+       "source": "leadership",
+       "as": "intrigue",
+       "untilTurn": "${turn}"
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "enN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${enN}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${enN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${enN}",
+     "zone": "support",
+     "as": "en"
+    },
+    {
+     "op": "serial",
+     "as": "cS"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cS}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${en}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${target}:wave-conflict-${cS}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.entryGeneration",
+     "as": "eg"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.entryGeneration",
+     "value": {
+      "$add": [
+       "${eg}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "leadership",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Ability conversion foundation / R1 Used As, C16/C17, R2:p131:e6 > conversion choice rechecks a source rating reduced to zero",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "faction-stat-fixtures#factionStatSetup",
+     "args": [
+      "owner:141"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:141",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.black-ops-consultant"
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "targetN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${targetN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 2,
+       "intrigue": 2,
+       "psi": 2,
+       "leadership": 2
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${targetN}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "set": {
+      "printedAbilities": {
+       "diplomacy": 20,
+       "intrigue": 2,
+       "leadership": 7,
+       "psi": 0
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.abilityConversions",
+     "partial": [
+      {
+       "source": "leadership",
+       "as": "intrigue",
+       "untilTurn": "${turn}"
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "enN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${enN}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${enN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${enN}",
+     "zone": "support",
+     "as": "en"
+    },
+    {
+     "op": "serial",
+     "as": "cS"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cS}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${en}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${target}:wave-conflict-${cS}"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "set": {
+      "printedAbilities": {
+       "diplomacy": 20,
+       "intrigue": 2,
+       "leadership": 0,
+       "psi": 0
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "leadership",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Ability conversion foundation / R1 Used As, C16/C17, R2:p131:e6 > pending native/conversion choice survives JSON restart",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "faction-stat-fixtures#factionStatSetup",
+     "args": [
+      "owner:141"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:141",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.black-ops-consultant"
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "targetN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${targetN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 2,
+       "intrigue": 2,
+       "psi": 2,
+       "leadership": 2
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${targetN}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "set": {
+      "printedAbilities": {
+       "diplomacy": 20,
+       "intrigue": 2,
+       "leadership": 7,
+       "psi": 0
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.abilityConversions",
+     "partial": [
+      {
+       "source": "leadership",
+       "as": "intrigue",
+       "untilTurn": "${turn}"
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "enN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${enN}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${enN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${enN}",
+     "zone": "support",
+     "as": "en"
+    },
+    {
+     "op": "serial",
+     "as": "cS"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cS}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${en}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${target}:wave-conflict-${cS}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "leadership"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "snapA"
+    },
+    {
+     "op": "bind",
+     "path": "$snapA",
+     "as": "stA"
+    },
+    {
+     "op": "delete",
+     "path": "$stA.receipts"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vwA"
+    },
+    {
+     "op": "bind",
+     "value": {
+      "state": "${stA}",
+      "view": "${vwA}"
+     },
+     "as": "expected"
+    },
+    {
+     "op": "invoke",
+     "method": "restore",
+     "args": [
+      {
+       "$jsonCopy": "$saved"
+      }
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "leadership"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "snapB"
+    },
+    {
+     "op": "bind",
+     "path": "$snapB",
+     "as": "stB"
+    },
+    {
+     "op": "delete",
+     "path": "$stB.receipts"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vwB"
+    },
+    {
+     "op": "bind",
+     "value": {
+      "state": "${stB}",
+      "view": "${vwB}"
+     },
+     "as": "runB"
+    },
+    {
+     "op": "expect",
+     "path": "$runB",
+     "equals": "${expected}"
+    }
+   ]
+  },
+  {
+   "name": "Ability conversion foundation / R1 Used As, C16/C17, R2:p131:e6 > converted participation returns source damage and is attacked with the effective ability",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "faction-stat-fixtures#factionStatSetup",
+     "args": [
+      "owner:141"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:141",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.black-ops-consultant"
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "targetN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${targetN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 2,
+       "intrigue": 2,
+       "psi": 2,
+       "leadership": 2
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${targetN}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "set": {
+      "printedAbilities": {
+       "diplomacy": 20,
+       "intrigue": 2,
+       "leadership": 7,
+       "psi": 0
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.abilityConversions",
+     "partial": [
+      {
+       "source": "leadership",
+       "as": "intrigue",
+       "untilTurn": "${turn}"
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "uenN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${uenN}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${uenN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${uenN}",
+     "zone": "support",
+     "as": "uen"
+    },
+    {
+     "op": "serial",
+     "as": "ucS"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${ucS}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${uen}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${target}:wave-conflict-${ucS}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "character-ability-use"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "leadership"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "en1N"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${en1N}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${en1N}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 1,
+       "intrigue": 1,
+       "psi": 1,
+       "leadership": 1
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${en1N}",
+     "zone": "support",
+     "as": "en1"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${en1N}",
+     "set": {
+      "printedAbilities": {
+       "diplomacy": 20,
+       "intrigue": 1,
+       "leadership": 0
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${en1}:${target}:wave-conflict-${ucS}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${en1}.normalDamage",
+     "equals": 7
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Ability conversion foundation / R1 Used As, C16/C17, R2:p131:e6 > Leadership alone cannot attack someone using converted Intrigue",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "faction-stat-fixtures#factionStatSetup",
+     "args": [
+      "owner:141"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:141",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.black-ops-consultant"
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "targetN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${targetN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 2,
+       "intrigue": 2,
+       "psi": 2,
+       "leadership": 2
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${targetN}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "set": {
+      "printedAbilities": {
+       "diplomacy": 20,
+       "intrigue": 2,
+       "leadership": 7,
+       "psi": 0
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.abilityConversions",
+     "partial": [
+      {
+       "source": "leadership",
+       "as": "intrigue",
+       "untilTurn": "${turn}"
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "uenN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${uenN}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${uenN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${uenN}",
+     "zone": "support",
+     "as": "uen"
+    },
+    {
+     "op": "serial",
+     "as": "ucS"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${ucS}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${uen}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${target}:wave-conflict-${ucS}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "character-ability-use"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "leadership"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "enN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${enN}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${enN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${enN}",
+     "zone": "support",
+     "as": "en"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${enN}",
+     "set": {
+      "printedAbilities": {
+       "leadership": 10
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${en}:${target}:wave-conflict-${ucS}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Ability conversion foundation / R1 Used As, C16/C17, R2:p131:e6 > conversion also permits attacking and preserves the chosen source",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "faction-stat-fixtures#factionStatSetup",
+     "args": [
+      "owner:141"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:141",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.black-ops-consultant"
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "targetN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${targetN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 2,
+       "intrigue": 2,
+       "psi": 2,
+       "leadership": 2
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${targetN}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "set": {
+      "printedAbilities": {
+       "diplomacy": 20,
+       "intrigue": 2,
+       "leadership": 7,
+       "psi": 0
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.abilityConversions",
+     "partial": [
+      {
+       "source": "leadership",
+       "as": "intrigue",
+       "untilTurn": "${turn}"
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "en1N"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${en1N}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${en1N}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 1,
+       "intrigue": 1,
+       "psi": 1,
+       "leadership": 1
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${en1N}",
+     "zone": "support",
+     "as": "en1"
+    },
+    {
+     "op": "serial",
+     "as": "cS"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cS}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${en1}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${en1N}",
+     "set": {
+      "printedAbilities": {
+       "diplomacy": 20,
+       "intrigue": 1,
+       "leadership": 1,
+       "psi": 1
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${target}:${en1}:wave-conflict-${cS}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "character-ability-use"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "leadership"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${en1}.normalDamage",
+     "equals": 7
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=wave-conflict-${cS}].commitments[instanceId=${target}&role=attack].sourceAbility",
+     "equals": "leadership"
+    }
+   ]
+  },
+  {
+   "name": "Ability conversion foundation / R1 Used As, C16/C17, R2:p131:e6 > half-source conversion returns the rounded half, with Strife added afterwards",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "faction-stat-fixtures#factionStatSetup",
+     "args": [
+      "owner:141"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:141",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.black-ops-consultant"
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "targetN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${targetN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 2,
+       "intrigue": 2,
+       "psi": 2,
+       "leadership": 2
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${targetN}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "set": {
+      "printedAbilities": {
+       "diplomacy": 20,
+       "intrigue": 2,
+       "leadership": 7,
+       "psi": 0
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "en1N"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${en1N}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${en1N}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 1,
+       "intrigue": 1,
+       "psi": 1,
+       "leadership": 1
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${en1N}",
+     "zone": "support",
+     "as": "en1"
+    },
+    {
+     "op": "serial",
+     "as": "cS"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cS}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${en1N}",
+     "set": {
+      "printedAbilities": {
+       "diplomacy": 20,
+       "intrigue": 1,
+       "leadership": 1,
+       "psi": 1
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cS}].commitments[0].sourceAbility",
+     "value": "leadership"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cS}].commitments[0].halfContribution",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks.strife",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${en1}:${target}:wave-conflict-${cS}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${en1}.normalDamage",
+     "equals": 6
+    }
+   ]
+  },
+  {
+   "name": "Ability conversion foundation / R1 Used As, C16/C17, R2:p131:e6 > converted-only participation needs no redundant choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "faction-stat-fixtures#factionStatSetup",
+     "args": [
+      "owner:141"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:141",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.black-ops-consultant"
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "targetN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${targetN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 2,
+       "intrigue": 2,
+       "psi": 2,
+       "leadership": 2
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${targetN}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "set": {
+      "printedAbilities": {
+       "diplomacy": 20,
+       "intrigue": 2,
+       "leadership": 7,
+       "psi": 0
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.abilityConversions",
+     "partial": [
+      {
+       "source": "leadership",
+       "as": "intrigue",
+       "untilTurn": "${turn}"
+      }
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "set": {
+      "printedAbilities": {
+       "diplomacy": 20,
+       "intrigue": 0,
+       "leadership": 7,
+       "psi": 0
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "enN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${enN}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${enN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${enN}",
+     "zone": "support",
+     "as": "en"
+    },
+    {
+     "op": "serial",
+     "as": "cS"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cS}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${en}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${target}:wave-conflict-${cS}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=wave-conflict-${cS}].commitments[instanceId=${target}].sourceAbility",
+     "equals": "leadership"
+    }
+   ]
+  },
+  {
+   "name": "Ability conversion foundation / R1 Used As, C16/C17, R2:p131:e6 > duplicate conversion grants do not multiply the rating or choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "faction-stat-fixtures#factionStatSetup",
+     "args": [
+      "owner:141"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:141",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.black-ops-consultant"
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "targetN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${targetN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 2,
+       "intrigue": 2,
+       "psi": 2,
+       "leadership": 2
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${targetN}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "set": {
+      "printedAbilities": {
+       "diplomacy": 20,
+       "intrigue": 2,
+       "leadership": 7,
+       "psi": 0
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.abilityConversions",
+     "partial": [
+      {
+       "source": "leadership",
+       "as": "intrigue",
+       "untilTurn": "${turn}"
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.abilityConversions[0]",
+     "as": "conv0"
+    },
+    {
+     "op": "push",
+     "path": "state.instances.${target}.abilityConversions",
+     "value": "${conv0}"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "uenN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${uenN}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${uenN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${uenN}",
+     "zone": "support",
+     "as": "uen"
+    },
+    {
+     "op": "serial",
+     "as": "ucS"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${ucS}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${uen}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${target}:wave-conflict-${ucS}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "character-ability-use"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "leadership"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${ucS}].commitments[instanceId=${target}]"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${ucS}]"
+      }
+     ],
+     "as": "ct"
+    },
+    {
+     "op": "expect",
+     "path": "$ct",
+     "equals": 7
+    }
+   ]
+  },
+  {
+   "name": "Ability conversion foundation / R1 Used As, C16/C17, R2:p131:e6 > an attack choice rejects the opposing participant's new entry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "faction-stat-fixtures#factionStatSetup",
+     "args": [
+      "owner:141"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:141",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.black-ops-consultant"
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "targetN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${targetN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 2,
+       "intrigue": 2,
+       "psi": 2,
+       "leadership": 2
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${targetN}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${targetN}",
+     "set": {
+      "printedAbilities": {
+       "diplomacy": 20,
+       "intrigue": 2,
+       "leadership": 7,
+       "psi": 0
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.abilityConversions",
+     "partial": [
+      {
+       "source": "leadership",
+       "as": "intrigue",
+       "untilTurn": "${turn}"
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "enN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${enN}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${enN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${enN}",
+     "zone": "support",
+     "as": "en"
+    },
+    {
+     "op": "serial",
+     "as": "cS"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cS}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${en}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${target}:${en}:wave-conflict-${cS}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${en}.entryGeneration",
+     "as": "eg"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${en}.entryGeneration",
+     "value": {
+      "$add": [
+       "${eg}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "leadership",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.rotated",
+     "equals": false
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

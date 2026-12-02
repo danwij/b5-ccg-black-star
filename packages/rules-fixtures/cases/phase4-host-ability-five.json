@@ -1,0 +1,5577 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-host-ability-five.test.ts",
+ "tests": [
+  {
+   "name": "Host ability five > whole printed card owner:978",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:978"
+     ],
+     "as": "first"
+    },
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:978"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${target}"
+    },
+    {
+     "op": "set",
+     "path": "state.voteRound",
+     "value": {
+      "id": "matrix-council",
+      "kind": "council",
+      "phase": "ballot",
+      "yesAmbassadors": [],
+      "noRaces": [
+       "Human"
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "race",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "noteVoteResult",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "v1_d"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "${v1_d}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "v1"
+    },
+    {
+     "op": "expect",
+     "path": "$v1",
+     "equals": 5
+    },
+    {
+     "op": "invoke",
+     "method": "noteVoteResult",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.effectCounters.councilNo",
+     "equals": 1,
+     "default": 0
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vh"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vs"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vh}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vs}"
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > whole printed card owner:1168",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:1168"
+     ],
+     "as": "first"
+    },
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:1168"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.controllerSeat",
+     "as": "ctl1"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "${ctl1}"
+     ],
+     "as": "o2_l"
+    },
+    {
+     "op": "bind",
+     "path": "$o2_l[id~=host-boost:${subject}:&id~=:diplomacy]",
+     "as": "o2"
+    },
+    {
+     "op": "expect",
+     "path": "$o2",
+     "defined": true
+    },
+    {
+     "op": "action",
+     "actor": "${ctl1}",
+     "option": "${o2.id}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "v3_d"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "${v3_d}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "v3"
+    },
+    {
+     "op": "expect",
+     "path": "$v3",
+     "equals": 8
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.controllerSeat",
+     "as": "ctl4"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "${ctl4}"
+     ],
+     "as": "o5_l"
+    },
+    {
+     "op": "bind",
+     "path": "$o5_l[id~=host-boost:${subject}:&id~=:diplomacy]",
+     "as": "o5"
+    },
+    {
+     "op": "expect",
+     "path": "$o5",
+     "absent": true
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vh"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vs"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vh}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vs}"
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > whole printed card owner:1175",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:1175"
+     ],
+     "as": "first"
+    },
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:1175"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "c1"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.controllerSeat",
+     "as": "cs2"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${c1}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "${cs2}",
+         "sideSeat": "${cs2}",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${c1}].won",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${c1}].commitments[0].role",
+     "value": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${c1}].status",
+     "value": "resolved"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "wave-conflict-${c1}"
+    },
+    {
+     "op": "serial",
+     "as": "pd3"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "boost-aftermath-${pd3}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Pushing Limits"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.controllerSeat",
+     "as": "ctl4"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "${ctl4}"
+     ],
+     "as": "o5_l"
+    },
+    {
+     "op": "bind",
+     "path": "$o5_l[id~=host-boost:${subject}:&id~=:diplomacy]",
+     "as": "o5"
+    },
+    {
+     "op": "expect",
+     "path": "$o5",
+     "defined": true
+    },
+    {
+     "op": "action",
+     "actor": "${ctl4}",
+     "option": "${o5.id}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "v6_d"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "${v6_d}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "v6"
+    },
+    {
+     "op": "expect",
+     "path": "$v6",
+     "equals": 8
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.controllerSeat",
+     "as": "ctl7"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "${ctl7}"
+     ],
+     "as": "o8_l"
+    },
+    {
+     "op": "bind",
+     "path": "$o8_l[id~=host-boost:${subject}:&id~=:diplomacy]",
+     "as": "o8"
+    },
+    {
+     "op": "expect",
+     "path": "$o8",
+     "absent": true
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 2
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "v9_d"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "${v9_d}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "v9"
+    },
+    {
+     "op": "expect",
+     "path": "$v9",
+     "equals": 4
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vh"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vs"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vh}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vs}"
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > whole printed card owner:1439",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:1439"
+     ],
+     "as": "first"
+    },
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:1439"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "v1_d"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "${v1_d}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "v1"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "v2_d"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "${v2_d}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "v2"
+    },
+    {
+     "op": "expect",
+     "path": "$v2",
+     "equals": {
+      "$add": [
+       "${v1}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.sustainedAbility",
+     "absent": true
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 35
+    },
+    {
+     "op": "bind",
+     "path": "state.readyRounds",
+     "as": "rr"
+    },
+    {
+     "op": "set",
+     "path": "state.readyRounds",
+     "value": {
+      "$add": [
+       "${rr}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "applyReadyEffects",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.controllerSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vh"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vs"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vh}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vs}"
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > whole printed card owner:1535",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:1535"
+     ],
+     "as": "first"
+    },
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:1535"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.loyaltyRace",
+     "equals": "Human"
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${subject}"
+      ]
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${target}"
+      ]
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.definitionId",
+     "as": "v1_d"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "${v1_d}"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "v1"
+    },
+    {
+     "op": "expect",
+     "path": "$v1",
+     "equals": 2
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "strife"
+     ],
+     "as": "mt0"
+    },
+    {
+     "op": "invoke",
+     "method": "activatedTargetLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${subject}"
+         }
+        ],
+        "path": "character.activated"
+       }
+      },
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "lg"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "strife"
+     ],
+     "as": "mt1"
+    },
+    {
+     "op": "expect",
+     "path": "$mt1",
+     "equals": {
+      "$add": [
+       "${mt0}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vh"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vs"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vh}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vs}"
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > R1 ambassador-only Nay-Sayer transfers with the position, retaining tokens",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:978"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.effectCounters",
+     "value": {
+      "councilNo": 2
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "innerCircle",
+     "as": "next"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${next}.loyaltyRace",
+     "value": "Human"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${next}.definitionId",
+     "as": "p1_d"
+    },
+    {
+     "op": "bind",
+     "path": "catalog.${p1_d}.printedAbilities.diplomacy",
+     "as": "p1",
+     "default": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${next}.printedDelta.diplomacy",
+     "value": {
+      "$add": [
+       10,
+       {
+        "$mul": [
+         -1,
+         "${p1}"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "assignAmbassador",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${next}"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${next}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.effectCounters.councilNo",
+     "equals": 2
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "v2_d"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "${v2_d}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "v2"
+    },
+    {
+     "op": "expect",
+     "path": "$v2",
+     "equals": 6
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${next}.definitionId",
+     "as": "v3_d"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${next}"
+      },
+      {
+       "$card": "${v3_d}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "v3"
+    },
+    {
+     "op": "expect",
+     "path": "$v3",
+     "equals": 8
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > Pushing Limits rejects Lost outcome and a nonparticipant before entry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:1175"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "c1"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.controllerSeat",
+     "as": "cs2"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${c1}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "${cs2}",
+         "sideSeat": "${cs2}",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${c1}].won",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${c1}].status",
+     "value": "resolved"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "wave-conflict-${c1}"
+    },
+    {
+     "op": "serial",
+     "as": "pd3"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "lost-${pd3}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Pushing Limits"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${c1}].won",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${c1}].commitments",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathTargets",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${c1}]"
+      },
+      "any-participant",
+      null,
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${subject}"
+         }
+        ],
+        "path": "aftermath"
+       }
+      }
+     ],
+     "as": "tg"
+    },
+    {
+     "op": "expect",
+     "path": "$tg",
+     "equals": []
+    },
+    {
+     "op": "serial",
+     "as": "pd4"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "lost-${pd4}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Pushing Limits"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > R1 participant includes a fleet leader for Pushing Limits",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:1175"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "c1"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.controllerSeat",
+     "as": "cs2"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${c1}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "${cs2}",
+         "sideSeat": "${cs2}",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${c1}].commitments[0].role",
+     "value": "leader"
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathTargets",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${c1}]"
+      },
+      "any-participant",
+      null,
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${subject}"
+         }
+        ],
+        "path": "aftermath"
+       }
+      }
+     ],
+     "as": "tg"
+    },
+    {
+     "op": "expect",
+     "path": "$tg",
+     "contains": "${target}"
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > Sycophant cannot demote a faction ambassador during Ready (R1 Inner Circle)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:1439"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "value": "${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 35
+    },
+    {
+     "op": "bind",
+     "path": "state.readyRounds",
+     "as": "rr"
+    },
+    {
+     "op": "set",
+     "path": "state.readyRounds",
+     "value": {
+      "$add": [
+       "${rr}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "applyReadyEffects",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.controllerSeat",
+     "equals": "seat-human"
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > Pushing Limits borrowed Psi works for a wounded teep without permanent growth",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:1175"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "p1_d"
+    },
+    {
+     "op": "bind",
+     "path": "catalog.${p1_d}.printedAbilities.psi",
+     "as": "p1",
+     "default": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.psi",
+     "value": {
+      "$add": [
+       2,
+       {
+        "$mul": [
+         -1,
+         "${p1}"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 2
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "v2_d"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "${v2_d}"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "v2"
+    },
+    {
+     "op": "expect",
+     "path": "$v2",
+     "equals": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.controllerSeat",
+     "as": "ctl3"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "${ctl3}"
+     ],
+     "as": "o4_l"
+    },
+    {
+     "op": "bind",
+     "path": "$o4_l[id~=host-boost:${subject}:&id~=:psi]",
+     "as": "o4"
+    },
+    {
+     "op": "expect",
+     "path": "$o4",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "${ctl3}"
+     ],
+     "as": "o5_l"
+    },
+    {
+     "op": "bind",
+     "path": "$o5_l[id~=host-boost:${subject}:&id~=:psi]",
+     "as": "o5"
+    },
+    {
+     "op": "expect",
+     "path": "$o5",
+     "defined": true
+    },
+    {
+     "op": "action",
+     "actor": "${ctl3}",
+     "option": "${o5.id}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "v6_d"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "${v6_d}"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "v6"
+    },
+    {
+     "op": "expect",
+     "path": "$v6",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.printedDelta.psi",
+     "equals": {
+      "$add": [
+       2,
+       {
+        "$mul": [
+         -1,
+         "${p1}"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > R2:p108:e14 Thug's actual temporary grant pays for Shai fleet recovery",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "discard-recovery-card-fixtures#recoverySetup",
+     "args": [
+      "owner:1344"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1535",
+     "zone": "hand",
+     "as": "thug"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.purgedPrintedMarks",
+     "value": {
+      "destiny": 1
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.loyaltyRace",
+     "value": "Human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${thug}"
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${thug}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${thug}"
+      ]
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${thug}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${subject}"
+      ]
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${thug}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.temporaryMarkGrants",
+     "length": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "recovery:${subject}:recover"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "strife"
+     ],
+     "as": "mt"
+    },
+    {
+     "op": "expect",
+     "path": "$mt",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > R2:p99:e7 Thug's mark follows native replacement and retains its turn expiry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:1535"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${subject}"
+      ]
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:67",
+     "zone": "support",
+     "as": "prior"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${prior}.loyaltyRace",
+     "value": "Human"
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${prior}"
+      ]
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${prior}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1344",
+     "zone": "hand",
+     "as": "repl"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${repl}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${repl}.temporaryMarkGrants",
+     "length": 1
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${repl}.temporaryMarkGrants[0].turn",
+     "equals": "${turn}"
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${repl}.temporaryMarkGrants",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > Nay-Sayer removal reversal restores tokens without recasting the old vote",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:978"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.effectCounters",
+     "value": {
+      "councilNo": 2
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:436",
+     "zone": "hand",
+     "as": "removal"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${removal}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "v1_d"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "${v1_d}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "v1"
+    },
+    {
+     "op": "expect",
+     "path": "$v1",
+     "equals": 6
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "counter"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${counter}"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${removal}].reversed",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.effectCounters.councilNo",
+     "equals": 2
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "v2_d"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "${v2_d}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "v2"
+    },
+    {
+     "op": "expect",
+     "path": "$v2",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > Nay-Sayer counts one collective League No, not individual ambassadors",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "council-host-five-fixtures#hostSetup",
+     "args": [
+      "owner:851",
+      true
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.nay-species",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "printedRace": "Non-Aligned",
+      "boldTraits": [
+       "Species Ambassador"
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-league",
+     "definition": "fixture.nay-species",
+     "zone": "innerCircle",
+     "as": "host"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:978",
+     "zone": "support",
+     "as": "source"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.attachedTo",
+     "value": "${host}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-league].ambassadorInstanceId",
+     "value": "${host}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-league",
+     "definition": "fixture.nay-species",
+     "zone": "support"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1385",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "no"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-181"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-league",
+     "option": "no"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "matrix-fixture.nay-species-400"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-league",
+     "option": "no"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-league",
+     "option": "no"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "inst-3",
+      "inst-7"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-7"
+    },
+    {
+     "op": "expect",
+     "path": "state.councilVoteEffect",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.effectCounters.councilNo",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > Nay-Sayer receives no League token when the collective tie abstains",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:978"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${target}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.loyaltyRace",
+     "value": "Non-Aligned"
+    },
+    {
+     "op": "set",
+     "path": "state.voteRound",
+     "value": {
+      "id": "league-tie",
+      "kind": "council",
+      "phase": "ballot",
+      "yesAmbassadors": []
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "finishVoteTally",
+     "args": [
+      {
+       "seat-human": "yes",
+       "seat-narn": "no"
+      },
+      false,
+      [
+       "seat-human",
+       "seat-narn"
+      ],
+      true
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.effectCounters.councilNo",
+     "equals": 0,
+     "default": 0
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > Nay-Sayer rechecks neutralization when its penalty becomes active again",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:978"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "tdef"
+    },
+    {
+     "op": "for",
+     "over": {
+      "ability": [
+       "intrigue",
+       "psi",
+       "leadership"
+      ]
+     },
+     "steps": [
+      {
+       "op": "bind",
+       "path": "catalog.${tdef}.printedAbilities.${ability}",
+       "as": "pa",
+       "default": 0
+      },
+      {
+       "op": "set",
+       "path": "state.instances.${target}.printedDelta.${ability}",
+       "value": {
+        "$mul": [
+         -1,
+         "${pa}"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.effectCounters",
+     "value": {
+      "councilNo": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.neutralized",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.neutralized",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > Hosted choices reject a stale host entry without charging or rotating",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.controllerSeat",
+     "as": "ctl1"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "${ctl1}"
+     ],
+     "as": "o2_l"
+    },
+    {
+     "op": "bind",
+     "path": "$o2_l[id~=host-boost:${subject}:&id~=:diplomacy]",
+     "as": "o2"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.entryGeneration",
+     "as": "eg"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.entryGeneration",
+     "value": {
+      "$add": [
+       "${eg}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "${o2.id}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > Blanked hosted sources and Nowhere But Down block new boosts",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:1175"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${target}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.controllerSeat",
+     "as": "ctl1"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "${ctl1}"
+     ],
+     "as": "o2_l"
+    },
+    {
+     "op": "bind",
+     "path": "$o2_l[id~=host-boost:${subject}:&id~=:diplomacy]",
+     "as": "o2"
+    },
+    {
+     "op": "expect",
+     "path": "$o2",
+     "absent": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1023",
+     "zone": "support",
+     "as": "restriction"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${restriction}.attachedTo",
+     "value": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.controllerSeat",
+     "as": "ctl3"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "${ctl3}"
+     ],
+     "as": "o4_l"
+    },
+    {
+     "op": "bind",
+     "path": "$o4_l[id~=host-boost:${subject}:&id~=:diplomacy]",
+     "as": "o4"
+    },
+    {
+     "op": "expect",
+     "path": "$o4",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > Nay-Sayer refuses an ordinary character before sponsorship costs",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:978"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.narn.diplomat",
+     "zone": "support",
+     "as": "ordinary"
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementHostLegal",
+     "args": [
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${subject}"
+         }
+        ],
+        "path": "enhancement"
+       }
+      },
+      {
+       "$ref": "state.instances.${ordinary}"
+      },
+      "seat-human"
+     ],
+     "as": "lg"
+    },
+    {
+     "op": "expect",
+     "path": "$lg",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > Nay-Sayer counts the race No on a passed council vote, once",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:978"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${target}"
+    },
+    {
+     "op": "set",
+     "path": "state.voteRound",
+     "value": {
+      "id": "count-no",
+      "kind": "council",
+      "phase": "ballot",
+      "yesAmbassadors": [],
+      "noRaces": [
+       "Human"
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "noteVoteResult",
+     "args": [
+      true
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "noteVoteResult",
+     "args": [
+      true
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "v1_d"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "${v1_d}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "v1"
+    },
+    {
+     "op": "expect",
+     "path": "$v1",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.effectCounters.councilNo",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > Nay-Sayer counts the race No on a failed council vote, once",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:978"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${target}"
+    },
+    {
+     "op": "set",
+     "path": "state.voteRound",
+     "value": {
+      "id": "count-no",
+      "kind": "council",
+      "phase": "ballot",
+      "yesAmbassadors": [],
+      "noRaces": [
+       "Human"
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "noteVoteResult",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "noteVoteResult",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "v1_d"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "${v1_d}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "v1"
+    },
+    {
+     "op": "expect",
+     "path": "$v1",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.effectCounters.councilNo",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > Nay-Sayer ignores isa ballots",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:978"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${target}"
+    },
+    {
+     "op": "set",
+     "path": "state.voteRound",
+     "value": {
+      "id": "not-council",
+      "kind": "isa",
+      "phase": "ballot",
+      "yesAmbassadors": [],
+      "noRaces": [
+       "Human"
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "noteVoteResult",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "v1_d"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "${v1_d}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "v1"
+    },
+    {
+     "op": "expect",
+     "path": "$v1",
+     "equals": 6
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > Nay-Sayer ignores player ballots",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:978"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${target}"
+    },
+    {
+     "op": "set",
+     "path": "state.voteRound",
+     "value": {
+      "id": "not-council",
+      "kind": "player",
+      "phase": "ballot",
+      "yesAmbassadors": [],
+      "noRaces": [
+       "Human"
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "noteVoteResult",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "v1_d"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "${v1_d}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "v1"
+    },
+    {
+     "op": "expect",
+     "path": "$v1",
+     "equals": 6
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > Nay-Sayer follows real ballots including a failed measure",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:978"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "bind",
+     "path": "$subject",
+     "as": "m_subject"
+    },
+    {
+     "op": "bind",
+     "path": "$host",
+     "as": "m_host"
+    },
+    {
+     "op": "bind",
+     "path": "$target",
+     "as": "m_target"
+    },
+    {
+     "op": "base",
+     "fixture": "council-host-five-fixtures#hostSetup",
+     "args": [
+      "owner:851"
+     ],
+     "as": "vote"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1385",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "no"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "no"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "inst-3",
+      "inst-7"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-7"
+    },
+    {
+     "op": "expect",
+     "path": "state.councilVoteEffect",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${m_subject}.effectCounters.councilNo",
+     "equals": 1
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${m_target}.definitionId",
+     "as": "v1_d"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${m_target}"
+      },
+      {
+       "$card": "${v1_d}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "v1"
+    },
+    {
+     "op": "expect",
+     "path": "$v1",
+     "equals": 5
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > Nay-Sayer blanking suspends counting and the penalty without deleting tokens",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:978"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${target}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.effectCounters",
+     "value": {
+      "councilNo": 2
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "v1_d"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "${v1_d}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "v1"
+    },
+    {
+     "op": "expect",
+     "path": "$v1",
+     "equals": 4
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "v2_d"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "${v2_d}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "v2"
+    },
+    {
+     "op": "expect",
+     "path": "$v2",
+     "equals": 6
+    },
+    {
+     "op": "set",
+     "path": "state.voteRound",
+     "value": {
+      "id": "blank",
+      "kind": "council",
+      "phase": "ballot",
+      "yesAmbassadors": [],
+      "noRaces": [
+       "Human"
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "noteVoteResult",
+     "args": [
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "v3_d"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "${v3_d}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "v3"
+    },
+    {
+     "op": "expect",
+     "path": "$v3",
+     "equals": 4
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "v4_d"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "${v4_d}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "v4"
+    },
+    {
+     "op": "expect",
+     "path": "$v4",
+     "equals": 6
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > Pulling Strings may be sponsored without Destiny but immediately discards after payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:1168"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks",
+     "value": {}
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > Pulling Strings charges the host controller and rotates only the enhancement",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:1168"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${target}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.controllerSeat",
+     "as": "ctl1"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "${ctl1}"
+     ],
+     "as": "o2_l"
+    },
+    {
+     "op": "bind",
+     "path": "$o2_l[id~=host-boost:${subject}:&id~=:diplomacy]",
+     "as": "o2"
+    },
+    {
+     "op": "expect",
+     "path": "$o2",
+     "defined": true
+    },
+    {
+     "op": "action",
+     "actor": "${ctl1}",
+     "option": "${o2.id}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.rotated",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "o3_l"
+    },
+    {
+     "op": "bind",
+     "path": "$o3_l[id~=host-boost:${subject}:&id~=:diplomacy]",
+     "as": "o3"
+    },
+    {
+     "op": "expect",
+     "path": "$o3",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > Pulling Strings cannot spend insufficient influence or rotate twice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:1168"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${target}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 29
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.controllerSeat",
+     "as": "ctl1"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "${ctl1}"
+     ],
+     "as": "o2_l"
+    },
+    {
+     "op": "bind",
+     "path": "$o2_l[id~=host-boost:${subject}:&id~=:diplomacy]",
+     "as": "o2"
+    },
+    {
+     "op": "expect",
+     "path": "$o2",
+     "absent": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.entryGeneration",
+     "as": "sg"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.entryGeneration",
+     "as": "tg"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "host-boost:${subject}:${sg}:${target}:${tg}:diplomacy",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "${ctl1}"
+     ],
+     "as": "o3_l"
+    },
+    {
+     "op": "bind",
+     "path": "$o3_l[id~=host-boost:${subject}:&id~=:diplomacy]",
+     "as": "o3"
+    },
+    {
+     "op": "expect",
+     "path": "$o3",
+     "defined": true
+    },
+    {
+     "op": "action",
+     "actor": "${ctl1}",
+     "option": "${o3.id}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "host-boost:${subject}:${sg}:${target}:${tg}:diplomacy",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > Pulling Strings discards after the Destiny mark is purged",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:1168"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${target}"
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "purgeMark",
+        "mark": "destiny",
+        "amount": 1
+       }
+      ],
+      [
+       "${target}"
+      ]
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > Pulling Strings blanking suspends its continuing Destiny discard",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:1168"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${target}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks",
+     "value": {}
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > owner:1168 earned bonus lasts through attachment departure but ends with the turn",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:1168"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.controllerSeat",
+     "as": "ctl1"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "${ctl1}"
+     ],
+     "as": "o2_l"
+    },
+    {
+     "op": "bind",
+     "path": "$o2_l[id~=host-boost:${subject}:&id~=:diplomacy]",
+     "as": "o2"
+    },
+    {
+     "op": "expect",
+     "path": "$o2",
+     "defined": true
+    },
+    {
+     "op": "action",
+     "actor": "${ctl1}",
+     "option": "${o2.id}"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "v3_d"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "${v3_d}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "v3"
+    },
+    {
+     "op": "expect",
+     "path": "$v3",
+     "equals": 8
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "v4_d"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "${v4_d}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "v4"
+    },
+    {
+     "op": "expect",
+     "path": "$v4",
+     "equals": 6
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > owner:1175 earned bonus lasts through attachment departure but ends with the turn",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:1175"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.controllerSeat",
+     "as": "ctl1"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "${ctl1}"
+     ],
+     "as": "o2_l"
+    },
+    {
+     "op": "bind",
+     "path": "$o2_l[id~=host-boost:${subject}:&id~=:diplomacy]",
+     "as": "o2"
+    },
+    {
+     "op": "expect",
+     "path": "$o2",
+     "defined": true
+    },
+    {
+     "op": "action",
+     "actor": "${ctl1}",
+     "option": "${o2.id}"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "v3_d"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "${v3_d}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "v3"
+    },
+    {
+     "op": "expect",
+     "path": "$v3",
+     "equals": 8
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "v4_d"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "${v4_d}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "v4"
+    },
+    {
+     "op": "expect",
+     "path": "$v4",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > Pushing Limits offers meaningful abilities without creating Psi",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:1175"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "p1_d"
+    },
+    {
+     "op": "bind",
+     "path": "catalog.${p1_d}.printedAbilities.psi",
+     "as": "p1",
+     "default": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.psi",
+     "value": {
+      "$mul": [
+       -1,
+       "${p1}"
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.controllerSeat",
+     "as": "ctl2"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "${ctl2}"
+     ],
+     "as": "o3_l"
+    },
+    {
+     "op": "bind",
+     "path": "$o3_l[id~=host-boost:${subject}:&id~=:psi]",
+     "as": "o3"
+    },
+    {
+     "op": "expect",
+     "path": "$o3",
+     "absent": true
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "${ctl2}"
+     ],
+     "as": "o4_l"
+    },
+    {
+     "op": "bind",
+     "path": "$o4_l[id~=host-boost:${subject}:&id~=:intrigue]",
+     "as": "o4"
+    },
+    {
+     "op": "expect",
+     "path": "$o4",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "${ctl2}"
+     ],
+     "as": "o5_l"
+    },
+    {
+     "op": "bind",
+     "path": "$o5_l[id~=host-boost:${subject}:&id~=:intrigue]",
+     "as": "o5"
+    },
+    {
+     "op": "expect",
+     "path": "$o5",
+     "defined": true
+    },
+    {
+     "op": "action",
+     "actor": "${ctl2}",
+     "option": "${o5.id}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.controllerSeat",
+     "as": "ctl6"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "${ctl6}"
+     ],
+     "as": "o7_l"
+    },
+    {
+     "op": "bind",
+     "path": "$o7_l[id~=host-boost:${subject}:&id~=:diplomacy]",
+     "as": "o7"
+    },
+    {
+     "op": "expect",
+     "path": "$o7",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > Pushing Limits can be used while rotated, not while neutralized or neutralized this turn",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:1175"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${target}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.controllerSeat",
+     "as": "ctl1"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "${ctl1}"
+     ],
+     "as": "o2_l"
+    },
+    {
+     "op": "bind",
+     "path": "$o2_l[id~=host-boost:${subject}:&id~=:diplomacy]",
+     "as": "o2"
+    },
+    {
+     "op": "expect",
+     "path": "$o2",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.controllerSeat",
+     "as": "ctl3"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "${ctl3}"
+     ],
+     "as": "o4_l"
+    },
+    {
+     "op": "bind",
+     "path": "$o4_l[id~=host-boost:${subject}:&id~=:diplomacy]",
+     "as": "o4"
+    },
+    {
+     "op": "expect",
+     "path": "$o4",
+     "absent": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "tn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralizedAtTurn",
+     "value": "${tn}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.controllerSeat",
+     "as": "ctl5"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "${ctl5}"
+     ],
+     "as": "o6_l"
+    },
+    {
+     "op": "bind",
+     "path": "$o6_l[id~=host-boost:${subject}:&id~=:diplomacy]",
+     "as": "o6"
+    },
+    {
+     "op": "expect",
+     "path": "$o6",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > Pushing Limits retains damage after source departure and ignores a new host entry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:1175"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.controllerSeat",
+     "as": "ctl1"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "${ctl1}"
+     ],
+     "as": "o2_l"
+    },
+    {
+     "op": "bind",
+     "path": "$o2_l[id~=host-boost:${subject}:&id~=:diplomacy]",
+     "as": "o2"
+    },
+    {
+     "op": "expect",
+     "path": "$o2",
+     "defined": true
+    },
+    {
+     "op": "action",
+     "actor": "${ctl1}",
+     "option": "${o2.id}"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.entryGeneration",
+     "as": "eg"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.entryGeneration",
+     "value": {
+      "$add": [
+       "${eg}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > Pushing Limits resets its use next turn and damage is serialized",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:1175"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.controllerSeat",
+     "as": "ctl1"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "${ctl1}"
+     ],
+     "as": "o2_l"
+    },
+    {
+     "op": "bind",
+     "path": "$o2_l[id~=host-boost:${subject}:&id~=:diplomacy]",
+     "as": "o2"
+    },
+    {
+     "op": "expect",
+     "path": "$o2",
+     "defined": true
+    },
+    {
+     "op": "action",
+     "actor": "${ctl1}",
+     "option": "${o2.id}"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vh"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vs"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vh}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vs}"
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 2
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "t0"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${t0}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.controllerSeat",
+     "as": "ctl3"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "${ctl3}"
+     ],
+     "as": "o4_l"
+    },
+    {
+     "op": "bind",
+     "path": "$o4_l[id~=host-boost:${subject}:&id~=:diplomacy]",
+     "as": "o4"
+    },
+    {
+     "op": "expect",
+     "path": "$o4",
+     "defined": true
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > Pushing Limits never permanently increases printed abilities",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:1175"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.printedDelta",
+     "as": "delta"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.controllerSeat",
+     "as": "ctl1"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "${ctl1}"
+     ],
+     "as": "o2_l"
+    },
+    {
+     "op": "bind",
+     "path": "$o2_l[id~=host-boost:${subject}:&id~=:diplomacy]",
+     "as": "o2"
+    },
+    {
+     "op": "expect",
+     "path": "$o2",
+     "defined": true
+    },
+    {
+     "op": "action",
+     "actor": "${ctl1}",
+     "option": "${o2.id}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.printedDelta",
+     "equals": "${delta}"
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.printedDelta",
+     "equals": "${delta}"
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > Sycophant boosts only nonzero ambassador abilities and cannot sustain",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:1439"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "p1_d"
+    },
+    {
+     "op": "bind",
+     "path": "catalog.${p1_d}.printedAbilities.psi",
+     "as": "p1",
+     "default": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.psi",
+     "value": {
+      "$mul": [
+       -1,
+       "${p1}"
+      ]
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "v2_d"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "${v2_d}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "v2"
+    },
+    {
+     "op": "expect",
+     "path": "$v2",
+     "equals": 7
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "v3_d"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "${v3_d}"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "v3"
+    },
+    {
+     "op": "expect",
+     "path": "$v3",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.sustainedAbility",
+     "absent": true
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "v4_d"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "${v4_d}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "v4"
+    },
+    {
+     "op": "expect",
+     "path": "$v4",
+     "equals": 6
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > Sycophant Ready transfer uses rating, preserves owner and moves Inner Circle to support",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:1439"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 31
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 25
+    },
+    {
+     "op": "bind",
+     "path": "state.readyRounds",
+     "as": "rr"
+    },
+    {
+     "op": "set",
+     "path": "state.readyRounds",
+     "value": {
+      "$add": [
+       "${rr}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "applyReadyEffects",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.controllerSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.ownerSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > Sycophant stays on tied rating and blanks suppress Ready movement",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:1439"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "bind",
+     "path": "state.readyRounds",
+     "as": "rr"
+    },
+    {
+     "op": "set",
+     "path": "state.readyRounds",
+     "value": {
+      "$add": [
+       "${rr}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "applyReadyEffects",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.controllerSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 31
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.readyRounds",
+     "as": "rr2"
+    },
+    {
+     "op": "set",
+     "path": "state.readyRounds",
+     "value": {
+      "$add": [
+       "${rr2}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "applyReadyEffects",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.controllerSeat",
+     "equals": "seat-human"
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > Sycophant uses the new controller's ambassador after Ready transfer",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:1439"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 31
+    },
+    {
+     "op": "bind",
+     "path": "state.readyRounds",
+     "as": "rr"
+    },
+    {
+     "op": "set",
+     "path": "state.readyRounds",
+     "value": {
+      "$add": [
+       "${rr}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "applyReadyEffects",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "amb"
+    },
+    {
+     "op": "invoke",
+     "method": "restingAbility",
+     "args": [
+      {
+       "$ref": "state.instances.${amb}"
+      },
+      "diplomacy"
+     ],
+     "as": "rb0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "restingAbility",
+     "args": [
+      {
+       "$ref": "state.instances.${amb}"
+      },
+      "diplomacy"
+     ],
+     "as": "rb1"
+    },
+    {
+     "op": "expect",
+     "path": "$rb1",
+     "equals": {
+      "$add": [
+       "${rb0}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "v1_d"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "${v1_d}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "v1"
+    },
+    {
+     "op": "expect",
+     "path": "$v1",
+     "equals": 6
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > Thug requires current Nightwatch on source and target plus loyalty rather than control",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:1535"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${subject}"
+      ]
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.loyaltyRace",
+     "value": "Human"
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${target}"
+      ]
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "strife"
+     ],
+     "as": "m1"
+    },
+    {
+     "op": "expect",
+     "path": "$m1",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > Thug rejects a foreign-loyal Nightwatch target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:1535"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${subject}"
+      ]
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${target}"
+      ]
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.loyaltyRace",
+     "value": "Narn"
+    },
+    {
+     "op": "invoke",
+     "method": "activatedTargetLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${subject}"
+         }
+        ],
+        "path": "character.activated"
+       }
+      },
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "lg"
+    },
+    {
+     "op": "expect",
+     "path": "$lg",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > Thug's conditional Intrigue and Strife disappear with Nightwatch or blanking",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:1535"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${subject}"
+      ]
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.definitionId",
+     "as": "v1_d"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "${v1_d}"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "v1"
+    },
+    {
+     "op": "expect",
+     "path": "$v1",
+     "equals": 2
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "strife"
+     ],
+     "as": "m1"
+    },
+    {
+     "op": "expect",
+     "path": "$m1",
+     "equals": 1
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.definitionId",
+     "as": "v2_d"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "${v2_d}"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "v2"
+    },
+    {
+     "op": "expect",
+     "path": "$v2",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "strife"
+     ],
+     "as": "m2"
+    },
+    {
+     "op": "expect",
+     "path": "$m2",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.acquiredTraits",
+     "value": []
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.definitionId",
+     "as": "v3_d"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "${v3_d}"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "v3"
+    },
+    {
+     "op": "expect",
+     "path": "$v3",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > Thug temporary Strife is purgeable and does not reappear at expiry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:1535"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${subject}"
+      ]
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${target}"
+      ]
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "purgeMark",
+        "mark": "strife",
+        "amount": 1
+       }
+      ],
+      [
+       "${target}"
+      ]
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "strife"
+     ],
+     "as": "m1"
+    },
+    {
+     "op": "expect",
+     "path": "$m1",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "strife"
+     ],
+     "as": "m2"
+    },
+    {
+     "op": "expect",
+     "path": "$m2",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Host ability five > Thug sponsorship into Minbari creates loyalty without a caste",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "host-ability-five-fixtures#abilitySetup",
+     "args": [
+      "owner:1535"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.loyaltyRace",
+     "equals": "Minbari"
+    },
+    {
+     "op": "invoke",
+     "method": "effectiveBoldTraits",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "tr"
+    },
+    {
+     "op": "expect",
+     "path": "$tr",
+     "none": {
+      "$matches": "[Cc][Aa][Ss][Tt][Ee]"
+     }
+    }
+   ]
+  }
+ ]
+}

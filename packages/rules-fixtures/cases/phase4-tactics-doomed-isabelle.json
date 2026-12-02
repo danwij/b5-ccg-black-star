@@ -1,0 +1,525 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-tactics-doomed-isabelle.test.ts",
+ "tests": [
+  {
+   "name": "Doomed Expedition retains Isabelle's pre-discard action provenance (restart=false)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tactics-doomed-fixtures#doomedSetup"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.isabelle-search-source",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "isabelle-search-source",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 2
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.isabelle-search-source",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.isabelle"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.isabelle-search-source",
+     "zone": "support",
+     "as": "source",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${source}.entryGeneration",
+     "as": "generation"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.Galen",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "Galen",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 4
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.Galen",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.Galen",
+     "zone": "deck",
+     "as": "galen",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-narn",
+     "value": "${galen}"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.Galen's Ship",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "Galen's Ship",
+      "primaryType": "fleet",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 6
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.Galen's Ship",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.Galen's Ship",
+     "zone": "deck",
+     "as": "ship",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-narn",
+     "value": "${ship}"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-narn",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "activate:${source}"
+     }
+    },
+    {
+     "op": "action",
+     "prefix": "service-action",
+     "actor": "seat-narn",
+     "option": "activate:${source}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "search"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "character-search-select"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "options": [
+      "${galen}",
+      "${ship}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.entryGeneration",
+     "greaterThan": "${generation}"
+    },
+    {
+     "op": "expect",
+     "path": "state.doomedSearches[-1]",
+     "partial": {
+      "sourceId": "${source}",
+      "sourceGeneration": "${generation}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.doomedSearches[-1].cards.$map:id",
+     "equals": [
+      "${galen}",
+      "${ship}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "play:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "prefix": "service-action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "narnAmbassador"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${narnAmbassador}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${galen}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${galen}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${ship}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Doomed Expedition retains Isabelle's pre-discard action provenance (restart=true)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "tactics-doomed-fixtures#doomedSetup"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.isabelle-search-source",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "isabelle-search-source",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 2
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.isabelle-search-source",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.isabelle"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.isabelle-search-source",
+     "zone": "support",
+     "as": "source",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${source}.entryGeneration",
+     "as": "generation"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.Galen",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "Galen",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 4
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.Galen",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.Galen",
+     "zone": "deck",
+     "as": "galen",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-narn",
+     "value": "${galen}"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.Galen's Ship",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "Galen's Ship",
+      "primaryType": "fleet",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 6
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.Galen's Ship",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.Galen's Ship",
+     "zone": "deck",
+     "as": "ship",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-narn",
+     "value": "${ship}"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-narn",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "activate:${source}"
+     }
+    },
+    {
+     "op": "action",
+     "prefix": "service-action",
+     "actor": "seat-narn",
+     "option": "activate:${source}"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "search"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "character-search-select"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "options": [
+      "${galen}",
+      "${ship}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.entryGeneration",
+     "greaterThan": "${generation}"
+    },
+    {
+     "op": "expect",
+     "path": "state.doomedSearches[-1]",
+     "partial": {
+      "sourceId": "${source}",
+      "sourceGeneration": "${generation}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.doomedSearches[-1].cards.$map:id",
+     "equals": [
+      "${galen}",
+      "${ship}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "play:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "prefix": "service-action",
+     "actor": "seat-human",
+     "option": "play:${subjectId}"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "narnAmbassador"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${narnAmbassador}"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${galen}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${galen}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${ship}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "discard"
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

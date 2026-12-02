@@ -1,0 +1,5469 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-elder-aftermath-five.test.ts",
+  "tests": [
+    {
+      "name": "Elder aftermath five / R1 play history, Marks and Aftermath; R2:p24:e7 > owner:74 full native outcome",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:74"
+          ],
+          "as": "setup"
+        },
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:74"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            "doom",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "doomBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.babylon5Influence",
+          "as": "b5"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "as": "rating"
+        },
+        {
+          "op": "bind",
+          "path": "state.shadowInfluence",
+          "as": "shadow"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "dip"
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": {
+            "$add": [
+              "${b5}",
+              -2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "h0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "n0"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "p0"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${p0}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "name": "Elder aftermath five / R1 play history, Marks and Aftermath; R2:p24:e7 > owner:74 rejects a canceled conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:74"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].status",
+          "value": "canceled"
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Elder aftermath five / R1 play history, Marks and Aftermath; R2:p24:e7 > owner:74 snapshot/restart preserves play and its results",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:74"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "h0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "n0"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "p0"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${p0}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "hm"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${hm}"
+        }
+      ]
+    },
+    {
+      "name": "Elder aftermath five / R1 play history, Marks and Aftermath; R2:p24:e7 > owner:97 full native outcome",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:97"
+          ],
+          "as": "setup"
+        },
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:97"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            "doom",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "doomBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.babylon5Influence",
+          "as": "b5"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "as": "rating"
+        },
+        {
+          "op": "bind",
+          "path": "state.shadowInfluence",
+          "as": "shadow"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "dip"
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": {
+            "$add": [
+              "${rating}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": {
+            "$add": [
+              "${shadow}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "dip2"
+        },
+        {
+          "op": "expect",
+          "path": "$dip2",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${dip}",
+                  -2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "h0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "n0"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "p0"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${p0}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "name": "Elder aftermath five / R1 play history, Marks and Aftermath; R2:p24:e7 > owner:97 rejects a canceled conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:97"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].status",
+          "value": "canceled"
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Elder aftermath five / R1 play history, Marks and Aftermath; R2:p24:e7 > owner:97 snapshot/restart preserves play and its results",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:97"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "h0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "n0"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "p0"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${p0}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "hm"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${hm}"
+        }
+      ]
+    },
+    {
+      "name": "Elder aftermath five / R1 play history, Marks and Aftermath; R2:p24:e7 > owner:145 full native outcome",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:145"
+          ],
+          "as": "setup"
+        },
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:145"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            "doom",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "doomBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.babylon5Influence",
+          "as": "b5"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "as": "rating"
+        },
+        {
+          "op": "bind",
+          "path": "state.shadowInfluence",
+          "as": "shadow"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "dip"
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": {
+            "$add": [
+              "${b5}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "h0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "n0"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "p0"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${p0}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "name": "Elder aftermath five / R1 play history, Marks and Aftermath; R2:p24:e7 > owner:145 rejects a canceled conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:145"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].status",
+          "value": "canceled"
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Elder aftermath five / R1 play history, Marks and Aftermath; R2:p24:e7 > owner:145 snapshot/restart preserves play and its results",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:145"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "h0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "n0"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "p0"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${p0}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "hm"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${hm}"
+        }
+      ]
+    },
+    {
+      "name": "Elder aftermath five / R1 play history, Marks and Aftermath; R2:p24:e7 > owner:181 full native outcome",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:181"
+          ],
+          "as": "setup"
+        },
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:181"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            "doom",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "doomBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.babylon5Influence",
+          "as": "b5"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "as": "rating"
+        },
+        {
+          "op": "bind",
+          "path": "state.shadowInfluence",
+          "as": "shadow"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "dip"
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "doom",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cm",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            "doom",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fm"
+        },
+        {
+          "op": "expect",
+          "path": "$fm",
+          "equals": {
+            "$add": [
+              "${doomBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionBanned",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "heal"
+          ],
+          "as": "ab"
+        },
+        {
+          "op": "expect",
+          "path": "$ab",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "doom"
+          ],
+          "as": "md"
+        },
+        {
+          "op": "expect",
+          "path": "$md",
+          "greaterThan": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "h0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "n0"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "p0"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${p0}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "name": "Elder aftermath five / R1 play history, Marks and Aftermath; R2:p24:e7 > owner:181 rejects a canceled conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:181"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].status",
+          "value": "canceled"
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Elder aftermath five / R1 play history, Marks and Aftermath; R2:p24:e7 > owner:181 snapshot/restart preserves play and its results",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:181"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "h0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "n0"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "p0"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${p0}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "hm"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${hm}"
+        }
+      ]
+    },
+    {
+      "name": "Elder aftermath five / R1 play history, Marks and Aftermath; R2:p24:e7 > owner:272 full native outcome",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:272"
+          ],
+          "as": "setup"
+        },
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:272"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            "doom",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "doomBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.babylon5Influence",
+          "as": "b5"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "as": "rating"
+        },
+        {
+          "op": "bind",
+          "path": "state.shadowInfluence",
+          "as": "shadow"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "dip"
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "destiny"
+          ],
+          "as": "d0"
+        },
+        {
+          "op": "expect",
+          "path": "$d0",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "doom"
+          ],
+          "as": "d1"
+        },
+        {
+          "op": "expect",
+          "path": "$d1",
+          "atLeast": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "h0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "n0"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "p0"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${p0}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "name": "Elder aftermath five / R1 play history, Marks and Aftermath; R2:p24:e7 > owner:272 rejects a canceled conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:272"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].status",
+          "value": "canceled"
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Elder aftermath five / R1 play history, Marks and Aftermath; R2:p24:e7 > owner:272 snapshot/restart preserves play and its results",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:272"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "h0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "n0"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "p0"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${p0}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "hm"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${hm}"
+        }
+      ]
+    },
+    {
+      "name": "Elder aftermath five / R1 play history, Marks and Aftermath; R2:p24:e7 > Ancient Rivals requires both mark families this turn, not merely possessed marks",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:74"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.eventPlays",
+          "value": []
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 10
+        },
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:74"
+          ]
+        },
+        {
+          "op": "delete",
+          "path": "state.eventPlays[0]"
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 10
+        },
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:74"
+          ]
+        },
+        {
+          "op": "delete",
+          "path": "state.eventPlays[1]"
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 10
+        },
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:74"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "t"
+        },
+        {
+          "op": "set",
+          "path": "state.eventPlays[0].turn",
+          "value": {
+            "$add": [
+              "${t}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 10
+        },
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:74"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.eventPlays[0].reversed",
+          "value": true
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 10
+        }
+      ]
+    },
+    {
+      "name": "Elder aftermath five / R1 play history, Marks and Aftermath; R2:p24:e7 > Ancient Rivals is once globally across all players and copies, including reversal",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:74"
+          ],
+          "as": "setup"
+        },
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:74"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            "doom",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "doomBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.babylon5Influence",
+          "as": "b5"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "as": "rating"
+        },
+        {
+          "op": "bind",
+          "path": "state.shadowInfluence",
+          "as": "shadow"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "dip"
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": {
+            "$add": [
+              "${b5}",
+              -2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "h0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "n0"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "p0"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${p0}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:74",
+          "zone": "hand",
+          "as": "second"
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathPlays[0].reversed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${second}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ],
+          "as": "l1"
+        },
+        {
+          "op": "expect",
+          "path": "$l1",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "t1"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${t1}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${second}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ],
+          "as": "l2"
+        },
+        {
+          "op": "expect",
+          "path": "$l2",
+          "equals": false
+        },
+        {
+          "op": "serial",
+          "as": "e1"
+        },
+        {
+          "op": "bind",
+          "path": "state.sequence",
+          "as": "seq"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turnNow"
+        },
+        {
+          "op": "push",
+          "path": "state.eventPlays",
+          "value": {
+            "id": "elder-event-${e1}",
+            "definitionId": "owner:539",
+            "playerSeat": "seat-human",
+            "sequence": "${seq}",
+            "turn": "${turnNow}",
+            "influencePaid": 0,
+            "marksRequired": 1,
+            "operationIds": [],
+            "reversed": false,
+            "conflictIds": []
+          }
+        },
+        {
+          "op": "serial",
+          "as": "e2"
+        },
+        {
+          "op": "bind",
+          "path": "state.sequence",
+          "as": "seq2"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turnNow2"
+        },
+        {
+          "op": "push",
+          "path": "state.eventPlays",
+          "value": {
+            "id": "elder-event-${e2}",
+            "definitionId": "owner:372",
+            "playerSeat": "seat-human",
+            "sequence": "${seq2}",
+            "turn": "${turnNow2}",
+            "influencePaid": 0,
+            "marksRequired": 1,
+            "operationIds": [],
+            "reversed": false,
+            "conflictIds": []
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${second}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ],
+          "as": "l3"
+        },
+        {
+          "op": "expect",
+          "path": "$l3",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Elder aftermath five / R1 play history, Marks and Aftermath; R2:p24:e7 > Blessings requires an unreversed Vorlon Rescue in this conflict's actual window",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:145"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.eventPlays[0].conflictIds",
+          "value": [
+            "other-conflict"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:145"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.eventPlays[0].conflictIds",
+          "value": []
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:145"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.eventPlays[0].reversed",
+          "value": true
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:145"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "t"
+        },
+        {
+          "op": "set",
+          "path": "state.eventPlays[0].turn",
+          "value": {
+            "$add": [
+              "${t}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Elder aftermath five / R1 play history, Marks and Aftermath; R2:p24:e7 > Associates requires the target ambassador's own faction to have played the Shadow card",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:97"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.eventPlays[0].playerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.eventPlays[0].playerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.shadow",
+          "value": 0
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Elder aftermath five / R1 play history, Marks and Aftermath; R2:p24:e7 > Contact First Ones requires Great Machine's own gain for the actor or Babylon 5",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:272"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.operations[-1].conflictId",
+          "value": "other"
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:272"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.operations[-1].kind",
+          "value": "gainInfluence"
+        },
+        {
+          "op": "set",
+          "path": "state.operations[-1].seatId",
+          "value": "seat-narn"
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:272"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.operations[-1].reversed",
+          "value": true
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Elder aftermath five / R1 play history, Marks and Aftermath; R2:p24:e7 > Contact converts all current Destiny, preserves other marks and discards per R2:p24:e7",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:272"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.destiny",
+          "value": 7
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.conspiracy",
+          "value": 2
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.marks.doom",
+          "equals": 7
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "shadow"
+          ],
+          "as": "s1"
+        },
+        {
+          "op": "expect",
+          "path": "$s1",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "conspiracy"
+          ],
+          "as": "s2"
+        },
+        {
+          "op": "expect",
+          "path": "$s2",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Elder aftermath five / R1 play history, Marks and Aftermath; R2:p24:e7 > Burnt Out forbids actions and rotation costs without blanking passive text; blanking or departure lifts the ban",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:181"
+          ],
+          "as": "setup"
+        },
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:181"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            "doom",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "doomBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.babylon5Influence",
+          "as": "b5"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "as": "rating"
+        },
+        {
+          "op": "bind",
+          "path": "state.shadowInfluence",
+          "as": "shadow"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "dip"
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "doom",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cm",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            "doom",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fm"
+        },
+        {
+          "op": "expect",
+          "path": "$fm",
+          "equals": {
+            "$add": [
+              "${doomBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionBanned",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "heal"
+          ],
+          "as": "ab"
+        },
+        {
+          "op": "expect",
+          "path": "$ab",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "doom"
+          ],
+          "as": "md"
+        },
+        {
+          "op": "expect",
+          "path": "$md",
+          "greaterThan": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "h0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "n0"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "p0"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${p0}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "canRotateCard",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "seat-narn"
+          ],
+          "as": "cr"
+        },
+        {
+          "op": "expect",
+          "path": "$cr",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "actionBanned",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "lead"
+          ],
+          "as": "ab1"
+        },
+        {
+          "op": "expect",
+          "path": "$ab1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionBanned",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "heal"
+          ],
+          "as": "ab2"
+        },
+        {
+          "op": "expect",
+          "path": "$ab2",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Elder aftermath five / R1 play history, Marks and Aftermath; R2:p24:e7 > Burnt Out requires a non-ambassador participant in a lost Psi conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:181"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "value": "${target}"
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:181"
+          ]
+        },
+        {
+          "op": "delete",
+          "path": "state.conflicts[id=${conflict.id}].commitments[0]"
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:181"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].won",
+          "value": true
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:181"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].type",
+          "value": "diplomacy"
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Elder aftermath five / R1 play history, Marks and Aftermath; R2:p24:e7 > Native Vorlon Rescue records only conflicts already underway; Blessings consumes that history",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:145"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.eventPlays",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.vorlon",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "markNeutralized",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1640",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${event}].conflictIds",
+          "contains": "${conflict.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${amb}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "bind",
+          "path": "state.babylon5Influence",
+          "as": "b5"
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": {
+            "$add": [
+              "${b5}",
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Elder aftermath five / R1 play history, Marks and Aftermath; R2:p24:e7 > Sponsoring an actual marked group records a historical play even if the group later leaves",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:74"
+          ]
+        },
+        {
+          "op": "delete",
+          "path": "state.eventPlays[1]"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Minbari"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.loyaltyRace",
+          "value": "Minbari"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1202",
+          "zone": "hand",
+          "as": "group"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${group}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${group}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "playedMarkThisTurn",
+          "args": [
+            "vorlon",
+            "seat-human"
+          ],
+          "as": "pm"
+        },
+        {
+          "op": "expect",
+          "path": "$pm",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${group}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": 8
+        }
+      ]
+    },
+    {
+      "name": "Elder aftermath five / R1 play history, Marks and Aftermath; R2:p24:e7 > Burnt Out's physical Doom remains while text is blanked and disappears when purged",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:181"
+          ],
+          "as": "setup"
+        },
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:181"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            "doom",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "doomBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.babylon5Influence",
+          "as": "b5"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "as": "rating"
+        },
+        {
+          "op": "bind",
+          "path": "state.shadowInfluence",
+          "as": "shadow"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "dip"
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "doom",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cm",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            "doom",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fm"
+        },
+        {
+          "op": "expect",
+          "path": "$fm",
+          "equals": {
+            "$add": [
+              "${doomBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionBanned",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "heal"
+          ],
+          "as": "ab"
+        },
+        {
+          "op": "expect",
+          "path": "$ab",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "doom"
+          ],
+          "as": "md"
+        },
+        {
+          "op": "expect",
+          "path": "$md",
+          "greaterThan": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "h0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "n0"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "p0"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${p0}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "doom"
+          ],
+          "as": "md"
+        },
+        {
+          "op": "expect",
+          "path": "$md",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "purgeMark",
+                "mark": "doom",
+                "amount": 1
+              }
+            ],
+            [
+              "${target}"
+            ]
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "actionBanned",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "heal"
+          ],
+          "as": "ab"
+        },
+        {
+          "op": "expect",
+          "path": "$ab",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Elder aftermath five / R1 play history, Marks and Aftermath; R2:p24:e7 > Burnt Out remains while another Doom Mark exists and blocks a semantic action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:181"
+          ],
+          "as": "setup"
+        },
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:181"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            "doom",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "doomBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.babylon5Influence",
+          "as": "b5"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "as": "rating"
+        },
+        {
+          "op": "bind",
+          "path": "state.shadowInfluence",
+          "as": "shadow"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "dip"
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "doom",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cm",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            "doom",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fm"
+        },
+        {
+          "op": "expect",
+          "path": "$fm",
+          "equals": {
+            "$add": [
+              "${doomBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionBanned",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "heal"
+          ],
+          "as": "ab"
+        },
+        {
+          "op": "expect",
+          "path": "$ab",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "doom"
+          ],
+          "as": "md"
+        },
+        {
+          "op": "expect",
+          "path": "$md",
+          "greaterThan": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "h0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "n0"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "p0"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${p0}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.doom",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "purgeMark",
+                "mark": "doom",
+                "amount": 1
+              }
+            ],
+            [
+              "${target}"
+            ]
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "heal:${target}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Elder aftermath five / R1 play history, Marks and Aftermath; R2:p24:e7 > A chosen Contact target revalidates its Shadow Mark and saved entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:272"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "other"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${other}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "aftermath-target"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "h0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "n0"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "p0"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${p0}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.shadow",
+          "value": 0
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${other}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:272"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "other"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${other}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "serial",
+          "as": "es2"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es2}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "aftermath-target"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "h1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "n1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "p1"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${p1}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.entryGeneration",
+          "as": "eg"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.entryGeneration",
+          "value": {
+            "$add": [
+              "${eg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${other}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Elder aftermath five / R1 play history, Marks and Aftermath; R2:p24:e7 > Reversing an independent event preserves Burnt Out and its existing action prohibition",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:181"
+          ],
+          "as": "setup"
+        },
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:181"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            "doom",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "doomBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.babylon5Influence",
+          "as": "b5"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "as": "rating"
+        },
+        {
+          "op": "bind",
+          "path": "state.shadowInfluence",
+          "as": "shadow"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "dip"
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "doom",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cm",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            "doom",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fm"
+        },
+        {
+          "op": "expect",
+          "path": "$fm",
+          "equals": {
+            "$add": [
+              "${doomBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionBanned",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "heal"
+          ],
+          "as": "ab"
+        },
+        {
+          "op": "expect",
+          "path": "$ab",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "doom"
+          ],
+          "as": "md"
+        },
+        {
+          "op": "expect",
+          "path": "$md",
+          "greaterThan": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "h0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "n0"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "p0"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${p0}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:26",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${event}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "actionBanned",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "heal"
+          ],
+          "as": "ab"
+        },
+        {
+          "op": "expect",
+          "path": "$ab",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Elder aftermath five / R1 play history, Marks and Aftermath; R2:p24:e7 > Associates' ability penalty ends with its attachment but its two influence losses persist",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:97"
+          ],
+          "as": "setup"
+        },
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:97"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            "doom",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "doomBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.babylon5Influence",
+          "as": "b5"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "as": "rating"
+        },
+        {
+          "op": "bind",
+          "path": "state.shadowInfluence",
+          "as": "shadow"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "dip"
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": {
+            "$add": [
+              "${rating}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": {
+            "$add": [
+              "${shadow}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "dip2"
+        },
+        {
+          "op": "expect",
+          "path": "$dip2",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${dip}",
+                  -2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "h0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "n0"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "p0"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${p0}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "as": "rating2"
+        },
+        {
+          "op": "bind",
+          "path": "state.shadowInfluence",
+          "as": "shadow2"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ca"
+        },
+        {
+          "op": "expect",
+          "path": "$ca",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": "${rating2}"
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": "${shadow2}"
+        }
+      ]
+    },
+    {
+      "name": "Elder aftermath five / R1 play history, Marks and Aftermath; R2:p24:e7 > Burnt Out does not require its player to have participated, but Contact First Ones does",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:181"
+          ]
+        },
+        {
+          "op": "delete",
+          "path": "state.conflicts[id=${conflict.id}].commitments[1]"
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:272"
+          ]
+        },
+        {
+          "op": "delete",
+          "path": "state.conflicts[id=${conflict.id}].commitments[1]"
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Elder aftermath five / R1 play history, Marks and Aftermath; R2:p24:e7 > Effect entry of a marked group does not fabricate a sponsor play occurrence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:74"
+          ]
+        },
+        {
+          "op": "delete",
+          "path": "state.eventPlays[1]"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1202",
+          "zone": "discard",
+          "as": "group"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${group}"
+            },
+            "support",
+            "seat-human",
+            "putIntoPlay"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "playedMarkThisTurn",
+          "args": [
+            "vorlon"
+          ],
+          "as": "pm"
+        },
+        {
+          "op": "expect",
+          "path": "$pm",
+          "equals": false
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Elder aftermath five / R1 play history, Marks and Aftermath; R2:p24:e7 > An old or canceled marked conflict does not satisfy this turn's play requirement",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "elder-aftermath-five-fixtures#elderSetup",
+          "args": [
+            "owner:74"
+          ]
+        },
+        {
+          "op": "delete",
+          "path": "state.eventPlays[0]"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1036",
+          "zone": "support",
+          "as": "card"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${conflict.id}]",
+          "as": "marked"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": "${marked}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[-1].id",
+          "value": "marked-conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[-1].cardInstanceId",
+          "value": "${card}"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "t"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[-1].declaredTurn",
+          "value": {
+            "$add": [
+              "${t}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[-1].status",
+          "value": "initiated"
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=marked-conflict].declaredTurn",
+          "value": "${t}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=marked-conflict].status",
+          "value": "canceled"
+        },
+        {
+          "op": "serial",
+          "as": "es"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "elder-${es}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    }
+  ]
+}

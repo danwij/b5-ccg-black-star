@@ -1,0 +1,981 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/utility-character-fixtures.ts",
+  "templates": [
+    {
+      "id": "a79d5957e31a5675",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "captain"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${captain}"
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.human.cruiser",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "captainFleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${captain}:${captainFleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${captainFleet}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${captain}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${captain}.sustainLeadership",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "a79d5957e31a5675-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "captain"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${captain}"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "captainFleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${captain}:${captainFleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${captainFleet}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${captain}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${captain}.sustainLeadership",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "50b3c76de81582f3",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "katz"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "katzRecipient"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${katz}"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options.$map:id",
+          "as": "katzOptions",
+          "default": []
+        },
+        {
+          "op": "expect",
+          "path": "$katzOptions",
+          "notContains": "${katzRecipient}"
+        }
+      ]
+    },
+    {
+      "id": "2a2f2f54bd40a643",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "utilityId"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "utilityPeerId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${utilityId}",
+          "allowError": false
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "shadow"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${utilityId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${utilityPeerId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${utilityPeerId}.marks.shadow",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${utilityPeerId}.marks.doom",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "2a2f2f54bd40a643-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "utilityId"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "utilityPeerId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${utilityId}",
+          "allowError": false
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "shadow"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${utilityId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${utilityPeerId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${utilityPeerId}.marks.shadow",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${utilityPeerId}.marks.doom",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "b286b664dcf19605",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "utilityId"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "utilityPeerId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${utilityId}",
+          "allowError": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "build",
+          "allowError": false
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${utilityId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${utilityId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "utilityContingency"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${utilityContingency}",
+          "allowError": false
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options.$map:id",
+          "as": "eligibleContingencyHosts"
+        },
+        {
+          "op": "expect",
+          "path": "$eligibleContingencyHosts",
+          "notContains": "${utilityId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${utilityContingency}.attachedTo",
+          "notEquals": "${utilityId}"
+        }
+      ]
+    },
+    {
+      "id": "e5cda46a009ff253",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "utilityId"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "utilityPeerId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${utilityId}",
+          "allowError": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "build",
+          "allowError": false
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${utilityId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${utilityId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "utilityContingency"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${utilityContingency}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${utilityContingency}.attachedTo",
+          "notEquals": "${utilityId}"
+        }
+      ]
+    },
+    {
+      "id": "b8744ed673c5a6ac",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "utilityId"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "utilityPeerId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${utilityId}",
+          "allowError": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "build",
+          "allowError": false
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${utilityId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${utilityId}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "c9a2202ee01b48d1",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "utilityId"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "utilityPeerId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${utilityId}",
+          "allowError": false
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${utilityPeerId}"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.ignoresNormalDamage",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${utilityPeerId}"
+            }
+          ],
+          "as": "utilityIgnoreDamage"
+        },
+        {
+          "op": "expect",
+          "path": "$utilityIgnoreDamage",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${utilityPeerId}.normalDamage",
+          "value": 100
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass",
+          "allowError": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${utilityPeerId}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${utilityPeerId}"
+            },
+            {
+              "$card": "fixture.minbari.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "utilityDiplomacy"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"fixture.minbari.diplomat\"].printedAbilities.diplomacy",
+          "as": "utilityPrintedDiplomacy",
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "$utilityDiplomacy",
+          "equals": "${utilityPrintedDiplomacy}"
+        }
+      ]
+    },
+    {
+      "id": "cf15f0ba02bddb94",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "utilityId"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "utilityPeerId"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "as": "utilityOldUnrest"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": {
+            "$min": [
+              5,
+              {
+                "$add": [
+                  "${utilityOldUnrest}",
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "utilityUnrestSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "utilityTurn"
+        },
+        {
+          "op": "bind",
+          "path": "state.sequence",
+          "as": "utilityOldSequence"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$add": [
+              "${utilityOldSequence}",
+              1
+            ]
+          },
+          "as": "utilityUnrestSequence"
+        },
+        {
+          "op": "set",
+          "path": "state.sequence",
+          "value": "${utilityUnrestSequence}"
+        },
+        {
+          "op": "push",
+          "path": "state.changeLog",
+          "value": {
+            "id": "utility-unrest-${utilityUnrestSerial}",
+            "kind": "unrest",
+            "unrestSeatId": "seat-narn",
+            "amount": 2,
+            "turn": "${utilityTurn}",
+            "sequence": "${utilityUnrestSequence}",
+            "reversed": false
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "utilityOldPaid"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${utilityId}",
+          "allowError": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${utilityOldPaid}",
+              7
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${utilityId}.rotated",
+          "equals": true
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "a79d5957e31a5675",
+      "name": "enabled card: 'Ambitious Captain' ('owner:70') > layer mechanism — behavior:character.ambitious-captain, flag:cannotSustainLeadingDamagedFleet",
+      "args": {
+        "subject": "owner:70"
+      }
+    },
+    {
+      "template": "a79d5957e31a5675-peer",
+      "name": "enabled card: 'Ambitious Captain' ('owner:70') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:70",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "a79d5957e31a5675-peer",
+      "name": "enabled card: 'Ambitious Captain' ('owner:70') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:70",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "a79d5957e31a5675-peer",
+      "name": "enabled card: 'Ambitious Captain' ('owner:70') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:70",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "a79d5957e31a5675-peer",
+      "name": "enabled card: 'Ambitious Captain' ('owner:70') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:70",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "a79d5957e31a5675-peer",
+      "name": "enabled card: 'Ambitious Captain' ('owner:70') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:70",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "50b3c76de81582f3",
+      "name": "enabled card: 'Katz' ('owner:747') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:747",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "50b3c76de81582f3",
+      "name": "enabled card: 'Katz' ('owner:747') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:747",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "50b3c76de81582f3",
+      "name": "enabled card: 'Katz' ('owner:747') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:747",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "50b3c76de81582f3",
+      "name": "enabled card: 'Katz' ('owner:747') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:747",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "50b3c76de81582f3",
+      "name": "enabled card: 'Katz' ('owner:747') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:747",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "2a2f2f54bd40a643",
+      "name": "enabled card: 'Lord Valo' ('owner:828') > layer mechanism — behavior:character.lord-valo, flag:rotateTargetAndPurgeMark",
+      "args": {
+        "subject": "owner:828"
+      }
+    },
+    {
+      "template": "2a2f2f54bd40a643-peer",
+      "name": "enabled card: 'Lord Valo' ('owner:828') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:828",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "2a2f2f54bd40a643-peer",
+      "name": "enabled card: 'Lord Valo' ('owner:828') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:828",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "2a2f2f54bd40a643-peer",
+      "name": "enabled card: 'Lord Valo' ('owner:828') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:828",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "2a2f2f54bd40a643-peer",
+      "name": "enabled card: 'Lord Valo' ('owner:828') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:828",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "2a2f2f54bd40a643-peer",
+      "name": "enabled card: 'Lord Valo' ('owner:828') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:828",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "b286b664dcf19605",
+      "name": "enabled card: 'Miziri Tal' ('owner:930') > layer type-interaction × contingency (sample≤5; 5/60) > vs Unity",
+      "args": {
+        "subject": "owner:930",
+        "peer": "owner:1595"
+      }
+    },
+    {
+      "template": "b286b664dcf19605",
+      "name": "enabled card: 'Miziri Tal' ('owner:930') > layer type-interaction × contingency (sample≤5; 5/60) > vs Double-cross",
+      "args": {
+        "subject": "owner:930",
+        "peer": "owner:399"
+      }
+    },
+    {
+      "template": "b286b664dcf19605",
+      "name": "enabled card: 'Miziri Tal' ('owner:930') > layer type-interaction × contingency (sample≤5; 5/60) > vs Hard Lessons",
+      "args": {
+        "subject": "owner:930",
+        "peer": "owner:618"
+      }
+    },
+    {
+      "template": "e5cda46a009ff253",
+      "name": "enabled card: 'Miziri Tal' ('owner:930') > layer type-interaction × contingency (sample≤5; 5/60) > vs No One Returns",
+      "args": {
+        "subject": "owner:930",
+        "peer": "owner:1005"
+      }
+    },
+    {
+      "template": "e5cda46a009ff253",
+      "name": "enabled card: 'Miziri Tal' ('owner:930') > layer type-interaction × contingency (sample≤5; 5/60) > vs Shady Dealings",
+      "args": {
+        "subject": "owner:930",
+        "peer": "owner:1343"
+      }
+    },
+    {
+      "template": "b8744ed673c5a6ac",
+      "name": "enabled card: 'Miziri Tal' ('owner:930') > layer mechanism — behavior:character.miziri-tal, flag:buildInfluenceBonusAtMost, flag:cannotHostContingency",
+      "args": {
+        "subject": "owner:930"
+      }
+    },
+    {
+      "template": "c9a2202ee01b48d1",
+      "name": "enabled card: 'Katz' ('owner:747') > layer mechanism — behavior:character.katz, op:ignoreNormalDamageUntilEot",
+      "args": {
+        "subject": "owner:747"
+      }
+    },
+    {
+      "template": "cf15f0ba02bddb94",
+      "name": "enabled card: 'ISN Reporter' ('owner:672') > layer mechanism — behavior:character.isn-reporter, flag:recentUnrestIncrease, op:lowerRecentUnrest",
+      "args": {
+        "subject": "owner:672"
+      }
+    }
+  ]
+}

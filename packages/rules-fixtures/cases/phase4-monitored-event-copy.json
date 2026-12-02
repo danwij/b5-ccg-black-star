@@ -1,0 +1,1217 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-monitored-event-copy.test.ts",
+ "tests": [
+  {
+   "name": "Monitored Deal composes with real event copies > Coincidence pays premium and rotates its own qualified monitor restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "base": "monitored/owner-240"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:946",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "originalMonitor"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:946",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "copyMonitor"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:936",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "original"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "serial",
+     "as": "playSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "service-action-${playSerial}",
+      "chooserSeat": "seat-narn",
+      "kind": "action",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Action",
+      "publicPrompt": "Action",
+      "options": [
+       {
+        "id": "play:${original}",
+        "label": "play:${original}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "action"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "play:${original}"
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "yes"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${original}].influencePaid",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "serial",
+     "as": "subjectSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "service-action-${subjectSerial}",
+      "chooserSeat": "seat-human",
+      "kind": "action",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Action",
+      "publicPrompt": "Action",
+      "options": [
+       {
+        "id": "play:${subjectId}",
+        "label": "play:${subjectId}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "action"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "play:${subjectId}"
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${copyMonitor}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${originalMonitor}.rotated",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.eventPlays[sourceInstanceId=${subjectId}]",
+     "as": "source"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subjectId}].effectiveDefinition.effectiveTextByRuleset.published-original-v1",
+     "contains": "Rotate a character with Psi of 5 or more"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subjectId}].effectiveDefinition.name",
+     "equals": "Coincidence"
+    },
+    {
+     "op": "expect",
+     "path": "state.monitoredDeals.contexts[-1].source.sourcePlayId",
+     "equals": "${source.id}"
+    },
+    {
+     "op": "expect",
+     "path": "state.monitoredDeals.contexts[-1].source.monitor.id",
+     "equals": "${copyMonitor}"
+    }
+   ]
+  },
+  {
+   "name": "Monitored Deal composes with real event copies > Coincidence pays premium and rotates its own qualified monitor restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "base": "monitored/owner-240"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:946",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "originalMonitor"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:946",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "copyMonitor"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:936",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "original"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "serial",
+     "as": "playSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "service-action-${playSerial}",
+      "chooserSeat": "seat-narn",
+      "kind": "action",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Action",
+      "publicPrompt": "Action",
+      "options": [
+       {
+        "id": "play:${original}",
+        "label": "play:${original}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "action"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "play:${original}"
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "yes"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${original}].influencePaid",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "serial",
+     "as": "subjectSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "service-action-${subjectSerial}",
+      "chooserSeat": "seat-human",
+      "kind": "action",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Action",
+      "publicPrompt": "Action",
+      "options": [
+       {
+        "id": "play:${subjectId}",
+        "label": "play:${subjectId}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "action"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "play:${subjectId}"
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${copyMonitor}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${originalMonitor}.rotated",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.eventPlays[sourceInstanceId=${subjectId}]",
+     "as": "source"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subjectId}].effectiveDefinition.effectiveTextByRuleset.published-original-v1",
+     "contains": "Rotate a character with Psi of 5 or more"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subjectId}].effectiveDefinition.name",
+     "equals": "Coincidence"
+    },
+    {
+     "op": "expect",
+     "path": "state.monitoredDeals.contexts[-1].source.sourcePlayId",
+     "equals": "${source.id}"
+    },
+    {
+     "op": "expect",
+     "path": "state.monitoredDeals.contexts[-1].source.monitor.id",
+     "equals": "${copyMonitor}"
+    }
+   ]
+  },
+  {
+   "name": "Monitored Deal composes with real event copies > Premonition waits for the copied Monitored opening before resuming the original action restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "base": "monitored/owner-1128"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.premonition-caster",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "premonition-caster",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "psi": 8
+      },
+      "printedMarks": {},
+      "boldTraits": [
+       "Seeress"
+      ],
+      "normalizedTraits": [
+       "Seeress"
+      ],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.premonition-caster",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.premonition-caster",
+     "zone": "innerCircle",
+     "set": {
+      "marks": {}
+     },
+     "as": "caster"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:936",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "stored"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "serial",
+     "as": "sponsorSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "service-action-${sponsorSerial}",
+      "chooserSeat": "seat-human",
+      "kind": "action",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Action",
+      "publicPrompt": "Action",
+      "options": [
+       {
+        "id": "sponsor:${subjectId}",
+        "label": "sponsor:${subjectId}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "action"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "sponsor:${subjectId}"
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.visibility",
+     "equals": "chooser"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${stored}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subjectId}.entryGeneration",
+     "as": "subjGen"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.faceDown",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.attachedTo",
+     "equals": "${subjectId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.premonitionStored.sourceGeneration",
+     "equals": "${subjGen}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards[viewRef=${stored}].definitionId",
+     "equals": "owner:936"
+    },
+    {
+     "op": "call",
+     "function": "capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-narn",
+      {
+       "$catalog": true
+      },
+      {
+       "$path": "view.seat-narn"
+      }
+     ],
+     "as": "ctx"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "premonitionStored"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "premonitionReplays"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "copiedApplication"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventDefinitionSnapshot"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationDraft"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationActual"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationStart"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "characterPayments"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "paymentReceipts"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "applicationPayments"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${stored}.secretKey",
+     "as": "storedSecret"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards",
+     "none": {
+      "viewRef": "${stored}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards",
+     "none": {
+      "viewRef": "${storedSecret}"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:946",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "copyMonitor"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:946",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "originalMonitor"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:936",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "original"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "serial",
+     "as": "playSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "service-action-${playSerial}",
+      "chooserSeat": "seat-narn",
+      "kind": "action",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Action",
+      "publicPrompt": "Action",
+      "options": [
+       {
+        "id": "play:${original}",
+        "label": "play:${original}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "action"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "play:${original}"
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "${subjectId}|premonition"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subjectId}|premonition"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${originalMonitor}.rotated",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.pending.resume.saved",
+     "as": "saved"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.saved.actionOpportunitySeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "play"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "play"
+    },
+    {
+     "op": "expect",
+     "path": "state.premonitionReplays",
+     "length": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "monitored-deal-start"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "expect",
+     "path": "state.premonitionReplays",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.resumeStack",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.actionOpportunitySeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.cursor",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${copyMonitor}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.monitoredDeals.contexts[-1].source.sourceId",
+     "equals": "${stored}"
+    },
+    {
+     "op": "expect",
+     "path": "state.monitoredDeals.contexts[-1].source.monitor.id",
+     "equals": "${copyMonitor}"
+    }
+   ]
+  },
+  {
+   "name": "Monitored Deal composes with real event copies > Premonition waits for the copied Monitored opening before resuming the original action restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "base": "monitored/owner-1128"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.premonition-caster",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "premonition-caster",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "psi": 8
+      },
+      "printedMarks": {},
+      "boldTraits": [
+       "Seeress"
+      ],
+      "normalizedTraits": [
+       "Seeress"
+      ],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.premonition-caster",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.premonition-caster",
+     "zone": "innerCircle",
+     "set": {
+      "marks": {}
+     },
+     "as": "caster"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:936",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "stored"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "serial",
+     "as": "sponsorSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "service-action-${sponsorSerial}",
+      "chooserSeat": "seat-human",
+      "kind": "action",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Action",
+      "publicPrompt": "Action",
+      "options": [
+       {
+        "id": "sponsor:${subjectId}",
+        "label": "sponsor:${subjectId}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "action"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "sponsor:${subjectId}"
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.visibility",
+     "equals": "chooser"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${stored}"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subjectId}.entryGeneration",
+     "as": "subjGen"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.faceDown",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.attachedTo",
+     "equals": "${subjectId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.premonitionStored.sourceGeneration",
+     "equals": "${subjGen}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards[viewRef=${stored}].definitionId",
+     "equals": "owner:936"
+    },
+    {
+     "op": "call",
+     "function": "capturePublicState",
+     "args": [
+      {
+       "$engine": true
+      },
+      "seat-narn",
+      {
+       "$catalog": true
+      },
+      {
+       "$path": "view.seat-narn"
+      }
+     ],
+     "as": "ctx"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "premonitionStored"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "premonitionReplays"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "copiedApplication"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventDefinitionSnapshot"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationDraft"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationActual"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "eventApplicationStart"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "characterPayments"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "paymentReceipts"
+    },
+    {
+     "op": "expect",
+     "path": "$ctx",
+     "noKey": "applicationPayments"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${stored}.secretKey",
+     "as": "storedSecret"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards",
+     "none": {
+      "viewRef": "${stored}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards",
+     "none": {
+      "viewRef": "${storedSecret}"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:946",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "copyMonitor"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:946",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "originalMonitor"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:936",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "original"
+    },
+    {
+     "op": "set",
+     "path": "state.actionOpportunitySeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "serial",
+     "as": "playSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "service-action-${playSerial}",
+      "chooserSeat": "seat-narn",
+      "kind": "action",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Action",
+      "publicPrompt": "Action",
+      "options": [
+       {
+        "id": "play:${original}",
+        "label": "play:${original}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "action"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "play:${original}"
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "${subjectId}|premonition"
+     }
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subjectId}|premonition"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${originalMonitor}.rotated",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.pending.resume.saved",
+     "as": "saved"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.saved.actionOpportunitySeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "play"
+     }
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "play"
+    },
+    {
+     "op": "expect",
+     "path": "state.premonitionReplays",
+     "length": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "monitored-deal-start"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "expect",
+     "path": "state.premonitionReplays",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.resumeStack",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.actionOpportunitySeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.cursor",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${copyMonitor}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.monitoredDeals.contexts[-1].source.sourceId",
+     "equals": "${stored}"
+    },
+    {
+     "op": "expect",
+     "path": "state.monitoredDeals.contexts[-1].source.monitor.id",
+     "equals": "${copyMonitor}"
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

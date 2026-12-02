@@ -1,0 +1,7815 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-political-interventions-five.test.ts",
+ "tests": [
+  {
+   "name": "Political interventions five > owner:87 legal full effect and snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ],
+     "as": "first"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:87.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.armistice"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:87.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:87"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:87.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.armistice"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:87.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:87"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "serial",
+     "as": "rs1"
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "diplomacy-state-${rs1}",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->Narn",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Narn->Human",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "amb2",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${amb2}.rotated",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "beginDraw",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.relations",
+     "none": {
+      "kind": "war"
+     }
+    },
+    {
+     "op": "bind",
+     "as": "sv1h",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "sv1n",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "sv1s",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "snap1"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${sv1h}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${sv1n}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${sv1s}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five > owner:188 legal full effect and snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ],
+     "as": "first"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:188.behaviorRefsByRuleset.published-original-v1",
+     "equals": "conflict.call-in-a-marker"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:188.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:188"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:188.behaviorRefsByRuleset.published-original-v1",
+     "equals": "conflict.call-in-a-marker"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:188.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:188"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "serial",
+     "as": "cn3"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cn3}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": "${subject}",
+       "revealedCardId": null,
+       "behaviorId": "conflict.call-in-a-marker",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "strengthAdjustments": [
+        {
+         "id": "diplomacy-margin",
+         "sourceInstanceId": "${host}",
+         "amount": 10,
+         "role": "support",
+         "sideSeat": "seat-human"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "wave-conflict-${cn3}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "wave-conflict-${cn3}"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cn3}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cn3}].status",
+     "value": "resolved"
+    },
+    {
+     "op": "expect",
+     "path": "state.councilVoteControls[0].target",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 31
+    },
+    {
+     "op": "bind",
+     "as": "sv2h",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "sv2n",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "sv2s",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "snap2"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${sv2h}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${sv2n}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${sv2s}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five > owner:548 legal full effect and snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ],
+     "as": "first"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:548.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.fray-at-the-edges"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:548.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:548"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:548.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.fray-at-the-edges"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:548.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:548"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "t4",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${t4}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "rounds5",
+     "path": "state.readyRounds"
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.readyRounds",
+     "equals": "${rounds5}"
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "conflict"
+    },
+    {
+     "op": "bind",
+     "as": "sv3h",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "sv3n",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "sv3s",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "snap3"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${sv3h}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${sv3n}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${sv3s}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five > owner:1566 legal full effect and snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ],
+     "as": "first"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1566.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.truce"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1566.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:1566"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1566.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.truce"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1566.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:1566"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "serial",
+     "as": "rs6"
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "diplomacy-state-${rs6}",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "apply:10"
+    },
+    {
+     "op": "invoke",
+     "method": "warTruceBlocks",
+     "args": [
+      "seat-human",
+      "seat-narn"
+     ],
+     "as": "wt"
+    },
+    {
+     "op": "expect",
+     "path": "$wt",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "blockedMilitary",
+     "args": [
+      "seat-human",
+      "seat-narn"
+     ],
+     "as": "bm"
+    },
+    {
+     "op": "expect",
+     "path": "$bm",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "as": "sv4h",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "sv4n",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "sv4s",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "snap4"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${sv4h}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${sv4n}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${sv4s}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five > owner:1657 legal full effect and snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ],
+     "as": "first"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1657.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.war-by-popular-decree"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1657.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:1657"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1657.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.war-by-popular-decree"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1657.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:1657"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->Narn",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.relations",
+     "some": {
+      "kind": "war"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "bind",
+     "as": "sv5h",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "sv5n",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "sv5s",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "snap5"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${sv5h}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${sv5n}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${sv5s}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five > 87 ambassador must be ready",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:87.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.armistice"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:87.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:87"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five > 188 below ten gains no influence but controls the next vote",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:188.behaviorRefsByRuleset.published-original-v1",
+     "equals": "conflict.call-in-a-marker"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:188.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:188"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "serial",
+     "as": "cn7"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cn7}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": "${subject}",
+       "revealedCardId": null,
+       "behaviorId": "conflict.call-in-a-marker",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "strengthAdjustments": [
+        {
+         "id": "diplomacy-margin",
+         "sourceInstanceId": "${host}",
+         "amount": 9,
+         "role": "support",
+         "sideSeat": "seat-human"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "wave-conflict-${cn7}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "wave-conflict-${cn7}"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cn7}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cn7}].status",
+     "value": "resolved"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 30
+    },
+    {
+     "op": "expect",
+     "path": "state.councilVoteControls",
+     "length": 1
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five > 548 requires four Shadow marks",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:548.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.fray-at-the-edges"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:548.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:548"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 3
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five > 1566 requires a real War state",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1566.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.truce"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1566.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:1566"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five > 1657 requires unrest three and directed tension five",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1657.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.war-by-popular-decree"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1657.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:1657"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->Narn",
+     "value": 4
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five lifetime and composition > 87 evaluates both current tensions at Draw rather than at play",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:87.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.armistice"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:87.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:87"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "serial",
+     "as": "rs8"
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "diplomacy-state-${rs8}",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->Narn",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Narn->Human",
+     "value": 4
+    },
+    {
+     "op": "invoke",
+     "method": "beginDraw",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.relations",
+     "some": {
+      "id": "diplomacy-state-${rs8}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five lifetime and composition > 87 ends every qualifying war including wars involving neither actor",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:87.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.armistice"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:87.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:87"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "bind",
+     "as": "tf9",
+     "path": "state.factions[seatId=seat-narn]"
+    },
+    {
+     "op": "set",
+     "path": "$tf9.seatId",
+     "value": "seat-third"
+    },
+    {
+     "op": "set",
+     "path": "$tf9.factionId",
+     "value": "seat-third-faction"
+    },
+    {
+     "op": "set",
+     "path": "$tf9.displayName",
+     "value": "Third"
+    },
+    {
+     "op": "set",
+     "path": "$tf9.race",
+     "value": "Centauri"
+    },
+    {
+     "op": "set",
+     "path": "$tf9.ambassadorInstanceId",
+     "value": null
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${tf9}"
+    },
+    {
+     "op": "push",
+     "path": "state.initiative",
+     "value": "seat-third"
+    },
+    {
+     "op": "bind",
+     "as": "pn10",
+     "path": "state.preferences.seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.seat-third",
+     "value": "${pn10}"
+    },
+    {
+     "op": "serial",
+     "as": "rs11"
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "diplomacy-state-${rs11}",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "serial",
+     "as": "rs12"
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "diplomacy-state-${rs12}",
+      "kind": "war",
+      "parties": [
+       "seat-narn",
+       "seat-third"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "for",
+     "over": {
+      "a": [
+       "Human",
+       "Narn",
+       "Centauri"
+      ],
+      "b": [
+       "Human",
+       "Narn",
+       "Centauri"
+      ]
+     },
+     "steps": [
+      {
+       "op": "set",
+       "path": "state.tensions.${a}->${b}",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "beginDraw",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.relations[*kind=war]",
+     "length": 0
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five lifetime and composition > 87 source discard and snapshot preserve the delayed settlement",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:87.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.armistice"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:87.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:87"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "serial",
+     "as": "rs13"
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "diplomacy-state-${rs13}",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "as": "sv6h",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "sv6n",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "sv6s",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "snap6"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${sv6h}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${sv6n}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${sv6s}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "beginDraw",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.relations",
+     "none": {
+      "kind": "war"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five lifetime and composition > 87 reversing before Draw cancels only its own schedule",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:87.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.armistice"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:87.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:87"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "serial",
+     "as": "rs14"
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "diplomacy-state-${rs14}",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[kind=politicalSchedule]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "beginDraw",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.relations",
+     "some": {
+      "id": "diplomacy-state-${rs14}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five lifetime and composition > 87 later settlement receipts are linked to the original event",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:87.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.armistice"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:87.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:87"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "serial",
+     "as": "rs15"
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "diplomacy-state-${rs15}",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "beginDraw",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "opId16",
+     "path": "state.operations[kind=relationRemoval&removedRelation.id=diplomacy-state-${rs15}].id"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[definitionId=owner:87].operationIds",
+     "contains": "${opId16}"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[kind=relationRemoval&removedRelation.id=diplomacy-state-${rs15}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.relations",
+     "some": {
+      "id": "diplomacy-state-${rs15}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five lifetime and composition > 1566 0 influence creates only complete five-point turns",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1566.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.truce"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1566.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:1566"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "serial",
+     "as": "rs17"
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "diplomacy-state-${rs17}",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "apply:0"
+    },
+    {
+     "op": "bind",
+     "as": "turn18",
+     "path": "state.turn"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "warTruceBlocks",
+     "args": [
+      "seat-human",
+      "seat-narn"
+     ],
+     "as": "wt19"
+    },
+    {
+     "op": "expect",
+     "path": "$wt19",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn18}",
+       0
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "warTruceBlocks",
+     "args": [
+      "seat-narn",
+      "seat-human"
+     ],
+     "as": "wt19b"
+    },
+    {
+     "op": "expect",
+     "path": "$wt19b",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five lifetime and composition > 1566 4 influence creates only complete five-point turns",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1566.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.truce"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1566.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:1566"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "serial",
+     "as": "rs20"
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "diplomacy-state-${rs20}",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "apply:4"
+    },
+    {
+     "op": "bind",
+     "as": "turn21",
+     "path": "state.turn"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 4
+    },
+    {
+     "op": "invoke",
+     "method": "warTruceBlocks",
+     "args": [
+      "seat-human",
+      "seat-narn"
+     ],
+     "as": "wt22"
+    },
+    {
+     "op": "expect",
+     "path": "$wt22",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn21}",
+       0
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "warTruceBlocks",
+     "args": [
+      "seat-narn",
+      "seat-human"
+     ],
+     "as": "wt22b"
+    },
+    {
+     "op": "expect",
+     "path": "$wt22b",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five lifetime and composition > 1566 5 influence creates only complete five-point turns",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1566.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.truce"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1566.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:1566"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "serial",
+     "as": "rs23"
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "diplomacy-state-${rs23}",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "apply:5"
+    },
+    {
+     "op": "bind",
+     "as": "turn24",
+     "path": "state.turn"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "invoke",
+     "method": "warTruceBlocks",
+     "args": [
+      "seat-human",
+      "seat-narn"
+     ],
+     "as": "wt25"
+    },
+    {
+     "op": "expect",
+     "path": "$wt25",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn24}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "warTruceBlocks",
+     "args": [
+      "seat-narn",
+      "seat-human"
+     ],
+     "as": "wt25b"
+    },
+    {
+     "op": "expect",
+     "path": "$wt25b",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five lifetime and composition > 1566 9 influence creates only complete five-point turns",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1566.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.truce"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1566.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:1566"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "serial",
+     "as": "rs26"
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "diplomacy-state-${rs26}",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "apply:9"
+    },
+    {
+     "op": "bind",
+     "as": "turn27",
+     "path": "state.turn"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 9
+    },
+    {
+     "op": "invoke",
+     "method": "warTruceBlocks",
+     "args": [
+      "seat-human",
+      "seat-narn"
+     ],
+     "as": "wt28"
+    },
+    {
+     "op": "expect",
+     "path": "$wt28",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn27}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "warTruceBlocks",
+     "args": [
+      "seat-narn",
+      "seat-human"
+     ],
+     "as": "wt28b"
+    },
+    {
+     "op": "expect",
+     "path": "$wt28b",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five lifetime and composition > 1566 10 influence creates only complete five-point turns",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1566.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.truce"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1566.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:1566"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "serial",
+     "as": "rs29"
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "diplomacy-state-${rs29}",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "apply:10"
+    },
+    {
+     "op": "bind",
+     "as": "turn30",
+     "path": "state.turn"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 10
+    },
+    {
+     "op": "invoke",
+     "method": "warTruceBlocks",
+     "args": [
+      "seat-human",
+      "seat-narn"
+     ],
+     "as": "wt31"
+    },
+    {
+     "op": "expect",
+     "path": "$wt31",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn30}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "warTruceBlocks",
+     "args": [
+      "seat-narn",
+      "seat-human"
+     ],
+     "as": "wt31b"
+    },
+    {
+     "op": "expect",
+     "path": "$wt31b",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five lifetime and composition > 1566 14 influence creates only complete five-point turns",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1566.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.truce"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1566.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:1566"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "serial",
+     "as": "rs32"
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "diplomacy-state-${rs32}",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "apply:14"
+    },
+    {
+     "op": "bind",
+     "as": "turn33",
+     "path": "state.turn"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 14
+    },
+    {
+     "op": "invoke",
+     "method": "warTruceBlocks",
+     "args": [
+      "seat-human",
+      "seat-narn"
+     ],
+     "as": "wt34"
+    },
+    {
+     "op": "expect",
+     "path": "$wt34",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn33}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "warTruceBlocks",
+     "args": [
+      "seat-narn",
+      "seat-human"
+     ],
+     "as": "wt34b"
+    },
+    {
+     "op": "expect",
+     "path": "$wt34b",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five lifetime and composition > 1566 15 influence creates only complete five-point turns",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1566.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.truce"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1566.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:1566"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "serial",
+     "as": "rs35"
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "diplomacy-state-${rs35}",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "apply:15"
+    },
+    {
+     "op": "bind",
+     "as": "turn36",
+     "path": "state.turn"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 15
+    },
+    {
+     "op": "invoke",
+     "method": "warTruceBlocks",
+     "args": [
+      "seat-human",
+      "seat-narn"
+     ],
+     "as": "wt37"
+    },
+    {
+     "op": "expect",
+     "path": "$wt37",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn36}",
+       3
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "warTruceBlocks",
+     "args": [
+      "seat-narn",
+      "seat-human"
+     ],
+     "as": "wt37b"
+    },
+    {
+     "op": "expect",
+     "path": "$wt37b",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five lifetime and composition > 1566 affects war conflicts, not ordinary Military conflicts or another party",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1566.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.truce"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1566.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:1566"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "bind",
+     "as": "tf38",
+     "path": "state.factions[seatId=seat-narn]"
+    },
+    {
+     "op": "set",
+     "path": "$tf38.seatId",
+     "value": "seat-third"
+    },
+    {
+     "op": "set",
+     "path": "$tf38.factionId",
+     "value": "seat-third-faction"
+    },
+    {
+     "op": "set",
+     "path": "$tf38.displayName",
+     "value": "Third"
+    },
+    {
+     "op": "set",
+     "path": "$tf38.race",
+     "value": "Centauri"
+    },
+    {
+     "op": "set",
+     "path": "$tf38.ambassadorInstanceId",
+     "value": null
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${tf38}"
+    },
+    {
+     "op": "push",
+     "path": "state.initiative",
+     "value": "seat-third"
+    },
+    {
+     "op": "bind",
+     "as": "pn39",
+     "path": "state.preferences.seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.seat-third",
+     "value": "${pn39}"
+    },
+    {
+     "op": "serial",
+     "as": "rs40"
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "diplomacy-state-${rs40}",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "apply:10"
+    },
+    {
+     "op": "invoke",
+     "method": "blockedMilitary",
+     "args": [
+      "seat-human",
+      "seat-narn"
+     ],
+     "as": "bm"
+    },
+    {
+     "op": "expect",
+     "path": "$bm",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "warTruceBlocks",
+     "args": [
+      "seat-human",
+      "seat-third"
+     ],
+     "as": "wt"
+    },
+    {
+     "op": "expect",
+     "path": "$wt",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "declare-war"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five lifetime and composition > 1566 fixed duration survives the original war ending and a new declaration",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1566.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.truce"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1566.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:1566"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "serial",
+     "as": "rs41"
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "diplomacy-state-${rs41}",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "apply:10"
+    },
+    {
+     "op": "delete",
+     "path": "state.relations[id=diplomacy-state-${rs41}]"
+    },
+    {
+     "op": "serial",
+     "as": "rs42"
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "diplomacy-state-${rs42}",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "warTruceBlocks",
+     "args": [
+      "seat-human",
+      "seat-narn"
+     ],
+     "as": "wt"
+    },
+    {
+     "op": "expect",
+     "path": "$wt",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five lifetime and composition > 1566 pending pair choices serialize and reject a war that ended",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1566.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.truce"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1566.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:1566"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "bind",
+     "as": "tf43",
+     "path": "state.factions[seatId=seat-narn]"
+    },
+    {
+     "op": "set",
+     "path": "$tf43.seatId",
+     "value": "seat-third"
+    },
+    {
+     "op": "set",
+     "path": "$tf43.factionId",
+     "value": "seat-third-faction"
+    },
+    {
+     "op": "set",
+     "path": "$tf43.displayName",
+     "value": "Third"
+    },
+    {
+     "op": "set",
+     "path": "$tf43.race",
+     "value": "Centauri"
+    },
+    {
+     "op": "set",
+     "path": "$tf43.ambassadorInstanceId",
+     "value": null
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${tf43}"
+    },
+    {
+     "op": "push",
+     "path": "state.initiative",
+     "value": "seat-third"
+    },
+    {
+     "op": "bind",
+     "as": "pn44",
+     "path": "state.preferences.seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.seat-third",
+     "value": "${pn44}"
+    },
+    {
+     "op": "serial",
+     "as": "rs45"
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "diplomacy-state-${rs45}",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "serial",
+     "as": "rs46"
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "diplomacy-state-${rs46}",
+      "kind": "war",
+      "parties": [
+       "seat-narn",
+       "seat-third"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "sv7h",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "sv7n",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "sv7s",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "snap7"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${sv7h}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${sv7n}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${sv7s}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "delete",
+     "path": "state.relations[id=diplomacy-state-${rs46}]"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "pair:seat-narn|seat-third",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five lifetime and composition > 1566 amount is rechecked against current spendable influence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1566.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.truce"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1566.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:1566"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "serial",
+     "as": "rs47"
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "diplomacy-state-${rs47}",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 29
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "apply:10",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five lifetime and composition > 1566 reversing only its rule receipt leaves the separate application receipt intact",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1566.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.truce"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1566.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:1566"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "serial",
+     "as": "rs48"
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "diplomacy-state-${rs48}",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "apply:10"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[kind=pairRule]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "warTruceBlocks",
+     "args": [
+      "seat-human",
+      "seat-narn"
+     ],
+     "as": "wt"
+    },
+    {
+     "op": "expect",
+     "path": "$wt",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 10
+    },
+    {
+     "op": "expect",
+     "path": "state.operations",
+     "some": {
+      "kind": "effectTextApplication",
+      "amount": 10
+     }
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five lifetime and composition > 1566 rejects a new source generation at a suspended payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1566.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.truce"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1566.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:1566"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "serial",
+     "as": "rs49"
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "diplomacy-state-${rs49}",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "gen50",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen50}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "apply:5",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five lifetime and composition > 548 skips only next turn and prevents automatic healing and growth",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:548.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.fray-at-the-edges"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:548.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:548"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.normalDamage",
+     "value": 1
+    },
+    {
+     "op": "bind",
+     "as": "before51",
+     "path": "state.readyRounds"
+    },
+    {
+     "op": "bind",
+     "as": "t52",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${t52}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.normalDamage",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.readyRounds",
+     "equals": "${before51}"
+    },
+    {
+     "op": "bind",
+     "as": "t53",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${t53}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.readyRounds",
+     "equals": {
+      "$add": [
+       "${before51}",
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five lifetime and composition > 548 skips every faction's Ready and restores only per-turn declaration limits",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:548.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.fray-at-the-edges"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:548.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:548"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "oa54",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${oa54}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "t55",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${t55}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${oa54}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 20
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 10
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five lifetime and composition > 548 reversed before the next turn does not suppress Ready",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:548.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.fray-at-the-edges"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:548.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:548"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[kind=politicalSchedule]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "t56",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${t56}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five lifetime and composition > 1657 inverse tension does not satisfy the declaring player's requirement",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1657.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.war-by-popular-decree"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1657.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:1657"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->Narn",
+     "value": 4
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Narn->Human",
+     "value": 5
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five lifetime and composition > 1657 a third party chooses who declares war and pays the printed five",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1657.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.war-by-popular-decree"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1657.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:1657"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "bind",
+     "as": "tf57",
+     "path": "state.factions[seatId=seat-narn]"
+    },
+    {
+     "op": "set",
+     "path": "$tf57.seatId",
+     "value": "seat-third"
+    },
+    {
+     "op": "set",
+     "path": "$tf57.factionId",
+     "value": "seat-third-faction"
+    },
+    {
+     "op": "set",
+     "path": "$tf57.displayName",
+     "value": "Third"
+    },
+    {
+     "op": "set",
+     "path": "$tf57.race",
+     "value": "Centauri"
+    },
+    {
+     "op": "set",
+     "path": "$tf57.ambassadorInstanceId",
+     "value": null
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${tf57}"
+    },
+    {
+     "op": "push",
+     "path": "state.initiative",
+     "value": "seat-third"
+    },
+    {
+     "op": "bind",
+     "as": "pn58",
+     "path": "state.preferences.seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.seat-third",
+     "value": "${pn58}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Narn->Centauri",
+     "value": 5
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.relations[kind=war&parties~=seat-narn&parties~=seat-third]",
+     "defined": true
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five lifetime and composition > 1657 expels the forced ISA declarer and the actor when the actor is the victim",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1657.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.war-by-popular-decree"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1657.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:1657"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.isa.exists",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.isa.members",
+     "value": [
+      "seat-human",
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Narn->Human",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.isa.members",
+     "equals": []
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[kind=relationCreation]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.relations",
+     "none": {
+      "kind": "war"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.isa.members",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five lifetime and composition > 1657 reverses War creation while indirect Free Trade cancellation remains",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1657.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.war-by-popular-decree"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1657.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:1657"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "serial",
+     "as": "rs59"
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "diplomacy-state-${rs59}",
+      "kind": "free-trade",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->Narn",
+     "value": 5
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.relations",
+     "none": {
+      "id": "diplomacy-state-${rs59}"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[*kind=relationCreation||kind=relationRemoval][-1]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.relations",
+     "none": {
+      "id": "diplomacy-state-${rs59}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.relations",
+     "none": {
+      "kind": "war"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five lifetime and composition > 188 failure grants neither influence nor vote control",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:188.behaviorRefsByRuleset.published-original-v1",
+     "equals": "conflict.call-in-a-marker"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:188.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:188"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "serial",
+     "as": "cn60"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cn60}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": "${subject}",
+       "revealedCardId": null,
+       "behaviorId": "conflict.call-in-a-marker",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "strengthAdjustments": [
+        {
+         "id": "diplomacy-margin",
+         "sourceInstanceId": "${host}",
+         "amount": 1,
+         "role": "oppose"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "wave-conflict-${cn60}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "wave-conflict-${cn60}"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cn60}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cn60}].status",
+     "value": "resolved"
+    },
+    {
+     "op": "expect",
+     "path": "state.councilVoteControls",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 30
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five lifetime and composition > 188 controls the target's actual next council ballot and not its ambassador identity",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:188.behaviorRefsByRuleset.published-original-v1",
+     "equals": "conflict.call-in-a-marker"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:188.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:188"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "serial",
+     "as": "cn61"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cn61}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": "${subject}",
+       "revealedCardId": null,
+       "behaviorId": "conflict.call-in-a-marker",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "strengthAdjustments": [
+        {
+         "id": "diplomacy-margin",
+         "sourceInstanceId": "${host}",
+         "amount": 10,
+         "role": "support",
+         "sideSeat": "seat-human"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "wave-conflict-${cn61}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "wave-conflict-${cn61}"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cn61}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cn61}].status",
+     "value": "resolved"
+    },
+    {
+     "op": "invoke",
+     "method": "openVote",
+     "args": [
+      "seat-human"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.chooserSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.ballotSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "sv8h",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "sv8n",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "sv8s",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "snap8"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${sv8h}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${sv8n}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${sv8s}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "no"
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five lifetime and composition > 188 ISA voting neither transfers nor consumes next council control",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:188.behaviorRefsByRuleset.published-original-v1",
+     "equals": "conflict.call-in-a-marker"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:188.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:188"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "serial",
+     "as": "cn62"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cn62}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": "${subject}",
+       "revealedCardId": null,
+       "behaviorId": "conflict.call-in-a-marker",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "strengthAdjustments": [
+        {
+         "id": "diplomacy-margin",
+         "sourceInstanceId": "${host}",
+         "amount": 10,
+         "role": "support",
+         "sideSeat": "seat-human"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "wave-conflict-${cn62}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "wave-conflict-${cn62}"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cn62}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cn62}].status",
+     "value": "resolved"
+    },
+    {
+     "op": "set",
+     "path": "state.isa.exists",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.isa.members",
+     "value": [
+      "seat-human",
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "openVote",
+     "args": [
+      "seat-human"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.chooserSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.councilVoteControls[0].roundId",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five lifetime and composition > 188 chronological inherited control moves all ballots and cannot recurse in a cycle",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:188.behaviorRefsByRuleset.published-original-v1",
+     "equals": "conflict.call-in-a-marker"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:188.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:188"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.councilVoteControls",
+     "value": [
+      {
+       "id": "first",
+       "actor": "seat-human",
+       "target": "seat-narn"
+      },
+      {
+       "id": "second",
+       "actor": "seat-narn",
+       "target": "seat-human"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "openVote",
+     "args": [
+      "seat-human"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "councilVoteController",
+     "args": [
+      "seat-human"
+     ],
+     "as": "c1"
+    },
+    {
+     "op": "expect",
+     "path": "$c1",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "councilVoteController",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "c2"
+    },
+    {
+     "op": "expect",
+     "path": "$c2",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.chooserSeat",
+     "equals": "seat-narn"
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five lifetime and composition > 188 consumed control is not applied to a second council vote",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:188.behaviorRefsByRuleset.published-original-v1",
+     "equals": "conflict.call-in-a-marker"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:188.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:188"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "serial",
+     "as": "cn65"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cn65}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": "${subject}",
+       "revealedCardId": null,
+       "behaviorId": "conflict.call-in-a-marker",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "strengthAdjustments": [
+        {
+         "id": "diplomacy-margin",
+         "sourceInstanceId": "${host}",
+         "amount": 10,
+         "role": "support",
+         "sideSeat": "seat-human"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "wave-conflict-${cn65}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "wave-conflict-${cn65}"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cn65}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cn65}].status",
+     "value": "resolved"
+    },
+    {
+     "op": "invoke",
+     "method": "openVote",
+     "args": [
+      "seat-human"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "vid63",
+     "path": "state.voteRound.id"
+    },
+    {
+     "op": "invoke",
+     "method": "openVote",
+     "args": [
+      "seat-human"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "councilVoteController",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "c64"
+    },
+    {
+     "op": "expect",
+     "path": "$c64",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.councilVoteControls[0].roundId",
+     "equals": "${vid63}"
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five lifetime and composition > 188 reversal removes only its own future control",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:188.behaviorRefsByRuleset.published-original-v1",
+     "equals": "conflict.call-in-a-marker"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:188.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:188"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "serial",
+     "as": "cn66"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cn66}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": "${subject}",
+       "revealedCardId": null,
+       "behaviorId": "conflict.call-in-a-marker",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "strengthAdjustments": [
+        {
+         "id": "diplomacy-margin",
+         "sourceInstanceId": "${host}",
+         "amount": 10,
+         "role": "support",
+         "sideSeat": "seat-human"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "wave-conflict-${cn66}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "wave-conflict-${cn66}"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cn66}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cn66}].status",
+     "value": "resolved"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[kind=councilVoteControl]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "openVote",
+     "args": [
+      "seat-human"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "councilVoteController",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "c"
+    },
+    {
+     "op": "expect",
+     "path": "$c",
+     "equals": "seat-narn"
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five shared round and race hooks > 548 a real fleet leader must sustain without a decline prompt",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:548.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.fray-at-the-edges"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:548.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:548"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "serial",
+     "as": "fa67"
+    },
+    {
+     "op": "serial",
+     "as": "fb68"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.fleet-result-${fa67}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.fleet-result-${fb68}",
+      "personalityKey": null,
+      "primaryType": "fleet",
+      "subtypes": [],
+      "printedRace": null,
+      "raceRestricted": false,
+      "printedCost": 4,
+      "printedMarks": {},
+      "boldTraits": [],
+      "printedAbilities": {
+       "military": 12
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.fleet-result-${fa67}",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "fleet"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${host}:${fleet}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "t69",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${t69}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.sustainLeadership",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.sourceActions[sourceId=${host}&leadingFleetId=${fleet}].stopped",
+     "notEquals": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "snap"
+    },
+    {
+     "op": "expect",
+     "path": "$snap.pending.resume.flow",
+     "notEquals": "sustain"
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five shared round and race hooks > 1566 race targeting cannot evade Truce using another representative",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1566.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.truce"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1566.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:1566"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "bind",
+     "as": "tf70",
+     "path": "state.factions[seatId=seat-narn]"
+    },
+    {
+     "op": "set",
+     "path": "$tf70.seatId",
+     "value": "seat-third"
+    },
+    {
+     "op": "set",
+     "path": "$tf70.factionId",
+     "value": "seat-third-faction"
+    },
+    {
+     "op": "set",
+     "path": "$tf70.displayName",
+     "value": "Third"
+    },
+    {
+     "op": "set",
+     "path": "$tf70.race",
+     "value": "Narn"
+    },
+    {
+     "op": "set",
+     "path": "$tf70.ambassadorInstanceId",
+     "value": null
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${tf70}"
+    },
+    {
+     "op": "push",
+     "path": "state.initiative",
+     "value": "seat-third"
+    },
+    {
+     "op": "bind",
+     "as": "pn71",
+     "path": "state.preferences.seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.seat-third",
+     "value": "${pn71}"
+    },
+    {
+     "op": "serial",
+     "as": "rs72"
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "diplomacy-state-${rs72}",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "pair:seat-human|seat-narn"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "apply:10"
+    },
+    {
+     "op": "invoke",
+     "method": "warTruceBlocks",
+     "args": [
+      "seat-human",
+      "seat-third",
+      true
+     ],
+     "as": "w1"
+    },
+    {
+     "op": "expect",
+     "path": "$w1",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "warTruceBlocks",
+     "args": [
+      "seat-human",
+      "seat-third",
+      false
+     ],
+     "as": "w2"
+    },
+    {
+     "op": "expect",
+     "path": "$w2",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator.diplomaticRules[0].warOnly",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five shared round and race hooks > 1657 declaring against a race puts all of its representatives in War",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1657.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.war-by-popular-decree"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1657.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:1657"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "bind",
+     "as": "tf73",
+     "path": "state.factions[seatId=seat-narn]"
+    },
+    {
+     "op": "set",
+     "path": "$tf73.seatId",
+     "value": "seat-third"
+    },
+    {
+     "op": "set",
+     "path": "$tf73.factionId",
+     "value": "seat-third-faction"
+    },
+    {
+     "op": "set",
+     "path": "$tf73.displayName",
+     "value": "Third"
+    },
+    {
+     "op": "set",
+     "path": "$tf73.race",
+     "value": "Narn"
+    },
+    {
+     "op": "set",
+     "path": "$tf73.ambassadorInstanceId",
+     "value": null
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${tf73}"
+    },
+    {
+     "op": "push",
+     "path": "state.initiative",
+     "value": "seat-third"
+    },
+    {
+     "op": "bind",
+     "as": "pn74",
+     "path": "state.preferences.seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.seat-third",
+     "value": "${pn74}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->Narn",
+     "value": 5
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.relations[kind=war&parties~=seat-third&parties~=seat-human]",
+     "defined": true
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five shared round and race hooks > 1657 third-party ISA actor stays a member when it does not enter the war",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1657.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.war-by-popular-decree"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1657.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:1657"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "bind",
+     "as": "tf75",
+     "path": "state.factions[seatId=seat-narn]"
+    },
+    {
+     "op": "set",
+     "path": "$tf75.seatId",
+     "value": "seat-third"
+    },
+    {
+     "op": "set",
+     "path": "$tf75.factionId",
+     "value": "seat-third-faction"
+    },
+    {
+     "op": "set",
+     "path": "$tf75.displayName",
+     "value": "Third"
+    },
+    {
+     "op": "set",
+     "path": "$tf75.race",
+     "value": "Centauri"
+    },
+    {
+     "op": "set",
+     "path": "$tf75.ambassadorInstanceId",
+     "value": null
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${tf75}"
+    },
+    {
+     "op": "push",
+     "path": "state.initiative",
+     "value": "seat-third"
+    },
+    {
+     "op": "bind",
+     "as": "pn76",
+     "path": "state.preferences.seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.seat-third",
+     "value": "${pn76}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.isa.exists",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.isa.members",
+     "value": [
+      "seat-human",
+      "seat-narn",
+      "seat-third"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Narn->Centauri",
+     "value": 5
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.isa.members",
+     "contains": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.isa.members",
+     "notContains": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.isa.members",
+     "contains": "seat-third"
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five shared round and race hooks > 188 a player-wide vote neither transfers nor consumes council control",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:188.behaviorRefsByRuleset.published-original-v1",
+     "equals": "conflict.call-in-a-marker"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:188.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:188"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "serial",
+     "as": "cn77"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cn77}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": "${subject}",
+       "revealedCardId": null,
+       "behaviorId": "conflict.call-in-a-marker",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "strengthAdjustments": [
+        {
+         "id": "diplomacy-margin",
+         "sourceInstanceId": "${host}",
+         "amount": 10,
+         "role": "support",
+         "sideSeat": "seat-human"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "wave-conflict-${cn77}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "wave-conflict-${cn77}"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cn77}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cn77}].status",
+     "value": "resolved"
+    },
+    {
+     "op": "set",
+     "path": "state.voteRound",
+     "value": {
+      "id": "player-vote",
+      "kind": "player",
+      "phase": "before",
+      "yesAmbassadors": []
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "askVote",
+     "args": [
+      [
+       "seat-human",
+       "seat-narn"
+      ],
+      0,
+      {},
+      false,
+      false,
+      true
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.chooserSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.councilVoteControls[0].roundId",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five printed payments > 548 costs eight influence without purging its four required Shadow marks",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:548.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.fray-at-the-edges"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:548.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:548"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 8
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.marks.shadow",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five printed payments > 548 cannot be played with only seven spendable influence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:548.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.fray-at-the-edges"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:548.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:548"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 23
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five sourced precedence > 87 cannot settle a lower-tension Civil War pair instead of the required highest pair",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:87.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.armistice"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:87.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:87"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "bind",
+     "as": "tf78",
+     "path": "state.factions[seatId=seat-narn]"
+    },
+    {
+     "op": "set",
+     "path": "$tf78.seatId",
+     "value": "seat-third"
+    },
+    {
+     "op": "set",
+     "path": "$tf78.factionId",
+     "value": "seat-third-faction"
+    },
+    {
+     "op": "set",
+     "path": "$tf78.displayName",
+     "value": "Third"
+    },
+    {
+     "op": "set",
+     "path": "$tf78.race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "$tf78.ambassadorInstanceId",
+     "value": null
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${tf78}"
+    },
+    {
+     "op": "push",
+     "path": "state.initiative",
+     "value": "seat-third"
+    },
+    {
+     "op": "bind",
+     "as": "pn79",
+     "path": "state.preferences.seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.seat-third",
+     "value": "${pn79}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.civilWarRaces",
+     "value": [
+      "Human"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "rs80"
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "diplomacy-state-${rs80}",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "serial",
+     "as": "rs81"
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "diplomacy-state-${rs81}",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-third"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "serial",
+     "as": "rs82"
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "diplomacy-state-${rs82}",
+      "kind": "war",
+      "parties": [
+       "seat-narn",
+       "seat-third"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "bind",
+     "as": "nf83",
+     "path": "state.factions[seatId=seat-narn].factionId"
+    },
+    {
+     "op": "bind",
+     "as": "hf84",
+     "path": "state.factions[seatId=seat-human].factionId"
+    },
+    {
+     "op": "bind",
+     "as": "tf85",
+     "path": "state.factions[seatId=seat-third].factionId"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.${nf83}->${hf84}",
+     "value": 4
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.${tf85}->${hf84}",
+     "value": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "beginDraw",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.civilWarRaces",
+     "contains": "Human"
+    },
+    {
+     "op": "expect",
+     "path": "state.relations[*kind=war]",
+     "length": 3
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five sourced precedence > 188 inherits votes gained by its target through a later Call In A Marker (R2:p15:e11)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:188.behaviorRefsByRuleset.published-original-v1",
+     "equals": "conflict.call-in-a-marker"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:188.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:188"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "bind",
+     "as": "tf86",
+     "path": "state.factions[seatId=seat-narn]"
+    },
+    {
+     "op": "set",
+     "path": "$tf86.seatId",
+     "value": "seat-third"
+    },
+    {
+     "op": "set",
+     "path": "$tf86.factionId",
+     "value": "seat-third-faction"
+    },
+    {
+     "op": "set",
+     "path": "$tf86.displayName",
+     "value": "Third"
+    },
+    {
+     "op": "set",
+     "path": "$tf86.race",
+     "value": "Centauri"
+    },
+    {
+     "op": "set",
+     "path": "$tf86.ambassadorInstanceId",
+     "value": null
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${tf86}"
+    },
+    {
+     "op": "push",
+     "path": "state.initiative",
+     "value": "seat-third"
+    },
+    {
+     "op": "bind",
+     "as": "pn87",
+     "path": "state.preferences.seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.seat-third",
+     "value": "${pn87}"
+    },
+    {
+     "op": "set",
+     "path": "state.councilVoteControls",
+     "value": [
+      {
+       "id": "early",
+       "actor": "seat-human",
+       "target": "seat-narn"
+      },
+      {
+       "id": "later",
+       "actor": "seat-narn",
+       "target": "seat-third"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "openVote",
+     "args": [
+      "seat-human"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "councilVoteController",
+     "args": [
+      "seat-third"
+     ],
+     "as": "c88"
+    },
+    {
+     "op": "expect",
+     "path": "$c88",
+     "equals": "seat-human"
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five sourced precedence > 188 the most recent conflicting control of one target takes precedence (R2:p4:e5)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:188.behaviorRefsByRuleset.published-original-v1",
+     "equals": "conflict.call-in-a-marker"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:188.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:188"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "bind",
+     "as": "tf89",
+     "path": "state.factions[seatId=seat-narn]"
+    },
+    {
+     "op": "set",
+     "path": "$tf89.seatId",
+     "value": "seat-third"
+    },
+    {
+     "op": "set",
+     "path": "$tf89.factionId",
+     "value": "seat-third-faction"
+    },
+    {
+     "op": "set",
+     "path": "$tf89.displayName",
+     "value": "Third"
+    },
+    {
+     "op": "set",
+     "path": "$tf89.race",
+     "value": "Centauri"
+    },
+    {
+     "op": "set",
+     "path": "$tf89.ambassadorInstanceId",
+     "value": null
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${tf89}"
+    },
+    {
+     "op": "push",
+     "path": "state.initiative",
+     "value": "seat-third"
+    },
+    {
+     "op": "bind",
+     "as": "pn90",
+     "path": "state.preferences.seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.seat-third",
+     "value": "${pn90}"
+    },
+    {
+     "op": "set",
+     "path": "state.councilVoteControls",
+     "value": [
+      {
+       "id": "early",
+       "actor": "seat-human",
+       "target": "seat-narn"
+      },
+      {
+       "id": "later",
+       "actor": "seat-third",
+       "target": "seat-narn"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "openVote",
+     "args": [
+      "seat-human"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "councilVoteController",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "c91"
+    },
+    {
+     "op": "expect",
+     "path": "$c91",
+     "equals": "seat-third"
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five public planning > 548 public future-round records are copied and retire on settlement",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:548.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.fray-at-the-edges"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:548.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:548"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "pe92",
+     "path": "view.spectator.politicalEffects"
+    },
+    {
+     "op": "expect",
+     "path": "$pe92[0].kind",
+     "equals": "skip-ready"
+    },
+    {
+     "op": "bind",
+     "as": "tn93",
+     "path": "state.turn"
+    },
+    {
+     "op": "expect",
+     "path": "$pe92[0].turn",
+     "equals": {
+      "$add": [
+       "${tn93}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "$pe92[0].actorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.deferredPoliticalRules[0].actor",
+     "equals": "seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "t94",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${t94}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator.politicalEffects",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five public planning > 188 future council control exposes its real target without hand information",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:188.behaviorRefsByRuleset.published-original-v1",
+     "equals": "conflict.call-in-a-marker"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:188.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:188"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "serial",
+     "as": "cn96"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cn96}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": "${subject}",
+       "revealedCardId": null,
+       "behaviorId": "conflict.call-in-a-marker",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "strengthAdjustments": [
+        {
+         "id": "diplomacy-margin",
+         "sourceInstanceId": "${host}",
+         "amount": 10,
+         "role": "support",
+         "sideSeat": "seat-human"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "wave-conflict-${cn96}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "wave-conflict-${cn96}"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cn96}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cn96}].status",
+     "value": "resolved"
+    },
+    {
+     "op": "bind",
+     "as": "pe95",
+     "path": "view.spectator.politicalEffects"
+    },
+    {
+     "op": "expect",
+     "path": "$pe95[0]",
+     "partial": {
+      "kind": "council-vote",
+      "actorSeat": "seat-human",
+      "targetSeat": "seat-narn"
+     }
+    },
+    {
+     "op": "set",
+     "path": "$pe95[0].targetSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.councilVoteControls[0].target",
+     "equals": "seat-narn"
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five full skipped round (R1 Ready steps, R2:p45:e1) > 548 skips influence restoration and initiative determination as well as readying",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:548.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.fray-at-the-edges"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:548.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:548"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.initiative",
+     "value": [
+      "seat-narn",
+      "seat-human"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "t97",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${t97}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 20
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 10
+    },
+    {
+     "op": "expect",
+     "path": "state.initiative",
+     "equals": [
+      "seat-narn",
+      "seat-human"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five full skipped round (R1 Ready steps, R2:p45:e1) > 548 Disruption has no Ready round in which to forbid mandatory sustaining (R2:p32:e5,p45:e1)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:548.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.fray-at-the-edges"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:548.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:548"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "serial",
+     "as": "fa98"
+    },
+    {
+     "op": "serial",
+     "as": "fb99"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.fleet-result-${fa98}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.fleet-result-${fb99}",
+      "personalityKey": null,
+      "primaryType": "fleet",
+      "subtypes": [],
+      "printedRace": null,
+      "raceRestricted": false,
+      "printedCost": 4,
+      "printedMarks": {},
+      "boldTraits": [],
+      "printedAbilities": {
+       "military": 12
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.fleet-result-${fa98}",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "fleet"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${host}:${fleet}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "t100",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.forbidSustainUntilTurn",
+     "value": {
+      "$add": [
+       "${t100}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "t101",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${t101}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.sustainLeadership",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.sourceActions[sourceId=${host}&leadingFleetId=${fleet}].stopped",
+     "notEquals": true
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five settlement and ballot attribution > 87 settles an eligible highest-tension Civil War pair and all members' unrest",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:87.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.armistice"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:87.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:87"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "bind",
+     "as": "tf102",
+     "path": "state.factions[seatId=seat-narn]"
+    },
+    {
+     "op": "set",
+     "path": "$tf102.seatId",
+     "value": "seat-third"
+    },
+    {
+     "op": "set",
+     "path": "$tf102.factionId",
+     "value": "seat-third-faction"
+    },
+    {
+     "op": "set",
+     "path": "$tf102.displayName",
+     "value": "Third"
+    },
+    {
+     "op": "set",
+     "path": "$tf102.race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "$tf102.ambassadorInstanceId",
+     "value": null
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${tf102}"
+    },
+    {
+     "op": "push",
+     "path": "state.initiative",
+     "value": "seat-third"
+    },
+    {
+     "op": "bind",
+     "as": "pn103",
+     "path": "state.preferences.seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.seat-third",
+     "value": "${pn103}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.civilWarRaces",
+     "value": [
+      "Human"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-third].unrest",
+     "value": 2
+    },
+    {
+     "op": "serial",
+     "as": "rs104"
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "diplomacy-state-${rs104}",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "serial",
+     "as": "rs105"
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "diplomacy-state-${rs105}",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-third"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "serial",
+     "as": "rs106"
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "diplomacy-state-${rs106}",
+      "kind": "war",
+      "parties": [
+       "seat-narn",
+       "seat-third"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "bind",
+     "as": "nf107",
+     "path": "state.factions[seatId=seat-narn].factionId"
+    },
+    {
+     "op": "bind",
+     "as": "hf108",
+     "path": "state.factions[seatId=seat-human].factionId"
+    },
+    {
+     "op": "bind",
+     "as": "tf109",
+     "path": "state.factions[seatId=seat-third].factionId"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.${nf107}->${hf108}",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.${tf109}->${hf108}",
+     "value": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "beginDraw",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.civilWarRaces",
+     "notContains": "Human"
+    },
+    {
+     "op": "expect",
+     "path": "state.relations[*kind=war]",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions.$map:unrest",
+     "equals": [
+      1,
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five settlement and ballot attribution > 188 controlled ballots keep the original faction's vote weight",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:188.behaviorRefsByRuleset.published-original-v1",
+     "equals": "conflict.call-in-a-marker"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:188.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:188"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "serial",
+     "as": "cn110"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cn110}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": "${subject}",
+       "revealedCardId": null,
+       "behaviorId": "conflict.call-in-a-marker",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": "seat-narn",
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "strengthAdjustments": [
+        {
+         "id": "diplomacy-margin",
+         "sourceInstanceId": "${host}",
+         "amount": 10,
+         "role": "support",
+         "sideSeat": "seat-human"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "wave-conflict-${cn110}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "wave-conflict-${cn110}"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cn110}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cn110}].status",
+     "value": "resolved"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].voteWeight",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].voteWeight",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "openVote",
+     "args": [
+      "seat-human"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "no"
+    },
+    {
+     "op": "expect",
+     "path": "state.events",
+     "some": {
+      "summary": "The measure fails."
+     }
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five complete event reversal > 1566 full event reversal returns text-applied influence and removes the Truce",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1566.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.truce"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1566.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:1566"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "serial",
+     "as": "rs111"
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "diplomacy-state-${rs111}",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "apply:10"
+    },
+    {
+     "op": "bind",
+     "as": "pid112",
+     "path": "state.eventPlays[definitionId=owner:1566].id"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseEventPlay",
+     "args": [
+      "seat-narn",
+      "${pid112}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "warTruceBlocks",
+     "args": [
+      "seat-human",
+      "seat-narn"
+     ],
+     "as": "wt113"
+    },
+    {
+     "op": "expect",
+     "path": "$wt113",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[id=${pid112}].reversed",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Political interventions five printed rotation reversal > 87 reverses its printed ambassador rotation and future settlement, not a whole state snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "war-diplomacy-five-fixtures#diplomacySetup",
+     "args": [
+      "owner:210"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:87.behaviorRefsByRuleset.published-original-v1",
+     "equals": "event.armistice"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:87.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.definitionId",
+     "value": "owner:87"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {
+      "shadow": 4
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "serial",
+     "as": "rs114"
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": {
+      "id": "diplomacy-state-${rs114}",
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ],
+      "duringCivilWar": false
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "as": "pid115",
+     "path": "state.eventPlays[definitionId=owner:87].id"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseEventPlay",
+     "args": [
+      "seat-narn",
+      "${pid115}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.deferredPoliticalRules",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.relations",
+     "some": {
+      "id": "diplomacy-state-${rs114}"
+     }
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

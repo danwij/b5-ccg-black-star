@@ -1,0 +1,6837 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/published-seed-audit.test.ts",
+  "tests": [
+    {
+      "name": "published.day-of-the-dead same-engine command replay and recipient views",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "published.day-of-the-dead",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turnOrderNow"
+        },
+        {
+          "op": "bind",
+          "as": "cursorNow",
+          "path": "$turnOrderNow.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorNow}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "beforeVersion",
+          "path": "state.version"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeSnap"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "pass",
+          "commandId": "audit-${av}-${an}-${ad}-pass",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.version",
+          "greaterThan": "${beforeVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.passMarks",
+          "contains": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "card": "state.instances.$keys"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "owner",
+              "path": "state.instances.${card}.ownerSeat"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions",
+              "some": {
+                "seatId": "${owner}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.normalDamage",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.severeDamage",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "afterSnap"
+        },
+        {
+          "op": "bind",
+          "as": "afterHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "afterOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "afterAll",
+          "value": {
+            "state": "${afterSnap}",
+            "human": "${afterHuman}",
+            "other": "${afterOther}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$afterSnap",
+          "notEquals": "${beforeSnap}"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "restoredSnap"
+        },
+        {
+          "op": "expect",
+          "path": "$restoredSnap",
+          "equals": "${beforeSnap}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "pass",
+          "commandId": "audit-${av}-${an}-${ad}-pass",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.version",
+          "greaterThan": "${beforeVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.passMarks",
+          "contains": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "card": "state.instances.$keys"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "owner",
+              "path": "state.instances.${card}.ownerSeat"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions",
+              "some": {
+                "seatId": "${owner}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.normalDamage",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.severeDamage",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "nowSnap"
+        },
+        {
+          "op": "bind",
+          "as": "nowHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "nowOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "nowAll",
+          "value": {
+            "state": "${nowSnap}",
+            "human": "${nowHuman}",
+            "other": "${nowOther}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$nowAll",
+          "equals": "${afterAll}"
+        }
+      ]
+    },
+    {
+      "name": "published.dust same-engine command replay and recipient views",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "published.dust",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turnOrderNow"
+        },
+        {
+          "op": "bind",
+          "as": "cursorNow",
+          "path": "$turnOrderNow.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorNow}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "beforeVersion",
+          "path": "state.version"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeSnap"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "pass",
+          "commandId": "audit-${av}-${an}-${ad}-pass",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.version",
+          "greaterThan": "${beforeVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.passMarks",
+          "contains": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "card": "state.instances.$keys"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "owner",
+              "path": "state.instances.${card}.ownerSeat"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions",
+              "some": {
+                "seatId": "${owner}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.normalDamage",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.severeDamage",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "afterSnap"
+        },
+        {
+          "op": "bind",
+          "as": "afterHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "afterOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "afterAll",
+          "value": {
+            "state": "${afterSnap}",
+            "human": "${afterHuman}",
+            "other": "${afterOther}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$afterSnap",
+          "notEquals": "${beforeSnap}"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "restoredSnap"
+        },
+        {
+          "op": "expect",
+          "path": "$restoredSnap",
+          "equals": "${beforeSnap}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "pass",
+          "commandId": "audit-${av}-${an}-${ad}-pass",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.version",
+          "greaterThan": "${beforeVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.passMarks",
+          "contains": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "card": "state.instances.$keys"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "owner",
+              "path": "state.instances.${card}.ownerSeat"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions",
+              "some": {
+                "seatId": "${owner}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.normalDamage",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.severeDamage",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "nowSnap"
+        },
+        {
+          "op": "bind",
+          "as": "nowHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "nowOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "nowAll",
+          "value": {
+            "state": "${nowSnap}",
+            "human": "${nowHuman}",
+            "other": "${nowOther}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$nowAll",
+          "equals": "${afterAll}"
+        }
+      ]
+    },
+    {
+      "name": "published.non-aligned-agent same-engine command replay and recipient views",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "published.non-aligned-agent",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turnOrderNow"
+        },
+        {
+          "op": "bind",
+          "as": "cursorNow",
+          "path": "$turnOrderNow.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorNow}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "beforeVersion",
+          "path": "state.version"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeSnap"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "pass",
+          "commandId": "audit-${av}-${an}-${ad}-pass",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.version",
+          "greaterThan": "${beforeVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.passMarks",
+          "contains": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "card": "state.instances.$keys"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "owner",
+              "path": "state.instances.${card}.ownerSeat"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions",
+              "some": {
+                "seatId": "${owner}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.normalDamage",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.severeDamage",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "afterSnap"
+        },
+        {
+          "op": "bind",
+          "as": "afterHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "afterOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "afterAll",
+          "value": {
+            "state": "${afterSnap}",
+            "human": "${afterHuman}",
+            "other": "${afterOther}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$afterSnap",
+          "notEquals": "${beforeSnap}"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "restoredSnap"
+        },
+        {
+          "op": "expect",
+          "path": "$restoredSnap",
+          "equals": "${beforeSnap}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "pass",
+          "commandId": "audit-${av}-${an}-${ad}-pass",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.version",
+          "greaterThan": "${beforeVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.passMarks",
+          "contains": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "card": "state.instances.$keys"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "owner",
+              "path": "state.instances.${card}.ownerSeat"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions",
+              "some": {
+                "seatId": "${owner}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.normalDamage",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.severeDamage",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "nowSnap"
+        },
+        {
+          "op": "bind",
+          "as": "nowHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "nowOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "nowAll",
+          "value": {
+            "state": "${nowSnap}",
+            "human": "${nowHuman}",
+            "other": "${nowOther}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$nowAll",
+          "equals": "${afterAll}"
+        }
+      ]
+    },
+    {
+      "name": "published.non-aligned-aide same-engine command replay and recipient views",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "published.non-aligned-aide",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turnOrderNow"
+        },
+        {
+          "op": "bind",
+          "as": "cursorNow",
+          "path": "$turnOrderNow.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorNow}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "beforeVersion",
+          "path": "state.version"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeSnap"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "pass",
+          "commandId": "audit-${av}-${an}-${ad}-pass",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.version",
+          "greaterThan": "${beforeVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.passMarks",
+          "contains": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "card": "state.instances.$keys"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "owner",
+              "path": "state.instances.${card}.ownerSeat"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions",
+              "some": {
+                "seatId": "${owner}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.normalDamage",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.severeDamage",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "afterSnap"
+        },
+        {
+          "op": "bind",
+          "as": "afterHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "afterOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "afterAll",
+          "value": {
+            "state": "${afterSnap}",
+            "human": "${afterHuman}",
+            "other": "${afterOther}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$afterSnap",
+          "notEquals": "${beforeSnap}"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "restoredSnap"
+        },
+        {
+          "op": "expect",
+          "path": "$restoredSnap",
+          "equals": "${beforeSnap}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "pass",
+          "commandId": "audit-${av}-${an}-${ad}-pass",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.version",
+          "greaterThan": "${beforeVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.passMarks",
+          "contains": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "card": "state.instances.$keys"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "owner",
+              "path": "state.instances.${card}.ownerSeat"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions",
+              "some": {
+                "seatId": "${owner}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.normalDamage",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.severeDamage",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "nowSnap"
+        },
+        {
+          "op": "bind",
+          "as": "nowHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "nowOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "nowAll",
+          "value": {
+            "state": "${nowSnap}",
+            "human": "${nowHuman}",
+            "other": "${nowOther}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$nowAll",
+          "equals": "${afterAll}"
+        }
+      ]
+    },
+    {
+      "name": "published.non-aligned-captain same-engine command replay and recipient views",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "published.non-aligned-captain",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turnOrderNow"
+        },
+        {
+          "op": "bind",
+          "as": "cursorNow",
+          "path": "$turnOrderNow.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorNow}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "beforeVersion",
+          "path": "state.version"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeSnap"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "pass",
+          "commandId": "audit-${av}-${an}-${ad}-pass",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.version",
+          "greaterThan": "${beforeVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.passMarks",
+          "contains": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "card": "state.instances.$keys"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "owner",
+              "path": "state.instances.${card}.ownerSeat"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions",
+              "some": {
+                "seatId": "${owner}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.normalDamage",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.severeDamage",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "afterSnap"
+        },
+        {
+          "op": "bind",
+          "as": "afterHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "afterOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "afterAll",
+          "value": {
+            "state": "${afterSnap}",
+            "human": "${afterHuman}",
+            "other": "${afterOther}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$afterSnap",
+          "notEquals": "${beforeSnap}"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "restoredSnap"
+        },
+        {
+          "op": "expect",
+          "path": "$restoredSnap",
+          "equals": "${beforeSnap}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "pass",
+          "commandId": "audit-${av}-${an}-${ad}-pass",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.version",
+          "greaterThan": "${beforeVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.passMarks",
+          "contains": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "card": "state.instances.$keys"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "owner",
+              "path": "state.instances.${card}.ownerSeat"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions",
+              "some": {
+                "seatId": "${owner}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.normalDamage",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.severeDamage",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "nowSnap"
+        },
+        {
+          "op": "bind",
+          "as": "nowHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "nowOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "nowAll",
+          "value": {
+            "state": "${nowSnap}",
+            "human": "${nowHuman}",
+            "other": "${nowOther}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$nowAll",
+          "equals": "${afterAll}"
+        }
+      ]
+    },
+    {
+      "name": "published.destined-to-be same-engine command replay and recipient views",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "published.destined-to-be",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turnOrderNow"
+        },
+        {
+          "op": "bind",
+          "as": "cursorNow",
+          "path": "$turnOrderNow.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorNow}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "beforeVersion",
+          "path": "state.version"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeSnap"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "pass",
+          "commandId": "audit-${av}-${an}-${ad}-pass",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.version",
+          "greaterThan": "${beforeVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.passMarks",
+          "contains": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "card": "state.instances.$keys"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "owner",
+              "path": "state.instances.${card}.ownerSeat"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions",
+              "some": {
+                "seatId": "${owner}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.normalDamage",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.severeDamage",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "afterSnap"
+        },
+        {
+          "op": "bind",
+          "as": "afterHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "afterOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "afterAll",
+          "value": {
+            "state": "${afterSnap}",
+            "human": "${afterHuman}",
+            "other": "${afterOther}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$afterSnap",
+          "notEquals": "${beforeSnap}"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "restoredSnap"
+        },
+        {
+          "op": "expect",
+          "path": "$restoredSnap",
+          "equals": "${beforeSnap}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "pass",
+          "commandId": "audit-${av}-${an}-${ad}-pass",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.version",
+          "greaterThan": "${beforeVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.passMarks",
+          "contains": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "card": "state.instances.$keys"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "owner",
+              "path": "state.instances.${card}.ownerSeat"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions",
+              "some": {
+                "seatId": "${owner}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.normalDamage",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.severeDamage",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "nowSnap"
+        },
+        {
+          "op": "bind",
+          "as": "nowHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "nowOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "nowAll",
+          "value": {
+            "state": "${nowSnap}",
+            "human": "${nowHuman}",
+            "other": "${nowOther}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$nowAll",
+          "equals": "${afterAll}"
+        }
+      ]
+    },
+    {
+      "name": "published.consultants same-engine command replay and recipient views",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "published.consultants",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turnOrderNow"
+        },
+        {
+          "op": "bind",
+          "as": "cursorNow",
+          "path": "$turnOrderNow.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorNow}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "beforeVersion",
+          "path": "state.version"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeSnap"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "pass",
+          "commandId": "audit-${av}-${an}-${ad}-pass",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.version",
+          "greaterThan": "${beforeVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.passMarks",
+          "contains": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "card": "state.instances.$keys"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "owner",
+              "path": "state.instances.${card}.ownerSeat"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions",
+              "some": {
+                "seatId": "${owner}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.normalDamage",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.severeDamage",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "afterSnap"
+        },
+        {
+          "op": "bind",
+          "as": "afterHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "afterOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "afterAll",
+          "value": {
+            "state": "${afterSnap}",
+            "human": "${afterHuman}",
+            "other": "${afterOther}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$afterSnap",
+          "notEquals": "${beforeSnap}"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "restoredSnap"
+        },
+        {
+          "op": "expect",
+          "path": "$restoredSnap",
+          "equals": "${beforeSnap}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "pass",
+          "commandId": "audit-${av}-${an}-${ad}-pass",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.version",
+          "greaterThan": "${beforeVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.passMarks",
+          "contains": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "card": "state.instances.$keys"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "owner",
+              "path": "state.instances.${card}.ownerSeat"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions",
+              "some": {
+                "seatId": "${owner}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.normalDamage",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.severeDamage",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "nowSnap"
+        },
+        {
+          "op": "bind",
+          "as": "nowHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "nowOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "nowAll",
+          "value": {
+            "state": "${nowSnap}",
+            "human": "${nowHuman}",
+            "other": "${nowOther}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$nowAll",
+          "equals": "${afterAll}"
+        }
+      ]
+    },
+    {
+      "name": "published.tualakh-vitlokh same-engine command replay and recipient views",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "published.tualakh-vitlokh",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turnOrderNow"
+        },
+        {
+          "op": "bind",
+          "as": "cursorNow",
+          "path": "$turnOrderNow.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorNow}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "beforeVersion",
+          "path": "state.version"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeSnap"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "pass",
+          "commandId": "audit-${av}-${an}-${ad}-pass",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.version",
+          "greaterThan": "${beforeVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.passMarks",
+          "contains": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "card": "state.instances.$keys"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "owner",
+              "path": "state.instances.${card}.ownerSeat"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions",
+              "some": {
+                "seatId": "${owner}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.normalDamage",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.severeDamage",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "afterSnap"
+        },
+        {
+          "op": "bind",
+          "as": "afterHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "afterOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "afterAll",
+          "value": {
+            "state": "${afterSnap}",
+            "human": "${afterHuman}",
+            "other": "${afterOther}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$afterSnap",
+          "notEquals": "${beforeSnap}"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "restoredSnap"
+        },
+        {
+          "op": "expect",
+          "path": "$restoredSnap",
+          "equals": "${beforeSnap}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "pass",
+          "commandId": "audit-${av}-${an}-${ad}-pass",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.version",
+          "greaterThan": "${beforeVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.passMarks",
+          "contains": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "card": "state.instances.$keys"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "owner",
+              "path": "state.instances.${card}.ownerSeat"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions",
+              "some": {
+                "seatId": "${owner}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.normalDamage",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.severeDamage",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "nowSnap"
+        },
+        {
+          "op": "bind",
+          "as": "nowHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "nowOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "nowAll",
+          "value": {
+            "state": "${nowSnap}",
+            "human": "${nowHuman}",
+            "other": "${nowOther}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$nowAll",
+          "equals": "${afterAll}"
+        }
+      ]
+    },
+    {
+      "name": "published.a-crusade same-engine command replay and recipient views",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "published.a-crusade",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turnOrderNow"
+        },
+        {
+          "op": "bind",
+          "as": "cursorNow",
+          "path": "$turnOrderNow.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorNow}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "beforeVersion",
+          "path": "state.version"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeSnap"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "pass",
+          "commandId": "audit-${av}-${an}-${ad}-pass",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.version",
+          "greaterThan": "${beforeVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.passMarks",
+          "contains": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "card": "state.instances.$keys"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "owner",
+              "path": "state.instances.${card}.ownerSeat"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions",
+              "some": {
+                "seatId": "${owner}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.normalDamage",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.severeDamage",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "afterSnap"
+        },
+        {
+          "op": "bind",
+          "as": "afterHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "afterOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "afterAll",
+          "value": {
+            "state": "${afterSnap}",
+            "human": "${afterHuman}",
+            "other": "${afterOther}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$afterSnap",
+          "notEquals": "${beforeSnap}"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "restoredSnap"
+        },
+        {
+          "op": "expect",
+          "path": "$restoredSnap",
+          "equals": "${beforeSnap}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "pass",
+          "commandId": "audit-${av}-${an}-${ad}-pass",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.version",
+          "greaterThan": "${beforeVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.passMarks",
+          "contains": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "card": "state.instances.$keys"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "owner",
+              "path": "state.instances.${card}.ownerSeat"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions",
+              "some": {
+                "seatId": "${owner}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.normalDamage",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.severeDamage",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "nowSnap"
+        },
+        {
+          "op": "bind",
+          "as": "nowHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "nowOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "nowAll",
+          "value": {
+            "state": "${nowSnap}",
+            "human": "${nowHuman}",
+            "other": "${nowOther}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$nowAll",
+          "equals": "${afterAll}"
+        }
+      ]
+    },
+    {
+      "name": "published.carrier-group same-engine command replay and recipient views",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "published.carrier-group",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turnOrderNow"
+        },
+        {
+          "op": "bind",
+          "as": "cursorNow",
+          "path": "$turnOrderNow.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorNow}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "beforeVersion",
+          "path": "state.version"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeSnap"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "pass",
+          "commandId": "audit-${av}-${an}-${ad}-pass",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.version",
+          "greaterThan": "${beforeVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.passMarks",
+          "contains": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "card": "state.instances.$keys"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "owner",
+              "path": "state.instances.${card}.ownerSeat"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions",
+              "some": {
+                "seatId": "${owner}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.normalDamage",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.severeDamage",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "afterSnap"
+        },
+        {
+          "op": "bind",
+          "as": "afterHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "afterOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "afterAll",
+          "value": {
+            "state": "${afterSnap}",
+            "human": "${afterHuman}",
+            "other": "${afterOther}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$afterSnap",
+          "notEquals": "${beforeSnap}"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "restoredSnap"
+        },
+        {
+          "op": "expect",
+          "path": "$restoredSnap",
+          "equals": "${beforeSnap}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "pass",
+          "commandId": "audit-${av}-${an}-${ad}-pass",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.version",
+          "greaterThan": "${beforeVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.passMarks",
+          "contains": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "card": "state.instances.$keys"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "owner",
+              "path": "state.instances.${card}.ownerSeat"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions",
+              "some": {
+                "seatId": "${owner}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.normalDamage",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.severeDamage",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "nowSnap"
+        },
+        {
+          "op": "bind",
+          "as": "nowHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "nowOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "nowAll",
+          "value": {
+            "state": "${nowSnap}",
+            "human": "${nowHuman}",
+            "other": "${nowOther}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$nowAll",
+          "equals": "${afterAll}"
+        }
+      ]
+    },
+    {
+      "name": "published.wastelands same-engine command replay and recipient views",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "published.wastelands",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turnOrderNow"
+        },
+        {
+          "op": "bind",
+          "as": "cursorNow",
+          "path": "$turnOrderNow.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorNow}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "beforeVersion",
+          "path": "state.version"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeSnap"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "pass",
+          "commandId": "audit-${av}-${an}-${ad}-pass",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.version",
+          "greaterThan": "${beforeVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.passMarks",
+          "contains": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "card": "state.instances.$keys"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "owner",
+              "path": "state.instances.${card}.ownerSeat"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions",
+              "some": {
+                "seatId": "${owner}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.normalDamage",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.severeDamage",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "afterSnap"
+        },
+        {
+          "op": "bind",
+          "as": "afterHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "afterOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "afterAll",
+          "value": {
+            "state": "${afterSnap}",
+            "human": "${afterHuman}",
+            "other": "${afterOther}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$afterSnap",
+          "notEquals": "${beforeSnap}"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "restoredSnap"
+        },
+        {
+          "op": "expect",
+          "path": "$restoredSnap",
+          "equals": "${beforeSnap}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "pass",
+          "commandId": "audit-${av}-${an}-${ad}-pass",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.version",
+          "greaterThan": "${beforeVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.passMarks",
+          "contains": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "card": "state.instances.$keys"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "owner",
+              "path": "state.instances.${card}.ownerSeat"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions",
+              "some": {
+                "seatId": "${owner}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.normalDamage",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.severeDamage",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "nowSnap"
+        },
+        {
+          "op": "bind",
+          "as": "nowHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "nowOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "nowAll",
+          "value": {
+            "state": "${nowSnap}",
+            "human": "${nowHuman}",
+            "other": "${nowOther}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$nowAll",
+          "equals": "${afterAll}"
+        }
+      ]
+    },
+    {
+      "name": "published.sheridan-reborn same-engine command replay and recipient views",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "published.sheridan-reborn",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turnOrderNow"
+        },
+        {
+          "op": "bind",
+          "as": "cursorNow",
+          "path": "$turnOrderNow.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorNow}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "beforeVersion",
+          "path": "state.version"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeSnap"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "pass",
+          "commandId": "audit-${av}-${an}-${ad}-pass",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.version",
+          "greaterThan": "${beforeVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.passMarks",
+          "contains": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "card": "state.instances.$keys"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "owner",
+              "path": "state.instances.${card}.ownerSeat"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions",
+              "some": {
+                "seatId": "${owner}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.normalDamage",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.severeDamage",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "afterSnap"
+        },
+        {
+          "op": "bind",
+          "as": "afterHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "afterOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "afterAll",
+          "value": {
+            "state": "${afterSnap}",
+            "human": "${afterHuman}",
+            "other": "${afterOther}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$afterSnap",
+          "notEquals": "${beforeSnap}"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "restoredSnap"
+        },
+        {
+          "op": "expect",
+          "path": "$restoredSnap",
+          "equals": "${beforeSnap}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "pass",
+          "commandId": "audit-${av}-${an}-${ad}-pass",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.version",
+          "greaterThan": "${beforeVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.passMarks",
+          "contains": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "card": "state.instances.$keys"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "owner",
+              "path": "state.instances.${card}.ownerSeat"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions",
+              "some": {
+                "seatId": "${owner}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.normalDamage",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.severeDamage",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "nowSnap"
+        },
+        {
+          "op": "bind",
+          "as": "nowHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "nowOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "nowAll",
+          "value": {
+            "state": "${nowSnap}",
+            "human": "${nowHuman}",
+            "other": "${nowOther}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$nowAll",
+          "equals": "${afterAll}"
+        }
+      ]
+    },
+    {
+      "name": "published.not-meant-to-be same-engine command replay and recipient views",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turnOrderNow"
+        },
+        {
+          "op": "bind",
+          "as": "cursorNow",
+          "path": "$turnOrderNow.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorNow}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "beforeVersion",
+          "path": "state.version"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeSnap"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "pass",
+          "commandId": "audit-${av}-${an}-${ad}-pass",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.version",
+          "greaterThan": "${beforeVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.passMarks",
+          "contains": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "card": "state.instances.$keys"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "owner",
+              "path": "state.instances.${card}.ownerSeat"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions",
+              "some": {
+                "seatId": "${owner}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.normalDamage",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.severeDamage",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "afterSnap"
+        },
+        {
+          "op": "bind",
+          "as": "afterHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "afterOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "afterAll",
+          "value": {
+            "state": "${afterSnap}",
+            "human": "${afterHuman}",
+            "other": "${afterOther}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$afterSnap",
+          "notEquals": "${beforeSnap}"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "restoredSnap"
+        },
+        {
+          "op": "expect",
+          "path": "$restoredSnap",
+          "equals": "${beforeSnap}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "pass",
+          "commandId": "audit-${av}-${an}-${ad}-pass",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.version",
+          "greaterThan": "${beforeVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.passMarks",
+          "contains": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": "state.factions.$map:seatId"
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].influenceRating",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=${seat}].appliedInfluence",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "card": "state.instances.$keys"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "owner",
+              "path": "state.instances.${card}.ownerSeat"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions",
+              "some": {
+                "seatId": "${owner}"
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.normalDamage",
+              "atLeast": 0
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${card}.severeDamage",
+              "atLeast": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "nowSnap"
+        },
+        {
+          "op": "bind",
+          "as": "nowHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "nowOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "nowAll",
+          "value": {
+            "state": "${nowSnap}",
+            "human": "${nowHuman}",
+            "other": "${nowOther}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$nowAll",
+          "equals": "${afterAll}"
+        }
+      ]
+    },
+    {
+      "name": "published.non-aligned-aide pays one printed Diplomacy for exactly ten supplied support",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "published.non-aligned-aide",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "serial",
+          "as": "c"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${c}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "value": "wave-conflict-${c}"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeSnap"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turnOrderNow"
+        },
+        {
+          "op": "bind",
+          "as": "cursorNow",
+          "path": "$turnOrderNow.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorNow}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "activate:${source}",
+          "commandId": "audit-${av}-${an}-${ad}-activate:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].support",
+          "equals": 10
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "none": {
+            "instanceId": "${source}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.printedDelta.diplomacy",
+          "equals": -1
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$card": "published.non-aligned-aide"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ability"
+        },
+        {
+          "op": "expect",
+          "path": "$ability",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "afterSnap"
+        },
+        {
+          "op": "bind",
+          "as": "afterHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "afterOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "afterAll",
+          "value": {
+            "state": "${afterSnap}",
+            "human": "${afterHuman}",
+            "other": "${afterOther}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$afterSnap",
+          "notEquals": "${beforeSnap}"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turnOrderNow"
+        },
+        {
+          "op": "bind",
+          "as": "cursorNow",
+          "path": "$turnOrderNow.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorNow}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "activate:${source}",
+          "commandId": "audit-${av}-${an}-${ad}-activate:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].support",
+          "equals": 10
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "none": {
+            "instanceId": "${source}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.printedDelta.diplomacy",
+          "equals": -1
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$card": "published.non-aligned-aide"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ability"
+        },
+        {
+          "op": "expect",
+          "path": "$ability",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "nowSnap"
+        },
+        {
+          "op": "bind",
+          "as": "nowHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "nowOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "nowAll",
+          "value": {
+            "state": "${nowSnap}",
+            "human": "${nowHuman}",
+            "other": "${nowOther}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$nowAll",
+          "equals": "${afterAll}"
+        },
+        {
+          "op": "restart",
+          "as": "restarted"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${afterHuman}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${afterOther}"
+        }
+      ]
+    },
+    {
+      "name": "published.non-aligned-aide rejects zero-printed without payment",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "published.non-aligned-aide",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "serial",
+          "as": "c"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${c}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "value": "wave-conflict-${c}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.printedDelta.diplomacy",
+          "value": -3
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turnOrderNow"
+        },
+        {
+          "op": "bind",
+          "as": "cursorNow",
+          "path": "$turnOrderNow.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorNow}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "beforePrinted",
+          "path": "state.instances.${source}.printedDelta"
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "activate:${source}",
+          "commandId": "audit-${av}-${an}-${ad}-activate:${source}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.printedDelta",
+          "equals": "${beforePrinted}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].support",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "published.non-aligned-aide rejects wrong-conflict without payment",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "published.non-aligned-aide",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "serial",
+          "as": "c"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${c}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "value": "wave-conflict-${c}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turnOrderNow"
+        },
+        {
+          "op": "bind",
+          "as": "cursorNow",
+          "path": "$turnOrderNow.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorNow}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "beforePrinted",
+          "path": "state.instances.${source}.printedDelta"
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "activate:${source}",
+          "commandId": "audit-${av}-${an}-${ad}-activate:${source}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.printedDelta",
+          "equals": "${beforePrinted}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].support",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "published.non-aligned-aide rejects blanked without payment",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "published.non-aligned-aide",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "serial",
+          "as": "c"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${c}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "value": "wave-conflict-${c}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.suppressed",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turnOrderNow"
+        },
+        {
+          "op": "bind",
+          "as": "cursorNow",
+          "path": "$turnOrderNow.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorNow}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "beforePrinted",
+          "path": "state.instances.${source}.printedDelta"
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "activate:${source}",
+          "commandId": "audit-${av}-${an}-${ad}-activate:${source}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.printedDelta",
+          "equals": "${beforePrinted}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].support",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "published.non-aligned-aide rejects participation-ban without payment",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "published.non-aligned-aide",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "serial",
+          "as": "c"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${c}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.consolidated-position",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "value": "wave-conflict-${c}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turnOrderNow"
+        },
+        {
+          "op": "bind",
+          "as": "cursorNow",
+          "path": "$turnOrderNow.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorNow}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "beforePrinted",
+          "path": "state.instances.${source}.printedDelta"
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "activate:${source}",
+          "commandId": "audit-${av}-${an}-${ad}-activate:${source}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.printedDelta",
+          "equals": "${beforePrinted}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].support",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "published.non-aligned-captain returns only the top Non-Aligned fleet, paying printed Leadership",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "published.non-aligned-captain",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "bind",
+          "as": "nonAligned",
+          "path": "catalog[primaryType=fleet&printedRace=Non-Aligned].id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${nonAligned}",
+          "zone": "discard",
+          "as": "older"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${nonAligned}",
+          "zone": "discard",
+          "as": "top"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.narn.cruiser",
+          "zone": "discard",
+          "as": "foreign"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeSnap"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turnOrderNow"
+        },
+        {
+          "op": "bind",
+          "as": "cursorNow",
+          "path": "$turnOrderNow.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorNow}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "activate:${source}",
+          "commandId": "audit-${av}-${an}-${ad}-activate:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${top}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${top}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${older}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${foreign}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.printedDelta.leadership",
+          "equals": -1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.cards",
+          "none": {
+            "viewRef": "${top}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "afterSnap"
+        },
+        {
+          "op": "bind",
+          "as": "afterHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "afterOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "afterAll",
+          "value": {
+            "state": "${afterSnap}",
+            "human": "${afterHuman}",
+            "other": "${afterOther}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$afterSnap",
+          "notEquals": "${beforeSnap}"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turnOrderNow"
+        },
+        {
+          "op": "bind",
+          "as": "cursorNow",
+          "path": "$turnOrderNow.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorNow}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "activate:${source}",
+          "commandId": "audit-${av}-${an}-${ad}-activate:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${top}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${top}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${older}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${foreign}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.printedDelta.leadership",
+          "equals": -1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.cards",
+          "none": {
+            "viewRef": "${top}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "nowSnap"
+        },
+        {
+          "op": "bind",
+          "as": "nowHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "nowOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "nowAll",
+          "value": {
+            "state": "${nowSnap}",
+            "human": "${nowHuman}",
+            "other": "${nowOther}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$nowAll",
+          "equals": "${afterAll}"
+        },
+        {
+          "op": "restart",
+          "as": "restarted"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${afterHuman}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${afterOther}"
+        }
+      ]
+    },
+    {
+      "name": "published.non-aligned-captain cannot pay from a zero printed Leadership",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "published.non-aligned-captain",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.printedDelta.leadership",
+          "value": -2
+        },
+        {
+          "op": "bind",
+          "as": "nonAligned",
+          "path": "catalog[primaryType=fleet&printedRace=Non-Aligned].id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${nonAligned}",
+          "zone": "discard",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turnOrderNow"
+        },
+        {
+          "op": "bind",
+          "as": "cursorNow",
+          "path": "$turnOrderNow.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorNow}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "activate:${source}",
+          "commandId": "audit-${av}-${an}-${ad}-activate:${source}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "published.non-aligned-captain follows the owner's explicit top-to-bottom discard order",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "published.non-aligned-captain",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "bind",
+          "as": "nonAligned",
+          "path": "catalog[primaryType=fleet&printedRace=Non-Aligned].id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${nonAligned}",
+          "zone": "discard",
+          "as": "selectedTop"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${nonAligned}",
+          "zone": "discard",
+          "as": "lower"
+        },
+        {
+          "op": "delete",
+          "path": "state.discardOrder.seat-human[@=${selectedTop}]"
+        },
+        {
+          "op": "push",
+          "path": "state.discardOrder.seat-human",
+          "value": "${selectedTop}",
+          "at": 0
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeSnap"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turnOrderNow"
+        },
+        {
+          "op": "bind",
+          "as": "cursorNow",
+          "path": "$turnOrderNow.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorNow}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "activate:${source}",
+          "commandId": "audit-${av}-${an}-${ad}-activate:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${selectedTop}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${lower}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.discardOrder.seat-human",
+          "notContains": "${selectedTop}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "afterSnap"
+        },
+        {
+          "op": "bind",
+          "as": "afterHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "afterOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "afterAll",
+          "value": {
+            "state": "${afterSnap}",
+            "human": "${afterHuman}",
+            "other": "${afterOther}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$afterSnap",
+          "notEquals": "${beforeSnap}"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turnOrderNow"
+        },
+        {
+          "op": "bind",
+          "as": "cursorNow",
+          "path": "$turnOrderNow.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorNow}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "activate:${source}",
+          "commandId": "audit-${av}-${an}-${ad}-activate:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${selectedTop}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${lower}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.discardOrder.seat-human",
+          "notContains": "${selectedTop}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "nowSnap"
+        },
+        {
+          "op": "bind",
+          "as": "nowHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "nowOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "nowAll",
+          "value": {
+            "state": "${nowSnap}",
+            "human": "${nowHuman}",
+            "other": "${nowOther}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$nowAll",
+          "equals": "${afterAll}"
+        },
+        {
+          "op": "restart",
+          "as": "restarted"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${afterHuman}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${afterOther}"
+        }
+      ]
+    },
+    {
+      "name": "published.non-aligned-aide support cancels through Interference while its printed payment remains paid",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "published.non-aligned-aide",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:701",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "serial",
+          "as": "c"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${c}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "value": "wave-conflict-${c}"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeSnap"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turnOrderNow"
+        },
+        {
+          "op": "bind",
+          "as": "cursorNow",
+          "path": "$turnOrderNow.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorNow}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "activate:${source}",
+          "commandId": "audit-${av}-${an}-${ad}-activate:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].support",
+          "equals": 10
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turnOrderNow"
+        },
+        {
+          "op": "bind",
+          "as": "cursorNow",
+          "path": "$turnOrderNow.$indexOf:seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorNow}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "play:${event}",
+          "commandId": "audit-${av}-${an}-${ad}-play:${event}"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].support",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.printedDelta.diplomacy",
+          "equals": -1
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turnOrderNow"
+        },
+        {
+          "op": "bind",
+          "as": "cursorNow",
+          "path": "$turnOrderNow.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorNow}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "activate:${source}",
+          "commandId": "audit-${av}-${an}-${ad}-activate:${source}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.printedDelta.diplomacy",
+          "equals": -1
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "afterSnap"
+        },
+        {
+          "op": "bind",
+          "as": "afterHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "afterOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "afterAll",
+          "value": {
+            "state": "${afterSnap}",
+            "human": "${afterHuman}",
+            "other": "${afterOther}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$afterSnap",
+          "notEquals": "${beforeSnap}"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turnOrderNow"
+        },
+        {
+          "op": "bind",
+          "as": "cursorNow",
+          "path": "$turnOrderNow.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorNow}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "activate:${source}",
+          "commandId": "audit-${av}-${an}-${ad}-activate:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].support",
+          "equals": 10
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turnOrderNow"
+        },
+        {
+          "op": "bind",
+          "as": "cursorNow",
+          "path": "$turnOrderNow.$indexOf:seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorNow}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "play:${event}",
+          "commandId": "audit-${av}-${an}-${ad}-play:${event}"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].support",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.printedDelta.diplomacy",
+          "equals": -1
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turnOrderNow"
+        },
+        {
+          "op": "bind",
+          "as": "cursorNow",
+          "path": "$turnOrderNow.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorNow}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "activate:${source}",
+          "commandId": "audit-${av}-${an}-${ad}-activate:${source}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.printedDelta.diplomacy",
+          "equals": -1
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "nowSnap"
+        },
+        {
+          "op": "bind",
+          "as": "nowHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "nowOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "nowAll",
+          "value": {
+            "state": "${nowSnap}",
+            "human": "${nowHuman}",
+            "other": "${nowOther}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$nowAll",
+          "equals": "${afterAll}"
+        },
+        {
+          "op": "restart",
+          "as": "restarted"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${afterHuman}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${afterOther}"
+        }
+      ]
+    },
+    {
+      "name": "published.non-aligned-aide rechecks source blanking after a restored conflict-target choice",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "published.non-aligned-aide",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "first",
+          "value": "wave-conflict-${c1}"
+        },
+        {
+          "op": "serial",
+          "as": "c2"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${c1}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            },
+            {
+              "id": "wave-conflict-${c2}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turnOrderNow"
+        },
+        {
+          "op": "bind",
+          "as": "cursorNow",
+          "path": "$turnOrderNow.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorNow}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "activate:${source}",
+          "commandId": "audit-${av}-${an}-${ad}-activate:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "activate-target"
+        },
+        {
+          "op": "save",
+          "name": "mid"
+        },
+        {
+          "op": "restore",
+          "name": "mid"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.suppressed",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "av",
+          "path": "state.version"
+        },
+        {
+          "op": "bind",
+          "as": "an",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "ad",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "choose",
+          "option": "${first}",
+          "commandId": "audit-${av}-${an}-${ad}-${first}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.printedDelta.diplomacy",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

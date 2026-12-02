@@ -1,0 +1,6799 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-race-marks.test.ts",
+  "tests": [
+    {
+      "name": "Race and mark event effects > owner:325 paid command behavior",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:325",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            },
+            "destiny"
+          ],
+          "as": "ad"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            },
+            "shadow"
+          ],
+          "as": "ash"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            },
+            "vorlon"
+          ],
+          "as": "avo"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "2:shadow"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            },
+            "destiny"
+          ],
+          "as": "ad2"
+        },
+        {
+          "op": "expect",
+          "path": "$ad2",
+          "equals": {
+            "$add": [
+              "${ad}",
+              -2
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            },
+            "shadow"
+          ],
+          "as": "sh2"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            },
+            "vorlon"
+          ],
+          "as": "vo2"
+        },
+        {
+          "op": "bind",
+          "as": "sum2",
+          "value": {
+            "$add": [
+              "${sh2}",
+              "${vo2}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$sum2",
+          "equals": {
+            "$add": [
+              {
+                "$add": [
+                  "${ash}",
+                  "${avo}"
+                ]
+              },
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > owner:1450 paid command behavior",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1450",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.race-mark-host"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.race-mark-host"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > owner:813 paid command behavior",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:813",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.race-mark-host"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.race-mark-host"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > owner:1539 paid command behavior",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 2,
+              "doom": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1539",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "doom"
+          ],
+          "as": "dm"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "destiny"
+          ],
+          "as": "dt"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "destiny"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "doom"
+          ],
+          "as": "dm2"
+        },
+        {
+          "op": "expect",
+          "path": "$dm2",
+          "equals": {
+            "$add": [
+              "${dm}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "destiny"
+          ],
+          "as": "dt2"
+        },
+        {
+          "op": "expect",
+          "path": "$dt2",
+          "equals": {
+            "$add": [
+              "${dt}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > owner:1122 paid command behavior",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Drakh",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "shadow": 2
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1122",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "shadow"
+          ],
+          "as": "sh"
+        },
+        {
+          "op": "bind",
+          "as": "hb",
+          "path": "state.instances[*controllerSeat=seat-human&zone=hand].length"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.chaos",
+          "equals": {
+            "$add": [
+              "${sh}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*controllerSeat=seat-human&zone=hand]",
+          "length": "${hb}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].irreversibleReason",
+          "matches": ".+"
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > owner:325 rejects unaffordable play",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:325",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > owner:1450 rejects unaffordable play",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1450",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > owner:813 rejects unaffordable play",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:813",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > owner:1539 rejects unaffordable play",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 2,
+              "doom": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1539",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > owner:1122 rejects unaffordable play",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Drakh",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "shadow": 2
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1122",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > owner:325 JSON snapshot reproduces effects and next action",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:325",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            },
+            "destiny"
+          ],
+          "as": "ad"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            },
+            "shadow"
+          ],
+          "as": "ash"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            },
+            "vorlon"
+          ],
+          "as": "avo"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "2:shadow"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            },
+            "destiny"
+          ],
+          "as": "ad2"
+        },
+        {
+          "op": "expect",
+          "path": "$ad2",
+          "equals": {
+            "$add": [
+              "${ad}",
+              -2
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            },
+            "shadow"
+          ],
+          "as": "sh2"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            },
+            "vorlon"
+          ],
+          "as": "vo2"
+        },
+        {
+          "op": "bind",
+          "as": "sum2",
+          "value": {
+            "$add": [
+              "${sh2}",
+              "${vo2}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$sum2",
+          "equals": {
+            "$add": [
+              {
+                "$add": [
+                  "${ash}",
+                  "${avo}"
+                ]
+              },
+              2
+            ]
+          }
+        },
+        {
+          "op": "save",
+          "name": "snapshot"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "first"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snapshot"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "second"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > owner:1450 JSON snapshot reproduces effects and next action",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1450",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.race-mark-host"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.race-mark-host"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "save",
+          "name": "snapshot"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "first"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snapshot"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "second"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > owner:813 JSON snapshot reproduces effects and next action",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:813",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.race-mark-host"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.race-mark-host"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "save",
+          "name": "snapshot"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "first"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snapshot"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "second"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > owner:1539 JSON snapshot reproduces effects and next action",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 2,
+              "doom": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1539",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "doom"
+          ],
+          "as": "dm"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "destiny"
+          ],
+          "as": "dt"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "destiny"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "doom"
+          ],
+          "as": "dm2"
+        },
+        {
+          "op": "expect",
+          "path": "$dm2",
+          "equals": {
+            "$add": [
+              "${dm}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "destiny"
+          ],
+          "as": "dt2"
+        },
+        {
+          "op": "expect",
+          "path": "$dt2",
+          "equals": {
+            "$add": [
+              "${dt}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "save",
+          "name": "snapshot"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "first"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snapshot"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "second"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > owner:1122 JSON snapshot reproduces effects and next action",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Drakh",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "shadow": 2
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1122",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "shadow"
+          ],
+          "as": "sh"
+        },
+        {
+          "op": "bind",
+          "as": "hb",
+          "path": "state.instances[*controllerSeat=seat-human&zone=hand].length"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.chaos",
+          "equals": {
+            "$add": [
+              "${sh}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*controllerSeat=seat-human&zone=hand]",
+          "length": "${hb}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].irreversibleReason",
+          "matches": ".+"
+        },
+        {
+          "op": "save",
+          "name": "snapshot"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "first"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snapshot"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "second"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > owner:1450 has the printed Centauri branch",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1450",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.race-mark-host"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > owner:1450 has the printed Narn branch",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1450",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.race-mark-host"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.race-mark-host"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.race-mark-host"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ia"
+        },
+        {
+          "op": "expect",
+          "path": "$ia",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.race-mark-host"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ps"
+        },
+        {
+          "op": "expect",
+          "path": "$ps",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > owner:1450 has the printed Human branch",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1450",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.race-mark-host"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.attackDamageResistUntilEot",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > owner:1450 has the printed Minbari branch",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Minbari",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1450",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.race-mark-host"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "strife"
+          ],
+          "as": "st"
+        },
+        {
+          "op": "expect",
+          "path": "$st",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > owner:1450 has the printed Non-Aligned branch",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Non-Aligned",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1450",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.race-mark-host"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > owner:1450 has the printed Neutral branch",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Neutral",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1450",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.race-mark-host"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.race-mark-host"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > owner:1450 excludes Pak'ma'ra and applies only available influence",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Non-Aligned",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1450",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "fixture.race-mark-host",
+          "set": {
+            "boldTraits": [
+              "Pak'ma'ra."
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "t"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Non-Aligned",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1450",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > owner:1450 rejects intentionally damaging your own character",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1450",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "invoke",
+          "method": "eventAdditionalTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${subject}"
+                  }
+                ],
+                "path": "event"
+              }
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > owner:1450 reverses exactly its resistance and retains printed payment",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1450",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.attackDamageResistUntilEot",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.attackDamageResistUntilEot",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[kind=attackResistance]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.attackDamageResistUntilEot",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > owner:1450 resistance and Strife expire, while normal damage remains",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1450",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.attackDamageResistUntilEot",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "t"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Minbari",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1450",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "strife"
+          ],
+          "as": "st"
+        },
+        {
+          "op": "expect",
+          "path": "$st",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > Living Legends snapshots one versus multiple Destiny marks and excludes later entrants",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:813",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "second",
+          "set": {
+            "marks": {
+              "destiny": 3
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "none",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.race-mark-host"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": 11
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.destiny",
+          "value": 5
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.race-mark-host"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": 11
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.continuous[ability=diplomacy].amount",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${none}.continuous",
+          "length": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "late",
+          "set": {
+            "marks": {
+              "destiny": 2
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${late}.continuous",
+          "length": 0
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > Living Legends generic increases respect Nowhere But Down and do not create Psi or Military",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:813",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1023",
+          "zone": "support",
+          "as": "aftermath",
+          "set": {
+            "attachedTo": "${target}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.race-mark-host"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 8
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.race-mark-host"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ps"
+        },
+        {
+          "op": "expect",
+          "path": "$ps",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.continuous",
+          "none": {
+            "ability": "military"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > Living Legends survives source departure and reverses only its modifiers",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:813",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "removed"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "continuousAbility",
+                "ability": "diplomacy",
+                "amount": 2,
+                "until": "endOfTurn"
+              }
+            ],
+            [
+              "${target}"
+            ]
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.race-mark-host"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 10
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > Living Legends effects do not follow a target into a new entry",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:813",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "support",
+            "seat-narn",
+            "returnToPlay"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.race-mark-host"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 8
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > Time of Decision converts exactly one mark into doom",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 2,
+              "doom": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1539",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks",
+          "value": {
+            "doom": 4,
+            "destiny": 5
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "doom"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "doom"
+          ],
+          "as": "dm"
+        },
+        {
+          "op": "expect",
+          "path": "$dm",
+          "equals": 5
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "destiny"
+          ],
+          "as": "dt"
+        },
+        {
+          "op": "expect",
+          "path": "$dt",
+          "equals": 4
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "doom"
+          ],
+          "as": "dm2"
+        },
+        {
+          "op": "expect",
+          "path": "$dm2",
+          "equals": 4
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "destiny"
+          ],
+          "as": "dt2"
+        },
+        {
+          "op": "expect",
+          "path": "$dt2",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > Time of Decision converts exactly one mark into destiny",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 2,
+              "doom": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1539",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks",
+          "value": {
+            "doom": 4,
+            "destiny": 5
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "destiny"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "doom"
+          ],
+          "as": "dm"
+        },
+        {
+          "op": "expect",
+          "path": "$dm",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "destiny"
+          ],
+          "as": "dt"
+        },
+        {
+          "op": "expect",
+          "path": "$dt",
+          "equals": 6
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "doom"
+          ],
+          "as": "dm2"
+        },
+        {
+          "op": "expect",
+          "path": "$dm2",
+          "equals": 4
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "destiny"
+          ],
+          "as": "dt2"
+        },
+        {
+          "op": "expect",
+          "path": "$dt2",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > Time of Decision requires both mark types before a target can be chosen",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 2,
+              "doom": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1539",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks",
+          "value": {
+            "doom": 3
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > Time of Decision choice is unpaid, serialized, revalidated and bound to target entry",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 2,
+              "doom": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1539",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "event-mark-conversion"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "save",
+          "name": "snapshot"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "support",
+            "seat-narn",
+            "returnToPlay"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks",
+          "value": {
+            "destiny": 2,
+            "doom": 1
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "destiny",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "restore",
+          "name": "snapshot"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "doom"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "doom"
+          ],
+          "as": "dm"
+        },
+        {
+          "op": "expect",
+          "path": "$dm",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > Time of Decision can convert an attached mark and reversal cannot alter a new target entry",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 2,
+              "doom": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1539",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.destiny",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1141",
+          "zone": "support",
+          "as": "source",
+          "set": {
+            "marks": {},
+            "attachedTo": "${target}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "doom"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "destiny"
+          ],
+          "as": "dt"
+        },
+        {
+          "op": "expect",
+          "path": "$dt",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "support",
+            "seat-narn",
+            "returnToPlay"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks",
+          "value": {
+            "destiny": 7,
+            "doom": 8
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.marks",
+          "equals": {
+            "destiny": 7,
+            "doom": 8
+          }
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > Power of Darkness requires a Drakh faction and an owned Drakh character",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Drakh",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "shadow": 2
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1122",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "t"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Drakh",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "shadow": 2
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1122",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > Power of Darkness adds current Shadow marks (0) plus one and draws",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Drakh",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "shadow": 2
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1122",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.shadow",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.chaos",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.chaos",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].irreversibleReason",
+          "matches": ".+"
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > Power of Darkness adds current Shadow marks (1) plus one and draws",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Drakh",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "shadow": 2
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1122",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.chaos",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.chaos",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].irreversibleReason",
+          "matches": ".+"
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > Power of Darkness adds current Shadow marks (4) plus one and draws",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Drakh",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "shadow": 2
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1122",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.shadow",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.chaos",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.chaos",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].irreversibleReason",
+          "matches": ".+"
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > Power of Darkness is irreversible after drawing",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Drakh",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "shadow": 2
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1122",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reverse"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reverse}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.chaos",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > Dedicated Follower preserves the chosen quantity and type (0:shadow)",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:325",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "0:shadow"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            },
+            "destiny"
+          ],
+          "as": "d1"
+        },
+        {
+          "op": "expect",
+          "path": "$d1",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            },
+            "shadow"
+          ],
+          "as": "t1"
+        },
+        {
+          "op": "expect",
+          "path": "$t1",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            },
+            "destiny"
+          ],
+          "as": "d2"
+        },
+        {
+          "op": "expect",
+          "path": "$d2",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            },
+            "shadow"
+          ],
+          "as": "t2"
+        },
+        {
+          "op": "expect",
+          "path": "$t2",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > Dedicated Follower preserves the chosen quantity and type (1:shadow)",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:325",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "1:shadow"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            },
+            "destiny"
+          ],
+          "as": "d1"
+        },
+        {
+          "op": "expect",
+          "path": "$d1",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            },
+            "shadow"
+          ],
+          "as": "t1"
+        },
+        {
+          "op": "expect",
+          "path": "$t1",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            },
+            "destiny"
+          ],
+          "as": "d2"
+        },
+        {
+          "op": "expect",
+          "path": "$d2",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            },
+            "shadow"
+          ],
+          "as": "t2"
+        },
+        {
+          "op": "expect",
+          "path": "$t2",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > Dedicated Follower preserves the chosen quantity and type (2:shadow)",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:325",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "2:shadow"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            },
+            "destiny"
+          ],
+          "as": "d1"
+        },
+        {
+          "op": "expect",
+          "path": "$d1",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            },
+            "shadow"
+          ],
+          "as": "t1"
+        },
+        {
+          "op": "expect",
+          "path": "$t1",
+          "equals": 2
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            },
+            "destiny"
+          ],
+          "as": "d2"
+        },
+        {
+          "op": "expect",
+          "path": "$d2",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            },
+            "shadow"
+          ],
+          "as": "t2"
+        },
+        {
+          "op": "expect",
+          "path": "$t2",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > Dedicated Follower preserves the chosen quantity and type (1:vorlon)",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:325",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "1:vorlon"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            },
+            "destiny"
+          ],
+          "as": "d1"
+        },
+        {
+          "op": "expect",
+          "path": "$d1",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            },
+            "vorlon"
+          ],
+          "as": "t1"
+        },
+        {
+          "op": "expect",
+          "path": "$t1",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            },
+            "destiny"
+          ],
+          "as": "d2"
+        },
+        {
+          "op": "expect",
+          "path": "$d2",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            },
+            "vorlon"
+          ],
+          "as": "t2"
+        },
+        {
+          "op": "expect",
+          "path": "$t2",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > Dedicated Follower preserves the chosen quantity and type (2:vorlon)",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:325",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "2:vorlon"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            },
+            "destiny"
+          ],
+          "as": "d1"
+        },
+        {
+          "op": "expect",
+          "path": "$d1",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            },
+            "vorlon"
+          ],
+          "as": "t1"
+        },
+        {
+          "op": "expect",
+          "path": "$t1",
+          "equals": 2
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            },
+            "destiny"
+          ],
+          "as": "d2"
+        },
+        {
+          "op": "expect",
+          "path": "$d2",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            },
+            "vorlon"
+          ],
+          "as": "t2"
+        },
+        {
+          "op": "expect",
+          "path": "$t2",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > Dedicated Follower filters opposing marks and rechecks available Destiny on resume",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:325",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[*id~=shadow]",
+          "every": {
+            "id": {
+              "$matches": "^0"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.destiny",
+          "value": 0
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "2:vorlon",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > Dedicated Follower saves its quantity choice and rejects a new ambassador entry",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:325",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "save",
+          "name": "snapshot"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${amb}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "1:shadow",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "restore",
+          "name": "snapshot"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "1:vorlon"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            },
+            "vorlon"
+          ],
+          "as": "v"
+        },
+        {
+          "op": "expect",
+          "path": "$v",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > Generic all-ability bonuses augment existing Latent Telepath Psi without creating independent Psi",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:813",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:778",
+          "zone": "support",
+          "as": "enh",
+          "set": {
+            "attachedTo": "${target}"
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.race-mark-host"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p0"
+        },
+        {
+          "op": "expect",
+          "path": "$p0",
+          "equals": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.race-mark-host"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "expect",
+          "path": "$p1",
+          "equals": 6
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${enh}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.race-mark-host"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p2"
+        },
+        {
+          "op": "expect",
+          "path": "$p2",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > Taree's Human resistance protects against attacks rather than non-attack damage",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1450",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "damage",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            3,
+            true
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "damage",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            3,
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 5
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.attackDamageResistUntilEot",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > Dedicated Follower does not count its possible converted marks as printed mark requirements",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:325",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "2:vorlon"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].marksRequired",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "Race and mark event effects > Living Legends also boosts Military on a character that explicitly possesses it",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.race-mark-host",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.race-mark-host",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 0,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.race-mark-host",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {
+              "destiny": 1
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:813",
+          "zone": "hand",
+          "as": "subject",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "fixture.race-mark-host",
+          "merge": {
+            "printedAbilities": {
+              "military": 4
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.continuous[ability=military].amount",
+          "equals": 3
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

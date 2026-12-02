@@ -1,0 +1,1119 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/rangers-compatibility.test.ts",
+  "tests": [
+    {
+      "name": "owner:696 sponsors The Rangers into a two-member ISA with the exact printed discounted payment",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1505.primaryType",
+          "equals": "enhancement"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:136",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.black-market"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:290",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.court-the-rebellious"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:696",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.information-control"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1633",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.vorlon-dreams"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${amb}.marks",
+          "value": {
+            "conspiracy": 2
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 3
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:696",
+          "zone": "hand",
+          "as": "declared"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${declared}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${declared}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${declared}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${declared}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${declared}].initiationAutomaticSupport",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${declared}].automaticOpposition",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${declared}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "cons",
+          "path": "state.instances.${amb}.marks.conspiracy",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.conspiracy",
+          "value": {
+            "$max": [
+              2,
+              "${cons}"
+            ]
+          }
+        },
+        {
+          "op": "merge",
+          "path": "state.isa",
+          "value": {
+            "exists": true,
+            "founderSeat": "seat-human",
+            "members": [
+              "seat-human",
+              "seat-narn"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1505",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${declared}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1505"
+            },
+            {
+              "$undefined": true
+            },
+            "${amb}"
+          ],
+          "as": "bare"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${declared}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1505"
+            },
+            {
+              "$undefined": true
+            },
+            "${amb}"
+          ],
+          "as": "live"
+        },
+        {
+          "op": "expect",
+          "path": "$live",
+          "equals": {
+            "$max": [
+              0,
+              "${bare}"
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              {
+                "$max": [
+                  0,
+                  "${live}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "owner:136 sponsors The Rangers into a two-member ISA with the exact printed discounted payment",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1505.primaryType",
+          "equals": "enhancement"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:136",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.black-market"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:290",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.court-the-rebellious"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:696",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.information-control"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1633",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.vorlon-dreams"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 3
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:136",
+          "zone": "hand",
+          "as": "declared"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${declared}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${declared}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${declared}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${declared}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${declared}].initiationAutomaticSupport",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${declared}].automaticOpposition",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${declared}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "cons",
+          "path": "state.instances.${amb}.marks.conspiracy",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.conspiracy",
+          "value": {
+            "$max": [
+              2,
+              "${cons}"
+            ]
+          }
+        },
+        {
+          "op": "merge",
+          "path": "state.isa",
+          "value": {
+            "exists": true,
+            "founderSeat": "seat-human",
+            "members": [
+              "seat-human",
+              "seat-narn"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1505",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${declared}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1505"
+            },
+            {
+              "$undefined": true
+            },
+            "${amb}"
+          ],
+          "as": "bare"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${declared}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1505"
+            },
+            {
+              "$undefined": true
+            },
+            "${amb}"
+          ],
+          "as": "live"
+        },
+        {
+          "op": "expect",
+          "path": "$live",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${bare}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              {
+                "$max": [
+                  0,
+                  "${live}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Lord Mollari transfers three Shadow Marks while an opposing global Rangers enhancement remains unattached",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-growth-five-fixtures#growthSetup",
+          "args": [
+            "owner:825"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1505",
+          "zone": "support",
+          "as": "standalone"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${standalone}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${standalone}.uncontrolledGlobal",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${prior}:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${standalone}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${standalone}.attachedTo",
+          "equals": null
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:825"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "lead"
+        },
+        {
+          "op": "expect",
+          "path": "$lead",
+          "equals": 3
+        },
+        {
+          "op": "bind",
+          "as": "v1",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "v2",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "v3",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${v1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${v2}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${v3}"
+        }
+      ]
+    },
+    {
+      "name": "Tenuous Control excludes The Rangers as a Global target",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:1468"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1331",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.enhancedFactionSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapAa",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "snapAb",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapAc",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "snapAd",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snapA"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${snapAa}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${snapAb}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${snapAc}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${snapAd}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "blank"
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "blanked"
+        },
+        {
+          "op": "expect",
+          "path": "$blanked",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "snapBa",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "snapBb",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapBc",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "snapBd",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snapB"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${snapBa}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${snapBb}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${snapBc}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${snapBd}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:1468"
+          ],
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1505",
+          "zone": "support",
+          "as": "peerTarget"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peerTarget}.uncontrolledGlobal",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "foreignEnhancementTarget",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${peerTarget}"
+            }
+          ],
+          "as": "fet"
+        },
+        {
+          "op": "expect",
+          "path": "$fet",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "The Rangers is not irrevocable below three ISA members, but is still an invalid Global target for Tenuous Control",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:1468"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1505",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.uncontrolledGlobal",
+          "value": true
+        },
+        {
+          "op": "merge",
+          "path": "state.isa",
+          "value": {
+            "exists": true,
+            "founderSeat": "seat-human",
+            "members": [
+              "seat-human",
+              "seat-narn"
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.cardIrrevocable",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "irr"
+        },
+        {
+          "op": "expect",
+          "path": "$irr",
+          "equals": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Tenuous Control cannot natively target The Rangers with three ISA members",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "play-controls-five-fixtures#setup",
+          "args": [
+            "owner:1468"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1505",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.uncontrolledGlobal",
+          "value": true
+        },
+        {
+          "op": "merge",
+          "path": "state.isa",
+          "value": {
+            "exists": true,
+            "founderSeat": "seat-human",
+            "members": [
+              "seat-human",
+              "seat-narn",
+              "seat-league"
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.cardIrrevocable",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "irr"
+        },
+        {
+          "op": "expect",
+          "path": "$irr",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "foreignEnhancementTarget",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "fet"
+        },
+        {
+          "op": "expect",
+          "path": "$fet",
+          "equals": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6652 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-hand-pressure.test.ts",
+  "tests": [
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:634 implements paid play with target-owned discard choice",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:634",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:77",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:77",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "typed-hand-discard"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${peer2}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer2}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].irreversibleReason",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:634 rejects missing required mark without payment",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:634",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:77",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:77",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {}
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:634 saved discard decision is private and deterministic",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:634",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:77",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:77",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.pending.decision",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.options.$map:id",
+          "contains": "${peer}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${peer2}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "first"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${peer2}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "second"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:634 rejects a nonmatching hand card and wrong chooser",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:634",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:77",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:77",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${other}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "did"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${did}",
+            "optionIds": [
+              "${peer}"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:634 preserves recipient choices rather than choosing for the event player",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:634",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:77",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:77",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${peer2}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer2}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:634 no-match inspection is private, serializable and closes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:634",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:77",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:77",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.zone",
+          "value": "deck"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer2}.zone",
+          "value": "deck"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "hand-inspection"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[viewRef=${other}].name",
+          "equals": "Balus"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.cards",
+          "none": {
+            "viewRef": "${other}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.cards",
+          "none": {
+            "viewRef": "${other}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-unrelated.cards",
+          "none": {
+            "viewRef": "${other}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "exportReplay",
+          "args": [
+            "public"
+          ],
+          "as": "replay"
+        },
+        {
+          "op": "expect",
+          "path": "$replay.$json",
+          "notContains": "Balus"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "done"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards",
+          "none": {
+            "viewRef": "${other}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:834 implements paid play with target-owned discard choice",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:834",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:35",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:35",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "typed-hand-discard"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${peer2}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer2}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].irreversibleReason",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 6
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:834 rejects missing required mark without payment",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:834",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:35",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:35",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {}
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:834 saved discard decision is private and deterministic",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:834",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:35",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:35",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.pending.decision",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.options.$map:id",
+          "contains": "${peer}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${peer2}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "first"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${peer2}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "second"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:834 rejects a nonmatching hand card and wrong chooser",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:834",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:35",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:35",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${other}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "did"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${did}",
+            "optionIds": [
+              "${peer}"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:834 preserves recipient choices rather than choosing for the event player",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:834",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:35",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:35",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${peer2}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer2}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:834 no-match inspection is private, serializable and closes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:834",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:35",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:35",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.zone",
+          "value": "deck"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer2}.zone",
+          "value": "deck"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "hand-inspection"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[viewRef=${other}].name",
+          "equals": "Balus"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.cards",
+          "none": {
+            "viewRef": "${other}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.cards",
+          "none": {
+            "viewRef": "${other}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-unrelated.cards",
+          "none": {
+            "viewRef": "${other}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "exportReplay",
+          "args": [
+            "public"
+          ],
+          "as": "replay"
+        },
+        {
+          "op": "expect",
+          "path": "$replay.$json",
+          "notContains": "Balus"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "done"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards",
+          "none": {
+            "viewRef": "${other}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:1592 implements paid play with target-owned discard choice",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1592",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:946",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:946",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "typed-hand-discard"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${peer2}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer2}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].irreversibleReason",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 6
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:1592 rejects missing required mark without payment",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1592",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:946",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:946",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {}
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:1592 saved discard decision is private and deterministic",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1592",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:946",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:946",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.pending.decision",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.options.$map:id",
+          "contains": "${peer}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${peer2}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "first"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${peer2}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "second"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:1592 rejects a nonmatching hand card and wrong chooser",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1592",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:946",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:946",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${other}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "did"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${did}",
+            "optionIds": [
+              "${peer}"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:1592 preserves recipient choices rather than choosing for the event player",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1592",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:946",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:946",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${peer2}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer2}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:1592 no-match inspection is private, serializable and closes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1592",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:946",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:946",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.zone",
+          "value": "deck"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer2}.zone",
+          "value": "deck"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "hand-inspection"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[viewRef=${other}].name",
+          "equals": "Balus"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.cards",
+          "none": {
+            "viewRef": "${other}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.cards",
+          "none": {
+            "viewRef": "${other}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-unrelated.cards",
+          "none": {
+            "viewRef": "${other}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "exportReplay",
+          "args": [
+            "public"
+          ],
+          "as": "replay"
+        },
+        {
+          "op": "expect",
+          "path": "$replay.$json",
+          "notContains": "Balus"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "done"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards",
+          "none": {
+            "viewRef": "${other}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:1217 implements paid play with target-owned discard choice",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1217",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "3"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "typed-hand-discard"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${peer2}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer2}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].irreversibleReason",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:1217 rejects missing required mark without payment",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1217",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {}
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:1217 saved discard decision is private and deterministic",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1217",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "3"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.pending.decision",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.options.$map:id",
+          "contains": "${peer}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${peer2}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "first"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${peer2}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "second"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:1217 rejects a nonmatching hand card and wrong chooser",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1217",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "3"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${other}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "did"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${did}",
+            "optionIds": [
+              "${peer}"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:1217 preserves recipient choices rather than choosing for the event player",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1217",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "3"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${peer2}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer2}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:1217 no-match inspection is private, serializable and closes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1217",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.zone",
+          "value": "deck"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer2}.zone",
+          "value": "deck"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "3"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "hand-inspection"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[viewRef=${other}].name",
+          "equals": "Balus"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.cards",
+          "none": {
+            "viewRef": "${other}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.cards",
+          "none": {
+            "viewRef": "${other}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-unrelated.cards",
+          "none": {
+            "viewRef": "${other}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "exportReplay",
+          "args": [
+            "public"
+          ],
+          "as": "replay"
+        },
+        {
+          "op": "expect",
+          "path": "$replay.$json",
+          "notContains": "Balus"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "done"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards",
+          "none": {
+            "viewRef": "${other}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:1415 implements paid play with target-owned discard choice",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1415",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:5",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:5",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "5"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "typed-hand-discard"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${peer2}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer2}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].irreversibleReason",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:1415 rejects missing required mark without payment",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1415",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:5",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:5",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {}
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:1415 saved discard decision is private and deterministic",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1415",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:5",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:5",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "5"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.pending.decision",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.options.$map:id",
+          "contains": "${peer}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${peer2}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "first"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${peer2}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "second"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:1415 rejects a nonmatching hand card and wrong chooser",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1415",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:5",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:5",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "5"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${other}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "did"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${did}",
+            "optionIds": [
+              "${peer}"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:1415 preserves recipient choices rather than choosing for the event player",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1415",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:5",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:5",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "5"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${peer2}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer2}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:1415 no-match inspection is private, serializable and closes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1415",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:5",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:5",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.zone",
+          "value": "deck"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer2}.zone",
+          "value": "deck"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "5"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "hand-inspection"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[viewRef=${other}].name",
+          "equals": "Balus"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.cards",
+          "none": {
+            "viewRef": "${other}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.cards",
+          "none": {
+            "viewRef": "${other}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-unrelated.cards",
+          "none": {
+            "viewRef": "${other}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "exportReplay",
+          "args": [
+            "public"
+          ],
+          "as": "replay"
+        },
+        {
+          "op": "expect",
+          "path": "$replay.$json",
+          "notContains": "Balus"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "done"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards",
+          "none": {
+            "viewRef": "${other}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:1217 discards every available match before revealing when short",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1217",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "10"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[0].id",
+          "as": "opt0"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${opt0}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "done"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer2}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${other}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].irreversibleReason",
+          "matches": "information"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 10
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:1415 discards every available match before revealing when short",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1415",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:5",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:5",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "16"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[0].id",
+          "as": "opt0"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${opt0}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "done"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer2}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${other}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].irreversibleReason",
+          "matches": "information"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 16
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:1217 completes integer groups and allows zero without reveal",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1217",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "2"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "notEquals": "hand-inspection"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer2}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "next"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "next_humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${next_humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1217",
+          "zone": "hand",
+          "as": "next_subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1",
+          "zone": "hand",
+          "as": "next_peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1",
+          "zone": "hand",
+          "as": "next_peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "next_other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "next_narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${next_subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${next_narnAmb}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "0"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${next_peer}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:1415 completes integer groups and allows zero without reveal",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1415",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:5",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:5",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "4"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "notEquals": "hand-inspection"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer2}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "next"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "next_humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${next_humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1415",
+          "zone": "hand",
+          "as": "next_subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:5",
+          "zone": "hand",
+          "as": "next_peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:5",
+          "zone": "hand",
+          "as": "next_peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "next_other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "next_narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${next_subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${next_narnAmb}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "0"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${next_peer}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:634 normal discard reversal restores hand and distinguishes printed payment",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:634",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:77",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:77",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${peer}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.cards",
+          "none": {
+            "viewRef": "${peer}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:834 normal discard reversal restores hand and distinguishes printed payment",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:834",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:35",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:35",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${peer}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.cards",
+          "none": {
+            "viewRef": "${peer}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 6
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:1592 normal discard reversal restores hand and distinguishes printed payment",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1592",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:946",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:946",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${peer}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.cards",
+          "none": {
+            "viewRef": "${peer}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 6
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:1217 normal discard reversal restores hand and distinguishes printed payment",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1217",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "3"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${peer}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.cards",
+          "none": {
+            "viewRef": "${peer}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:1415 normal discard reversal restores hand and distinguishes printed payment",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1415",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:5",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:5",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "5"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${peer}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.cards",
+          "none": {
+            "viewRef": "${peer}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > Inspection paginates without exposing other pages or leaking contents to observers",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:634",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:77",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:77",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.zone",
+          "value": "deck"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer2}.zone",
+          "value": "deck"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "extra0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "extra1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "extra2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "extra3"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "extra4"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "extra5"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "extra6"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[*zone=hand]",
+          "length": 3
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.cards[*zone=hand]",
+          "length": 0
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "page:1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards",
+          "some": {
+            "viewRef": "${extra3}"
+          }
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "page:2"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[*zone=hand]",
+          "length": 2
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "done"
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > Showing hidden cards blocks Not Meant to Be for the whole event",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:634",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:77",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:77",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.zone",
+          "value": "deck"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer2}.zone",
+          "value": "deck"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "done"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > The event being played is not an eligible self-targeted hand card",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1217",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${humanAmb}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "3"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > Private discard options do not change the event player's observation with different hidden names",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:834",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:35",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:35",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "first"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.definitionId",
+          "value": "owner:61"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > Reversal does not retrieve a discarded card's later in-play entry",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:834",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:35",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:35",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${peer}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${peer}.entryGeneration",
+          "as": "eg"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.entryGeneration",
+          "value": {
+            "$add": [
+              "${eg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:634 rejects unaffordable printed payment",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:634",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:77",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:77",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 40
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:834 rejects unaffordable printed payment",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:834",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:35",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:35",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 40
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:1592 rejects unaffordable printed payment",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1592",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:946",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:946",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 40
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:1217 rechecks marks and payment before starting discard effects",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1217",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {}
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "10",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > owner:1415 rechecks marks and payment before starting discard effects",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1415",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:5",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:5",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {}
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "10",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > A selected hand card that entered play cannot be discarded through a stale saved decision",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:834",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:35",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:35",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.zone",
+          "value": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${peer}.entryGeneration",
+          "as": "eg"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.entryGeneration",
+          "value": {
+            "$add": [
+              "${eg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${peer}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > The resolved event's effects finish after its source leaves discard",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:834",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:35",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:35",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "removed"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${peer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > Shown-card permission does not survive a changed concealed reference",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:634",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:77",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:77",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.zone",
+          "value": "deck"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer2}.zone",
+          "value": "deck"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards",
+          "some": {
+            "viewRef": "${other}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${other}.secretKey",
+          "as": "sk"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${other}.secretKey",
+          "value": "${sk}-new"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards",
+          "none": {
+            "viewRef": "${other}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > Required Shadow marks are possessed, not purged, and add the reversal surcharge",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:634",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:77",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:77",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${peer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${humanAmb}.marks.shadow",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 7
+        }
+      ]
+    },
+    {
+      "name": "Hand pressure / R2 Reducing Risk 19 March 1999, REV03 privacy > Variable reversal price uses all influence actually applied, including a remainder",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "humanAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${humanAmb}.marks",
+          "value": {
+            "shadow": 1,
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1217",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.zone",
+          "value": "deck",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1",
+          "zone": "hand",
+          "as": "peer2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:120",
+          "zone": "hand",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "4"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${peer}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 6
+        }
+      ]
+    }
+  ]
+}

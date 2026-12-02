@@ -1,0 +1,3209 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-revival-five.test.ts",
+  "tests": [
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > owner:180 completes its full native text",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:180"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:180"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${receiver}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "1"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 6
+        },
+        {
+          "op": "bind",
+          "as": "snapH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "snapN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${snapH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${snapN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${snapS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > owner:1214 completes its full native text",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1214"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1214"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.severeDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.destiny",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].commitments",
+          "none": {
+            "instanceId": "${receiver}"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "snapH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "snapN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${snapH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${snapN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${snapS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > owner:1279 completes its full native text",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1279"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1279"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${receiver}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.severeDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "snapH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "snapN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${snapH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${snapN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${snapS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > owner:1336 completes its full native text",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1336"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1336"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "bind",
+          "as": "snapH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "snapN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${snapH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${snapN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${snapS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > owner:1640 completes its full native text",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1640"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1640"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.severeDamage",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "as": "snapH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "snapN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${snapH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${snapN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${snapS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > Burnt chooses 0 of two printed-cost influence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${receiver}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "equals": [
+            "0",
+            "1",
+            "2"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "0"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > Burnt chooses 1 of two printed-cost influence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${receiver}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "equals": [
+            "0",
+            "1",
+            "2"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "1"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 6
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > Burnt chooses 2 of two printed-cost influence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${receiver}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "equals": [
+            "0",
+            "1",
+            "2"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "2"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > Burnt caps restoration by actual applied influence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${receiver}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "equals": [
+            "0",
+            "1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > Burnt permits an already neutralized own character without another neutralization",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${host}"
+            },
+            [
+              {
+                "op": "neutralizeTarget"
+              }
+            ],
+            [
+              "${receiver}"
+            ]
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "sequence",
+          "path": "state.instances.${receiver}.neutralizedAtSequence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${receiver}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "1"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralizedAtSequence",
+          "equals": "${sequence}"
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > Burnt rejects a foreign target without spending influence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "foreign",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${foreign}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 7
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > owner:1214 rejects an unneutralized character",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1214"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${receiver}.neutralized",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "eventAdditionalTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${subject}"
+                  }
+                ],
+                "path": "event"
+              }
+            },
+            {
+              "$ref": "state.instances.${receiver}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > owner:1640 rejects an unneutralized character",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1640"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${receiver}.neutralized",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "eventAdditionalTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${subject}"
+                  }
+                ],
+                "path": "event"
+              }
+            },
+            {
+              "$ref": "state.instances.${receiver}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > Regroup cannot purge a fleet's Destiny Mark",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1214"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.destiny",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "cruiser"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${cruiser}.marks.destiny",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > Regroup revives a foreign participant, withdraws it and retains the turn ban",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1214"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "stamp",
+          "path": "state.instances.${receiver}.neutralizedAtTurn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.faceDown",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralizedAtTurn",
+          "equals": "${stamp}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].commitments",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.severeDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > Scapegoats allows the empty set",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1279"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > Scapegoats heals and revives the ambassador without demoting him",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1279"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${host}"
+            },
+            [
+              {
+                "op": "neutralizeTarget"
+              }
+            ],
+            [
+              "${host}"
+            ]
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${host}",
+            "${receiver}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.severeDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].commitments",
+          "length": 1
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > Scapegoats respects a healing prohibition",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1279"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${receiver}.cannotHealUntilTurn",
+          "value": "${turn}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${receiver}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.normalDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > Shadow Strike pays current Military even when Shadow influence is insufficient",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1336"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > Shadow Strike uses damaged current Military and inclusive comparison",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1336"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${receiver}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > Shadow Strike rejects fewer than two Shadow Marks",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1336"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > Shadow Strike rejects an unaffordable fleet before payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1336"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 14
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > Rescue requires target marks",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1640"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${receiver}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > Rescue requires target participant",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1640"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].commitments",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > Rescue requires target row",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1640"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${receiver}"
+            },
+            "support"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > Rescue removes Stim Addiction and Permanent Wound but retains Body Armor",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1640"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1402",
+          "zone": "support",
+          "as": "att1"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${att1}.attachedTo",
+          "value": "${receiver}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1081",
+          "zone": "support",
+          "as": "att2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${att2}.attachedTo",
+          "value": "${receiver}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:156",
+          "zone": "support",
+          "as": "att3"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${att3}.attachedTo",
+          "value": "${receiver}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "z1",
+          "path": "state.instances.${att1}.zone"
+        },
+        {
+          "op": "bind",
+          "as": "z2",
+          "path": "state.instances.${att2}.zone"
+        },
+        {
+          "op": "bind",
+          "as": "z3",
+          "path": "state.instances.${att3}.zone"
+        },
+        {
+          "op": "bind",
+          "as": "zones",
+          "value": [
+            "${z1}",
+            "${z2}",
+            "${z3}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$zones",
+          "equals": [
+            "discard",
+            "discard",
+            "support"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1081.coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > owner:180 survives snapshots and native Not Meant to Be reversal",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:180"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${receiver}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "1"
+        },
+        {
+          "op": "bind",
+          "as": "snapAH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "snapAN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapAS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snapA"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${snapAH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${snapAN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${snapAS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "nmtb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${nmtb}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 7
+        },
+        {
+          "op": "bind",
+          "as": "snapBH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "snapBN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapBS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snapB"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${snapBH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${snapBN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${snapBS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > owner:1214 survives snapshots and native Not Meant to Be reversal",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1214"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "snapAH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "snapAN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapAS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snapA"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${snapAH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${snapAN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${snapAS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "nmtb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${nmtb}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.severeDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.destiny",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].commitments",
+          "length": 1
+        },
+        {
+          "op": "bind",
+          "as": "snapBH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "snapBN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapBS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snapB"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${snapBH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${snapBN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${snapBS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > owner:1279 survives snapshots and native Not Meant to Be reversal",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1279"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${receiver}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "snapAH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "snapAN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapAS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snapA"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${snapAH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${snapAN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${snapAS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "nmtb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${nmtb}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.severeDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "bind",
+          "as": "snapBH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "snapBN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapBS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snapB"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${snapBH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${snapBN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${snapBS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > owner:1336 survives snapshots and native Not Meant to Be reversal",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1336"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "snapAH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "snapAN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapAS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snapA"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${snapAH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${snapAN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${snapAS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "nmtb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${nmtb}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "as": "snapBH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "snapBN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapBS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snapB"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${snapBH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${snapBN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${snapBS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > owner:1640 survives snapshots and native Not Meant to Be reversal",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1640"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "snapAH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "snapAN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapAS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snapA"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${snapAH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${snapAN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${snapAS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "nmtb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${nmtb}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.severeDamage",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "as": "snapBH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "snapBN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapBS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snapB"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${snapBH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${snapBN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${snapBS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > owner:180 reconnects during its meaningful choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:180"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${receiver}"
+        },
+        {
+          "op": "bind",
+          "as": "restoredH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "restoredN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "restoredS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${restoredH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${restoredN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${restoredS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "1"
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "1"
+        },
+        {
+          "op": "bind",
+          "as": "fH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "fN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "fS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${fH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${fN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${fS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > owner:1279 reconnects during its meaningful choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1279"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "restoredH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "restoredN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "restoredS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${restoredH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${restoredN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${restoredS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${receiver}"
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${receiver}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "fH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "fN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "fS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${fH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${fN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${fS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > Scapegoats rejects a selected entry which left play",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1279"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${receiver}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${receiver}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${receiver}"
+          ],
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > Shadow Strike neutralizes leaders secondarily; reversal restores only the direct fleet",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1336"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnAmb}.leaderOf",
+          "value": "${receiver}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${narnAmb}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "stamp",
+          "path": "state.instances.${narnAmb}.neutralizedAtSequence"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "nmtb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${nmtb}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${narnAmb}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${narnAmb}.neutralizedAtSequence",
+          "equals": "${stamp}"
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > Regroup withdraws the target from every active conflict, retaining other participants",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1214"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "hostGen",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "second",
+          "path": "state.conflicts[id=${conflict.id}]"
+        },
+        {
+          "op": "set",
+          "path": "$second.id",
+          "value": "second-revival-conflict"
+        },
+        {
+          "op": "push",
+          "path": "$second.commitments",
+          "value": {
+            "instanceId": "${host}",
+            "entryGeneration": "${hostGen}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": "${second}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].commitments",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=second-revival-conflict].commitments.$map:instanceId",
+          "equals": [
+            "${host}"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "nmtb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${nmtb}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=second-revival-conflict].commitments.$map:instanceId",
+          "contains": "${receiver}"
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > Rescue's removed harmful attachments return on reversal",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1640"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1081",
+          "zone": "support",
+          "as": "wound"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${wound}.attachedTo",
+          "value": "${receiver}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${wound}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "nmtb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${nmtb}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${wound}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${wound}.attachedTo",
+          "equals": "${receiver}"
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > Scapegoats reversal does not overwrite later promotion and demotion",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1279"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${receiver}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${receiver}"
+            },
+            "innerCircle"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${receiver}"
+            },
+            "support"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "nmtb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${nmtb}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > owner:180 cannot reverse status on a later entry of the same physical card",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:180"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${receiver}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "1"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${receiver}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${receiver}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${receiver}.neutralized",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "nmtb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${nmtb}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > owner:1214 cannot reverse status on a later entry of the same physical card",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1214"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${receiver}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${receiver}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${receiver}.neutralized",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "nmtb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${nmtb}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralized",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > owner:1279 cannot reverse status on a later entry of the same physical card",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1279"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${receiver}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${receiver}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${receiver}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${receiver}.neutralized",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "nmtb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${nmtb}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralized",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > owner:1336 cannot reverse status on a later entry of the same physical card",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1336"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${receiver}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${receiver}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${receiver}.neutralized",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "nmtb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${nmtb}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > owner:1640 cannot reverse status on a later entry of the same physical card",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1640"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${receiver}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${receiver}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${receiver}.neutralized",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "nmtb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${nmtb}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralized",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > reversal of revival preserves a later distinct neutralization stamp",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1279"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${receiver}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${host}"
+            },
+            [
+              {
+                "op": "neutralizeTarget"
+              }
+            ],
+            [
+              "${receiver}"
+            ]
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "stamp",
+          "path": "state.instances.${receiver}.neutralizedAtSequence"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "nmtb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${nmtb}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralizedAtSequence",
+          "equals": "${stamp}"
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > Burnt restoration remains valid if its target subsequently leaves",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${receiver}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${receiver}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "2"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > undefined printed cost offers zero restoration without inventing a printed zero",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": []
+        },
+        {
+          "op": "patchCard",
+          "id": "fixture.human.diplomat",
+          "set": {
+            "printedCost": null,
+            "undefinedInfluenceCost": true
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${receiver}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > Regroup rejects a stale target after choosing the mark payer",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1214"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "payer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer}.marks.destiny",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${receiver}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${receiver}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > Scapegoats rejects a foreign or supporting character in its chosen set",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1279"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "bad"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${bad}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${bad}"
+          ],
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": [
+            "owner:1279"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "bad"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${bad}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${bad}"
+          ],
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Revival five / R1 damage and neutralization; R2 Scapegoats and Permanent Wound > Burnt restoration reversal is idempotent and never spends more than the rating",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "revival-five-fixtures#revivalSetup",
+          "args": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${receiver}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "2"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 15
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[kind=influenceRestoration]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[kind=influenceRestoration]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 15
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,3842 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/omen-five-fixtures.ts",
+  "templates": [
+    {
+      "id": "0a31807071c52681",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "omen-five-fixtures#omenSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1437",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "host"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts1"
+        },
+        {
+          "op": "expect",
+          "path": "$opts1",
+          "some": {
+            "id": "place:${subjectId}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "actionSerialBefore"
+        },
+        {
+          "op": "bind",
+          "as": "actionSerialAfter",
+          "value": {
+            "$add": [
+              "${actionSerialBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subjectId}",
+          "prefix": "service-action",
+          "commandId": "service-action-${actionSerialAfter}-${serviceActionVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.omen-gain",
+          "from": "fixture.human.officer",
+          "set": {
+            "id": "fixture.services.omen-gain",
+            "name": "omen-gain",
+            "primaryType": "event",
+            "subtypes": [],
+            "printedRace": null,
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 1,
+            "personalityKey": null,
+            "identityKey": "fixture.services.omen-gain",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.omen.gain"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.omen-gain",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "event"
+        },
+        {
+          "op": "bind",
+          "as": "rating",
+          "path": "state.factions[seatId=seat-narn].influenceRating"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts2"
+        },
+        {
+          "op": "expect",
+          "path": "$opts2",
+          "some": {
+            "id": "play:${event}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "actionSerialBefore"
+        },
+        {
+          "op": "bind",
+          "as": "actionSerialAfter",
+          "value": {
+            "$add": [
+              "${actionSerialBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}",
+          "prefix": "service-action",
+          "commandId": "service-action-${actionSerialAfter}-${serviceActionVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "decline"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceipts"
+        },
+        {
+          "op": "choose",
+          "option": "decline",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "reveal"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceipts"
+        },
+        {
+          "op": "choose",
+          "option": "reveal",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "strife"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceipts"
+        },
+        {
+          "op": "choose",
+          "option": "strife",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": "${rating}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "firstReplayState"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "firstReplayHuman"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "firstReplayNarn"
+        },
+        {
+          "op": "bind",
+          "as": "initialResult",
+          "value": {
+            "state": "${firstReplayState}",
+            "human": "${firstReplayHuman}",
+            "narn": "${firstReplayNarn}"
+          }
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1437",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "host"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts1"
+        },
+        {
+          "op": "expect",
+          "path": "$opts1",
+          "some": {
+            "id": "place:${subjectId}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "actionSerialBefore"
+        },
+        {
+          "op": "bind",
+          "as": "actionSerialAfter",
+          "value": {
+            "$add": [
+              "${actionSerialBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subjectId}",
+          "prefix": "service-action",
+          "commandId": "service-action-${actionSerialAfter}-${serviceActionVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.omen-gain",
+          "from": "fixture.human.officer",
+          "set": {
+            "id": "fixture.services.omen-gain",
+            "name": "omen-gain",
+            "primaryType": "event",
+            "subtypes": [],
+            "printedRace": null,
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 1,
+            "personalityKey": null,
+            "identityKey": "fixture.services.omen-gain",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.omen.gain"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.omen-gain",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "event"
+        },
+        {
+          "op": "bind",
+          "as": "rating",
+          "path": "state.factions[seatId=seat-narn].influenceRating"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts2"
+        },
+        {
+          "op": "expect",
+          "path": "$opts2",
+          "some": {
+            "id": "play:${event}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "actionSerialBefore"
+        },
+        {
+          "op": "bind",
+          "as": "actionSerialAfter",
+          "value": {
+            "$add": [
+              "${actionSerialBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}",
+          "prefix": "service-action",
+          "commandId": "service-action-${actionSerialAfter}-${serviceActionVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "decline"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceipts"
+        },
+        {
+          "op": "choose",
+          "option": "decline",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "reveal"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceipts"
+        },
+        {
+          "op": "choose",
+          "option": "reveal",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "strife"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceipts"
+        },
+        {
+          "op": "choose",
+          "option": "strife",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": "${rating}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "secondReplayState"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "secondReplayHuman"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "secondReplayNarn"
+        },
+        {
+          "op": "bind",
+          "as": "replayResult",
+          "value": {
+            "state": "${secondReplayState}",
+            "human": "${secondReplayHuman}",
+            "narn": "${secondReplayNarn}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$replayResult",
+          "equals": "${initialResult}"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${firstReplayHuman}"
+        }
+      ]
+    },
+    {
+      "id": "1978c0da40c99a3b",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "omen-five-fixtures#omenSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.omen-teep",
+          "from": "fixture.human.officer",
+          "set": {
+            "id": "fixture.services.omen-teep",
+            "name": "omen-teep",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "psi": 8,
+              "intrigue": 4
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.omen-teep",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.omen-teep",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "host"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.omen-victim",
+          "from": "fixture.human.officer",
+          "set": {
+            "id": "fixture.services.omen-victim",
+            "name": "omen-victim",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 12,
+              "intrigue": 12,
+              "psi": 8,
+              "leadership": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.omen-victim",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.omen-victim",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "victim"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1634",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "one"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1634",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "two"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${one}.attachedTo",
+          "value": "${victim}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${two}.attachedTo",
+          "value": "${victim}"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts1"
+        },
+        {
+          "op": "expect",
+          "path": "$opts1",
+          "some": {
+            "id": "place:${subjectId}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "actionSerialBefore"
+        },
+        {
+          "op": "bind",
+          "as": "actionSerialAfter",
+          "value": {
+            "$add": [
+              "${actionSerialBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subjectId}",
+          "prefix": "service-action",
+          "commandId": "service-action-${actionSerialAfter}-${serviceActionVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "${host}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceipts"
+        },
+        {
+          "op": "choose",
+          "option": "${host}",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.omen-discard",
+          "from": "fixture.human.officer",
+          "set": {
+            "id": "fixture.services.omen-discard",
+            "name": "omen-discard",
+            "primaryType": "event",
+            "subtypes": [],
+            "printedRace": null,
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 1,
+            "personalityKey": null,
+            "identityKey": "fixture.services.omen-discard",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.omen.discard"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.omen-discard",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "event"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts2"
+        },
+        {
+          "op": "expect",
+          "path": "$opts2",
+          "some": {
+            "id": "play:${event}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "actionSerialBefore"
+        },
+        {
+          "op": "bind",
+          "as": "actionSerialAfter",
+          "value": {
+            "$add": [
+              "${actionSerialBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}",
+          "prefix": "service-action",
+          "commandId": "service-action-${actionSerialAfter}-${serviceActionVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "${victim}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceipts"
+        },
+        {
+          "op": "choose",
+          "option": "${victim}",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "decline"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceipts"
+        },
+        {
+          "op": "choose",
+          "option": "decline",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "reveal"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceipts"
+        },
+        {
+          "op": "choose",
+          "option": "reveal",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "${one}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceipts"
+        },
+        {
+          "op": "choose",
+          "option": "${one}",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "${two}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceipts"
+        },
+        {
+          "op": "choose",
+          "option": "${two}",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "${victim}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceipts"
+        },
+        {
+          "op": "choose",
+          "option": "${victim}",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${victim}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${one}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${two}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${one}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "firstReplayState"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "firstReplayHuman"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "firstReplayNarn"
+        },
+        {
+          "op": "bind",
+          "as": "initialResult",
+          "value": {
+            "state": "${firstReplayState}",
+            "human": "${firstReplayHuman}",
+            "narn": "${firstReplayNarn}"
+          }
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.omen-teep",
+          "from": "fixture.human.officer",
+          "set": {
+            "id": "fixture.services.omen-teep",
+            "name": "omen-teep",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "psi": 8,
+              "intrigue": 4
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.omen-teep",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.omen-teep",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "host"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.omen-victim",
+          "from": "fixture.human.officer",
+          "set": {
+            "id": "fixture.services.omen-victim",
+            "name": "omen-victim",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 12,
+              "intrigue": 12,
+              "psi": 8,
+              "leadership": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.omen-victim",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.omen-victim",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "victim"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1634",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "one"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1634",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "two"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${one}.attachedTo",
+          "value": "${victim}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${two}.attachedTo",
+          "value": "${victim}"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts1"
+        },
+        {
+          "op": "expect",
+          "path": "$opts1",
+          "some": {
+            "id": "place:${subjectId}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "actionSerialBefore"
+        },
+        {
+          "op": "bind",
+          "as": "actionSerialAfter",
+          "value": {
+            "$add": [
+              "${actionSerialBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subjectId}",
+          "prefix": "service-action",
+          "commandId": "service-action-${actionSerialAfter}-${serviceActionVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "${host}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceipts"
+        },
+        {
+          "op": "choose",
+          "option": "${host}",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.omen-discard",
+          "from": "fixture.human.officer",
+          "set": {
+            "id": "fixture.services.omen-discard",
+            "name": "omen-discard",
+            "primaryType": "event",
+            "subtypes": [],
+            "printedRace": null,
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 1,
+            "personalityKey": null,
+            "identityKey": "fixture.services.omen-discard",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.omen.discard"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.omen-discard",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "event"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts2"
+        },
+        {
+          "op": "expect",
+          "path": "$opts2",
+          "some": {
+            "id": "play:${event}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "actionSerialBefore"
+        },
+        {
+          "op": "bind",
+          "as": "actionSerialAfter",
+          "value": {
+            "$add": [
+              "${actionSerialBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}",
+          "prefix": "service-action",
+          "commandId": "service-action-${actionSerialAfter}-${serviceActionVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "${victim}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceipts"
+        },
+        {
+          "op": "choose",
+          "option": "${victim}",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "decline"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceipts"
+        },
+        {
+          "op": "choose",
+          "option": "decline",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "reveal"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceipts"
+        },
+        {
+          "op": "choose",
+          "option": "reveal",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "${one}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceipts"
+        },
+        {
+          "op": "choose",
+          "option": "${one}",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "${two}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceipts"
+        },
+        {
+          "op": "choose",
+          "option": "${two}",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "${victim}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceipts"
+        },
+        {
+          "op": "choose",
+          "option": "${victim}",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${victim}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${one}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${two}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${one}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "secondReplayState"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "secondReplayHuman"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "secondReplayNarn"
+        },
+        {
+          "op": "bind",
+          "as": "replayResult",
+          "value": {
+            "state": "${secondReplayState}",
+            "human": "${secondReplayHuman}",
+            "narn": "${secondReplayNarn}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$replayResult",
+          "equals": "${initialResult}"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${firstReplayHuman}"
+        }
+      ]
+    },
+    {
+      "id": "2ba4299d4f7c3680",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "omen-five-fixtures#omenSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1437",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "assistant"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "bind",
+          "as": "hostDef",
+          "path": "state.instances.${hostId}.definitionId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${hostDef}",
+          "zone": "deck",
+          "set": {
+            "marks": {}
+          },
+          "as": "copy"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${copy}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1437",
+          "zone": "deck",
+          "set": {
+            "marks": {}
+          },
+          "as": "aCopy"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${aCopy}"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts1"
+        },
+        {
+          "op": "expect",
+          "path": "$opts1",
+          "some": {
+            "id": "place:${subjectId}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "actionSerialBefore"
+        },
+        {
+          "op": "bind",
+          "as": "actionSerialAfter",
+          "value": {
+            "$add": [
+              "${actionSerialBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subjectId}",
+          "prefix": "service-action",
+          "commandId": "service-action-${actionSerialAfter}-${serviceActionVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.attachedTo",
+          "equals": "${hostId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.omen-gain",
+          "from": "fixture.human.officer",
+          "set": {
+            "id": "fixture.services.omen-gain",
+            "name": "omen-gain",
+            "primaryType": "event",
+            "subtypes": [],
+            "printedRace": null,
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 1,
+            "personalityKey": null,
+            "identityKey": "fixture.services.omen-gain",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.omen.gain"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.omen-gain",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "event"
+        },
+        {
+          "op": "bind",
+          "as": "rating",
+          "path": "state.factions[seatId=seat-narn].influenceRating"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts2"
+        },
+        {
+          "op": "expect",
+          "path": "$opts2",
+          "some": {
+            "id": "play:${event}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "actionSerialBefore"
+        },
+        {
+          "op": "bind",
+          "as": "actionSerialAfter",
+          "value": {
+            "$add": [
+              "${actionSerialBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}",
+          "prefix": "service-action",
+          "commandId": "service-action-${actionSerialAfter}-${serviceActionVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "decline"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceipts"
+        },
+        {
+          "op": "choose",
+          "option": "decline",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "reveal"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceipts"
+        },
+        {
+          "op": "choose",
+          "option": "reveal",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "${copy}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceipts"
+        },
+        {
+          "op": "choose",
+          "option": "${copy}",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "${aCopy}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceipts"
+        },
+        {
+          "op": "choose",
+          "option": "${aCopy}",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": {
+            "$add": [
+              "${rating}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${copy}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${aCopy}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${hostId}"
+            },
+            "destiny"
+          ],
+          "as": "mHost"
+        },
+        {
+          "op": "expect",
+          "path": "$mHost",
+          "atLeast": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${assistant}"
+            },
+            "destiny"
+          ],
+          "as": "mAssistant"
+        },
+        {
+          "op": "expect",
+          "path": "$mAssistant",
+          "atLeast": 1
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "firstReplayState"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "firstReplayHuman"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "firstReplayNarn"
+        },
+        {
+          "op": "bind",
+          "as": "initialResult",
+          "value": {
+            "state": "${firstReplayState}",
+            "human": "${firstReplayHuman}",
+            "narn": "${firstReplayNarn}"
+          }
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1437",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "assistant"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "bind",
+          "as": "hostDef",
+          "path": "state.instances.${hostId}.definitionId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${hostDef}",
+          "zone": "deck",
+          "set": {
+            "marks": {}
+          },
+          "as": "copy"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${copy}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1437",
+          "zone": "deck",
+          "set": {
+            "marks": {}
+          },
+          "as": "aCopy"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${aCopy}"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts1"
+        },
+        {
+          "op": "expect",
+          "path": "$opts1",
+          "some": {
+            "id": "place:${subjectId}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "actionSerialBefore"
+        },
+        {
+          "op": "bind",
+          "as": "actionSerialAfter",
+          "value": {
+            "$add": [
+              "${actionSerialBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subjectId}",
+          "prefix": "service-action",
+          "commandId": "service-action-${actionSerialAfter}-${serviceActionVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.attachedTo",
+          "equals": "${hostId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.omen-gain",
+          "from": "fixture.human.officer",
+          "set": {
+            "id": "fixture.services.omen-gain",
+            "name": "omen-gain",
+            "primaryType": "event",
+            "subtypes": [],
+            "printedRace": null,
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 1,
+            "personalityKey": null,
+            "identityKey": "fixture.services.omen-gain",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.omen.gain"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.omen-gain",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "event"
+        },
+        {
+          "op": "bind",
+          "as": "rating",
+          "path": "state.factions[seatId=seat-narn].influenceRating"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts2"
+        },
+        {
+          "op": "expect",
+          "path": "$opts2",
+          "some": {
+            "id": "play:${event}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "actionSerialBefore"
+        },
+        {
+          "op": "bind",
+          "as": "actionSerialAfter",
+          "value": {
+            "$add": [
+              "${actionSerialBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}",
+          "prefix": "service-action",
+          "commandId": "service-action-${actionSerialAfter}-${serviceActionVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "decline"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceipts"
+        },
+        {
+          "op": "choose",
+          "option": "decline",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "reveal"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceipts"
+        },
+        {
+          "op": "choose",
+          "option": "reveal",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "${copy}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceipts"
+        },
+        {
+          "op": "choose",
+          "option": "${copy}",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "${aCopy}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceipts"
+        },
+        {
+          "op": "choose",
+          "option": "${aCopy}",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": {
+            "$add": [
+              "${rating}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${copy}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${aCopy}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${hostId}"
+            },
+            "destiny"
+          ],
+          "as": "mHost"
+        },
+        {
+          "op": "expect",
+          "path": "$mHost",
+          "atLeast": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${assistant}"
+            },
+            "destiny"
+          ],
+          "as": "mAssistant"
+        },
+        {
+          "op": "expect",
+          "path": "$mAssistant",
+          "atLeast": 1
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "secondReplayState"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "secondReplayHuman"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "secondReplayNarn"
+        },
+        {
+          "op": "bind",
+          "as": "replayResult",
+          "value": {
+            "state": "${secondReplayState}",
+            "human": "${secondReplayHuman}",
+            "narn": "${secondReplayNarn}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$replayResult",
+          "equals": "${initialResult}"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${firstReplayHuman}"
+        }
+      ]
+    },
+    {
+      "id": "77b6671c50c92bf8",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "omen-five-fixtures#omenSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hostId}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*controllerSeat=seat-human].$map:id",
+          "path": "state.instances.${item}.marks.shadow",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*controllerSeat=seat-human].$map:id",
+          "path": "state.instances.${item}.marks.vorlon",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts1"
+        },
+        {
+          "op": "expect",
+          "path": "$opts1",
+          "some": {
+            "id": "place:${subjectId}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "actionSerialBefore"
+        },
+        {
+          "op": "bind",
+          "as": "actionSerialAfter",
+          "value": {
+            "$add": [
+              "${actionSerialBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subjectId}",
+          "prefix": "service-action",
+          "commandId": "service-action-${actionSerialAfter}-${serviceActionVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.attachedTo",
+          "equals": "${hostId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.omen-elder",
+          "from": "fixture.human.officer",
+          "set": {
+            "id": "fixture.services.omen-elder",
+            "name": "omen-elder",
+            "primaryType": "event",
+            "subtypes": [],
+            "printedRace": null,
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.omen-elder",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.omen.elder"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.omen-elder",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "event"
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "as": "rating",
+          "path": "state.factions[seatId=seat-narn].influenceRating"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "ownPaid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts2"
+        },
+        {
+          "op": "expect",
+          "path": "$opts2",
+          "some": {
+            "id": "play:${event}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "actionSerialBefore"
+        },
+        {
+          "op": "bind",
+          "as": "actionSerialAfter",
+          "value": {
+            "$add": [
+              "${actionSerialBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}",
+          "prefix": "service-action",
+          "commandId": "service-action-${actionSerialAfter}-${serviceActionVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "${subjectId}|zog"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceipts"
+        },
+        {
+          "op": "choose",
+          "option": "${subjectId}|zog",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "return"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceipts"
+        },
+        {
+          "op": "choose",
+          "option": "return",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": "${rating}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${ownPaid}",
+              5
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${event}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "firstReplayState"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "firstReplayHuman"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "firstReplayNarn"
+        },
+        {
+          "op": "bind",
+          "as": "initialResult",
+          "value": {
+            "state": "${firstReplayState}",
+            "human": "${firstReplayHuman}",
+            "narn": "${firstReplayNarn}"
+          }
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hostId}.marks.destiny",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*controllerSeat=seat-human].$map:id",
+          "path": "state.instances.${item}.marks.shadow",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*controllerSeat=seat-human].$map:id",
+          "path": "state.instances.${item}.marks.vorlon",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts1"
+        },
+        {
+          "op": "expect",
+          "path": "$opts1",
+          "some": {
+            "id": "place:${subjectId}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "actionSerialBefore"
+        },
+        {
+          "op": "bind",
+          "as": "actionSerialAfter",
+          "value": {
+            "$add": [
+              "${actionSerialBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subjectId}",
+          "prefix": "service-action",
+          "commandId": "service-action-${actionSerialAfter}-${serviceActionVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.attachedTo",
+          "equals": "${hostId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.omen-elder",
+          "from": "fixture.human.officer",
+          "set": {
+            "id": "fixture.services.omen-elder",
+            "name": "omen-elder",
+            "primaryType": "event",
+            "subtypes": [],
+            "printedRace": null,
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.omen-elder",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.omen.elder"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.omen-elder",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "event"
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "as": "rating",
+          "path": "state.factions[seatId=seat-narn].influenceRating"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "ownPaid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts2"
+        },
+        {
+          "op": "expect",
+          "path": "$opts2",
+          "some": {
+            "id": "play:${event}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "actionSerialBefore"
+        },
+        {
+          "op": "bind",
+          "as": "actionSerialAfter",
+          "value": {
+            "$add": [
+              "${actionSerialBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}",
+          "prefix": "service-action",
+          "commandId": "service-action-${actionSerialAfter}-${serviceActionVersion}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "${subjectId}|zog"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceipts"
+        },
+        {
+          "op": "choose",
+          "option": "${subjectId}|zog",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "return"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceipts"
+        },
+        {
+          "op": "choose",
+          "option": "return",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": "${rating}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${ownPaid}",
+              5
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${event}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "secondReplayState"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "secondReplayHuman"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "secondReplayNarn"
+        },
+        {
+          "op": "bind",
+          "as": "replayResult",
+          "value": {
+            "state": "${secondReplayState}",
+            "human": "${secondReplayHuman}",
+            "narn": "${secondReplayNarn}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$replayResult",
+          "equals": "${initialResult}"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${firstReplayHuman}"
+        }
+      ]
+    },
+    {
+      "id": "97e9b677471d0f52",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "omen-five-fixtures#omenSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.omen-aftermath",
+          "from": "fixture.human.officer",
+          "set": {
+            "id": "fixture.services.omen-aftermath",
+            "name": "omen-aftermath",
+            "primaryType": "aftermath",
+            "subtypes": [],
+            "printedRace": null,
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.omen-aftermath",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.omen.boost"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.omen-aftermath",
+          "zone": "deck",
+          "set": {
+            "marks": {}
+          },
+          "as": "selected"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.omen-skip",
+          "from": "fixture.human.officer",
+          "set": {
+            "id": "fixture.services.omen-skip",
+            "name": "omen-skip",
+            "primaryType": "event",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.omen-skip",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.omen-skip",
+          "zone": "deck",
+          "set": {
+            "marks": {}
+          },
+          "as": "skip"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${selected}",
+          "at": 0
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${skip}",
+          "at": 0
+        },
+        {
+          "op": "bind",
+          "as": "beforeDef",
+          "path": "state.instances.${hostId}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${hostId}"
+            },
+            {
+              "$card": "${beforeDef}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "support",
+          "as": "conflictCard"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "fixture.conflict.diplomacy"
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "bind",
+          "as": "ctype",
+          "path": "$beh.conflict.conflictType",
+          "default": "intrigue"
+        },
+        {
+          "op": "bind",
+          "as": "multi",
+          "path": "$beh.conflict.multiSide",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "as": "auto",
+          "path": "$beh.conflict.automaticOpposition",
+          "default": 0
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "cardInstanceId": "${conflictCard}",
+              "behaviorId": "fixture.conflict.diplomacy",
+              "type": "${ctype}",
+              "initiatorSeat": "seat-narn",
+              "war": false,
+              "multiSide": "${multi}",
+              "automaticOpposition": "${auto}",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "faceDown": false
+            }
+          ],
+          "as": "conflictObj"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "$conflictObj.id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].initiatorSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].targetFactionSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].won",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].rewardThresholdMet",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].resolvedTurn",
+          "value": "${turn}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceipts"
+        },
+        {
+          "op": "choose",
+          "option": "aftermath:${subjectId}",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${selected}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${selected}.attachedTo",
+          "equals": "${hostId}"
+        },
+        {
+          "op": "bind",
+          "as": "afterDef",
+          "path": "state.instances.${hostId}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${hostId}"
+            },
+            {
+              "$card": "${afterDef}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${skip}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.aftermathPlays",
+          "some": {
+            "definitionId": "fixture.services.omen-aftermath"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.omenInevitable",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "$conflict",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "firstReplayState"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "firstReplayHuman"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "firstReplayNarn"
+        },
+        {
+          "op": "bind",
+          "as": "initialResult",
+          "value": {
+            "state": "${firstReplayState}",
+            "human": "${firstReplayHuman}",
+            "narn": "${firstReplayNarn}"
+          }
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.omen-aftermath",
+          "from": "fixture.human.officer",
+          "set": {
+            "id": "fixture.services.omen-aftermath",
+            "name": "omen-aftermath",
+            "primaryType": "aftermath",
+            "subtypes": [],
+            "printedRace": null,
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.omen-aftermath",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.omen.boost"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.omen-aftermath",
+          "zone": "deck",
+          "set": {
+            "marks": {}
+          },
+          "as": "selected"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.omen-skip",
+          "from": "fixture.human.officer",
+          "set": {
+            "id": "fixture.services.omen-skip",
+            "name": "omen-skip",
+            "primaryType": "event",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.omen-skip",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.omen-skip",
+          "zone": "deck",
+          "set": {
+            "marks": {}
+          },
+          "as": "skip"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${selected}",
+          "at": 0
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${skip}",
+          "at": 0
+        },
+        {
+          "op": "bind",
+          "as": "beforeDef",
+          "path": "state.instances.${hostId}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${hostId}"
+            },
+            {
+              "$card": "${beforeDef}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "support",
+          "as": "conflictCard"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "fixture.conflict.diplomacy"
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "bind",
+          "as": "ctype",
+          "path": "$beh.conflict.conflictType",
+          "default": "intrigue"
+        },
+        {
+          "op": "bind",
+          "as": "multi",
+          "path": "$beh.conflict.multiSide",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "as": "auto",
+          "path": "$beh.conflict.automaticOpposition",
+          "default": 0
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "cardInstanceId": "${conflictCard}",
+              "behaviorId": "fixture.conflict.diplomacy",
+              "type": "${ctype}",
+              "initiatorSeat": "seat-narn",
+              "war": false,
+              "multiSide": "${multi}",
+              "automaticOpposition": "${auto}",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "faceDown": false
+            }
+          ],
+          "as": "conflictObj"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "$conflictObj.id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].initiatorSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].targetFactionSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].won",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].rewardThresholdMet",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].resolvedTurn",
+          "value": "${turn}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceipts"
+        },
+        {
+          "op": "choose",
+          "option": "aftermath:${subjectId}",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceipts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${selected}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${selected}.attachedTo",
+          "equals": "${hostId}"
+        },
+        {
+          "op": "bind",
+          "as": "afterDef",
+          "path": "state.instances.${hostId}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${hostId}"
+            },
+            {
+              "$card": "${afterDef}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${skip}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.aftermathPlays",
+          "some": {
+            "definitionId": "fixture.services.omen-aftermath"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.omenInevitable",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "$conflict",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "secondReplayState"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "secondReplayHuman"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "secondReplayNarn"
+        },
+        {
+          "op": "bind",
+          "as": "replayResult",
+          "value": {
+            "state": "${secondReplayState}",
+            "human": "${secondReplayHuman}",
+            "narn": "${secondReplayNarn}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$replayResult",
+          "equals": "${initialResult}"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${firstReplayHuman}"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "0a31807071c52681",
+      "name": "enabled card: 'Outfoxed' ('owner:1053') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:1053"
+      }
+    },
+    {
+      "template": "1978c0da40c99a3b",
+      "name": "enabled card: 'Tunnel of Life & Death' ('owner:1570') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:1570"
+      }
+    },
+    {
+      "template": "2ba4299d4f7c3680",
+      "name": "enabled card: 'And So It Begins' ('owner:75') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:75"
+      }
+    },
+    {
+      "template": "77b6671c50c92bf8",
+      "name": "enabled card: 'Zog!' ('owner:1733') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:1733"
+      }
+    },
+    {
+      "template": "97e9b677471d0f52",
+      "name": "enabled card: 'Inevitable Destiny' ('owner:691') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:691"
+      }
+    }
+  ]
+}

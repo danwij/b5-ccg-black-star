@@ -1,0 +1,6696 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/babylon-outcome-fixtures.ts",
+  "templates": [
+    {
+      "id": "92c6ba6e057afe98",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ],
+          "as": "peerStage"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "agenda",
+          "as": "outcomeInstance"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${outcomeInstance}.marks",
+          "value": {}
+        },
+        {
+          "op": "for",
+          "over": {
+            "characterDefinition": "catalog[*primaryType=character]"
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "characterId": "state.instances[*definitionId=${characterDefinition.id}].$map:id"
+              },
+              "steps": [
+                {
+                  "op": "set",
+                  "path": "state.instances[\"${characterId}\"].rotated",
+                  "value": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "outcomePeerCharacter"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${outcomePeerCharacter}\"]"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "peerDiplomacy"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${outcomeInstance}\"].suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "outcomePowerSuppressed"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${outcomeInstance}\"].suppressed",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "outcomePowerRestored"
+        },
+        {
+          "op": "bind",
+          "as": "outcomePowerDelta",
+          "value": {
+            "$add": [
+              "${outcomePowerRestored}",
+              {
+                "$mul": [
+                  "${outcomePowerSuppressed}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$outcomePowerDelta",
+          "equals": {
+            "$floorDiv": [
+              "${peerDiplomacy}",
+              10
+            ]
+          }
+        },
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "outcomeInstance"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${outcomeInstance}.marks",
+          "value": {}
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${outcomeInstance}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outcomeInstance}.zone",
+          "equals": "agenda"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].behaviorId",
+          "value": "conflict.affirmation-of-power"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${outcomeInstance}"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].support",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "length": 0
+        },
+        {
+          "op": "bind",
+          "as": "viewBefore",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${viewBefore}"
+        }
+      ]
+    },
+    {
+      "id": "92c6ba6e057afe98-agenda-conflict-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ],
+          "as": "peerStage"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "agenda",
+          "as": "outcomeInstance"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${outcomeInstance}.marks",
+          "value": {}
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"][\"behaviorRefsByRuleset\"][\"published-original-v1\"]",
+          "as": "outcomePeerBehaviorId"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${outcomePeerBehaviorId}"
+          ],
+          "as": "outcomePeerBehavior"
+        },
+        {
+          "op": "bind",
+          "as": "outcomePeerConflictType",
+          "path": "$outcomePeerBehavior.conflict.conflictType",
+          "default": "diplomacy"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].behaviorId",
+          "value": "${outcomePeerBehaviorId}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].type",
+          "value": "${outcomePeerConflictType}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].targetFactionSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "outcomeMissingTarget",
+          "value": {}
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances[\"${outcomeInstance}\"]"
+            },
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances[\"${outcomeInstance}\"]"
+                  }
+                ],
+                "path": "agenda.activated"
+              }
+            },
+            {
+              "$path": "$outcomeMissingTarget.value"
+            },
+            "${conflict}"
+          ],
+          "as": "outcomePeerTargetAllowed"
+        },
+        {
+          "op": "expect",
+          "path": "$outcomePeerTargetAllowed",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "outcomeInstance"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${outcomeInstance}.marks",
+          "value": {}
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${outcomeInstance}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outcomeInstance}.zone",
+          "equals": "agenda"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].behaviorId",
+          "value": "conflict.affirmation-of-power"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${outcomeInstance}"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].support",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "length": 0
+        },
+        {
+          "op": "bind",
+          "as": "viewBefore",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${viewBefore}"
+        }
+      ]
+    },
+    {
+      "id": "92c6ba6e057afe98-fleet-conflict-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ],
+          "as": "peerStage"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "support",
+          "as": "outcomeInstance"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${outcomeInstance}.marks",
+          "value": {}
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"][\"behaviorRefsByRuleset\"][\"published-original-v1\"]",
+          "as": "outcomePeerBehaviorId"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${outcomePeerBehaviorId}"
+          ],
+          "as": "outcomePeerBehavior"
+        },
+        {
+          "op": "bind",
+          "as": "outcomePeerConflictType",
+          "path": "$outcomePeerBehavior.conflict.conflictType",
+          "default": "diplomacy"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].behaviorId",
+          "value": "${outcomePeerBehaviorId}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].type",
+          "value": "${outcomePeerConflictType}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].targetFactionSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments",
+          "value": [
+            {
+              "instanceId": "${outcomeInstance}",
+              "seatId": "seat-human",
+              "sideSeat": "seat-human",
+              "role": "support",
+              "sourceAbility": "military",
+              "asAbility": "military"
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${outcomeInstance}\"]"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "outcomeFleetAbility"
+        },
+        {
+          "op": "bind",
+          "as": "outcomePrintedMilitary",
+          "path": "catalog[\"${subject}\"].printedAbilities.military",
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "$outcomeFleetAbility",
+          "equals": "${outcomePrintedMilitary}"
+        },
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "outcomeInstance"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${outcomeInstance}.marks",
+          "value": {}
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${outcomeInstance}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outcomeInstance}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 6
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].behaviorId",
+          "value": "conflict.strange-bedfellows"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "tension-support:${outcomeInstance}"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].support",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outcomeInstance}.controllerSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "viewBefore",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${viewBefore}"
+        }
+      ]
+    },
+    {
+      "id": "62fdc5e5b158a47d",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "outcomeInstance"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${outcomeInstance}.marks",
+          "value": {}
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${outcomeInstance}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outcomeInstance}.zone",
+          "equals": "agenda"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].behaviorId",
+          "value": "conflict.affirmation-of-power"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${outcomeInstance}"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].support",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "length": 0
+        },
+        {
+          "op": "bind",
+          "as": "viewBefore",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${viewBefore}"
+        }
+      ]
+    },
+    {
+      "id": "62fdc5e5b158a47d-transfer",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "outcomeInstance"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${outcomeInstance}.marks",
+          "value": {}
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${outcomeInstance}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outcomeInstance}.zone",
+          "equals": "agenda"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.babylon5Influence",
+          "as": "beforeTransfer"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "babylon-transfer:${outcomeInstance}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 49
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": {
+            "$add": [
+              "${beforeTransfer}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "restoredOutcomeView0"
+        },
+        {
+          "op": "restart",
+          "as": "restoredOutcome"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${restoredOutcomeView0}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "62fdc5e5b158a47d-fighters",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "outcomeInstance"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${outcomeInstance}.marks",
+          "value": {}
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${outcomeInstance}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outcomeInstance}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 6
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].behaviorId",
+          "value": "conflict.strange-bedfellows"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "tension-support:${outcomeInstance}"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].support",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outcomeInstance}.controllerSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "restoredOutcomeView0"
+        },
+        {
+          "op": "restart",
+          "as": "restoredOutcome"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${restoredOutcomeView0}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "0af6b0ba301d80d2",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ],
+          "as": "peerStage"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "agenda",
+          "as": "outcomeInstance"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${outcomeInstance}.marks",
+          "value": {}
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"][\"behaviorRefsByRuleset\"][\"published-original-v1\"]",
+          "as": "outcomePeerBehaviorId"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${outcomePeerBehaviorId}"
+          ],
+          "as": "outcomePeerBehavior"
+        },
+        {
+          "op": "bind",
+          "as": "outcomePeerConflictType",
+          "path": "$outcomePeerBehavior.conflict.conflictType",
+          "default": "diplomacy"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].behaviorId",
+          "value": "${outcomePeerBehaviorId}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].type",
+          "value": "${outcomePeerConflictType}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].targetFactionSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "outcomeInstance"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${outcomeInstance}.marks",
+          "value": {}
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${outcomeInstance}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outcomeInstance}.zone",
+          "equals": "agenda"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].behaviorId",
+          "value": "conflict.affirmation-of-power"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${outcomeInstance}"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].support",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "length": 0
+        },
+        {
+          "op": "bind",
+          "as": "viewBefore",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${viewBefore}"
+        }
+      ]
+    },
+    {
+      "id": "0af6b0ba301d80d2-fighters",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ],
+          "as": "peerStage"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "support",
+          "as": "outcomeInstance"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${outcomeInstance}.marks",
+          "value": {}
+        },
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "outcomeInstance"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${outcomeInstance}.marks",
+          "value": {}
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${outcomeInstance}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outcomeInstance}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 6
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].behaviorId",
+          "value": "conflict.strange-bedfellows"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "tension-support:${outcomeInstance}"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].support",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outcomeInstance}.controllerSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "restoredOutcomeView0"
+        },
+        {
+          "op": "restart",
+          "as": "restoredOutcome"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${restoredOutcomeView0}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "9f682e664d2887fb",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "outcomeInstance"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${outcomeInstance}.marks",
+          "value": {}
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.cruiser",
+          "id": "fixture.other-babylon-fleet",
+          "set": {
+            "subtypes": [
+              "Babylon 5"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.other-babylon-fleet",
+          "seat": "seat-narn",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.other-babylon-fleet",
+          "seat": "seat-narn",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.other-babylon-fleet",
+          "seat": "seat-narn",
+          "zone": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${outcomeInstance}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outcomeInstance}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 12
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${outcomeInstance}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "superfleetMilitary"
+        },
+        {
+          "op": "expect",
+          "path": "$superfleetMilitary",
+          "equals": 13
+        },
+        {
+          "op": "serial",
+          "as": "superfleetSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${superfleetSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].targetFactionSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.babylon5Influence",
+          "as": "beforeSuperfleet"
+        },
+        {
+          "op": "invoke",
+          "method": "finalizeIsaDeclaration",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": {
+            "$add": [
+              "${beforeSuperfleet}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "finalizeIsaDeclaration",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": {
+            "$add": [
+              "${beforeSuperfleet}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "restoredOutcomeView0"
+        },
+        {
+          "op": "restart",
+          "as": "restoredOutcome"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${restoredOutcomeView0}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "48f697c836071f77",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ],
+          "as": "peerStage"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "outcomeInstance"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${outcomeInstance}.marks",
+          "value": {}
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.cruiser",
+          "id": "fixture.other-babylon-fleet",
+          "set": {
+            "subtypes": [
+              "Babylon 5"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.other-babylon-fleet",
+          "seat": "seat-narn",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.other-babylon-fleet",
+          "seat": "seat-narn",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "babylonPeer"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].printedRace",
+          "as": "babylonPeerRace",
+          "default": null
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].subtypes",
+          "as": "babylonPeerSubtypes"
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${outcomeInstance}"
+            }
+          ],
+          "as": "superfleetOffer"
+        },
+        {
+          "op": "expect",
+          "path": "$superfleetOffer",
+          "equals": {
+            "$in": [
+              true,
+              [
+                {
+                  "$in": [
+                    "${babylonPeerRace}",
+                    [
+                      "Babylon 5"
+                    ]
+                  ]
+                },
+                {
+                  "$in": [
+                    "Babylon 5",
+                    "${babylonPeerSubtypes}"
+                  ]
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "outcomeInstance"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${outcomeInstance}.marks",
+          "value": {}
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.cruiser",
+          "id": "fixture.other-babylon-fleet",
+          "set": {
+            "subtypes": [
+              "Babylon 5"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.other-babylon-fleet",
+          "seat": "seat-narn",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.other-babylon-fleet",
+          "seat": "seat-narn",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.other-babylon-fleet",
+          "seat": "seat-narn",
+          "zone": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${outcomeInstance}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outcomeInstance}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 12
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${outcomeInstance}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "superfleetMilitary"
+        },
+        {
+          "op": "expect",
+          "path": "$superfleetMilitary",
+          "equals": 13
+        },
+        {
+          "op": "serial",
+          "as": "superfleetSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${superfleetSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].targetFactionSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.babylon5Influence",
+          "as": "beforeSuperfleet"
+        },
+        {
+          "op": "invoke",
+          "method": "finalizeIsaDeclaration",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": {
+            "$add": [
+              "${beforeSuperfleet}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "finalizeIsaDeclaration",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": {
+            "$add": [
+              "${beforeSuperfleet}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "restoredOutcomeView0"
+        },
+        {
+          "op": "restart",
+          "as": "restoredOutcome"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${restoredOutcomeView0}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "f1c0d9abd01ce482",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "outcomeInstance"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${outcomeInstance}.marks",
+          "value": {}
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${outcomeInstance}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outcomeInstance}.zone",
+          "equals": "agenda"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.shadowWarHasBegun",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 8
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${outcomeInstance}.entryGeneration",
+          "as": "firstOneGeneration"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare-first-one:${outcomeInstance}:${firstOneGeneration}:shadow"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[elderTarget=shadow].strengthAdjustments",
+          "value": [
+            {
+              "id": "firstone-win",
+              "sourceInstanceId": "${host}",
+              "amount": 1,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[elderTarget=shadow]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 51
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[elderTarget=shadow].cardInstanceId",
+          "equals": null
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "restoredOutcomeView0"
+        },
+        {
+          "op": "restart",
+          "as": "restoredOutcome"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${restoredOutcomeView0}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "5d648b54fa440678",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "outcomeInstance"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${outcomeInstance}.marks",
+          "value": {}
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${outcomeInstance}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outcomeInstance}.zone",
+          "equals": "agenda"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].behaviorId",
+          "value": "conflict.affirmation-of-power"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${outcomeInstance}"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].support",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "length": 0
+        },
+        {
+          "op": "bind",
+          "as": "viewBefore",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${viewBefore}"
+        }
+      ]
+    },
+    {
+      "id": "5d648b54fa440678-branch-1",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "outcomeInstance"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${outcomeInstance}.marks",
+          "value": {}
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${outcomeInstance}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outcomeInstance}.zone",
+          "equals": "agenda"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.babylon5Influence",
+          "as": "beforeTransfer"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "babylon-transfer:${outcomeInstance}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 49
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": {
+            "$add": [
+              "${beforeTransfer}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "restoredOutcomeView0"
+        },
+        {
+          "op": "restart",
+          "as": "restoredOutcome"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${restoredOutcomeView0}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "5d648b54fa440678-branch-2",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "outcomeInstance"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${outcomeInstance}.marks",
+          "value": {}
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${outcomeInstance}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outcomeInstance}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 6
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].behaviorId",
+          "value": "conflict.strange-bedfellows"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "tension-support:${outcomeInstance}"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].support",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outcomeInstance}.controllerSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "restoredOutcomeView0"
+        },
+        {
+          "op": "restart",
+          "as": "restoredOutcome"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${restoredOutcomeView0}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "3991642420401faa",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "outcomeInstance"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${outcomeInstance}.marks",
+          "value": {}
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${outcomeInstance}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outcomeInstance}.zone",
+          "equals": "agenda"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.shadowWarHasBegun",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 8
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${outcomeInstance}.entryGeneration",
+          "as": "firstOneGeneration"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare-first-one:${outcomeInstance}:${firstOneGeneration}:shadow"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[elderTarget=shadow].strengthAdjustments",
+          "value": [
+            {
+              "id": "firstone-win",
+              "sourceInstanceId": "${host}",
+              "amount": 1,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[elderTarget=shadow]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 51
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[elderTarget=shadow].cardInstanceId",
+          "equals": null
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "restoredOutcomeView0"
+        },
+        {
+          "op": "restart",
+          "as": "restoredOutcome"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${restoredOutcomeView0}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "7a076ea1601f765d",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "outcomeInstance"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${outcomeInstance}.marks",
+          "value": {}
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.cruiser",
+          "id": "fixture.other-babylon-fleet",
+          "set": {
+            "subtypes": [
+              "Babylon 5"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.other-babylon-fleet",
+          "seat": "seat-narn",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.other-babylon-fleet",
+          "seat": "seat-narn",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.other-babylon-fleet",
+          "seat": "seat-narn",
+          "zone": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${outcomeInstance}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outcomeInstance}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 12
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${outcomeInstance}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "superfleetMilitary"
+        },
+        {
+          "op": "expect",
+          "path": "$superfleetMilitary",
+          "equals": 13
+        },
+        {
+          "op": "serial",
+          "as": "superfleetSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${superfleetSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].targetFactionSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.babylon5Influence",
+          "as": "beforeSuperfleet"
+        },
+        {
+          "op": "invoke",
+          "method": "finalizeIsaDeclaration",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": {
+            "$add": [
+              "${beforeSuperfleet}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "finalizeIsaDeclaration",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": {
+            "$add": [
+              "${beforeSuperfleet}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "restoredOutcomeView0"
+        },
+        {
+          "op": "restart",
+          "as": "restoredOutcome"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${restoredOutcomeView0}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "6f488920b864341b",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ],
+          "as": "peerStage"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "agenda",
+          "as": "outcomeInstance"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${outcomeInstance}.marks",
+          "value": {}
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.human.cruiser",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "outcomeAttacker"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "outcomePeerFleet"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].printedRace",
+          "as": "outcomePeerRace",
+          "default": ""
+        },
+        {
+          "op": "invoke",
+          "method": "agendaFleetAttackBonus",
+          "args": [
+            {
+              "$ref": "state.instances.${outcomeAttacker}"
+            },
+            {
+              "$ref": "state.instances.${outcomePeerFleet}"
+            }
+          ],
+          "as": "outcomeFleetBonus"
+        },
+        {
+          "op": "expect",
+          "path": "$outcomeFleetBonus",
+          "equals": {
+            "$mul": [
+              3,
+              {
+                "$in": [
+                  "${outcomePeerRace}",
+                  [
+                    "Shadow",
+                    "Vorlon"
+                  ]
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${outcomeInstance}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "agendaFleetAttackBonus",
+          "args": [
+            {
+              "$ref": "state.instances.${outcomeAttacker}"
+            },
+            {
+              "$ref": "state.instances.${outcomePeerFleet}"
+            }
+          ],
+          "as": "outcomeSuppressedBonus"
+        },
+        {
+          "op": "expect",
+          "path": "$outcomeSuppressedBonus",
+          "equals": 0
+        },
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "outcomeInstance"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${outcomeInstance}.marks",
+          "value": {}
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${outcomeInstance}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outcomeInstance}.zone",
+          "equals": "agenda"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "outcomePrintedCost",
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              0,
+              "${outcomePrintedCost}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.shadowWarHasBegun",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 8
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${outcomeInstance}.entryGeneration",
+          "as": "firstOneGeneration"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare-first-one:${outcomeInstance}:${firstOneGeneration}:shadow"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[elderTarget=shadow].strengthAdjustments",
+          "value": [
+            {
+              "id": "firstone-win",
+              "sourceInstanceId": "${host}",
+              "amount": 1,
+              "role": "support",
+              "sideSeat": "seat-human"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[elderTarget=shadow]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 51
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[elderTarget=shadow].cardInstanceId",
+          "equals": null
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "restoredOutcomeView0"
+        },
+        {
+          "op": "restart",
+          "as": "restoredOutcome"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${restoredOutcomeView0}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "b8c1f876696d240f",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ],
+          "as": "peerStage"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "support",
+          "as": "outcomeInstance"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${outcomeInstance}.marks",
+          "value": {}
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"][\"behaviorRefsByRuleset\"][\"published-original-v1\"]",
+          "as": "outcomePeerBehaviorId"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${outcomePeerBehaviorId}"
+          ],
+          "as": "outcomePeerBehavior"
+        },
+        {
+          "op": "bind",
+          "as": "outcomePeerConflictType",
+          "path": "$outcomePeerBehavior.conflict.conflictType",
+          "default": "diplomacy"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].behaviorId",
+          "value": "${outcomePeerBehaviorId}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].type",
+          "value": "${outcomePeerConflictType}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].targetFactionSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.babylon5Influence",
+          "as": "outcomeBabylonBeforePeer"
+        },
+        {
+          "op": "invoke",
+          "method": "finalizeIsaDeclaration",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": {
+            "$add": [
+              "${outcomeBabylonBeforePeer}",
+              {
+                "$mul": [
+                  -1,
+                  {
+                    "$in": [
+                      "${outcomePeerConflictType}",
+                      [
+                        "military"
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outcomeInstance}.ownerSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:16",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.a-rising-power"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:42",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.against-the-first-ones"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:62",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.alliance-superfleet"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:63",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.alliance-of-races"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:114",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.babylon-five-fighters"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "outcomeInstance"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${outcomeInstance}.marks",
+          "value": {}
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.cruiser",
+          "id": "fixture.other-babylon-fleet",
+          "set": {
+            "subtypes": [
+              "Babylon 5"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.other-babylon-fleet",
+          "seat": "seat-narn",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.other-babylon-fleet",
+          "seat": "seat-narn",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.other-babylon-fleet",
+          "seat": "seat-narn",
+          "zone": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${outcomeInstance}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outcomeInstance}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "outcomePrintedCost",
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${outcomePrintedCost}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${outcomeInstance}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "superfleetMilitary"
+        },
+        {
+          "op": "expect",
+          "path": "$superfleetMilitary",
+          "equals": 13
+        },
+        {
+          "op": "serial",
+          "as": "superfleetSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${superfleetSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].targetFactionSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.babylon5Influence",
+          "as": "beforeSuperfleet"
+        },
+        {
+          "op": "invoke",
+          "method": "finalizeIsaDeclaration",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": {
+            "$add": [
+              "${beforeSuperfleet}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "finalizeIsaDeclaration",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": {
+            "$add": [
+              "${beforeSuperfleet}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "restoredOutcomeView0"
+        },
+        {
+          "op": "restart",
+          "as": "restoredOutcome"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${restoredOutcomeView0}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "92c6ba6e057afe98",
+      "name": "enabled card: 'A Rising Power' ('owner:16') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:16",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "92c6ba6e057afe98",
+      "name": "enabled card: 'A Rising Power' ('owner:16') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:16",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "92c6ba6e057afe98",
+      "name": "enabled card: 'A Rising Power' ('owner:16') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:16",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "92c6ba6e057afe98",
+      "name": "enabled card: 'A Rising Power' ('owner:16') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:16",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "92c6ba6e057afe98",
+      "name": "enabled card: 'A Rising Power' ('owner:16') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:16",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "92c6ba6e057afe98-agenda-conflict-peer",
+      "name": "enabled card: 'A Rising Power' ('owner:16') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:16",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "92c6ba6e057afe98-agenda-conflict-peer",
+      "name": "enabled card: 'A Rising Power' ('owner:16') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:16",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "92c6ba6e057afe98-agenda-conflict-peer",
+      "name": "enabled card: 'A Rising Power' ('owner:16') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:16",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "92c6ba6e057afe98-agenda-conflict-peer",
+      "name": "enabled card: 'A Rising Power' ('owner:16') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:16",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "92c6ba6e057afe98-fleet-conflict-peer",
+      "name": "enabled card: 'Babylon 5 Fighters' ('owner:114') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:114",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "92c6ba6e057afe98-fleet-conflict-peer",
+      "name": "enabled card: 'Babylon 5 Fighters' ('owner:114') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:114",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "92c6ba6e057afe98-fleet-conflict-peer",
+      "name": "enabled card: 'Babylon 5 Fighters' ('owner:114') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:114",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "92c6ba6e057afe98-fleet-conflict-peer",
+      "name": "enabled card: 'Babylon 5 Fighters' ('owner:114') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:114",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "92c6ba6e057afe98-fleet-conflict-peer",
+      "name": "enabled card: 'Babylon 5 Fighters' ('owner:114') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:114",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "62fdc5e5b158a47d",
+      "name": "enabled card: 'A Rising Power' ('owner:16') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:16"
+      }
+    },
+    {
+      "template": "62fdc5e5b158a47d",
+      "name": "enabled card: 'A Rising Power' ('owner:16') > layer mechanism — behavior:agenda.a-rising-power",
+      "args": {
+        "subject": "owner:16"
+      }
+    },
+    {
+      "template": "62fdc5e5b158a47d-transfer",
+      "name": "enabled card: 'Alliance of Races' ('owner:63') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:63"
+      }
+    },
+    {
+      "template": "62fdc5e5b158a47d-transfer",
+      "name": "enabled card: 'Alliance of Races' ('owner:63') > layer mechanism — behavior:agenda.alliance-of-races",
+      "args": {
+        "subject": "owner:63"
+      }
+    },
+    {
+      "template": "62fdc5e5b158a47d-fighters",
+      "name": "enabled card: 'Babylon 5 Fighters' ('owner:114') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:114"
+      }
+    },
+    {
+      "template": "62fdc5e5b158a47d-fighters",
+      "name": "enabled card: 'Babylon 5 Fighters' ('owner:114') > layer mechanism — behavior:fleet.babylon-five-fighters",
+      "args": {
+        "subject": "owner:114"
+      }
+    },
+    {
+      "template": "0af6b0ba301d80d2",
+      "name": "enabled card: 'A Rising Power' ('owner:16') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:16",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "0af6b0ba301d80d2-fighters",
+      "name": "enabled card: 'Babylon 5 Fighters' ('owner:114') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:114"
+      }
+    },
+    {
+      "template": "0af6b0ba301d80d2-fighters",
+      "name": "enabled card: 'Babylon 5 Fighters' ('owner:114') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:114"
+      }
+    },
+    {
+      "template": "0af6b0ba301d80d2-fighters",
+      "name": "enabled card: 'Babylon 5 Fighters' ('owner:114') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:114"
+      }
+    },
+    {
+      "template": "0af6b0ba301d80d2-fighters",
+      "name": "enabled card: 'Babylon 5 Fighters' ('owner:114') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:114"
+      }
+    },
+    {
+      "template": "0af6b0ba301d80d2-fighters",
+      "name": "enabled card: 'Babylon 5 Fighters' ('owner:114') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:114"
+      }
+    },
+    {
+      "template": "9f682e664d2887fb",
+      "name": "enabled card: 'Alliance Superfleet' ('owner:62') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:62"
+      }
+    },
+    {
+      "template": "9f682e664d2887fb",
+      "name": "enabled card: 'Alliance Superfleet' ('owner:62') > layer mechanism — behavior:fleet.alliance-superfleet",
+      "args": {
+        "subject": "owner:62"
+      }
+    },
+    {
+      "template": "48f697c836071f77",
+      "name": "enabled card: 'Alliance Superfleet' ('owner:62') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:62",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "48f697c836071f77",
+      "name": "enabled card: 'Alliance Superfleet' ('owner:62') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:62",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "48f697c836071f77",
+      "name": "enabled card: 'Alliance Superfleet' ('owner:62') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:62",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "48f697c836071f77",
+      "name": "enabled card: 'Alliance Superfleet' ('owner:62') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:62",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "48f697c836071f77",
+      "name": "enabled card: 'Alliance Superfleet' ('owner:62') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:62",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "f1c0d9abd01ce482",
+      "name": "enabled card: 'Against the First Ones' ('owner:42') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:42"
+      }
+    },
+    {
+      "template": "f1c0d9abd01ce482",
+      "name": "enabled card: 'Against the First Ones' ('owner:42') > layer mechanism — behavior:agenda.against-the-first-ones",
+      "args": {
+        "subject": "owner:42"
+      }
+    },
+    {
+      "template": "5d648b54fa440678",
+      "name": "enabled card: 'A Rising Power' ('owner:16') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:16"
+      }
+    },
+    {
+      "template": "5d648b54fa440678-branch-1",
+      "name": "enabled card: 'Alliance of Races' ('owner:63') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:63"
+      }
+    },
+    {
+      "template": "5d648b54fa440678-branch-2",
+      "name": "enabled card: 'Babylon 5 Fighters' ('owner:114') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:114"
+      }
+    },
+    {
+      "template": "3991642420401faa",
+      "name": "enabled card: 'Against the First Ones' ('owner:42') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:42"
+      }
+    },
+    {
+      "template": "7a076ea1601f765d",
+      "name": "enabled card: 'Alliance Superfleet' ('owner:62') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:62"
+      }
+    },
+    {
+      "template": "6f488920b864341b",
+      "name": "enabled card: 'Against the First Ones' ('owner:42') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:42",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "6f488920b864341b",
+      "name": "enabled card: 'Against the First Ones' ('owner:42') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:42",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "6f488920b864341b",
+      "name": "enabled card: 'Against the First Ones' ('owner:42') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:42",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "6f488920b864341b",
+      "name": "enabled card: 'Against the First Ones' ('owner:42') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:42",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "6f488920b864341b",
+      "name": "enabled card: 'Against the First Ones' ('owner:42') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:42",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "b8c1f876696d240f",
+      "name": "enabled card: 'Alliance Superfleet' ('owner:62') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:62",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "b8c1f876696d240f",
+      "name": "enabled card: 'Alliance Superfleet' ('owner:62') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:62",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "b8c1f876696d240f",
+      "name": "enabled card: 'Alliance Superfleet' ('owner:62') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:62",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "b8c1f876696d240f",
+      "name": "enabled card: 'Alliance Superfleet' ('owner:62') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:62",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "b8c1f876696d240f",
+      "name": "enabled card: 'Alliance Superfleet' ('owner:62') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:62",
+        "peer": "owner:317"
+      }
+    }
+  ]
+}

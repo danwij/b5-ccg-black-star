@@ -1,0 +1,2726 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/unrest-policy-fixtures.ts",
+  "templates": [
+    {
+      "id": "bed59acea158e5dd",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Human"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 60
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 60
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 3
+        },
+        {
+          "op": "bind",
+          "as": "unrestSponsor",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${unrestSponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${unrestSponsor}.marks",
+          "value": {}
+        },
+        {
+          "op": "inject",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "unrestSource",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "statDefinitionSerial",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.faction-stat-${statDefinitionSerial}",
+          "set": {
+            "identityKey": "fixture.faction-stat-${statDefinitionSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.faction-stat-${statDefinitionSerial}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "unrestHost"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${unrestSource}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unrestSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "serial",
+          "as": "initialUnrestSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${initialUnrestSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-human",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${unrestHost}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${initialUnrestSerial}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=wave-conflict-${initialUnrestSerial}].opposition",
+          "equals": 13
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=wave-conflict-${initialUnrestSerial}].commitments",
+          "length": 1
+        },
+        {
+          "op": "bind",
+          "as": "unrestPeerPolicyRef",
+          "path": "catalog.${peer}.behaviorRefsByRuleset.published-original-v1"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${unrestPeerPolicyRef}"
+          ],
+          "as": "unrestPeerPolicy"
+        },
+        {
+          "op": "bind",
+          "as": "unrestPeerType",
+          "path": "$unrestPeerPolicy.conflict.conflictType",
+          "default": "diplomacy"
+        },
+        {
+          "op": "serial",
+          "as": "peerUnrestSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${peerUnrestSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "${unrestPeerType}",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-human",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${unrestHost}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "unrestOpposition",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${peerUnrestSerial}]"
+            }
+          ],
+          "as": "peerUnrestOpposition"
+        },
+        {
+          "op": "bind",
+          "as": "governmentUnrest",
+          "path": "state.factions[seatId=seat-human].unrest"
+        },
+        {
+          "op": "expect",
+          "path": "$peerUnrestOpposition",
+          "equals": "${governmentUnrest}"
+        }
+      ]
+    },
+    {
+      "id": "bed59acea158e5dd-judgement",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Human"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 60
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 60
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 3
+        },
+        {
+          "op": "bind",
+          "as": "unrestSponsor",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${unrestSponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${unrestSponsor}.marks",
+          "value": {}
+        },
+        {
+          "op": "inject",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "unrestSource",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "statDefinitionSerial",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.faction-stat-${statDefinitionSerial}",
+          "set": {
+            "identityKey": "fixture.faction-stat-${statDefinitionSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.faction-stat-${statDefinitionSerial}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "unrestHost"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${unrestSource}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unrestSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "serial",
+          "as": "initialUnrestSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${initialUnrestSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-human",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${initialUnrestSerial}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 4
+        },
+        {
+          "op": "bind",
+          "as": "unrestPeerPolicyRef",
+          "path": "catalog.${peer}.behaviorRefsByRuleset.published-original-v1"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${unrestPeerPolicyRef}"
+          ],
+          "as": "unrestPeerPolicy"
+        },
+        {
+          "op": "bind",
+          "as": "unrestPeerType",
+          "path": "$unrestPeerPolicy.conflict.conflictType",
+          "default": "diplomacy"
+        },
+        {
+          "op": "serial",
+          "as": "peerUnrestSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${peerUnrestSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "${unrestPeerType}",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-human",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${unrestHost}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "unrestOpposition",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${peerUnrestSerial}]"
+            }
+          ],
+          "as": "peerUnrestOpposition"
+        },
+        {
+          "op": "expect",
+          "path": "$peerUnrestOpposition",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "as": "judgementUnrest",
+          "path": "state.factions[seatId=seat-human].unrest"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${peerUnrestSerial}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "applyOutcomeUnrest",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${peerUnrestSerial}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": {
+            "$max": [
+              1,
+              {
+                "$add": [
+                  "${judgementUnrest}",
+                  -1
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ee72589abb15803e",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Human"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 60
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 60
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 3
+        },
+        {
+          "op": "bind",
+          "as": "unrestSponsor",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${unrestSponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${unrestSponsor}.marks",
+          "value": {}
+        },
+        {
+          "op": "inject",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "unrestSource",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "statDefinitionSerial",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.faction-stat-${statDefinitionSerial}",
+          "set": {
+            "identityKey": "fixture.faction-stat-${statDefinitionSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.faction-stat-${statDefinitionSerial}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "unrestHost"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${unrestSource}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${unrestHost}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unrestSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "serial",
+          "as": "unrestInitialSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${unrestInitialSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-human",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${unrestHost}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${unrestHost}.definitionId",
+          "as": "ratingDefinition"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${unrestHost}"
+            },
+            {
+              "$card": "${ratingDefinition}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "initialRating"
+        },
+        {
+          "op": "expect",
+          "path": "$initialRating",
+          "equals": 12
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${unrestHost}"
+            },
+            "strife"
+          ],
+          "as": "initialStrife"
+        },
+        {
+          "op": "expect",
+          "path": "$initialStrife",
+          "equals": 1
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "sampledHost"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sampledHost}.printedDelta.intrigue",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${unrestSource}.attachedTo",
+          "value": "${sampledHost}"
+        },
+        {
+          "op": "serial",
+          "as": "unrestPeerSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${unrestPeerSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-human",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${sampledHost}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${unrestSource}.suppressed",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${sampledHost}.definitionId",
+          "as": "ratingDefinition"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${sampledHost}"
+            },
+            {
+              "$card": "${ratingDefinition}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "unrestBeforeRating"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${unrestSource}.suppressed",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${sampledHost}.definitionId",
+          "as": "ratingDefinition"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${sampledHost}"
+            },
+            {
+              "$card": "${ratingDefinition}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "unrestAfterRating"
+        },
+        {
+          "op": "expect",
+          "path": "$unrestAfterRating",
+          "equals": {
+            "$add": [
+              "${unrestBeforeRating}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${sampledHost}"
+            },
+            "strife"
+          ],
+          "as": "sampledStrife"
+        },
+        {
+          "op": "expect",
+          "path": "$sampledStrife",
+          "atLeast": 1
+        }
+      ]
+    },
+    {
+      "id": "ee72589abb15803e-conflict",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Human"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 60
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 60
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 3
+        },
+        {
+          "op": "bind",
+          "as": "unrestSponsor",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${unrestSponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${unrestSponsor}.marks",
+          "value": {}
+        },
+        {
+          "op": "inject",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "unrestSource",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "statDefinitionSerial",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.faction-stat-${statDefinitionSerial}",
+          "set": {
+            "identityKey": "fixture.faction-stat-${statDefinitionSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.faction-stat-${statDefinitionSerial}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "unrestHost"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${unrestSource}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${unrestHost}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unrestSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "serial",
+          "as": "unrestInitialSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${unrestInitialSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-human",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${unrestHost}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${unrestHost}.definitionId",
+          "as": "ratingDefinition"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${unrestHost}"
+            },
+            {
+              "$card": "${ratingDefinition}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "initialRating"
+        },
+        {
+          "op": "expect",
+          "path": "$initialRating",
+          "equals": 12
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${unrestHost}"
+            },
+            "strife"
+          ],
+          "as": "initialStrife"
+        },
+        {
+          "op": "expect",
+          "path": "$initialStrife",
+          "equals": 1
+        },
+        {
+          "op": "serial",
+          "as": "unrestPeerSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${unrestPeerSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-human",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${unrestHost}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].behaviorRefsByRuleset[\"published-original-v1\"]",
+          "as": "sampledBehaviorRef"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${sampledBehaviorRef}"
+          ],
+          "as": "sampledBehavior"
+        },
+        {
+          "op": "bind",
+          "path": "$sampledBehavior.conflict.conflictType",
+          "as": "sampledType",
+          "default": "diplomacy"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].type",
+          "value": "${sampledType}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[0].asAbility",
+          "value": "${sampledType}"
+        },
+        {
+          "op": "bind",
+          "path": "$sampledType",
+          "as": "unrestEligibleType"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${unrestHost}.definitionId",
+          "as": "ratingDefinition"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${unrestHost}"
+            },
+            {
+              "$card": "${ratingDefinition}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "unrestAfterRating"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${unrestHost}"
+            },
+            "strife"
+          ],
+          "as": "sampledStrife"
+        },
+        {
+          "op": "expect",
+          "path": "$unrestAfterRating",
+          "equals": {
+            "$add": [
+              10,
+              {
+                "$mul": [
+                  2,
+                  {
+                    "$in": [
+                      "${unrestEligibleType}",
+                      [
+                        "intrigue"
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$sampledStrife",
+          "equals": {
+            "$add": [
+              {
+                "$in": [
+                  "${unrestEligibleType}",
+                  [
+                    "intrigue"
+                  ]
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "9fd3106a3fb7d8c2",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "unrest-policy-fixtures#unrestSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "prejudice"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${prejudice}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${prejudice}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.narn.diplomat",
+          "id": "fixture.prejudice-sponsored",
+          "set": {
+            "identityKey": "fixture.prejudice-sponsored",
+            "personalityKey": null
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.prejudice-sponsored",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "prejudiceSponsored"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${prejudiceSponsored}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 4
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "as": "prejudiceBefore"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "prejudiceSample"
+        },
+        {
+          "op": "invoke",
+          "method": "foreignCharacterSponsored",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${prejudiceSample}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].printedRace",
+          "as": "prejudiceRace",
+          "default": ""
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": {
+            "$min": [
+              5,
+              {
+                "$add": [
+                  "${prejudiceBefore}",
+                  {
+                    "$in": [
+                      false,
+                      [
+                        {
+                          "$in": [
+                            "${prejudiceRace}",
+                            [
+                              null,
+                              "",
+                              "Human",
+                              "Neutral"
+                            ]
+                          ]
+                        }
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "da76a1b9349e3e67",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Human"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 60
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 60
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 3
+        },
+        {
+          "op": "bind",
+          "as": "unrestSponsor",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${unrestSponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${unrestSponsor}.marks",
+          "value": {}
+        },
+        {
+          "op": "inject",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "unrestSource",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "statDefinitionSerial",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.faction-stat-${statDefinitionSerial}",
+          "set": {
+            "identityKey": "fixture.faction-stat-${statDefinitionSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.faction-stat-${statDefinitionSerial}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "unrestHost"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${unrestSource}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${unrestHost}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unrestSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "serial",
+          "as": "unrestInitialSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${unrestInitialSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-human",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${unrestHost}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${unrestHost}.definitionId",
+          "as": "ratingDefinition"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${unrestHost}"
+            },
+            {
+              "$card": "${ratingDefinition}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "initialRating"
+        },
+        {
+          "op": "expect",
+          "path": "$initialRating",
+          "equals": 12
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${unrestHost}"
+            },
+            "strife"
+          ],
+          "as": "initialStrife"
+        },
+        {
+          "op": "expect",
+          "path": "$initialStrife",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "da76a1b9349e3e67-opposition",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Human"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 60
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 60
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 3
+        },
+        {
+          "op": "bind",
+          "as": "unrestSponsor",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${unrestSponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${unrestSponsor}.marks",
+          "value": {}
+        },
+        {
+          "op": "inject",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "unrestSource",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "statDefinitionSerial",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.faction-stat-${statDefinitionSerial}",
+          "set": {
+            "identityKey": "fixture.faction-stat-${statDefinitionSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.faction-stat-${statDefinitionSerial}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "unrestHost"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${unrestSource}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unrestSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "serial",
+          "as": "initialUnrestSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${initialUnrestSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-human",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${unrestHost}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${initialUnrestSerial}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=wave-conflict-${initialUnrestSerial}].opposition",
+          "equals": 13
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=wave-conflict-${initialUnrestSerial}].commitments",
+          "length": 1
+        }
+      ]
+    },
+    {
+      "id": "85edf941fe29d42e",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Human"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 60
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 60
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 3
+        },
+        {
+          "op": "bind",
+          "as": "unrestSponsor",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${unrestSponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${unrestSponsor}.marks",
+          "value": {}
+        },
+        {
+          "op": "inject",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "unrestSource",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "statDefinitionSerial",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.faction-stat-${statDefinitionSerial}",
+          "set": {
+            "identityKey": "fixture.faction-stat-${statDefinitionSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.faction-stat-${statDefinitionSerial}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "unrestHost"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${unrestSource}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unrestSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "serial",
+          "as": "initialUnrestSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${initialUnrestSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-human",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${initialUnrestSerial}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "id": "34427cddd0e270cb",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Human"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 60
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 60
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 3
+        },
+        {
+          "op": "bind",
+          "as": "unrestSponsor",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${unrestSponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${unrestSponsor}.marks",
+          "value": {}
+        },
+        {
+          "op": "inject",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "unrestSource",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "statDefinitionSerial",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.faction-stat-${statDefinitionSerial}",
+          "set": {
+            "identityKey": "fixture.faction-stat-${statDefinitionSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.faction-stat-${statDefinitionSerial}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "unrestHost"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*zone=hand&ownerSeat=seat-human].$size",
+          "as": "handBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${unrestSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unrestSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*zone=hand&ownerSeat=seat-human].$size",
+          "equals": "${handBefore}"
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.human.outpost",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "canonicalOutpost"
+        },
+        {
+          "op": "invoke",
+          "method": "canRotateCard",
+          "args": [
+            {
+              "$ref": "state.instances.${canonicalOutpost}"
+            }
+          ],
+          "as": "canonicalOutpostCanRotate"
+        },
+        {
+          "op": "expect",
+          "path": "$canonicalOutpostCanRotate",
+          "equals": false
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "actualLocation"
+        },
+        {
+          "op": "invoke",
+          "method": "canRotateCard",
+          "args": [
+            {
+              "$ref": "state.instances.${actualLocation}"
+            },
+            "seat-human"
+          ],
+          "as": "ownCanRotate"
+        },
+        {
+          "op": "expect",
+          "path": "$ownCanRotate",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "canRotateCard",
+          "args": [
+            {
+              "$ref": "state.instances.${actualLocation}"
+            },
+            "seat-narn"
+          ],
+          "as": "otherCanRotate"
+        },
+        {
+          "op": "expect",
+          "path": "$otherCanRotate",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "canRotateCard",
+          "args": [
+            {
+              "$ref": "state.instances.${actualLocation}"
+            },
+            "seat-human"
+          ],
+          "as": "belowThresholdCanRotate"
+        },
+        {
+          "op": "expect",
+          "path": "$belowThresholdCanRotate",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "cef35de3fe35ddfa",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Human"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 60
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 60
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 3
+        },
+        {
+          "op": "bind",
+          "as": "unrestSponsor",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${unrestSponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${unrestSponsor}.marks",
+          "value": {}
+        },
+        {
+          "op": "inject",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "unrestSource",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "statDefinitionSerial",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.diplomat",
+          "id": "fixture.faction-stat-${statDefinitionSerial}",
+          "set": {
+            "identityKey": "fixture.faction-stat-${statDefinitionSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.faction-stat-${statDefinitionSerial}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "unrestHost"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*zone=hand&ownerSeat=seat-human].$size",
+          "as": "handBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${unrestSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${unrestSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*zone=hand&ownerSeat=seat-human].$size",
+          "equals": "${handBefore}"
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.human.outpost",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "canonicalOutpost"
+        },
+        {
+          "op": "invoke",
+          "method": "canRotateCard",
+          "args": [
+            {
+              "$ref": "state.instances.${canonicalOutpost}"
+            }
+          ],
+          "as": "canonicalOutpostCanRotate"
+        },
+        {
+          "op": "expect",
+          "path": "$canonicalOutpostCanRotate",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "f85a370ae95c5178",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "unrest-policy-fixtures#unrestSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "prejudice"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${prejudice}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${prejudice}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.narn.diplomat",
+          "id": "fixture.prejudice-sponsored",
+          "set": {
+            "identityKey": "fixture.prejudice-sponsored",
+            "personalityKey": null
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.prejudice-sponsored",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "prejudiceSponsored"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${prejudiceSponsored}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 4
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "bed59acea158e5dd",
+      "name": "enabled card: 'Government Hostility' ('owner:597') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:597",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "bed59acea158e5dd",
+      "name": "enabled card: 'Government Hostility' ('owner:597') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:597",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "bed59acea158e5dd",
+      "name": "enabled card: 'Government Hostility' ('owner:597') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:597",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "bed59acea158e5dd",
+      "name": "enabled card: 'Government Hostility' ('owner:597') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:597",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "bed59acea158e5dd",
+      "name": "enabled card: 'Government Hostility' ('owner:597') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:597",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "bed59acea158e5dd-judgement",
+      "name": "enabled card: 'Judgement by Success' ('owner:740') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:740",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "bed59acea158e5dd-judgement",
+      "name": "enabled card: 'Judgement by Success' ('owner:740') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:740",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "bed59acea158e5dd-judgement",
+      "name": "enabled card: 'Judgement by Success' ('owner:740') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:740",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "bed59acea158e5dd-judgement",
+      "name": "enabled card: 'Judgement by Success' ('owner:740') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:740",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "bed59acea158e5dd-judgement",
+      "name": "enabled card: 'Judgement by Success' ('owner:740') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:740",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "ee72589abb15803e",
+      "name": "enabled card: 'Hacker' ('owner:615') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:615",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "ee72589abb15803e",
+      "name": "enabled card: 'Hacker' ('owner:615') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:615",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "ee72589abb15803e",
+      "name": "enabled card: 'Hacker' ('owner:615') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:615",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "ee72589abb15803e",
+      "name": "enabled card: 'Hacker' ('owner:615') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:615",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "ee72589abb15803e",
+      "name": "enabled card: 'Hacker' ('owner:615') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:615",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "ee72589abb15803e-conflict",
+      "name": "enabled card: 'Hacker' ('owner:615') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:615",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "ee72589abb15803e-conflict",
+      "name": "enabled card: 'Hacker' ('owner:615') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:615",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "ee72589abb15803e-conflict",
+      "name": "enabled card: 'Hacker' ('owner:615') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:615",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "ee72589abb15803e-conflict",
+      "name": "enabled card: 'Hacker' ('owner:615') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:615",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "ee72589abb15803e-conflict",
+      "name": "enabled card: 'Hacker' ('owner:615') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:615",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "9fd3106a3fb7d8c2",
+      "name": "enabled card: 'Prejudice Grows' ('owner:1127') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1127",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "9fd3106a3fb7d8c2",
+      "name": "enabled card: 'Prejudice Grows' ('owner:1127') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1127",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "9fd3106a3fb7d8c2",
+      "name": "enabled card: 'Prejudice Grows' ('owner:1127') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1127",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "9fd3106a3fb7d8c2",
+      "name": "enabled card: 'Prejudice Grows' ('owner:1127') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1127",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "9fd3106a3fb7d8c2",
+      "name": "enabled card: 'Prejudice Grows' ('owner:1127') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1127",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "da76a1b9349e3e67",
+      "name": "enabled card: 'Hacker' ('owner:615') > layer mechanism — behavior:enhancement.hacker",
+      "args": {
+        "subject": "owner:615"
+      }
+    },
+    {
+      "template": "da76a1b9349e3e67-opposition",
+      "name": "enabled card: 'Government Hostility' ('owner:597') > layer mechanism — behavior:enhancement.government-hostility",
+      "args": {
+        "subject": "owner:597"
+      }
+    },
+    {
+      "template": "85edf941fe29d42e",
+      "name": "enabled card: 'Judgement by Success' ('owner:740') > layer mechanism — behavior:enhancement.judgement-success",
+      "args": {
+        "subject": "owner:740"
+      }
+    },
+    {
+      "template": "34427cddd0e270cb",
+      "name": "enabled card: 'Ivory Towers' ('owner:724') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:724",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "34427cddd0e270cb",
+      "name": "enabled card: 'Ivory Towers' ('owner:724') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:724",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "34427cddd0e270cb",
+      "name": "enabled card: 'Ivory Towers' ('owner:724') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:724",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "34427cddd0e270cb",
+      "name": "enabled card: 'Ivory Towers' ('owner:724') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:724",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "34427cddd0e270cb",
+      "name": "enabled card: 'Ivory Towers' ('owner:724') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:724",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "cef35de3fe35ddfa",
+      "name": "enabled card: 'Ivory Towers' ('owner:724') > layer mechanism — behavior:enhancement.ivory-towers",
+      "args": {
+        "subject": "owner:724"
+      }
+    },
+    {
+      "template": "f85a370ae95c5178",
+      "name": "enabled card: 'Prejudice Grows' ('owner:1127') > layer mechanism — behavior:enhancement.prejudice-grows",
+      "args": {
+        "subject": "owner:1127"
+      }
+    }
+  ]
+}

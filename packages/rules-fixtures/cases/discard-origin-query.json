@@ -1,0 +1,56 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/discard-origin-query.test.ts",
+  "tests": [
+    {
+      "name": "discard origin lookup scope > keeps pre-batch race facts while recalculating after operation mutations",
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "bind", "as": "hostId", "path": "state.factions[seatId=seat-human].ambassadorInstanceId" },
+        { "op": "set", "path": "state.instances.${hostId}.loyaltyRace", "value": "Narn" },
+        { "op": "invoke", "method": "race", "args": [{ "$ref": "state.instances.${hostId}" }], "as": "originalRace" },
+        { "op": "expect", "path": "catalog.owner:236", "defined": true },
+        { "op": "expect", "path": "catalog.owner:736", "defined": true },
+        { "op": "bind", "as": "responseCopy", "path": "state.instances.${hostId}" },
+        {
+          "op": "set",
+          "path": "state.instances.origin-response",
+          "value": "${responseCopy}"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.origin-response",
+          "value": { "id": "origin-response", "definitionId": "owner:236", "zone": "support", "faceDown": false }
+        },
+        { "op": "bind", "as": "attachmentCopy", "path": "state.instances.${hostId}" },
+        {
+          "op": "set",
+          "path": "state.instances.origin-race",
+          "value": "${attachmentCopy}"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.origin-race",
+          "value": { "id": "origin-race", "definitionId": "owner:736", "zone": "support", "attachedTo": "${hostId}", "neutralized": true }
+        },
+        {
+          "op": "scope",
+          "method": "withDiscardBatch",
+          "steps": [
+            { "op": "expect", "path": "engine.discardOrigins.${hostId}.race", "equals": "${originalRace}" },
+            { "op": "set", "path": "state.instances.origin-race.neutralized", "value": false },
+            { "op": "invoke", "method": "race", "args": [{ "$ref": "state.instances.${hostId}" }], "as": "raceNow" },
+            { "op": "expect", "path": "$raceNow", "equals": "Human" },
+            { "op": "expect", "path": "engine.discardOrigins.${hostId}.race", "equals": "${originalRace}" }
+          ]
+        },
+        { "op": "expect", "path": "engine.discardOrigins", "absent": true },
+        { "op": "expect", "path": "engine.discardBatch", "absent": true }
+      ],
+      "notes": [
+        "The original finds responseDef as the first catalog definition whose behavior has a discardResponse kind other than salvage, and raceDef as the first whose enhancement hostRace differs from originalRace. Written as literals: owner:236 (discardResponse kind civil-servants) and owner:736 (hostRace Human), the first matches in catalog order for ruleset published-original-v1 with the host's race set to Narn. Their two toBeDefined checks are the defined expectations above."
+      ]
+    }
+  ],
+  "outOfScope": []
+}

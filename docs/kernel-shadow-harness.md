@@ -27,6 +27,8 @@ On Windows PowerShell, set the variables with `$env:B5_KERNEL_SHADOW="1"` and so
 | `B5_KERNEL_SHADOW_STRUCTURAL_EVERY` | Runs every nth setup command of a test file through the structural engine (default 1, every one). |
 | `B5_KERNEL_SHADOW_STRUCTURAL_GAMEPLAY` | Which gameplay commands also run on the structural engine: a comma-separated list of prompt flows (default `action,aftermath,discard,buy,forfeit-pick,discard-command-order,declare,faction-conflict-target,character-conflict-target,location-conflict-target,any-in-play-conflict-target,race-conflict-target,bluff-target,war-target,faction-pair-conflict-target`: the Action Round, aftermath, Draw Round, Conflict declaration and declaration-target prompts), `all`, or `0` for none. `B5_KERNEL_SHADOW_STRUCTURAL=0` turns it off too. |
 | `B5_KERNEL_SHADOW_INJECT_EVERY` | With injections on, checks every nth injection opportunity of a test file (default 1, every one). |
+| `B5_KERNEL_SHADOW_PROBE_ONLY` | A comma-separated list of probe methods: only those are probed (a working run on one translation, such as `project`). |
+| `B5_KERNEL_SHADOW_PROBE_PATHS` | `1` counts every distinct first difference of each diverging probe call (array indexes folded) in `divergedPaths`, not only the first example. |
 | `B5_KERNEL_SHADOW_QUICK` | `1` selects the working-run preset below. A variable set explicitly overrides the preset. |
 | `B5_KERNEL_SHADOW_CPU_PROFILE` | A directory: each test file's worker writes one V8 CPU profile there. Vitest stops its workers before `--cpu-prof` can save, so the setup file takes the profile itself. |
 

@@ -1,0 +1,2898 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-time-jump-boundaries.test.ts",
+ "tests": [
+  {
+   "name": "Time Jump respects native incantation on the sole Corporate initiator restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "recurring-five-fixtures#recurringSetup",
+     "args": [
+      "owner:1537"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:670",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "corporate"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1213",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${corporate}.rotated",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:435",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "lock"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${lock}.attachedTo",
+     "value": "${corporate}"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state"
+    },
+    {
+     "op": "invoke",
+     "method": "timeJumpForecast",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "forecast"
+    },
+    {
+     "op": "expect",
+     "path": "$forecast",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${before}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:3",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "discardA"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:79",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "discardB"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "each": "state.factions.$map:seatId",
+     "path": "state.factions[seatId=${item}].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subjectId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "time-jump-target"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.visibility",
+     "equals": "chooser"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "${target}"
+     }
+    },
+    {
+     "op": "choose",
+     "option": "${target}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Time Jump respects native pressure on the sole Corporate initiator restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "recurring-five-fixtures#recurringSetup",
+     "args": [
+      "owner:1537"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:670",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "corporate"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1213",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${corporate}.rotated",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1603",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "lock"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${lock}.attachedTo",
+     "value": "${corporate}"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state"
+    },
+    {
+     "op": "invoke",
+     "method": "timeJumpForecast",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "forecast"
+    },
+    {
+     "op": "expect",
+     "path": "$forecast",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${before}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:3",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "discardA"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:79",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "discardB"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "each": "state.factions.$map:seatId",
+     "path": "state.factions[seatId=${item}].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subjectId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "time-jump-target"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.visibility",
+     "equals": "chooser"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "${target}"
+     }
+    },
+    {
+     "op": "choose",
+     "option": "${target}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Time Jump respects native skip on the sole Corporate initiator restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "recurring-five-fixtures#recurringSetup",
+     "args": [
+      "owner:1537"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:670",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "corporate"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1213",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${corporate}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "bind",
+     "as": "generation",
+     "path": "state.instances.${corporate}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${corporate}.readySkips",
+     "value": [
+      {
+       "id": "historical-next-ready-skip",
+       "turn": {
+        "$add": [
+         "${turn}",
+         1
+        ]
+       },
+       "generation": "${generation}"
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state"
+    },
+    {
+     "op": "invoke",
+     "method": "timeJumpForecast",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "forecast"
+    },
+    {
+     "op": "expect",
+     "path": "$forecast",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${before}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:3",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "discardA"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:79",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "discardB"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "each": "state.factions.$map:seatId",
+     "path": "state.factions[seatId=${item}].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subjectId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "time-jump-target"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.visibility",
+     "equals": "chooser"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "${target}"
+     }
+    },
+    {
+     "op": "choose",
+     "option": "${target}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Time Jump respects native neutralized on the sole Corporate initiator restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "recurring-five-fixtures#recurringSetup",
+     "args": [
+      "owner:1537"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:670",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "corporate"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1213",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${corporate}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${corporate}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${corporate}.neutralizedAtTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state"
+    },
+    {
+     "op": "invoke",
+     "method": "timeJumpForecast",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "forecast"
+    },
+    {
+     "op": "expect",
+     "path": "$forecast",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${before}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:3",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "discardA"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:79",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "discardB"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "each": "state.factions.$map:seatId",
+     "path": "state.factions[seatId=${item}].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subjectId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "time-jump-target"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.visibility",
+     "equals": "chooser"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "${target}"
+     }
+    },
+    {
+     "op": "choose",
+     "option": "${target}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Time Jump respects native incantation on the sole Corporate initiator restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "recurring-five-fixtures#recurringSetup",
+     "args": [
+      "owner:1537"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:670",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "corporate"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1213",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${corporate}.rotated",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:435",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "lock"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${lock}.attachedTo",
+     "value": "${corporate}"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state"
+    },
+    {
+     "op": "invoke",
+     "method": "timeJumpForecast",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "forecast"
+    },
+    {
+     "op": "expect",
+     "path": "$forecast",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${before}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:3",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "discardA"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:79",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "discardB"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "each": "state.factions.$map:seatId",
+     "path": "state.factions[seatId=${item}].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subjectId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "time-jump-target"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.visibility",
+     "equals": "chooser"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "${target}"
+     }
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "option": "${target}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Time Jump respects native pressure on the sole Corporate initiator restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "recurring-five-fixtures#recurringSetup",
+     "args": [
+      "owner:1537"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:670",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "corporate"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1213",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${corporate}.rotated",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1603",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "lock"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${lock}.attachedTo",
+     "value": "${corporate}"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state"
+    },
+    {
+     "op": "invoke",
+     "method": "timeJumpForecast",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "forecast"
+    },
+    {
+     "op": "expect",
+     "path": "$forecast",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${before}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:3",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "discardA"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:79",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "discardB"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "each": "state.factions.$map:seatId",
+     "path": "state.factions[seatId=${item}].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subjectId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "time-jump-target"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.visibility",
+     "equals": "chooser"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "${target}"
+     }
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "option": "${target}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Time Jump respects native skip on the sole Corporate initiator restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "recurring-five-fixtures#recurringSetup",
+     "args": [
+      "owner:1537"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:670",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "corporate"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1213",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${corporate}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "bind",
+     "as": "generation",
+     "path": "state.instances.${corporate}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${corporate}.readySkips",
+     "value": [
+      {
+       "id": "historical-next-ready-skip",
+       "turn": {
+        "$add": [
+         "${turn}",
+         1
+        ]
+       },
+       "generation": "${generation}"
+      }
+     ]
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state"
+    },
+    {
+     "op": "invoke",
+     "method": "timeJumpForecast",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "forecast"
+    },
+    {
+     "op": "expect",
+     "path": "$forecast",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${before}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:3",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "discardA"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:79",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "discardB"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "each": "state.factions.$map:seatId",
+     "path": "state.factions[seatId=${item}].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subjectId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "time-jump-target"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.visibility",
+     "equals": "chooser"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "${target}"
+     }
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "option": "${target}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Time Jump respects native neutralized on the sole Corporate initiator restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "recurring-five-fixtures#recurringSetup",
+     "args": [
+      "owner:1537"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:670",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "corporate"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1213",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${corporate}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${corporate}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${corporate}.neutralizedAtTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state"
+    },
+    {
+     "op": "invoke",
+     "method": "timeJumpForecast",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "forecast"
+    },
+    {
+     "op": "expect",
+     "path": "$forecast",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${before}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:3",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "discardA"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:79",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "discardB"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "each": "state.factions.$map:seatId",
+     "path": "state.factions[seatId=${item}].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subjectId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "time-jump-target"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.visibility",
+     "equals": "chooser"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "${target}"
+     }
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "option": "${target}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Time Jump pays only the needed Hunted ready cost before the target's Full Mobilization requirements funds=5 restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "recurring-five-fixtures#recurringSetup",
+     "args": [
+      "owner:1537"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:558",
+     "zone": "agenda",
+     "set": {
+      "marks": {}
+     },
+     "as": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1447",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "unrelated"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:670",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "corporate"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1213",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${unrelated}.rotated",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:664",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "huntedUnrelated"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${huntedUnrelated}.attachedTo",
+     "value": "${unrelated}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${corporate}.rotated",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:664",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "huntedCorporate"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${huntedCorporate}.attachedTo",
+     "value": "${corporate}"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state"
+    },
+    {
+     "op": "invoke",
+     "method": "timeJumpForecast",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "forecast"
+    },
+    {
+     "op": "expect",
+     "path": "$forecast",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${before}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:3",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "discardA"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:79",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "discardB"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "each": "state.factions.$map:seatId",
+     "path": "state.factions[seatId=${item}].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subjectId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "time-jump-target"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.visibility",
+     "equals": "chooser"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "${target}"
+     }
+    },
+    {
+     "op": "choose",
+     "option": "${target}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Time Jump pays only the needed Hunted ready cost before the target's Full Mobilization requirements funds=6 restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "recurring-five-fixtures#recurringSetup",
+     "args": [
+      "owner:1537"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:558",
+     "zone": "agenda",
+     "set": {
+      "marks": {}
+     },
+     "as": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 6
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1447",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "unrelated"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:670",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "corporate"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1213",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${unrelated}.rotated",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:664",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "huntedUnrelated"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${huntedUnrelated}.attachedTo",
+     "value": "${unrelated}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${corporate}.rotated",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:664",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "huntedCorporate"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${huntedCorporate}.attachedTo",
+     "value": "${corporate}"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state"
+    },
+    {
+     "op": "invoke",
+     "method": "timeJumpForecast",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "forecast"
+    },
+    {
+     "op": "expect",
+     "path": "$forecast",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${before}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:3",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "discardA"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:79",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "discardB"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "each": "state.factions.$map:seatId",
+     "path": "state.factions[seatId=${item}].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subjectId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "time-jump-target"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.visibility",
+     "equals": "chooser"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "${target}"
+     }
+    },
+    {
+     "op": "choose",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts",
+     "some": {
+      "cardInstanceId": "${subjectId}",
+      "targetCardId": "${target}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Time Jump pays only the needed Hunted ready cost before the target's Full Mobilization requirements funds=5 restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "recurring-five-fixtures#recurringSetup",
+     "args": [
+      "owner:1537"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:558",
+     "zone": "agenda",
+     "set": {
+      "marks": {}
+     },
+     "as": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1447",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "unrelated"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:670",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "corporate"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1213",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${unrelated}.rotated",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:664",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "huntedUnrelated"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${huntedUnrelated}.attachedTo",
+     "value": "${unrelated}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${corporate}.rotated",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:664",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "huntedCorporate"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${huntedCorporate}.attachedTo",
+     "value": "${corporate}"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state"
+    },
+    {
+     "op": "invoke",
+     "method": "timeJumpForecast",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "forecast"
+    },
+    {
+     "op": "expect",
+     "path": "$forecast",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${before}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:3",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "discardA"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:79",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "discardB"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "each": "state.factions.$map:seatId",
+     "path": "state.factions[seatId=${item}].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subjectId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "time-jump-target"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.visibility",
+     "equals": "chooser"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "${target}"
+     }
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "option": "${target}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Time Jump pays only the needed Hunted ready cost before the target's Full Mobilization requirements funds=6 restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "recurring-five-fixtures#recurringSetup",
+     "args": [
+      "owner:1537"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:558",
+     "zone": "agenda",
+     "set": {
+      "marks": {}
+     },
+     "as": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 6
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1447",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "unrelated"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:670",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "corporate"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1213",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${unrelated}.rotated",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:664",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "huntedUnrelated"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${huntedUnrelated}.attachedTo",
+     "value": "${unrelated}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${corporate}.rotated",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:664",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "huntedCorporate"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${huntedCorporate}.attachedTo",
+     "value": "${corporate}"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state"
+    },
+    {
+     "op": "invoke",
+     "method": "timeJumpForecast",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "forecast"
+    },
+    {
+     "op": "expect",
+     "path": "$forecast",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${before}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:3",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "discardA"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:79",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "discardB"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "each": "state.factions.$map:seatId",
+     "path": "state.factions[seatId=${item}].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subjectId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "time-jump-target"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.visibility",
+     "equals": "chooser"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "${target}"
+     }
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts",
+     "some": {
+      "cardInstanceId": "${subjectId}",
+      "targetCardId": "${target}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Time Jump does not refresh applied influence for a faction's skipped Ready restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "recurring-five-fixtures#recurringSetup",
+     "args": [
+      "owner:1537"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:558",
+     "zone": "agenda",
+     "set": {
+      "marks": {}
+     },
+     "as": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 6
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 4
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].reactionReadySkips",
+     "value": [
+      {
+       "$add": [
+        "${turn}",
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:79",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "target"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state"
+    },
+    {
+     "op": "invoke",
+     "method": "timeJumpForecast",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "forecast"
+    },
+    {
+     "op": "expect",
+     "path": "$forecast",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Time Jump does not refresh applied influence for a faction's skipped Ready restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "recurring-five-fixtures#recurringSetup",
+     "args": [
+      "owner:1537"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:558",
+     "zone": "agenda",
+     "set": {
+      "marks": {}
+     },
+     "as": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 6
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 4
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].reactionReadySkips",
+     "value": [
+      {
+       "$add": [
+        "${turn}",
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:79",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "target"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state"
+    },
+    {
+     "op": "invoke",
+     "method": "timeJumpForecast",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "forecast"
+    },
+    {
+     "op": "expect",
+     "path": "$forecast",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Time Jump admits Den'sha from a real private Ranger One hand and conceals its candidate list restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "recurring-five-fixtures#recurringSetup",
+     "args": [
+      "owner:1537"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:350",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "target"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:456",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "ranger"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "hidden"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${hostId}.marks.vorlon",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.sheridanSucceededSinclair",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ranger}.rotated",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:3",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "discardA"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:79",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "discardB"
+    },
+    {
+     "op": "save",
+     "name": "beforeOpen"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "each": "state.factions.$map:seatId",
+     "path": "state.factions[seatId=${item}].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subjectId}",
+     "commandId": "services-274-dec-10-273-8"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "time-jump-target"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "${target}"
+     }
+    },
+    {
+     "op": "bind",
+     "as": "opponent",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "spectator",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restore",
+     "name": "beforeOpen"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${hidden}.definitionId",
+     "value": "owner:456"
+    },
+    {
+     "op": "invoke",
+     "method": "timeJumpForecast",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "forecast"
+    },
+    {
+     "op": "expect",
+     "path": "$forecast",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "each": "state.factions.$map:seatId",
+     "path": "state.factions[seatId=${item}].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subjectId}",
+     "commandId": "services-274-dec-10-273-8"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "time-jump-target"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "${target}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${opponent}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${spectator}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.pending.decision",
+     "equals": null
+    },
+    {
+     "op": "choose",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts",
+     "some": {
+      "cardInstanceId": "${subjectId}",
+      "targetCardId": "${target}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Time Jump admits Den'sha from a real private Ranger One hand and conceals its candidate list restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "recurring-five-fixtures#recurringSetup",
+     "args": [
+      "owner:1537"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:350",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "target"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:456",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "ranger"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "hidden"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${hostId}.marks.vorlon",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.sheridanSucceededSinclair",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ranger}.rotated",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:3",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "discardA"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:79",
+     "zone": "discard",
+     "set": {
+      "marks": {}
+     },
+     "as": "discardB"
+    },
+    {
+     "op": "save",
+     "name": "beforeOpen"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "each": "state.factions.$map:seatId",
+     "path": "state.factions[seatId=${item}].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subjectId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "time-jump-target"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "${target}"
+     }
+    },
+    {
+     "op": "bind",
+     "as": "opponent",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "spectator",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restore",
+     "name": "beforeOpen"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${hidden}.definitionId",
+     "value": "owner:456"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "invoke",
+     "method": "timeJumpForecast",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "forecast"
+    },
+    {
+     "op": "expect",
+     "path": "$forecast",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "each": "state.factions.$map:seatId",
+     "path": "state.factions[seatId=${item}].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subjectId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "time-jump-target"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "${target}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${opponent}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${spectator}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.pending.decision",
+     "equals": null
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts",
+     "some": {
+      "cardInstanceId": "${subjectId}",
+      "targetCardId": "${target}"
+     }
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

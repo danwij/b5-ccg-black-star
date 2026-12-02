@@ -1,0 +1,1372 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-sponsor-source-foundation.test.ts",
+ "tests": [
+  {
+   "name": "Sponsor source foundation / acquired Irrevocable / R1 and R2:p116:e7 > native sponsorship grants the entry-local keyword and records its sponsor",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1432",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture-irrevocable-sponsor",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "id": "fixture-irrevocable-sponsor",
+      "name": "Fixture irrevocable sponsor",
+      "identityKey": "fixture-irrevocable-sponsor",
+      "identityClass": "multiple",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.character.irrevocable-sponsor"
+      }
+     }
+    },
+    {
+     "op": "set",
+     "each": "state.instances[*controllerSeat=seat-human&zone=innerCircle].$map:id",
+     "path": "state.instances.${item}.rotated",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture-irrevocable-sponsor",
+     "zone": "innerCircle",
+     "as": "source"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture-sponsored-enhancement",
+     "from": "owner:1432",
+     "set": {
+      "name": "Fixture sponsored enhancement",
+      "primaryType": "enhancement",
+      "subtypes": [
+       "Character"
+      ],
+      "printedRace": "Neutral",
+      "raceRestricted": false,
+      "printedCost": 2,
+      "printedMarks": {},
+      "printedAbilities": {},
+      "identityKey": "fixture-sponsored-enhancement",
+      "identityClass": "multiple",
+      "personalityKey": null,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.ethnocentric"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture-sponsored-enhancement",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${card}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.rotated",
+     "equals": true
+    },
+    {
+     "op": "call",
+     "function": "stats.cardIrrevocable",
+     "as": "irr",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$catalog": true
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$irr",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${source}.entryGeneration",
+     "as": "srcGen"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card}.sponsoredIrrevocable",
+     "equals": {
+      "sourceId": "${source}",
+      "sourceGeneration": "${srcGen}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Sponsor source foundation / acquired Irrevocable / R1 and R2:p116:e7 > a different actual sponsor does not borrow the granting source's ability",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1432",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture-irrevocable-sponsor",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "id": "fixture-irrevocable-sponsor",
+      "name": "Fixture irrevocable sponsor",
+      "identityKey": "fixture-irrevocable-sponsor",
+      "identityClass": "multiple",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.character.irrevocable-sponsor"
+      }
+     }
+    },
+    {
+     "op": "set",
+     "each": "state.instances[*controllerSeat=seat-human&zone=innerCircle].$map:id",
+     "path": "state.instances.${item}.rotated",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture-irrevocable-sponsor",
+     "zone": "innerCircle",
+     "as": "source"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture-sponsored-enhancement",
+     "from": "owner:1432",
+     "set": {
+      "name": "Fixture sponsored enhancement",
+      "primaryType": "enhancement",
+      "subtypes": [
+       "Character"
+      ],
+      "printedRace": "Neutral",
+      "raceRestricted": false,
+      "printedCost": 2,
+      "printedMarks": {},
+      "printedAbilities": {},
+      "identityKey": "fixture-sponsored-enhancement",
+      "identityClass": "multiple",
+      "personalityKey": null,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.ethnocentric"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture-sponsored-enhancement",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${card}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": true
+    },
+    {
+     "op": "call",
+     "function": "stats.cardIrrevocable",
+     "as": "irr",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$catalog": true
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$irr",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Sponsor source foundation / acquired Irrevocable / R1 and R2:p116:e7 > a blanked sponsor does not grant the keyword",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1432",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture-irrevocable-sponsor",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "id": "fixture-irrevocable-sponsor",
+      "name": "Fixture irrevocable sponsor",
+      "identityKey": "fixture-irrevocable-sponsor",
+      "identityClass": "multiple",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.character.irrevocable-sponsor"
+      }
+     }
+    },
+    {
+     "op": "set",
+     "each": "state.instances[*controllerSeat=seat-human&zone=innerCircle].$map:id",
+     "path": "state.instances.${item}.rotated",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture-irrevocable-sponsor",
+     "zone": "innerCircle",
+     "as": "source"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture-sponsored-enhancement",
+     "from": "owner:1432",
+     "set": {
+      "name": "Fixture sponsored enhancement",
+      "primaryType": "enhancement",
+      "subtypes": [
+       "Character"
+      ],
+      "printedRace": "Neutral",
+      "raceRestricted": false,
+      "printedCost": 2,
+      "printedMarks": {},
+      "printedAbilities": {},
+      "identityKey": "fixture-sponsored-enhancement",
+      "identityClass": "multiple",
+      "personalityKey": null,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.ethnocentric"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture-sponsored-enhancement",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${card}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "call",
+     "function": "stats.cardIrrevocable",
+     "as": "irr",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$catalog": true
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$irr",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Sponsor source foundation / acquired Irrevocable / R1 and R2:p116:e7 > the completed grant survives source blanking, departure and serialization",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1432",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture-irrevocable-sponsor",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "id": "fixture-irrevocable-sponsor",
+      "name": "Fixture irrevocable sponsor",
+      "identityKey": "fixture-irrevocable-sponsor",
+      "identityClass": "multiple",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.character.irrevocable-sponsor"
+      }
+     }
+    },
+    {
+     "op": "set",
+     "each": "state.instances[*controllerSeat=seat-human&zone=innerCircle].$map:id",
+     "path": "state.instances.${item}.rotated",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture-irrevocable-sponsor",
+     "zone": "innerCircle",
+     "as": "source"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture-sponsored-enhancement",
+     "from": "owner:1432",
+     "set": {
+      "name": "Fixture sponsored enhancement",
+      "primaryType": "enhancement",
+      "subtypes": [
+       "Character"
+      ],
+      "printedRace": "Neutral",
+      "raceRestricted": false,
+      "printedCost": 2,
+      "printedMarks": {},
+      "printedAbilities": {},
+      "identityKey": "fixture-sponsored-enhancement",
+      "identityClass": "multiple",
+      "personalityKey": null,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.ethnocentric"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture-sponsored-enhancement",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${card}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.cardIrrevocable",
+     "as": "irr",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$catalog": true
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$irr",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${source}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "call",
+     "function": "stats.cardIrrevocable",
+     "as": "irr2",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$catalog": true
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$irr2",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Sponsor source foundation / acquired Irrevocable / R1 and R2:p116:e7 > putIntoPlay does not grant sponsorship-only text",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1432",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture-irrevocable-sponsor",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "id": "fixture-irrevocable-sponsor",
+      "name": "Fixture irrevocable sponsor",
+      "identityKey": "fixture-irrevocable-sponsor",
+      "identityClass": "multiple",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.character.irrevocable-sponsor"
+      }
+     }
+    },
+    {
+     "op": "set",
+     "each": "state.instances[*controllerSeat=seat-human&zone=innerCircle].$map:id",
+     "path": "state.instances.${item}.rotated",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture-irrevocable-sponsor",
+     "zone": "innerCircle",
+     "as": "source"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture-sponsored-enhancement",
+     "from": "owner:1432",
+     "set": {
+      "name": "Fixture sponsored enhancement",
+      "primaryType": "enhancement",
+      "subtypes": [
+       "Character"
+      ],
+      "printedRace": "Neutral",
+      "raceRestricted": false,
+      "printedCost": 2,
+      "printedMarks": {},
+      "printedAbilities": {},
+      "identityKey": "fixture-sponsored-enhancement",
+      "identityClass": "multiple",
+      "personalityKey": null,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.ethnocentric"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture-sponsored-enhancement",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${card}"
+      },
+      "support",
+      "seat-human",
+      "putIntoPlay",
+      "seat-human",
+      "${source}"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.cardIrrevocable",
+     "as": "irr",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$catalog": true
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$irr",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Sponsor source foundation / acquired Irrevocable / R1 and R2:p116:e7 > returnToPlay does not grant sponsorship-only text",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1432",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture-irrevocable-sponsor",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "id": "fixture-irrevocable-sponsor",
+      "name": "Fixture irrevocable sponsor",
+      "identityKey": "fixture-irrevocable-sponsor",
+      "identityClass": "multiple",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.character.irrevocable-sponsor"
+      }
+     }
+    },
+    {
+     "op": "set",
+     "each": "state.instances[*controllerSeat=seat-human&zone=innerCircle].$map:id",
+     "path": "state.instances.${item}.rotated",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture-irrevocable-sponsor",
+     "zone": "innerCircle",
+     "as": "source"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture-sponsored-enhancement",
+     "from": "owner:1432",
+     "set": {
+      "name": "Fixture sponsored enhancement",
+      "primaryType": "enhancement",
+      "subtypes": [
+       "Character"
+      ],
+      "printedRace": "Neutral",
+      "raceRestricted": false,
+      "printedCost": 2,
+      "printedMarks": {},
+      "printedAbilities": {},
+      "identityKey": "fixture-sponsored-enhancement",
+      "identityClass": "multiple",
+      "personalityKey": null,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.ethnocentric"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture-sponsored-enhancement",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${card}"
+      },
+      "support",
+      "seat-human",
+      "returnToPlay",
+      "seat-human",
+      "${source}"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.cardIrrevocable",
+     "as": "irr",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$catalog": true
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$irr",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Sponsor source foundation / acquired Irrevocable / R1 and R2:p116:e7 > replace does not grant sponsorship-only text",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1432",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture-irrevocable-sponsor",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "id": "fixture-irrevocable-sponsor",
+      "name": "Fixture irrevocable sponsor",
+      "identityKey": "fixture-irrevocable-sponsor",
+      "identityClass": "multiple",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.character.irrevocable-sponsor"
+      }
+     }
+    },
+    {
+     "op": "set",
+     "each": "state.instances[*controllerSeat=seat-human&zone=innerCircle].$map:id",
+     "path": "state.instances.${item}.rotated",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture-irrevocable-sponsor",
+     "zone": "innerCircle",
+     "as": "source"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture-sponsored-enhancement",
+     "from": "owner:1432",
+     "set": {
+      "name": "Fixture sponsored enhancement",
+      "primaryType": "enhancement",
+      "subtypes": [
+       "Character"
+      ],
+      "printedRace": "Neutral",
+      "raceRestricted": false,
+      "printedCost": 2,
+      "printedMarks": {},
+      "printedAbilities": {},
+      "identityKey": "fixture-sponsored-enhancement",
+      "identityClass": "multiple",
+      "personalityKey": null,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.ethnocentric"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture-sponsored-enhancement",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${card}"
+      },
+      "support",
+      "seat-human",
+      "replace",
+      "seat-human",
+      "${source}"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.cardIrrevocable",
+     "as": "irr",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$catalog": true
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$irr",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Sponsor source foundation / acquired Irrevocable / R1 and R2:p116:e7 > non-character enhancements do not acquire the keyword",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1432",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture-irrevocable-sponsor",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "id": "fixture-irrevocable-sponsor",
+      "name": "Fixture irrevocable sponsor",
+      "identityKey": "fixture-irrevocable-sponsor",
+      "identityClass": "multiple",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.character.irrevocable-sponsor"
+      }
+     }
+    },
+    {
+     "op": "set",
+     "each": "state.instances[*controllerSeat=seat-human&zone=innerCircle].$map:id",
+     "path": "state.instances.${item}.rotated",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture-irrevocable-sponsor",
+     "zone": "innerCircle",
+     "as": "source"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture-sponsored-enhancement",
+     "from": "owner:1432",
+     "set": {
+      "name": "Fixture sponsored enhancement",
+      "primaryType": "enhancement",
+      "subtypes": [
+       "Character"
+      ],
+      "printedRace": "Neutral",
+      "raceRestricted": false,
+      "printedCost": 2,
+      "printedMarks": {},
+      "printedAbilities": {},
+      "identityKey": "fixture-sponsored-enhancement",
+      "identityClass": "multiple",
+      "personalityKey": null,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.ethnocentric"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture-sponsored-enhancement",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture-sponsored-enhancement",
+     "set": {
+      "subtypes": [
+       "Faction"
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${card}"
+      },
+      "support",
+      "seat-human",
+      "sponsor",
+      "seat-human",
+      "${source}"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.cardIrrevocable",
+     "as": "irr",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$catalog": true
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$irr",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Sponsor source foundation / acquired Irrevocable / R1 and R2:p116:e7 > re-entry clears the old grant even when the instance id is reused",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1432",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture-irrevocable-sponsor",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "id": "fixture-irrevocable-sponsor",
+      "name": "Fixture irrevocable sponsor",
+      "identityKey": "fixture-irrevocable-sponsor",
+      "identityClass": "multiple",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.character.irrevocable-sponsor"
+      }
+     }
+    },
+    {
+     "op": "set",
+     "each": "state.instances[*controllerSeat=seat-human&zone=innerCircle].$map:id",
+     "path": "state.instances.${item}.rotated",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture-irrevocable-sponsor",
+     "zone": "innerCircle",
+     "as": "source"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture-sponsored-enhancement",
+     "from": "owner:1432",
+     "set": {
+      "name": "Fixture sponsored enhancement",
+      "primaryType": "enhancement",
+      "subtypes": [
+       "Character"
+      ],
+      "printedRace": "Neutral",
+      "raceRestricted": false,
+      "printedCost": 2,
+      "printedMarks": {},
+      "printedAbilities": {},
+      "identityKey": "fixture-sponsored-enhancement",
+      "identityClass": "multiple",
+      "personalityKey": null,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.ethnocentric"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture-sponsored-enhancement",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${card}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${card}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.cardIrrevocable",
+     "as": "irr",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$catalog": true
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$irr",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${card}"
+      },
+      "support",
+      "seat-human",
+      "returnToPlay"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.cardIrrevocable",
+     "as": "irr2",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$catalog": true
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$irr2",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card}.sponsoredIrrevocable",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Sponsor source foundation / acquired Irrevocable / R1 and R2:p116:e7 > the acquired keyword follows a control change without following the sponsor",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1432",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture-irrevocable-sponsor",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "id": "fixture-irrevocable-sponsor",
+      "name": "Fixture irrevocable sponsor",
+      "identityKey": "fixture-irrevocable-sponsor",
+      "identityClass": "multiple",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.character.irrevocable-sponsor"
+      }
+     }
+    },
+    {
+     "op": "set",
+     "each": "state.instances[*controllerSeat=seat-human&zone=innerCircle].$map:id",
+     "path": "state.instances.${item}.rotated",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture-irrevocable-sponsor",
+     "zone": "innerCircle",
+     "as": "source"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture-sponsored-enhancement",
+     "from": "owner:1432",
+     "set": {
+      "name": "Fixture sponsored enhancement",
+      "primaryType": "enhancement",
+      "subtypes": [
+       "Character"
+      ],
+      "printedRace": "Neutral",
+      "raceRestricted": false,
+      "printedCost": 2,
+      "printedMarks": {},
+      "printedAbilities": {},
+      "identityKey": "fixture-sponsored-enhancement",
+      "identityClass": "multiple",
+      "personalityKey": null,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.ethnocentric"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture-sponsored-enhancement",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${card}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${card}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "call",
+     "function": "stats.cardIrrevocable",
+     "as": "irr",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$catalog": true
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$irr",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Sponsor source foundation / acquired Irrevocable / R1 and R2:p116:e7 > external discard targeting is illegal, while internal discard remains possible",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1432",
+      "support"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture-irrevocable-sponsor",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "id": "fixture-irrevocable-sponsor",
+      "name": "Fixture irrevocable sponsor",
+      "identityKey": "fixture-irrevocable-sponsor",
+      "identityClass": "multiple",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.character.irrevocable-sponsor"
+      }
+     }
+    },
+    {
+     "op": "set",
+     "each": "state.instances[*controllerSeat=seat-human&zone=innerCircle].$map:id",
+     "path": "state.instances.${item}.rotated",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture-irrevocable-sponsor",
+     "zone": "innerCircle",
+     "as": "source"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture-sponsored-enhancement",
+     "from": "owner:1432",
+     "set": {
+      "name": "Fixture sponsored enhancement",
+      "primaryType": "enhancement",
+      "subtypes": [
+       "Character"
+      ],
+      "printedRace": "Neutral",
+      "raceRestricted": false,
+      "printedCost": 2,
+      "printedMarks": {},
+      "printedAbilities": {},
+      "identityKey": "fixture-sponsored-enhancement",
+      "identityClass": "multiple",
+      "personalityKey": null,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.ethnocentric"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture-sponsored-enhancement",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${card}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "invoke",
+     "method": "targetsFor",
+     "args": [
+      "seat-narn",
+      "enhancement"
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "expect",
+     "path": "$targets",
+     "none": {
+      "id": "${card}"
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture-external-discard",
+     "from": "fixture-sponsored-enhancement",
+     "set": {
+      "primaryType": "event",
+      "subtypes": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "event.eliminate-threats"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture-external-discard",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${event}"
+      }
+     ],
+     "as": "beh"
+    },
+    {
+     "op": "invoke",
+     "method": "eventAdditionalTargetLegal",
+     "args": [
+      "seat-narn",
+      {
+       "$path": "$beh.event"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${event}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${event}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${card}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card}.zone",
+     "equals": "discard"
+    }
+   ]
+  }
+ ]
+}

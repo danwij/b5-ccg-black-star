@@ -1,0 +1,3570 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-transformation-five.test.ts",
+ "tests": [
+  {
+   "name": "owner:345 produces every main printed result through native commands",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#transformationSetup",
+     "args": [
+      "owner:345"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.randomLog.length",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "prefix": "transform-action",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${replacement}.zone",
+     "as": "zr"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${trilu}.zone",
+     "as": "zt"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${chrysalis}.zone",
+     "as": "zc"
+    },
+    {
+     "op": "bind",
+     "as": "zones",
+     "value": [
+      "${zr}",
+      "${zt}",
+      "${zc}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$zones",
+     "equals": [
+      "hand",
+      "hand",
+      "hand"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "transformerSearchUsed",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "used"
+    },
+    {
+     "op": "expect",
+     "path": "$used",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.randomLog.length",
+     "greaterThan": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "owner:347 produces every main printed result through native commands",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#transformationSetup",
+     "args": [
+      "owner:347"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "as": "unrest"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "appBefore"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${chrysalis}",
+     "prefix": "transform-action",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${old}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${replacement}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${replacement}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "equals": "${replacement}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${af}.attachedTo",
+     "equals": "${replacement}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${trilu}.attachedTo",
+     "equals": "${replacement}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${replacement}"
+      },
+      "doom"
+     ],
+     "as": "doom"
+    },
+    {
+     "op": "expect",
+     "path": "$doom",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "equals": "${unrest}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${appBefore}",
+       0
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "path": "catalog[\"fixture.human.officer\"].printedCost",
+     "as": "oc"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.human.officer"
+      }
+     ],
+     "as": "quote"
+    },
+    {
+     "op": "expect",
+     "path": "$quote",
+     "equals": {
+      "$max": [
+       0,
+       {
+        "$add": [
+         {
+          "$mul": [
+           2,
+           "${oc}"
+          ]
+         },
+         -2
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "owner:234 produces every main printed result through native commands",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#transformationSetup",
+     "args": [
+      "owner:234"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "as": "unrest"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "appBefore"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${chrysalis}",
+     "prefix": "transform-action",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${old}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${replacement}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${replacement}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "equals": "${replacement}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${af}.attachedTo",
+     "equals": "${replacement}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${trilu}.attachedTo",
+     "equals": "${replacement}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${replacement}"
+      },
+      "doom"
+     ],
+     "as": "doom"
+    },
+    {
+     "op": "expect",
+     "path": "$doom",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "equals": {
+      "$min": [
+       5,
+       {
+        "$add": [
+         "${unrest}",
+         2
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${appBefore}",
+       0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "owner:565 produces every main printed result through native commands",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#transformationSetup",
+     "args": [
+      "owner:565"
+     ]
+    },
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#openingTransformation",
+     "args": [
+      "owner:565"
+     ],
+     "as": "opening"
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "selectOpening",
+     "args": {
+      "ambassadorId": "${amb}",
+      "otherIds": "${others}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "equals": "${amb}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.hand",
+     "length": 4
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*ownerSeat=seat-human&zone=discard].$map:id",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${old}:${replacement}",
+     "prefix": "transform-action",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "options": [
+      "inst-3",
+      "inst-7",
+      "inst-37",
+      "${chrysalis}"
+     ]
+    },
+    {
+     "op": "choose",
+     "options": [
+      "inst-3"
+     ]
+    },
+    {
+     "op": "choose",
+     "options": [
+      "inst-7"
+     ]
+    },
+    {
+     "op": "choose",
+     "options": [
+      "inst-37"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${old}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "equals": "${replacement}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*ownerSeat=seat-human&zone=discard&id !in ${before}]",
+     "length": 4
+    }
+   ]
+  },
+  {
+   "name": "owner:84 produces every main printed result through native commands",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#transformationSetup",
+     "args": [
+      "owner:84"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": true,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "initiatingCardTraits": [
+        "Explorer"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ds"
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "wave-conflict-${cs}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${cid}"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "aftermath"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "transform-af-${ds}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "fleet-aftermath:${subject}",
+        "label": "Enter after the Explorer conflict"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath",
+       "conflictId": "${cid}"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "option": "fleet-aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.lastEntryMethod",
+     "equals": "putIntoPlay"
+    },
+    {
+     "op": "bind",
+     "path": "$definition.identityKey",
+     "as": "idKey"
+    },
+    {
+     "op": "expect",
+     "path": "state.usedUnique[*@=${idKey}]",
+     "length": 1
+    },
+    {
+     "op": "invoke",
+     "method": "resist",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      3
+     ],
+     "as": "r"
+    },
+    {
+     "op": "expect",
+     "path": "$r",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "owner:345 resumes deferred choices after JSON restart",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#transformationSetup",
+     "args": [
+      "owner:345"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.randomLog.length",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "prefix": "transform-action",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${replacement}.zone",
+     "as": "zr"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${trilu}.zone",
+     "as": "zt"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${chrysalis}.zone",
+     "as": "zc"
+    },
+    {
+     "op": "bind",
+     "as": "zones",
+     "value": [
+      "${zr}",
+      "${zt}",
+      "${zc}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$zones",
+     "equals": [
+      "hand",
+      "hand",
+      "hand"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "transformerSearchUsed",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "used"
+    },
+    {
+     "op": "expect",
+     "path": "$used",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.randomLog.length",
+     "greaterThan": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "owner:347 resumes deferred choices after JSON restart",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#transformationSetup",
+     "args": [
+      "owner:347"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "as": "unrest"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "appBefore"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${chrysalis}",
+     "prefix": "transform-action",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${old}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${replacement}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${replacement}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "equals": "${replacement}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${af}.attachedTo",
+     "equals": "${replacement}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${trilu}.attachedTo",
+     "equals": "${replacement}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${replacement}"
+      },
+      "doom"
+     ],
+     "as": "doom"
+    },
+    {
+     "op": "expect",
+     "path": "$doom",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "equals": "${unrest}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${appBefore}",
+       0
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "path": "catalog[\"fixture.human.officer\"].printedCost",
+     "as": "oc"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.human.officer"
+      }
+     ],
+     "as": "quote"
+    },
+    {
+     "op": "expect",
+     "path": "$quote",
+     "equals": {
+      "$max": [
+       0,
+       {
+        "$add": [
+         {
+          "$mul": [
+           2,
+           "${oc}"
+          ]
+         },
+         -2
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "owner:234 resumes deferred choices after JSON restart",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#transformationSetup",
+     "args": [
+      "owner:234"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "as": "unrest"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "appBefore"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${chrysalis}",
+     "prefix": "transform-action",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${old}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${replacement}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${replacement}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "equals": "${replacement}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${af}.attachedTo",
+     "equals": "${replacement}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${trilu}.attachedTo",
+     "equals": "${replacement}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${replacement}"
+      },
+      "doom"
+     ],
+     "as": "doom"
+    },
+    {
+     "op": "expect",
+     "path": "$doom",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "equals": {
+      "$min": [
+       5,
+       {
+        "$add": [
+         "${unrest}",
+         2
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${appBefore}",
+       0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "owner:565 resumes deferred choices after JSON restart",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#transformationSetup",
+     "args": [
+      "owner:565"
+     ]
+    },
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#openingTransformation",
+     "args": [
+      "owner:565"
+     ],
+     "as": "opening"
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "selectOpening",
+     "args": {
+      "ambassadorId": "${amb}",
+      "otherIds": "${others}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "equals": "${amb}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.hand",
+     "length": 4
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*ownerSeat=seat-human&zone=discard].$map:id",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${old}:${replacement}",
+     "prefix": "transform-action",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "inst-3",
+      "inst-7",
+      "inst-37",
+      "${chrysalis}"
+     ]
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "inst-3"
+     ]
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "inst-7"
+     ]
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "inst-37"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${old}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "equals": "${replacement}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*ownerSeat=seat-human&zone=discard&id !in ${before}]",
+     "length": 4
+    }
+   ]
+  },
+  {
+   "name": "G'Kar requires four distinct physical opening cards and normal ambassadors retain three",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#openingTransformation",
+     "args": [],
+     "as": "g"
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "selectOpening",
+     "args": {
+      "ambassadorId": "${amb}",
+      "otherIds": [
+       "${others[0]}",
+       "${others[1]}",
+       "${others[2]}"
+      ]
+     },
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "selectOpening",
+     "args": {
+      "ambassadorId": "${amb}",
+      "otherIds": [
+       "${others[0]}",
+       "${others[0]}",
+       "${others[2]}",
+       "${others[3]}"
+      ]
+     },
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "selectOpening",
+     "args": {
+      "ambassadorId": "${amb}",
+      "otherIds": "${others}"
+     }
+    },
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#openingTransformation",
+     "args": [
+      "owner:345"
+     ],
+     "as": "d"
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "selectOpening",
+     "args": {
+      "ambassadorId": "${amb}",
+      "otherIds": [
+       "${others[0]}",
+       "${others[1]}",
+       "${others[2]}",
+       "${others[0]}"
+      ]
+     },
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "selectOpening",
+     "args": {
+      "ambassadorId": "${amb}",
+      "otherIds": "${others}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "G'Kar's extra opening still forbids duplicate primary types",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#openingTransformation",
+     "args": []
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "selectOpening",
+     "args": {
+      "ambassadorId": "${amb}",
+      "otherIds": [
+       "inst-3",
+       "inst-5",
+       "${others[2]}",
+       "${others[3]}"
+      ]
+     },
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "G'Kar cannot be replaced without four other hand cards",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#transformationSetup",
+     "args": [
+      "owner:565"
+     ]
+    },
+    {
+     "op": "for",
+     "over": {
+      "card": [
+       "matrix-owner-234-268",
+       "matrix-fixture.event.gain-one-272"
+      ]
+     },
+     "steps": [
+      {
+       "op": "invoke",
+       "method": "moveZone",
+       "args": [
+        {
+         "$ref": "state.instances.${card}"
+        },
+        "discard"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${old}:${replacement}",
+     "prefix": "transform-action",
+     "phase": "action",
+     "opportunitySeat": true,
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${old}.zone",
+     "equals": "innerCircle"
+    }
+   ]
+  },
+  {
+   "name": "G'Kar's replacement discard validates the selected entries after restart",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#transformationSetup",
+     "args": [
+      "owner:565"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${old}:${replacement}",
+     "prefix": "transform-action",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.inst-3.entryGeneration",
+     "as": "eg"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.inst-3.entryGeneration",
+     "value": {
+      "$add": [
+       "${eg}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "options": [
+      "inst-3",
+      "inst-7",
+      "inst-37",
+      "matrix-owner-234-268"
+     ],
+     "actor": "seat-human",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${old}.zone",
+     "equals": "innerCircle"
+    }
+   ]
+  },
+  {
+   "name": "G'Kar's four-card cost is charged only to his controller",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#transformationSetup",
+     "args": [
+      "owner:565"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "replacementDiscardRequirement",
+     "args": [
+      {
+       "$ref": "state.instances.${old}"
+      },
+      "seat-human"
+     ],
+     "as": "req"
+    },
+    {
+     "op": "expect",
+     "path": "$req",
+     "equals": 4
+    },
+    {
+     "op": "invoke",
+     "method": "replacementDiscardRequirement",
+     "args": [
+      {
+       "$ref": "state.instances.${old}"
+      },
+      "seat-narn"
+     ],
+     "as": "reqN"
+    },
+    {
+     "op": "expect",
+     "path": "$reqN",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Delenn's search is once per physical card for the whole game",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#transformationSetup",
+     "args": [
+      "owner:345"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.randomLog.length",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "prefix": "transform-action",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${replacement}.zone",
+     "as": "zr"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${trilu}.zone",
+     "as": "zt"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${chrysalis}.zone",
+     "as": "zc"
+    },
+    {
+     "op": "bind",
+     "as": "zones",
+     "value": [
+      "${zr}",
+      "${zt}",
+      "${zc}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$zones",
+     "equals": [
+      "hand",
+      "hand",
+      "hand"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "transformerSearchUsed",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "used"
+    },
+    {
+     "op": "expect",
+     "path": "$used",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.randomLog.length",
+     "greaterThan": "${before}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "prefix": "transform-action",
+     "phase": "action",
+     "opportunitySeat": true,
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support",
+      "seat-human",
+      "returnToPlay",
+      "seat-human",
+      {
+       "$undefined": true
+      },
+      false,
+      true
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "prefix": "transform-action",
+     "phase": "action",
+     "opportunitySeat": true,
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Delenn takes at most one of each named card and shuffles even when a name is missing",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#transformationSetup",
+     "args": [
+      "owner:345"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:234",
+     "zone": "deck",
+     "as": "duplicate"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${duplicate}"
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${trilu}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "prefix": "transform-action",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${replacement}.zone",
+     "as": "zr"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${chrysalis}.zone",
+     "as": "zc"
+    },
+    {
+     "op": "expect",
+     "path": "$zr",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "$zc",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${duplicate}.zone",
+     "equals": "deck"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${trilu}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Delenn Transformed cannot enter by ordinary sponsorship, ordinary replacement, or discard return",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#transformationSetup",
+     "args": [
+      "owner:347"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "prefix": "transform-action",
+     "phase": "action",
+     "opportunitySeat": true,
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${old}:${subject}",
+     "prefix": "transform-action",
+     "phase": "action",
+     "opportunitySeat": true,
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support",
+      "seat-human",
+      "returnToPlay",
+      "seat-human",
+      {
+       "$undefined": true
+      },
+      false,
+      true
+     ],
+     "throws": "Chrysalis"
+    }
+   ]
+  },
+  {
+   "name": "Chrysalis requires the Triluminary even with Delenn's waiver",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#transformationSetup",
+     "args": [
+      "owner:347"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${trilu}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${chrysalis}",
+     "prefix": "transform-action",
+     "phase": "action",
+     "opportunitySeat": true,
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${old}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Chrysalis without the waiver needs two Vorlon Marks",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#transformationSetup",
+     "args": [
+      "owner:234"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${old}.marks.vorlon",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "factionMarkTotal",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      "vorlon"
+     ],
+     "as": "vm"
+    },
+    {
+     "op": "expect",
+     "path": "$vm",
+     "equals": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${chrysalis}",
+     "prefix": "transform-action",
+     "phase": "action",
+     "opportunitySeat": true,
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${old}.zone",
+     "equals": "innerCircle"
+    }
+   ]
+  },
+  {
+   "name": "Chrysalis rotates Delenn as a cost and replacement removal cannot be reversed",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#transformationSetup",
+     "args": [
+      "owner:234"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "as": "unrest"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "appBefore"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${chrysalis}",
+     "prefix": "transform-action",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${old}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${replacement}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${replacement}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "equals": "${replacement}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${af}.attachedTo",
+     "equals": "${replacement}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${trilu}.attachedTo",
+     "equals": "${replacement}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${replacement}"
+      },
+      "doom"
+     ],
+     "as": "doom"
+    },
+    {
+     "op": "expect",
+     "path": "$doom",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "equals": {
+      "$min": [
+       5,
+       {
+        "$add": [
+         "${unrest}",
+         2
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${appBefore}",
+       0
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${chrysalis}].irreversibleReason",
+     "matches": "replac|remov",
+     "flags": "i"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${old}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Chrysalis re-grants transferred attachment marks without carrying natural Doom marks",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#transformationSetup",
+     "args": [
+      "owner:347"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "as": "unrest"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "appBefore"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${chrysalis}",
+     "prefix": "transform-action",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${old}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${replacement}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${replacement}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "equals": "${replacement}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${af}.attachedTo",
+     "equals": "${replacement}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${trilu}.attachedTo",
+     "equals": "${replacement}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${replacement}"
+      },
+      "doom"
+     ],
+     "as": "doom"
+    },
+    {
+     "op": "expect",
+     "path": "$doom",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "equals": "${unrest}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${appBefore}",
+       0
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "path": "catalog[\"fixture.human.officer\"].printedCost",
+     "as": "oc"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.human.officer"
+      }
+     ],
+     "as": "quote"
+    },
+    {
+     "op": "expect",
+     "path": "$quote",
+     "equals": {
+      "$max": [
+       0,
+       {
+        "$add": [
+         {
+          "$mul": [
+           2,
+           "${oc}"
+          ]
+         },
+         -2
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${replacement}"
+      },
+      "destiny"
+     ],
+     "as": "destBefore"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${trilu}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileProvidedHostMarks",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "catalog.owner:347.printedMarks.destiny",
+     "as": "pd",
+     "default": 0
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${replacement}"
+      },
+      "destiny"
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${pd}"
+    },
+    {
+     "op": "expect",
+     "path": "$destBefore",
+     "greaterThan": "${after}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${replacement}"
+      },
+      "doom"
+     ],
+     "as": "dm"
+    },
+    {
+     "op": "expect",
+     "path": "$dm",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Chrysalis refuses a departed/reentered replacement before paying the rotation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#transformationSetup",
+     "args": [
+      "owner:347"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:347",
+     "zone": "hand"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${chrysalis}",
+     "prefix": "transform-action",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${replacement}.entryGeneration",
+     "as": "eg"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${replacement}.entryGeneration",
+     "value": {
+      "$add": [
+       "${eg}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "option": "pair:0",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${old}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Chrysalis transfers a converted enhancement by effective type",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#transformationSetup",
+     "args": [
+      "owner:347"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1514",
+     "zone": "support",
+     "as": "conv"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${conv}.convertedCardType",
+     "value": "enhancement"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${conv}.attachedTo",
+     "value": "${old}"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "as": "unrest"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "appBefore"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${chrysalis}",
+     "prefix": "transform-action",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${old}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${replacement}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${replacement}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "equals": "${replacement}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${af}.attachedTo",
+     "equals": "${replacement}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${trilu}.attachedTo",
+     "equals": "${replacement}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${replacement}"
+      },
+      "doom"
+     ],
+     "as": "doom"
+    },
+    {
+     "op": "expect",
+     "path": "$doom",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "equals": "${unrest}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${appBefore}",
+       0
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "path": "catalog[\"fixture.human.officer\"].printedCost",
+     "as": "oc"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.human.officer"
+      }
+     ],
+     "as": "quote"
+    },
+    {
+     "op": "expect",
+     "path": "$quote",
+     "equals": {
+      "$max": [
+       0,
+       {
+        "$add": [
+         {
+          "$mul": [
+           2,
+           "${oc}"
+          ]
+         },
+         -2
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${conv}.attachedTo",
+     "equals": "${replacement}"
+    }
+   ]
+  },
+  {
+   "name": "Delenn's waiver covers increased Vorlon requirements but not a missing Triluminary",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#transformationSetup",
+     "args": [
+      "owner:347"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=character.shadow-contact].id",
+     "as": "shadowId"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${shadowId}",
+     "zone": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "as": "unrest"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "appBefore"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${chrysalis}",
+     "prefix": "transform-action",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${old}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${replacement}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${replacement}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "equals": "${replacement}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${af}.attachedTo",
+     "equals": "${replacement}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${trilu}.attachedTo",
+     "equals": "${replacement}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${replacement}"
+      },
+      "doom"
+     ],
+     "as": "doom"
+    },
+    {
+     "op": "expect",
+     "path": "$doom",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "equals": "${unrest}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${appBefore}",
+       0
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "path": "catalog[\"fixture.human.officer\"].printedCost",
+     "as": "oc"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.human.officer"
+      }
+     ],
+     "as": "quote"
+    },
+    {
+     "op": "expect",
+     "path": "$quote",
+     "equals": {
+      "$max": [
+       0,
+       {
+        "$add": [
+         {
+          "$mul": [
+           2,
+           "${oc}"
+          ]
+         },
+         -2
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Apriori's extra entry requires rating ten, an Explorer win, and the initiator",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#transformationSetup",
+     "args": [
+      "owner:84"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 9
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": true,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "initiatingCardTraits": [
+        "Explorer"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ds"
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "wave-conflict-${cs}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${cid}"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "aftermath"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "transform-af-${ds}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "fleet-aftermath:${subject}",
+        "label": "Enter after the Explorer conflict"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath",
+       "conflictId": "${cid}"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "option": "fleet-aftermath:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#transformationSetup",
+     "args": [
+      "owner:84"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": false,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "initiatingCardTraits": [
+        "Explorer"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ds"
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "wave-conflict-${cs}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${cid}"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "aftermath"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "transform-af-${ds}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "fleet-aftermath:${subject}",
+        "label": "Enter after the Explorer conflict"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath",
+       "conflictId": "${cid}"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "option": "fleet-aftermath:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#transformationSetup",
+     "args": [
+      "owner:84"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-narn",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": true,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "initiatingCardTraits": [
+        "Explorer"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ds"
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "wave-conflict-${cs}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${cid}"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "aftermath"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "transform-af-${ds}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "fleet-aftermath:${subject}",
+        "label": "Enter after the Explorer conflict"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath",
+       "conflictId": "${cid}"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "option": "fleet-aftermath:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#transformationSetup",
+     "args": [
+      "owner:84"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": true,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "initiatingCardTraits": []
+      }
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ds"
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "wave-conflict-${cs}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${cid}"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "aftermath"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "transform-af-${ds}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "fleet-aftermath:${subject}",
+        "label": "Enter after the Explorer conflict"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath",
+       "conflictId": "${cid}"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "option": "fleet-aftermath:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Apriori's resistance counts controlled Marata fleets, including neutralized ones",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#transformationSetup",
+     "args": [
+      "owner:84"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": true,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "initiatingCardTraits": [
+        "Explorer"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ds"
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "wave-conflict-${cs}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${cid}"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "aftermath"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "transform-af-${ds}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "fleet-aftermath:${subject}",
+        "label": "Enter after the Explorer conflict"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath",
+       "conflictId": "${cid}"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "option": "fleet-aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.lastEntryMethod",
+     "equals": "putIntoPlay"
+    },
+    {
+     "op": "bind",
+     "path": "$definition.identityKey",
+     "as": "idKey"
+    },
+    {
+     "op": "expect",
+     "path": "state.usedUnique[*@=${idKey}]",
+     "length": 1
+    },
+    {
+     "op": "invoke",
+     "method": "resist",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      3
+     ],
+     "as": "r0"
+    },
+    {
+     "op": "expect",
+     "path": "$r0",
+     "equals": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.neutralized",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:865",
+     "zone": "support",
+     "as": "second"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:865",
+     "zone": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "resist",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      5
+     ],
+     "as": "r1"
+    },
+    {
+     "op": "expect",
+     "path": "$r1",
+     "equals": 3
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${second}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resist",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      5
+     ],
+     "as": "r2"
+    },
+    {
+     "op": "expect",
+     "path": "$r2",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Apriori's native entry consumes Unique and does not create an aftermath play",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#transformationSetup",
+     "args": [
+      "owner:84"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.aftermathPlays.length",
+     "as": "before"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": true,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "initiatingCardTraits": [
+        "Explorer"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ds"
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "wave-conflict-${cs}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${cid}"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "aftermath"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "transform-af-${ds}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "fleet-aftermath:${subject}",
+        "label": "Enter after the Explorer conflict"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath",
+       "conflictId": "${cid}"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "option": "fleet-aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.lastEntryMethod",
+     "equals": "putIntoPlay"
+    },
+    {
+     "op": "bind",
+     "path": "$definition.identityKey",
+     "as": "idKey"
+    },
+    {
+     "op": "expect",
+     "path": "state.usedUnique[*@=${idKey}]",
+     "length": 1
+    },
+    {
+     "op": "invoke",
+     "method": "resist",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      3
+     ],
+     "as": "r0"
+    },
+    {
+     "op": "expect",
+     "path": "$r0",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.aftermathPlays.length",
+     "equals": "${before}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:84",
+     "zone": "hand",
+     "as": "copy"
+    },
+    {
+     "op": "invoke",
+     "method": "fleetAftermathEntryLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${copy}"
+      },
+      {
+       "$ref": "state.conflicts[-1]"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Delenn Transformed's discount applies to an actual foreign sponsorship",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#transformationSetup",
+     "args": [
+      "owner:347"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "as": "unrest"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "appBefore"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${chrysalis}",
+     "prefix": "transform-action",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${old}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${replacement}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${replacement}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "equals": "${replacement}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${af}.attachedTo",
+     "equals": "${replacement}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${trilu}.attachedTo",
+     "equals": "${replacement}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${replacement}"
+      },
+      "doom"
+     ],
+     "as": "doom"
+    },
+    {
+     "op": "expect",
+     "path": "$doom",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "equals": "${unrest}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${appBefore}",
+       0
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "path": "catalog[\"fixture.human.officer\"].printedCost",
+     "as": "oc"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.human.officer"
+      }
+     ],
+     "as": "quote"
+    },
+    {
+     "op": "expect",
+     "path": "$quote",
+     "equals": {
+      "$max": [
+       0,
+       {
+        "$add": [
+         {
+          "$mul": [
+           2,
+           "${oc}"
+          ]
+         },
+         -2
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.officer",
+     "zone": "hand",
+     "as": "c"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${replacement}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${replacement}.neutralizedAtTurn",
+     "value": null
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${c}",
+     "prefix": "transform-action",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "option": "${host}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "choose",
+     "option": "decline",
+     "actor": "seat-human"
+    },
+    {
+     "op": "choose",
+     "option": "decline",
+     "actor": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${c}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       4
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Delenn Transformed does not treat Neutral as another race (R1 p15)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#transformationSetup",
+     "args": [
+      "owner:347"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1197"
+      }
+     ],
+     "as": "costBefore"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "as": "unrest"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "appBefore"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${chrysalis}",
+     "prefix": "transform-action",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${old}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${replacement}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${replacement}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "equals": "${replacement}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${af}.attachedTo",
+     "equals": "${replacement}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${trilu}.attachedTo",
+     "equals": "${replacement}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${replacement}"
+      },
+      "doom"
+     ],
+     "as": "doom"
+    },
+    {
+     "op": "expect",
+     "path": "$doom",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "equals": "${unrest}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${appBefore}",
+       0
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "path": "catalog[\"fixture.human.officer\"].printedCost",
+     "as": "oc"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.human.officer"
+      }
+     ],
+     "as": "quote"
+    },
+    {
+     "op": "expect",
+     "path": "$quote",
+     "equals": {
+      "$max": [
+       0,
+       {
+        "$add": [
+         {
+          "$mul": [
+           2,
+           "${oc}"
+          ]
+         },
+         -2
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1197"
+      }
+     ],
+     "as": "costAfter"
+    },
+    {
+     "op": "expect",
+     "path": "$costAfter",
+     "equals": "${costBefore}"
+    }
+   ]
+  },
+  {
+   "name": "G'Kar's hand discard choice is visible only to its payer",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "transformation-five-fixtures#transformationSetup",
+     "args": [
+      "owner:565"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${old}:${replacement}",
+     "prefix": "transform-action",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.pending.decision.options.length",
+     "atLeast": 4
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.pending.decision",
+     "equals": null
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

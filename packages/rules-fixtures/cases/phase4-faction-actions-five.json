@@ -1,0 +1,1860 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-faction-actions-five.test.ts",
+  "tests": [
+    {
+      "name": "owner:51 applies its complete faction action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-actions-five-fixtures#factionEventSetup",
+          "args": [
+            "owner:51"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paid",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${groupId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${narnAmb}.rotated",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "agendaChangeLocked",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "agendaLocked"
+        },
+        {
+          "op": "expect",
+          "path": "$agendaLocked",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "activeTurnRules",
+          "args": [
+            "no-free-draws"
+          ],
+          "as": "rules"
+        },
+        {
+          "op": "expect",
+          "path": "$rules",
+          "some": {
+            "targetSeat": "seat-narn"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "owner:51 survives restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-actions-five-fixtures#factionEventSetup",
+          "args": [
+            "owner:51"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paid",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${groupId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${narnAmb}.rotated",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "agendaChangeLocked",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "agendaLocked"
+        },
+        {
+          "op": "expect",
+          "path": "$agendaLocked",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "activeTurnRules",
+          "args": [
+            "no-free-draws"
+          ],
+          "as": "rules"
+        },
+        {
+          "op": "expect",
+          "path": "$rules",
+          "some": {
+            "targetSeat": "seat-narn"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "owner:59 applies its complete faction action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-actions-five-fixtures#factionEventSetup",
+          "args": [
+            "owner:59"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paid",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-human&zone=hand].length",
+          "as": "cards",
+          "default": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 10
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${own}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*ownerSeat=seat-human&zone=hand]",
+          "length": {
+            "$add": [
+              "${cards}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              5
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].irreversibleReason",
+          "matches": "drawn"
+        }
+      ]
+    },
+    {
+      "name": "owner:59 survives restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-actions-five-fixtures#factionEventSetup",
+          "args": [
+            "owner:59"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paid",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-human&zone=hand].length",
+          "as": "cards",
+          "default": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 10
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${own}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*ownerSeat=seat-human&zone=hand]",
+          "length": {
+            "$add": [
+              "${cards}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              5
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].irreversibleReason",
+          "matches": "drawn"
+        }
+      ]
+    },
+    {
+      "name": "owner:342 applies its complete faction action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-actions-five-fixtures#factionEventSetup",
+          "args": [
+            "owner:342"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paid",
+          "default": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${own}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${own}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${own}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "owner:342 survives restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-actions-five-fixtures#factionEventSetup",
+          "args": [
+            "owner:342"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paid",
+          "default": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${own}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${own}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${own}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "owner:1240 applies its complete faction action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-actions-five-fixtures#factionEventSetup",
+          "args": [
+            "owner:1240"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paid",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "2"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${narnAmb}.rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.eventReadyLocks[0].untilTurn",
+          "equals": {
+            "$add": [
+              "${turn}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyingBlocked",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "blocked"
+        },
+        {
+          "op": "expect",
+          "path": "$blocked",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              11
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].influencePaid",
+          "equals": 11
+        }
+      ]
+    },
+    {
+      "name": "owner:1240 survives restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-actions-five-fixtures#factionEventSetup",
+          "args": [
+            "owner:1240"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paid",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "2"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${narnAmb}.rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.eventReadyLocks[0].untilTurn",
+          "equals": {
+            "$add": [
+              "${turn}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyingBlocked",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "blocked"
+        },
+        {
+          "op": "expect",
+          "path": "$blocked",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              11
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].influencePaid",
+          "equals": 11
+        }
+      ]
+    },
+    {
+      "name": "owner:354 applies its complete faction action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-actions-five-fixtures#factionEventSetup",
+          "args": [
+            "owner:354"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.printedDelta.diplomacy",
+          "as": "dipBefore",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              "${dipBefore}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paid",
+          "default": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "hostBefore"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${own}"
+            },
+            {
+              "$card": "fixture.human.officer"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ownBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "10"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.convertedCardType",
+          "equals": "enhancement"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${hostId}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "hostNow1"
+        },
+        {
+          "op": "expect",
+          "path": "$hostNow1",
+          "equals": {
+            "$add": [
+              "${hostBefore}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${own}"
+            },
+            {
+              "$card": "fixture.human.officer"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ownNow1"
+        },
+        {
+          "op": "expect",
+          "path": "$ownNow1",
+          "equals": {
+            "$add": [
+              "${ownBefore}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.marks.destiny",
+          "as": "destiny",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.destiny",
+          "value": {
+            "$add": [
+              "${destiny}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "hostNow2"
+        },
+        {
+          "op": "expect",
+          "path": "$hostNow2",
+          "equals": {
+            "$add": [
+              "${hostBefore}",
+              4
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "hostNow3"
+        },
+        {
+          "op": "expect",
+          "path": "$hostNow3",
+          "equals": {
+            "$add": [
+              "${hostBefore}",
+              4
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${own}"
+            },
+            {
+              "$card": "fixture.human.officer"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ownNow2"
+        },
+        {
+          "op": "expect",
+          "path": "$ownNow2",
+          "equals": "${ownBefore}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              11
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "owner:354 survives restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-actions-five-fixtures#factionEventSetup",
+          "args": [
+            "owner:354"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.printedDelta.diplomacy",
+          "as": "dipBefore",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.printedDelta.diplomacy",
+          "value": {
+            "$add": [
+              "${dipBefore}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paid",
+          "default": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "hostBefore"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${own}"
+            },
+            {
+              "$card": "fixture.human.officer"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ownBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "10"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.convertedCardType",
+          "equals": "enhancement"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${hostId}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "hostNow1"
+        },
+        {
+          "op": "expect",
+          "path": "$hostNow1",
+          "equals": {
+            "$add": [
+              "${hostBefore}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${own}"
+            },
+            {
+              "$card": "fixture.human.officer"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ownNow1"
+        },
+        {
+          "op": "expect",
+          "path": "$ownNow1",
+          "equals": {
+            "$add": [
+              "${ownBefore}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.marks.destiny",
+          "as": "destiny",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.destiny",
+          "value": {
+            "$add": [
+              "${destiny}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "hostNow2"
+        },
+        {
+          "op": "expect",
+          "path": "$hostNow2",
+          "equals": {
+            "$add": [
+              "${hostBefore}",
+              4
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "hostNow3"
+        },
+        {
+          "op": "expect",
+          "path": "$hostNow3",
+          "equals": {
+            "$add": [
+              "${hostBefore}",
+              4
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${own}"
+            },
+            {
+              "$card": "fixture.human.officer"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ownNow2"
+        },
+        {
+          "op": "expect",
+          "path": "$ownNow2",
+          "equals": "${ownBefore}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              11
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "All in the Cards has no effect at ten influence (R2:p7:e1)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-actions-five-fixtures#factionEventSetup",
+          "args": [
+            "owner:59"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 10
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.drawHistory",
+          "length": 0,
+          "default": []
+        }
+      ]
+    },
+    {
+      "name": "Delegate Authority revalidates selected entries before rotating the ambassador",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-actions-five-fixtures#factionEventSetup",
+          "args": [
+            "owner:342"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${own}.entryGeneration",
+          "as": "gen",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${own}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${own}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Delegate Authority expiry does not follow a replacement (R2:p30:e1)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-actions-five-fixtures#factionEventSetup",
+          "args": [
+            "owner:342"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${own}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${own}.entryGeneration",
+          "as": "gen",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${own}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${own}.zone",
+          "equals": "innerCircle"
+        }
+      ]
+    },
+    {
+      "name": "Destiny Fulfilled's temporary modes cost one and six",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-actions-five-fixtures#factionEventSetup",
+          "args": [
+            "owner:354"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "hostBefore0"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${own}"
+            },
+            {
+              "$card": "fixture.human.officer"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ownBefore0"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "0"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "hostNow0"
+        },
+        {
+          "op": "expect",
+          "path": "$hostNow0",
+          "equals": {
+            "$add": [
+              "${hostBefore0}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${own}"
+            },
+            {
+              "$card": "fixture.human.officer"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ownNow0"
+        },
+        {
+          "op": "expect",
+          "path": "$ownNow0",
+          "equals": "${ownBefore0}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "base",
+          "fixture": "faction-actions-five-fixtures#factionEventSetup",
+          "args": [
+            "owner:354"
+          ],
+          "as": "second"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "hostBefore5"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${own}"
+            },
+            {
+              "$card": "fixture.human.officer"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ownBefore5"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "5"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "hostNow5"
+        },
+        {
+          "op": "expect",
+          "path": "$hostNow5",
+          "equals": {
+            "$add": [
+              "${hostBefore5}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${own}"
+            },
+            {
+              "$card": "fixture.human.officer"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ownNow5"
+        },
+        {
+          "op": "expect",
+          "path": "$ownNow5",
+          "equals": {
+            "$add": [
+              "${ownBefore5}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 6
+        }
+      ]
+    },
+    {
+      "name": "Destiny Fulfilled does not create Psi on a mundane (R2:p30:e13)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-actions-five-fixtures#factionEventSetup",
+          "args": [
+            "owner:354"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "psiBefore"
+        },
+        {
+          "op": "expect",
+          "path": "$psiBefore",
+          "equals": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "10"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "psiAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$psiAfter",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Resigned to His Fate's duration belongs to the current entries",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-actions-five-fixtures#factionEventSetup",
+          "args": [
+            "owner:1240"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "2"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "gen",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyingBlocked",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "blocked"
+        },
+        {
+          "op": "expect",
+          "path": "$blocked",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Resigned to His Fate may apply no additional influence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-actions-five-fixtures#factionEventSetup",
+          "args": [
+            "owner:1240"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "0"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.eventReadyLocks",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Delegate Authority permits selecting no characters",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-actions-five-fixtures#factionEventSetup",
+          "args": [
+            "owner:342"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${own}.zone",
+          "equals": "support"
+        }
+      ]
+    }
+  ]
+}

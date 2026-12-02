@@ -1,0 +1,1890 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/rotation-event-fixtures.ts",
+  "templates": [
+    {
+      "id": "faf6a10d3e79590c",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "rotation-event-fixtures#rotationSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "eventInstance"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${eventInstance}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${eventInstance}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${caster}.rotated",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].opposition",
+          "equals": 29
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 10
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${peer}.behaviorRefsByRuleset.published-original-v1",
+          "as": "sampleBehaviorId",
+          "default": "unbound-behavior"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${sampleBehaviorId}"
+          ],
+          "as": "sampleBehavior"
+        },
+        {
+          "op": "bind",
+          "path": "$sampleBehavior.conflict.conflictType",
+          "as": "sampleType",
+          "default": "diplomacy"
+        },
+        {
+          "op": "serial",
+          "as": "sampleConflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${sampleConflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "${sampleType}",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${subject}.behaviorRefsByRuleset.published-original-v1",
+          "as": "sourceBehaviorId",
+          "default": "unbound-behavior"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${sourceBehaviorId}"
+          ],
+          "as": "sourceBehavior"
+        },
+        {
+          "op": "invoke",
+          "method": "eventStrengthConflictLegal",
+          "args": [
+            {
+              "$path": "$sourceBehavior.event"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "targetLegal"
+        },
+        {
+          "op": "bind",
+          "as": "conflictReading",
+          "value": [
+            {
+              "type": "${sampleType}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "expectedLegality",
+          "value": false
+        },
+        {
+          "op": "for",
+          "over": {
+            "intrigue": "$conflictReading[*type=intrigue]"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "expectedLegality",
+              "value": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$targetLegal",
+          "equals": "${expectedLegality}"
+        }
+      ]
+    },
+    {
+      "id": "faf6a10d3e79590c-purge",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "rotation-event-fixtures#rotationSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "eventInstance"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${eventInstance}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${eventInstance}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${caster}.rotated",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "conspiracy"
+          ],
+          "as": "remainingMark"
+        },
+        {
+          "op": "expect",
+          "path": "$remainingMark",
+          "equals": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "sample"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sample}.marks.conspiracy",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${subject}.behaviorRefsByRuleset.published-original-v1",
+          "as": "sourceBehaviorId",
+          "default": "unbound-behavior"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${sourceBehaviorId}"
+          ],
+          "as": "sourceBehavior"
+        },
+        {
+          "op": "invoke",
+          "method": "eventAdditionalTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$path": "$sourceBehavior.event"
+            },
+            {
+              "$ref": "state.instances.${sample}"
+            }
+          ],
+          "as": "sampleLegal"
+        },
+        {
+          "op": "expect",
+          "path": "$sampleLegal",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${eventInstance}"
+            },
+            [
+              {
+                "op": "purgeMark",
+                "mark": "conspiracy",
+                "amount": 1
+              }
+            ],
+            [
+              "${sample}"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sample}.marks.conspiracy",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "id": "faf6a10d3e79590c-new-ambassador",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "rotation-event-fixtures#rotationSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "eventInstance"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${eventInstance}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${eventInstance}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${caster}.rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${ownFleet}.definitionId",
+          "as": "friendlyMilitaryDefinition"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${ownFleet}"
+            },
+            {
+              "$card": "${friendlyMilitaryDefinition}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "friendlyMilitary"
+        },
+        {
+          "op": "expect",
+          "path": "$friendlyMilitary",
+          "equals": 10
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${otherFleet}.definitionId",
+          "as": "enemyMilitaryDefinition"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${otherFleet}"
+            },
+            {
+              "$card": "${enemyMilitaryDefinition}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "enemyMilitary"
+        },
+        {
+          "op": "expect",
+          "path": "$enemyMilitary",
+          "equals": 10
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "sample"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sample}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sample}.marks.destiny",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "value": "${sample}"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${eventInstance}"
+            },
+            [
+              {
+                "op": "boostAllFleetsPerAmbassadorDestiny"
+              }
+            ],
+            []
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${peer}.printedMarks.destiny",
+          "as": "printedDestiny",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${ownFleet}.definitionId",
+          "as": "modifiedFleetDefinition"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${ownFleet}"
+            },
+            {
+              "$card": "${modifiedFleetDefinition}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "modifiedFleet"
+        },
+        {
+          "op": "expect",
+          "path": "$modifiedFleet",
+          "equals": {
+            "$add": [
+              13,
+              "${printedDestiny}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "faf6a10d3e79590c-fleet-boost",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "rotation-event-fixtures#rotationSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "eventInstance"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${eventInstance}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${eventInstance}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${caster}.rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${ownFleet}.definitionId",
+          "as": "friendlyMilitaryDefinition"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${ownFleet}"
+            },
+            {
+              "$card": "${friendlyMilitaryDefinition}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "friendlyMilitary"
+        },
+        {
+          "op": "expect",
+          "path": "$friendlyMilitary",
+          "equals": 10
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${otherFleet}.definitionId",
+          "as": "enemyMilitaryDefinition"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${otherFleet}"
+            },
+            {
+              "$card": "${enemyMilitaryDefinition}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "enemyMilitary"
+        },
+        {
+          "op": "expect",
+          "path": "$enemyMilitary",
+          "equals": 10
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "sample"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${sample}.definitionId",
+          "as": "sampleBeforeDefinition"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${sample}"
+            },
+            {
+              "$card": "${sampleBeforeDefinition}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "sampleBefore"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${eventInstance}"
+            },
+            [
+              {
+                "op": "boostAllFleetsPerAmbassadorDestiny"
+              }
+            ],
+            []
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${sample}.definitionId",
+          "as": "sampleAfterDefinition"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${sample}"
+            },
+            {
+              "$card": "${sampleAfterDefinition}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "sampleAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$sampleAfter",
+          "equals": {
+            "$add": [
+              "${sampleBefore}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "3f111503823eb51c",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "rotation-event-fixtures#rotationSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "rotationSource"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${rotationSource}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "support:seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${rotationSource}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${caster}.rotated",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].support",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].commitments",
+          "length": 1
+        }
+      ]
+    },
+    {
+      "id": "3f111503823eb51c-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "rotation-event-fixtures#rotationSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "rotationSource"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${rotationSource}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${rotationSource}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${caster}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 4
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "rotationPeer",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].behaviorRefsByRuleset.published-original-v1",
+          "as": "rotationBehaviorId",
+          "default": "unbound-behavior"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${rotationBehaviorId}"
+          ],
+          "as": "rotationBehavior"
+        },
+        {
+          "op": "invoke",
+          "method": "eventAdditionalTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$path": "$rotationBehavior.event"
+            },
+            {
+              "$ref": "state.instances.${rotationPeer}"
+            }
+          ],
+          "as": "rotationPeerLegal"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].printedRace",
+          "as": "rotationPeerRace",
+          "default": ""
+        },
+        {
+          "op": "expect",
+          "path": "$rotationPeerLegal",
+          "equals": {
+            "$in": [
+              false,
+              [
+                {
+                  "$in": [
+                    "${rotationPeerRace}",
+                    [
+                      null,
+                      "",
+                      "Neutral",
+                      "Human"
+                    ]
+                  ]
+                }
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "5b921330c6fa5280",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "rotation-event-fixtures#rotationSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "rotationSource"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${rotationSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${rotationSource}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${caster}.rotated",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "conspiracy"
+          ],
+          "as": "remainingConspiracy"
+        },
+        {
+          "op": "expect",
+          "path": "$remainingConspiracy",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "826aa1e6c12c5876",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "rotation-event-fixtures#rotationSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "rotationSource"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${rotationSource}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${rotationSource}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${caster}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "id": "42bfe4e6bd59d7f2",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "rotation-event-fixtures#rotationSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "rotationSource"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${rotationSource}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "support:seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${rotationSource}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${caster}.rotated",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].support",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].commitments",
+          "length": 1
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${peer}.behaviorRefsByRuleset.published-original-v1",
+          "as": "sampleBehaviorId",
+          "default": "unbound-behavior"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${sampleBehaviorId}"
+          ],
+          "as": "sampleBehavior"
+        },
+        {
+          "op": "bind",
+          "path": "$sampleBehavior.conflict.conflictType",
+          "as": "sampleType",
+          "default": "diplomacy"
+        },
+        {
+          "op": "serial",
+          "as": "sampleConflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${sampleConflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "${sampleType}",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${subject}.behaviorRefsByRuleset.published-original-v1",
+          "as": "sourceBehaviorId",
+          "default": "unbound-behavior"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${sourceBehaviorId}"
+          ],
+          "as": "sourceBehavior"
+        },
+        {
+          "op": "invoke",
+          "method": "eventStrengthConflictLegal",
+          "args": [
+            {
+              "$path": "$sourceBehavior.event"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "targetLegal"
+        },
+        {
+          "op": "bind",
+          "as": "conflictReading",
+          "value": [
+            {
+              "type": "${sampleType}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "expectedLegality",
+          "value": false
+        },
+        {
+          "op": "for",
+          "over": {
+            "intrigue": "$conflictReading[*type=intrigue]"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "as": "expectedLegality",
+              "value": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$targetLegal",
+          "equals": "${expectedLegality}"
+        }
+      ]
+    },
+    {
+      "id": "b9e8f19b1dcfdf43",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "rotation-event-fixtures#rotationSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "eventInstance"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${eventInstance}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${eventInstance}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${caster}.rotated",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].opposition",
+          "equals": 29
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 10
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "rotationPeer",
+          "set": {
+            "marks": {
+              "vorlon": 2
+            },
+            "controllerSeat": "seat-human"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].behaviorRefsByRuleset.published-original-v1",
+          "as": "rotationBehaviorId"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${rotationBehaviorId}"
+          ],
+          "as": "rotationBehavior"
+        },
+        {
+          "op": "invoke",
+          "method": "eventRotationCandidates",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "$rotationBehavior.event"
+            }
+          ],
+          "as": "rotationCandidateList"
+        },
+        {
+          "op": "expect",
+          "path": "$rotationCandidateList",
+          "some": {
+            "id": "${rotationPeer}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${rotationPeer}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "eventRotationCandidates",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "$rotationBehavior.event"
+            }
+          ],
+          "as": "rotationCandidateList"
+        },
+        {
+          "op": "expect",
+          "path": "$rotationCandidateList",
+          "none": {
+            "id": "${rotationPeer}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "f3775a9cb5c3f69d",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "rotation-event-fixtures#rotationSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "rotationSource"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${rotationSource}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "support:seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${rotationSource}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${caster}.rotated",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].support",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].commitments",
+          "length": 1
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "rotationPeer",
+          "set": {
+            "marks": {
+              "vorlon": 2
+            },
+            "controllerSeat": "seat-human"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].behaviorRefsByRuleset.published-original-v1",
+          "as": "rotationBehaviorId"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${rotationBehaviorId}"
+          ],
+          "as": "rotationBehavior"
+        },
+        {
+          "op": "invoke",
+          "method": "eventRotationCandidates",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "$rotationBehavior.event"
+            }
+          ],
+          "as": "rotationCandidateList"
+        },
+        {
+          "op": "expect",
+          "path": "$rotationCandidateList",
+          "some": {
+            "id": "${rotationPeer}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${rotationPeer}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "eventRotationCandidates",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "$rotationBehavior.event"
+            }
+          ],
+          "as": "rotationCandidateList"
+        },
+        {
+          "op": "expect",
+          "path": "$rotationCandidateList",
+          "none": {
+            "id": "${rotationPeer}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ed29ac00b32f86b5",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "rotation-event-fixtures#rotationSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "eventInstance"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${eventInstance}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${eventInstance}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${caster}.rotated",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].opposition",
+          "equals": 29
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 10
+        }
+      ]
+    },
+    {
+      "id": "ed29ac00b32f86b5-destiny",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "rotation-event-fixtures#rotationSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "eventInstance"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${eventInstance}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${eventInstance}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${caster}.rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${ownFleet}.definitionId",
+          "as": "friendlyMilitaryDefinition"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${ownFleet}"
+            },
+            {
+              "$card": "${friendlyMilitaryDefinition}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "friendlyMilitary"
+        },
+        {
+          "op": "expect",
+          "path": "$friendlyMilitary",
+          "equals": 10
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${otherFleet}.definitionId",
+          "as": "enemyMilitaryDefinition"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${otherFleet}"
+            },
+            {
+              "$card": "${enemyMilitaryDefinition}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "enemyMilitary"
+        },
+        {
+          "op": "expect",
+          "path": "$enemyMilitary",
+          "equals": 10
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "faf6a10d3e79590c",
+      "name": "enabled card: 'Early Warning' ('owner:426') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:426",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "faf6a10d3e79590c",
+      "name": "enabled card: 'Early Warning' ('owner:426') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:426",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "faf6a10d3e79590c",
+      "name": "enabled card: 'Early Warning' ('owner:426') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:426",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "faf6a10d3e79590c",
+      "name": "enabled card: 'Early Warning' ('owner:426') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:426",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "faf6a10d3e79590c",
+      "name": "enabled card: 'Early Warning' ('owner:426') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:426",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "faf6a10d3e79590c-purge",
+      "name": "enabled card: 'Redeemed' ('owner:1216') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1216",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "faf6a10d3e79590c-purge",
+      "name": "enabled card: 'Redeemed' ('owner:1216') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1216",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "faf6a10d3e79590c-purge",
+      "name": "enabled card: 'Redeemed' ('owner:1216') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1216",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "faf6a10d3e79590c-purge",
+      "name": "enabled card: 'Redeemed' ('owner:1216') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1216",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "faf6a10d3e79590c-purge",
+      "name": "enabled card: 'Redeemed' ('owner:1216') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1216",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "faf6a10d3e79590c-new-ambassador",
+      "name": "enabled card: 'Victory in My Grasp' ('owner:1623') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1623",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "faf6a10d3e79590c-new-ambassador",
+      "name": "enabled card: 'Victory in My Grasp' ('owner:1623') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1623",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "faf6a10d3e79590c-new-ambassador",
+      "name": "enabled card: 'Victory in My Grasp' ('owner:1623') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1623",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "faf6a10d3e79590c-new-ambassador",
+      "name": "enabled card: 'Victory in My Grasp' ('owner:1623') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1623",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "faf6a10d3e79590c-new-ambassador",
+      "name": "enabled card: 'Victory in My Grasp' ('owner:1623') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1623",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "faf6a10d3e79590c-fleet-boost",
+      "name": "enabled card: 'Victory in My Grasp' ('owner:1623') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:1623",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "faf6a10d3e79590c-fleet-boost",
+      "name": "enabled card: 'Victory in My Grasp' ('owner:1623') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:1623",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "faf6a10d3e79590c-fleet-boost",
+      "name": "enabled card: 'Victory in My Grasp' ('owner:1623') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:1623",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "faf6a10d3e79590c-fleet-boost",
+      "name": "enabled card: 'Victory in My Grasp' ('owner:1623') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:1623",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "faf6a10d3e79590c-fleet-boost",
+      "name": "enabled card: 'Victory in My Grasp' ('owner:1623') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:1623",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "3f111503823eb51c",
+      "name": "enabled card: 'Secret Vorlon Aid' ('owner:1296') > layer mechanism — behavior:event.secret-vorlon-aid",
+      "args": {
+        "subject": "owner:1296"
+      }
+    },
+    {
+      "template": "3f111503823eb51c-peer",
+      "name": "enabled card: 'Alien Scum' ('owner:55') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:55",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "3f111503823eb51c-peer",
+      "name": "enabled card: 'Alien Scum' ('owner:55') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:55",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "3f111503823eb51c-peer",
+      "name": "enabled card: 'Alien Scum' ('owner:55') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:55",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "3f111503823eb51c-peer",
+      "name": "enabled card: 'Alien Scum' ('owner:55') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:55",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "3f111503823eb51c-peer",
+      "name": "enabled card: 'Alien Scum' ('owner:55') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:55",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "5b921330c6fa5280",
+      "name": "enabled card: 'Redeemed' ('owner:1216') > layer mechanism — behavior:event.redeemed, op:purgeMark",
+      "args": {
+        "subject": "owner:1216"
+      }
+    },
+    {
+      "template": "826aa1e6c12c5876",
+      "name": "enabled card: 'Alien Scum' ('owner:55') > layer mechanism — behavior:event.alien-scum, op:damagePerActorTension",
+      "args": {
+        "subject": "owner:55"
+      }
+    },
+    {
+      "template": "42bfe4e6bd59d7f2",
+      "name": "enabled card: 'Secret Vorlon Aid' ('owner:1296') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:1296",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "42bfe4e6bd59d7f2",
+      "name": "enabled card: 'Secret Vorlon Aid' ('owner:1296') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:1296",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "42bfe4e6bd59d7f2",
+      "name": "enabled card: 'Secret Vorlon Aid' ('owner:1296') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:1296",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "42bfe4e6bd59d7f2",
+      "name": "enabled card: 'Secret Vorlon Aid' ('owner:1296') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:1296",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "42bfe4e6bd59d7f2",
+      "name": "enabled card: 'Secret Vorlon Aid' ('owner:1296') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:1296",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "b9e8f19b1dcfdf43",
+      "name": "enabled card: 'Early Warning' ('owner:426') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:426",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "b9e8f19b1dcfdf43",
+      "name": "enabled card: 'Early Warning' ('owner:426') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:426",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "b9e8f19b1dcfdf43",
+      "name": "enabled card: 'Early Warning' ('owner:426') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:426",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "b9e8f19b1dcfdf43",
+      "name": "enabled card: 'Early Warning' ('owner:426') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:426",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "b9e8f19b1dcfdf43",
+      "name": "enabled card: 'Early Warning' ('owner:426') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:426",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "f3775a9cb5c3f69d",
+      "name": "enabled card: 'Secret Vorlon Aid' ('owner:1296') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1296",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "f3775a9cb5c3f69d",
+      "name": "enabled card: 'Secret Vorlon Aid' ('owner:1296') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1296",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "f3775a9cb5c3f69d",
+      "name": "enabled card: 'Secret Vorlon Aid' ('owner:1296') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1296",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "f3775a9cb5c3f69d",
+      "name": "enabled card: 'Secret Vorlon Aid' ('owner:1296') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1296",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "f3775a9cb5c3f69d",
+      "name": "enabled card: 'Secret Vorlon Aid' ('owner:1296') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1296",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "ed29ac00b32f86b5",
+      "name": "enabled card: 'Early Warning' ('owner:426') > layer mechanism — behavior:event.early-warning, op:gainVorlonInfluence",
+      "args": {
+        "subject": "owner:426"
+      }
+    },
+    {
+      "template": "ed29ac00b32f86b5-destiny",
+      "name": "enabled card: 'Victory in My Grasp' ('owner:1623') > layer mechanism — behavior:event.victory-in-my-grasp, op:boostAllFleetsPerAmbassadorDestiny",
+      "args": {
+        "subject": "owner:1623"
+      }
+    }
+  ]
+}

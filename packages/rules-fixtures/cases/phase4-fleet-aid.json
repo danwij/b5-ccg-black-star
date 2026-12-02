@@ -1,0 +1,4343 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-fleet-aid.test.ts",
+  "tests": [
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1426 completes paid sponsorship and printed mechanism",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1426"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:243"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:243"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts.$map:commitments.$json",
+          "notContains": "\"instanceId\":\"${subject}\""
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1427 completes paid sponsorship and printed mechanism",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1427"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:137"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:137"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts.$map:commitments.$json",
+          "notContains": "\"instanceId\":\"${subject}\""
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1428 completes paid sponsorship and printed mechanism",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1428"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:245"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:245"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts.$map:commitments.$json",
+          "notContains": "\"instanceId\":\"${subject}\""
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1429 completes paid sponsorship and printed mechanism",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1429"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:35"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:35"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts.$map:commitments.$json",
+          "notContains": "\"instanceId\":\"${subject}\""
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:405 completes paid sponsorship and printed mechanism",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Drakh"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1348",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "ambassador"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:405",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "sponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.loyaltyRace",
+          "value": "Drakh"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 16
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1426 gives another faction's same-race fleet +2 without participating",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1426"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:243"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:243"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.controllerSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts.$map:commitments.$json",
+          "notContains": "\"instanceId\":\"${subject}\""
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts.$map:commitments.$json",
+          "contains": "\"instanceId\":\"${peer}\""
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1427 gives another faction's same-race fleet +2 without participating",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1427"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:137"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:137"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.controllerSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts.$map:commitments.$json",
+          "notContains": "\"instanceId\":\"${subject}\""
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts.$map:commitments.$json",
+          "contains": "\"instanceId\":\"${peer}\""
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1428 gives another faction's same-race fleet +2 without participating",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1428"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:245"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:245"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.controllerSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts.$map:commitments.$json",
+          "notContains": "\"instanceId\":\"${subject}\""
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts.$map:commitments.$json",
+          "contains": "\"instanceId\":\"${peer}\""
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1429 gives another faction's same-race fleet +2 without participating",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1429"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:35"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:35"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.controllerSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts.$map:commitments.$json",
+          "notContains": "\"instanceId\":\"${subject}\""
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts.$map:commitments.$json",
+          "contains": "\"instanceId\":\"${peer}\""
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1426 rejects self, wrong race, character, departed target and rotated source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1426"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sustainedAbility.targets",
+          "none": {
+            "id": "${subject}"
+          }
+        },
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1426"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.definitionId",
+          "value": "fixture.human.cruiser"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1426"
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "character"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sustainedAbility.targets",
+          "none": {
+            "id": "${character}"
+          }
+        },
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1426"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1426"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1427 rejects self, wrong race, character, departed target and rotated source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1427"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sustainedAbility.targets",
+          "none": {
+            "id": "${subject}"
+          }
+        },
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1427"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.definitionId",
+          "value": "fixture.narn.cruiser"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1427"
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "character"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sustainedAbility.targets",
+          "none": {
+            "id": "${character}"
+          }
+        },
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1427"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1427"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1428 rejects self, wrong race, character, departed target and rotated source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1428"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sustainedAbility.targets",
+          "none": {
+            "id": "${subject}"
+          }
+        },
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1428"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.definitionId",
+          "value": "fixture.human.cruiser"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1428"
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "character"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sustainedAbility.targets",
+          "none": {
+            "id": "${character}"
+          }
+        },
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1428"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1428"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1429 rejects self, wrong race, character, departed target and rotated source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1429"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sustainedAbility.targets",
+          "none": {
+            "id": "${subject}"
+          }
+        },
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1429"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.definitionId",
+          "value": "fixture.human.cruiser"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1429"
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "character"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sustainedAbility.targets",
+          "none": {
+            "id": "${character}"
+          }
+        },
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1429"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1429"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1426 readies to end aid; sustaining preserves it without stacking",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1426"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:243"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:243"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:none"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:243"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after2"
+        },
+        {
+          "op": "expect",
+          "path": "$after2",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1427 readies to end aid; sustaining preserves it without stacking",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1427"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:137"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:137"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:none"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:137"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after2"
+        },
+        {
+          "op": "expect",
+          "path": "$after2",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1428 readies to end aid; sustaining preserves it without stacking",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1428"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:245"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:245"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:none"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:245"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after2"
+        },
+        {
+          "op": "expect",
+          "path": "$after2",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1429 readies to end aid; sustaining preserves it without stacking",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1429"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:35"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:35"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:none"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:35"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after2"
+        },
+        {
+          "op": "expect",
+          "path": "$after2",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1426 recipient neutralization cascades to aid fleet and its leader",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1426"
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "leader"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${leader}.leaderOf",
+          "value": "${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${leader}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "markNeutralized",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1427 recipient neutralization cascades to aid fleet and its leader",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1427"
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "leader"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${leader}.leaderOf",
+          "value": "${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${leader}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "markNeutralized",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1428 recipient neutralization cascades to aid fleet and its leader",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1428"
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "leader"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${leader}.leaderOf",
+          "value": "${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${leader}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "markNeutralized",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1429 recipient neutralization cascades to aid fleet and its leader",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1429"
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "leader"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${leader}.leaderOf",
+          "value": "${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${leader}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "markNeutralized",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1426 direct discard does not count as recipient neutralization",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1426"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1427 direct discard does not count as recipient neutralization",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1427"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1428 direct discard does not count as recipient neutralization",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1428"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1429 direct discard does not count as recipient neutralization",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1429"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1426 source interruption permanently tears down its grant",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1426"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:243"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:243"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:243"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after2"
+        },
+        {
+          "op": "expect",
+          "path": "$after2",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1427 source interruption permanently tears down its grant",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1427"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:137"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:137"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:137"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after2"
+        },
+        {
+          "op": "expect",
+          "path": "$after2",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1428 source interruption permanently tears down its grant",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1428"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:245"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:245"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:245"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after2"
+        },
+        {
+          "op": "expect",
+          "path": "$after2",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1429 source interruption permanently tears down its grant",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1429"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:35"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:35"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:35"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after2"
+        },
+        {
+          "op": "expect",
+          "path": "$after2",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1426 restores deterministic aid/neutralization from a snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1426"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "invoke",
+          "method": "markNeutralized",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "first"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "invoke",
+          "method": "markNeutralized",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "second"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1427 restores deterministic aid/neutralization from a snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1427"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "invoke",
+          "method": "markNeutralized",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "first"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "invoke",
+          "method": "markNeutralized",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "second"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1428 restores deterministic aid/neutralization from a snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1428"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "invoke",
+          "method": "markNeutralized",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "first"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "invoke",
+          "method": "markNeutralized",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "second"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1429 restores deterministic aid/neutralization from a snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1429"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "invoke",
+          "method": "markNeutralized",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "first"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "invoke",
+          "method": "markNeutralized",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "second"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1426 enforces its exact support and attack prohibitions",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1426"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:${conflict.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1426"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${subject}:${conflict.id}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1427 enforces its exact support and attack prohibitions",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1427"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:${conflict.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1427"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${subject}:${conflict.id}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1428 enforces its exact support and attack prohibitions",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1428"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:${conflict.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1428"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${subject}:${conflict.id}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1429 enforces its exact support and attack prohibitions",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1429"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:${conflict.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1429"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${subject}:${conflict.id}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1426 active ability creates no reversible event",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1426"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays",
+          "length": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1427 active ability creates no reversible event",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1427"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays",
+          "length": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1428 active ability creates no reversible event",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1428"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays",
+          "length": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1429 active ability creates no reversible event",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1429"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays",
+          "length": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > Drakh Armada counts controlled bold ambassadors, not race alone or another faction's cards",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Drakh"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.loyaltyRace",
+          "value": "Drakh"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:286",
+          "zone": "support",
+          "set": {
+            "neutralized": true,
+            "suppressed": true
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:880",
+          "zone": "support",
+          "set": {
+            "neutralized": true,
+            "suppressed": true
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1348",
+          "zone": "support",
+          "set": {
+            "neutralized": true,
+            "suppressed": true
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1348",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:405",
+          "zone": "hand",
+          "as": "subject"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 12
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > Drakh Armada heals normal damage only, without readying or healing severe damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:405"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.severeDamage",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.severeDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1426 rejects activation while blanked and tears down on source departure",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1426"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:243"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:243"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1427 rejects activation while blanked and tears down on source departure",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1427"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:137"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:137"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1428 rejects activation while blanked and tears down on source departure",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1428"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:245"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:245"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1429 rejects activation while blanked and tears down on source departure",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1429"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:35"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:35"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1426 immediately neutralizes when choosing an already-neutralized fleet",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1426"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1427 immediately neutralizes when choosing an already-neutralized fleet",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1427"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1428 immediately neutralizes when choosing an already-neutralized fleet",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1428"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1429 immediately neutralizes when choosing an already-neutralized fleet",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1429"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1426 ended or stale aid cannot neutralize its source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1426"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "markNeutralized",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1426"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${peer}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markNeutralized",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1427 ended or stale aid cannot neutralize its source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1427"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "markNeutralized",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1427"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${peer}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markNeutralized",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1428 ended or stale aid cannot neutralize its source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1428"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "markNeutralized",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1428"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${peer}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markNeutralized",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > owner:1429 ended or stale aid cannot neutralize its source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1429"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "markNeutralized",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1429"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${peer}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markNeutralized",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > independent Multiple support fleets stack without merging their actions",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1427"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:137"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1427",
+          "zone": "support",
+          "as": "second"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${second}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:137"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": {
+            "$add": [
+              "${before}",
+              4
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:137"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after2"
+        },
+        {
+          "op": "expect",
+          "path": "$after2",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markNeutralized",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.neutralized",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > Drakh Armada refuses insufficient payment without rotation or expenditure",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Drakh"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 17
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:405",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "sponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sponsor}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > Drakh Armada's Ready healing is disabled by blanking, and snapshot replay is stable",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:405"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "first",
+          "path": "state.instances.${subject}.normalDamage"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": "${first}"
+        },
+        {
+          "op": "expect",
+          "path": "$first",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "fleet aid / R1 sustain, R2 Support Fleets 1998-12-22 and Centauri 1998-01-01 > pending fleet target choice survives serialization and rechecks a departed target before rotation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "owner:1427"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "activate-target"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    }
+  ]
+}

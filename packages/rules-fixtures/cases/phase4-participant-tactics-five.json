@@ -1,0 +1,1152 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-participant-tactics-five.test.ts",
+  "tests": [
+    {
+      "name": "owner:225 applies its complete tactic",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participant-tactics-five-fixtures#tacticSetup",
+          "args": [
+            "owner:225"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "prior"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ownId}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${prior}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflictId}].commitments[instanceId=${ownId}]"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflictId}]"
+            }
+          ],
+          "as": "c"
+        },
+        {
+          "op": "expect",
+          "path": "$c",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "canParticipate",
+          "args": [
+            {
+              "$ref": "state.instances.${ownId}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflictId}]"
+            },
+            "support"
+          ],
+          "as": "cp"
+        },
+        {
+          "op": "expect",
+          "path": "$cp",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflictId}].commitments",
+          "some": {
+            "instanceId": "${ownId}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "owner:225 retains its choices over restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participant-tactics-five-fixtures#tacticSetup",
+          "args": [
+            "owner:225"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "prior"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ownId}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${prior}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflictId}].commitments[instanceId=${ownId}]"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflictId}]"
+            }
+          ],
+          "as": "c"
+        },
+        {
+          "op": "expect",
+          "path": "$c",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "canParticipate",
+          "args": [
+            {
+              "$ref": "state.instances.${ownId}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflictId}]"
+            },
+            "support"
+          ],
+          "as": "cp"
+        },
+        {
+          "op": "expect",
+          "path": "$cp",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflictId}].commitments",
+          "some": {
+            "instanceId": "${ownId}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "owner:1671 applies its complete tactic",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participant-tactics-five-fixtures#tacticSetup",
+          "args": [
+            "owner:1671"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "canParticipate",
+          "args": [
+            {
+              "$ref": "state.instances.${ownId}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflictId}]"
+            },
+            "support"
+          ],
+          "as": "cp0"
+        },
+        {
+          "op": "expect",
+          "path": "$cp0",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "prior"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${ownId}:${conflictId}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflictId}].commitments[instanceId=${ownId}].role",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${prior}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "owner:1671 retains its choices over restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participant-tactics-five-fixtures#tacticSetup",
+          "args": [
+            "owner:1671"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "canParticipate",
+          "args": [
+            {
+              "$ref": "state.instances.${ownId}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflictId}]"
+            },
+            "support"
+          ],
+          "as": "cp0"
+        },
+        {
+          "op": "expect",
+          "path": "$cp0",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "prior"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${ownId}:${conflictId}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflictId}].commitments[instanceId=${ownId}].role",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${prior}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "owner:99 applies its complete tactic",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participant-tactics-five-fixtures#tacticSetup",
+          "args": [
+            "owner:99"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "prior"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ownId}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${ownId}.severeDamage",
+          "as": "severe"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${ownId}.normalDamage",
+          "as": "normal"
+        },
+        {
+          "op": "bind",
+          "as": "total",
+          "value": {
+            "$add": [
+              "${severe}",
+              "${normal}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$total",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflictId}].commitments[instanceId=${ownId}]"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflictId}]"
+            }
+          ],
+          "as": "amount"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflictId}].commitments[instanceId=${ownId}]"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflictId}]"
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$mul": [
+              "${amount}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ownId}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${prior}",
+              6
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "owner:99 retains its choices over restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participant-tactics-five-fixtures#tacticSetup",
+          "args": [
+            "owner:99"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "prior"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ownId}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${ownId}.severeDamage",
+          "as": "severe"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${ownId}.normalDamage",
+          "as": "normal"
+        },
+        {
+          "op": "bind",
+          "as": "total",
+          "value": {
+            "$add": [
+              "${severe}",
+              "${normal}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$total",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflictId}].commitments[instanceId=${ownId}]"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflictId}]"
+            }
+          ],
+          "as": "amount"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflictId}].commitments[instanceId=${ownId}]"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflictId}]"
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$mul": [
+              "${amount}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ownId}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${prior}",
+              6
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "owner:868 applies its complete tactic",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participant-tactics-five-fixtures#tacticSetup",
+          "args": [
+            "owner:868"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "option": "4"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${targetId}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflictId}].commitments[instanceId=${targetId}].role",
+          "equals": "participant"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflictId}].commitments[instanceId=${targetId}]"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflictId}]"
+            }
+          ],
+          "as": "c0"
+        },
+        {
+          "op": "expect",
+          "path": "$c0",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "commitmentContests",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflictId}].commitments[instanceId=${targetId}]"
+            }
+          ],
+          "as": "cc"
+        },
+        {
+          "op": "expect",
+          "path": "$cc",
+          "equals": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "support:${targetId}:${conflictId}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${targetId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflictId}].commitments[*instanceId=${targetId}]",
+          "length": 2
+        }
+      ]
+    },
+    {
+      "name": "owner:868 retains its choices over restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participant-tactics-five-fixtures#tacticSetup",
+          "args": [
+            "owner:868"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "4"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${targetId}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflictId}].commitments[instanceId=${targetId}].role",
+          "equals": "participant"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflictId}].commitments[instanceId=${targetId}]"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflictId}]"
+            }
+          ],
+          "as": "c0"
+        },
+        {
+          "op": "expect",
+          "path": "$c0",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "commitmentContests",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflictId}].commitments[instanceId=${targetId}]"
+            }
+          ],
+          "as": "cc"
+        },
+        {
+          "op": "expect",
+          "path": "$cc",
+          "equals": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "support:${targetId}:${conflictId}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${targetId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflictId}].commitments[*instanceId=${targetId}]",
+          "length": 2
+        }
+      ]
+    },
+    {
+      "name": "owner:1125 applies its complete tactic",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participant-tactics-five-fixtures#tacticSetup",
+          "args": [
+            "owner:1125"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "prior"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "option": "1"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ownId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflictId}].commitments[instanceId=${ownId}].role",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ownId}.aftermathBans",
+          "length": 1
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"fixture.human.officer\"].printedCost",
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${prior}",
+              {
+                "$ceilDiv": [
+                  "${cost}",
+                  2
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "owner:1125 retains its choices over restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participant-tactics-five-fixtures#tacticSetup",
+          "args": [
+            "owner:1125"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "prior"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "1"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ownId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflictId}].commitments[instanceId=${ownId}].role",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ownId}.aftermathBans",
+          "length": 1
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"fixture.human.officer\"].printedCost",
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${prior}",
+              {
+                "$ceilDiv": [
+                  "${cost}",
+                  2
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "At Any Cost requires a neutralized participant supporting character (R2:p10:e12)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participant-tactics-five-fixtures#tacticSetup",
+          "args": [
+            "owner:99"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ownId}.neutralized",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Predestination rejects a non-Babylon-4 conflict and undefined printed cost",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participant-tactics-five-fixtures#tacticSetup",
+          "args": [
+            "owner:1125"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflictId}].initiatingCardTraits",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Marked Out revalidates selected entries after reload",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participant-tactics-five-fixtures#tacticSetup",
+          "args": [
+            "owner:868"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${targetId}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${targetId}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "4",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Change of Plans retains strength in another conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participant-tactics-five-fixtures#tacticSetup",
+          "args": [
+            "owner:225"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${conflictId}]",
+          "as": "other"
+        },
+        {
+          "op": "set",
+          "path": "$other.id",
+          "value": "other"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${conflictId}].commitments[0]",
+          "as": "firstEntry"
+        },
+        {
+          "op": "set",
+          "path": "$other.commitments",
+          "value": [
+            "${firstEntry}"
+          ]
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": "${other}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "option": "${conflictId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=other].commitments[0]"
+            },
+            {
+              "$ref": "state.conflicts[id=other]"
+            }
+          ],
+          "as": "c"
+        },
+        {
+          "op": "expect",
+          "path": "$c",
+          "greaterThan": 0
+        }
+      ]
+    },
+    {
+      "name": "Predestination's aftermath ban does not follow a later entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participant-tactics-five-fixtures#tacticSetup",
+          "args": [
+            "owner:1125"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "option": "1"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${ownId}.aftermathBans[0]",
+          "as": "ban"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${ownId}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ownId}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$ban.generation",
+          "notEquals": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

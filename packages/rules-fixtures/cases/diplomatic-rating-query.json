@@ -1,0 +1,502 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/diplomatic-rating-query.test.ts",
+  "tests": [
+    {
+      "name": "diplomatic rating query scope > matches sequential unscoped reconciliation as treaty sources change",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.commerce-raiding].id",
+          "as": "definitionId"
+        },
+        {
+          "op": "expect",
+          "path": "$definitionId",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*zone=innerCircle][0]",
+          "as": "host"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.rating-query-source",
+          "value": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.rating-query-source.id",
+          "value": "rating-query-source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.rating-query-source.definitionId",
+          "value": "${definitionId}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.rating-query-source.zone",
+          "value": "hand"
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "trade-a",
+            "kind": "free-trade",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "ratingBonus": 2
+          }
+        },
+        {
+          "op": "save",
+          "name": "before_1"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "rH_1"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "as": "rN_1"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": {
+            "$max": [
+              3,
+              {
+                "$add": [
+                  "${rH_1}",
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].diplomaticRatingBonus",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": {
+            "$max": [
+              3,
+              {
+                "$add": [
+                  "${rN_1}",
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].diplomaticRatingBonus",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "expected_1"
+        },
+        {
+          "op": "restore",
+          "name": "before_1"
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDiplomaticRatings",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "actual_1"
+        },
+        {
+          "op": "expect",
+          "path": "$actual_1",
+          "equals": "${expected_1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].diplomaticRatingBonus",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].diplomaticRatingBonus",
+          "equals": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.rating-query-source.zone",
+          "value": "support"
+        },
+        {
+          "op": "save",
+          "name": "before_2"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "rH_2"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "as": "rN_2"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": {
+            "$max": [
+              3,
+              {
+                "$add": [
+                  "${rH_2}",
+                  -2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "delete",
+          "path": "state.factions[seatId=seat-human].diplomaticRatingBonus"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": {
+            "$max": [
+              3,
+              {
+                "$add": [
+                  "${rN_2}",
+                  -2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "delete",
+          "path": "state.factions[seatId=seat-narn].diplomaticRatingBonus"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "expected_2"
+        },
+        {
+          "op": "restore",
+          "name": "before_2"
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDiplomaticRatings",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "actual_2"
+        },
+        {
+          "op": "expect",
+          "path": "$actual_2",
+          "equals": "${expected_2}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].diplomaticRatingBonus",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].diplomaticRatingBonus",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.rating-query-source.suppressed",
+          "value": true
+        },
+        {
+          "op": "save",
+          "name": "before_3"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "rH_3"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "as": "rN_3"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": {
+            "$max": [
+              3,
+              {
+                "$add": [
+                  "${rH_3}",
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].diplomaticRatingBonus",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": {
+            "$max": [
+              3,
+              {
+                "$add": [
+                  "${rN_3}",
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].diplomaticRatingBonus",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "expected_3"
+        },
+        {
+          "op": "restore",
+          "name": "before_3"
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDiplomaticRatings",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "actual_3"
+        },
+        {
+          "op": "expect",
+          "path": "$actual_3",
+          "equals": "${expected_3}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].diplomaticRatingBonus",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].diplomaticRatingBonus",
+          "equals": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.rating-query-source.suppressed",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.rating-query-source.zone",
+          "value": "discard"
+        },
+        {
+          "op": "save",
+          "name": "before_4"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "rH_4"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "as": "rN_4"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "expected_4"
+        },
+        {
+          "op": "restore",
+          "name": "before_4"
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDiplomaticRatings",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "actual_4"
+        },
+        {
+          "op": "expect",
+          "path": "$actual_4",
+          "equals": "${expected_4}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].diplomaticRatingBonus",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].diplomaticRatingBonus",
+          "equals": 2
+        },
+        {
+          "op": "set",
+          "path": "state.relations",
+          "value": []
+        },
+        {
+          "op": "save",
+          "name": "before_5"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "rH_5"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "as": "rN_5"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": {
+            "$max": [
+              3,
+              {
+                "$add": [
+                  "${rH_5}",
+                  -2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "delete",
+          "path": "state.factions[seatId=seat-human].diplomaticRatingBonus"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": {
+            "$max": [
+              3,
+              {
+                "$add": [
+                  "${rN_5}",
+                  -2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "delete",
+          "path": "state.factions[seatId=seat-narn].diplomaticRatingBonus"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "expected_5"
+        },
+        {
+          "op": "restore",
+          "name": "before_5"
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDiplomaticRatings",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "actual_5"
+        },
+        {
+          "op": "expect",
+          "path": "$actual_5",
+          "equals": "${expected_5}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].diplomaticRatingBonus",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].diplomaticRatingBonus",
+          "absent": true
+        }
+      ],
+      "notes": [
+        "Round 1 (source in hand, not on the table, treaty active): desired 2 vs prior 0, so the branch sets influenceRating to max(3, rating + 2) and diplomaticRatingBonus to 2 (eliminated is false, so the floor is 3).",
+        "Round 2 (source in support, suspendAllFreeTrade active): desired 0 vs prior 2, so the branch sets influenceRating to max(3, rating - 2) and deletes diplomaticRatingBonus (desired is 0).",
+        "Round 3 (source in support, suppressed): a suppressed source no longer suspends free trade, so desired 2 vs prior 0, and the branch sets influenceRating to max(3, rating + 2) and diplomaticRatingBonus to 2 (eliminated is false).",
+        "Round 4 (suppressed cleared, source in discard): desired 2 equals prior 2, so the branch is not taken and neither seat changes.",
+        "Round 5 (relations cleared): desired 0 vs prior 2, so the branch sets influenceRating to max(3, rating - 2) and deletes diplomaticRatingBonus (desired is 0)."
+      ]
+    }
+  ],
+  "outOfScope": []
+}

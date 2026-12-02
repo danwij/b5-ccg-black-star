@@ -1,0 +1,74 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-isa-play-control.test.ts",
+  "tests": [
+    {
+      "name": "Declaration normal play/control scope — owner321 / R1 You or Your; R2:p28:e7 > determines the named conflict played by a member through normal declaration",
+      "steps": [
+        {"op": "base", "fixture": "isa-policy-card-fixtures#isaPolicySetup", "args": ["owner:550"]},
+        {"op": "patchCard", "id": "owner:550", "set": {"name": "Show the Colors", "behaviorRefsByRuleset": {"published-original-v1": "conflict.affirmation-of-power"}}},
+        {"op": "inject", "seat": "seat-human", "definition": "owner:321", "zone": "support"},
+        {"op": "set", "path": "state.isa.members", "value": ["seat-human", "seat-narn"]},
+        {"op": "set", "path": "state.phase", "value": "conflict"},
+        {"op": "set", "path": "state.cursor", "value": 0},
+        {"op": "set", "path": "state.factions[seatId=seat-human].conflictDeclared", "value": false},
+        {"op": "set", "path": "state.factions[seatId=seat-narn].conflictDeclared", "value": false},
+        {"op": "invoke", "method": "promptConflict", "args": []},
+        {"op": "choose", "actor": "seat-human", "option": "declare:${subject}"},
+        {"op": "bind", "as": "c", "path": "state.conflicts[cardInstanceId=${subject}]"},
+        {"op": "expect", "path": "$c.declarationBlankedAtReveal", "equals": true},
+        {"op": "call", "function": "stats.cardTextBlanked", "args": [{"$ref": "state"}, {"$ref": "state.instances.${subject}"}, {"$catalog": true}], "as": "blanked"},
+        {"op": "expect", "path": "$blanked", "equals": true},
+        {"op": "set", "path": "state.instances.${subject}.controllerSeat", "value": "seat-human"},
+        {"op": "set", "path": "state.isa.members", "value": ["seat-narn"]},
+        {"op": "call", "function": "stats.cardTextBlanked", "args": [{"$ref": "state"}, {"$ref": "state.instances.${subject}"}, {"$catalog": true}], "as": "blanked"},
+        {"op": "expect", "path": "$blanked", "equals": false},
+        {"op": "expect", "path": "$c.declarationBlankedAtReveal", "equals": true}
+      ]
+    },
+    {
+      "name": "Declaration normal play/control scope — owner321 / R1 You or Your; R2:p28:e7 > determines the named conflict played by a nonmember through normal declaration",
+      "steps": [
+        {"op": "base", "fixture": "isa-policy-card-fixtures#isaPolicySetup", "args": ["owner:550"]},
+        {"op": "patchCard", "id": "owner:550", "set": {"name": "Show the Colors", "behaviorRefsByRuleset": {"published-original-v1": "conflict.affirmation-of-power"}}},
+        {"op": "inject", "seat": "seat-human", "definition": "owner:321", "zone": "support"},
+        {"op": "set", "path": "state.isa.members", "value": ["seat-narn"]},
+        {"op": "set", "path": "state.phase", "value": "conflict"},
+        {"op": "set", "path": "state.cursor", "value": 0},
+        {"op": "set", "path": "state.factions[seatId=seat-human].conflictDeclared", "value": false},
+        {"op": "set", "path": "state.factions[seatId=seat-narn].conflictDeclared", "value": false},
+        {"op": "invoke", "method": "promptConflict", "args": []},
+        {"op": "choose", "actor": "seat-human", "option": "declare:${subject}"},
+        {"op": "bind", "as": "c", "path": "state.conflicts[cardInstanceId=${subject}]"},
+        {"op": "expect", "path": "$c.declarationBlankedAtReveal", "equals": false},
+        {"op": "call", "function": "stats.cardTextBlanked", "args": [{"$ref": "state"}, {"$ref": "state.instances.${subject}"}, {"$catalog": true}], "as": "blanked"},
+        {"op": "expect", "path": "$blanked", "equals": false},
+        {"op": "set", "path": "state.instances.${subject}.controllerSeat", "value": "seat-narn"},
+        {"op": "set", "path": "state.isa.members", "value": ["seat-narn"]},
+        {"op": "call", "function": "stats.cardTextBlanked", "args": [{"$ref": "state"}, {"$ref": "state.instances.${subject}"}, {"$catalog": true}], "as": "blanked"},
+        {"op": "expect", "path": "$blanked", "equals": true},
+        {"op": "expect", "path": "$c.declarationBlankedAtReveal", "equals": false}
+      ]
+    },
+    {
+      "name": "Declaration normal play/control scope — owner321 / R1 You or Your; R2:p28:e7 > does not permanently attach membership to a printing or its original owner",
+      "steps": [
+        {"op": "base", "fixture": "isa-policy-card-fixtures#isaPolicySetup", "args": ["owner:321", "support"]},
+        {"op": "defineCard", "id": "fixture.declaration-control", "from": "owner:91", "set": {"printedRace": "Human"}},
+        {"op": "inject", "seat": "seat-human", "definition": "fixture.declaration-control", "zone": "agenda", "as": "agenda"},
+        {"op": "call", "function": "stats.cardTextBlanked", "args": [{"$ref": "state"}, {"$ref": "state.instances.${agenda}"}, {"$catalog": true}], "as": "blanked"},
+        {"op": "expect", "path": "$blanked", "equals": true},
+        {"op": "set", "path": "state.isa.members", "value": ["seat-narn"]},
+        {"op": "call", "function": "stats.cardTextBlanked", "args": [{"$ref": "state"}, {"$ref": "state.instances.${agenda}"}, {"$catalog": true}], "as": "blanked"},
+        {"op": "expect", "path": "$blanked", "equals": false},
+        {"op": "set", "path": "state.instances.${agenda}.controllerSeat", "value": "seat-narn"},
+        {"op": "call", "function": "stats.cardTextBlanked", "args": [{"$ref": "state"}, {"$ref": "state.instances.${agenda}"}, {"$catalog": true}], "as": "blanked"},
+        {"op": "expect", "path": "$blanked", "equals": true},
+        {"op": "invoke", "method": "removeInstance", "args": [{"$ref": "state.instances.${subject}"}, "discard"]},
+        {"op": "call", "function": "stats.cardTextBlanked", "args": [{"$ref": "state"}, {"$ref": "state.instances.${agenda}"}, {"$catalog": true}], "as": "blanked"},
+        {"op": "expect", "path": "$blanked", "equals": false}
+      ]
+    }
+  ],
+  "outOfScope": []
+}

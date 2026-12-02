@@ -1,0 +1,2152 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/heuristic-deck-v4.test.ts",
+  "tests": [
+    {
+      "name": "uses Father's free entry, keeps Mother below ten, then selects the transition agenda privately",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "requested-five-fixtures#fatherSetup",
+          "args": []
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1534",
+          "zone": "deck",
+          "as": "thought"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${thought}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turnsa"
+        },
+        {
+          "op": "bind",
+          "path": "$turnsa.$indexOf:seat-human",
+          "as": "cursora"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursora}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vf"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$vf",
+          "as": "free"
+        },
+        {
+          "op": "expect",
+          "path": "$free.command.kind",
+          "equals": "freeCharacterEntry"
+        },
+        {
+          "op": "agent",
+          "apply": "${free.command}",
+          "actor": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${mother}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 8
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turnsb"
+        },
+        {
+          "op": "bind",
+          "path": "$turnsb.$indexOf:seat-human",
+          "as": "cursorb"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorb}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[*id=pass||id=activate:${subject}]",
+          "as": "optsb"
+        },
+        {
+          "op": "set",
+          "path": "state.pending.options",
+          "value": "${optsb}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vb"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$vb",
+          "as": "rkb"
+        },
+        {
+          "op": "expect",
+          "path": "$rkb[id=activate:${subject}].score",
+          "lessThan": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turnsc"
+        },
+        {
+          "op": "bind",
+          "path": "$turnsc.$indexOf:seat-human",
+          "as": "cursorc"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorc}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[*id=pass||id=activate:${subject}]",
+          "as": "optsc"
+        },
+        {
+          "op": "set",
+          "path": "state.pending.options",
+          "value": "${optsc}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vc"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$vc",
+          "as": "rc"
+        },
+        {
+          "op": "agent",
+          "apply": "${rc.command}",
+          "actor": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vd"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$vd",
+          "as": "rd"
+        },
+        {
+          "op": "agent",
+          "apply": "${rd.command}",
+          "actor": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vo"
+        },
+        {
+          "op": "expect",
+          "path": "$vo.pending.decision.cardSearch.destination",
+          "equals": "play"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vn"
+        },
+        {
+          "op": "expect",
+          "path": "$vn.pending.decision.cardSearch",
+          "absent": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${thought}.secretKey",
+          "as": "sk"
+        },
+        {
+          "op": "expect",
+          "path": "$vn.$json",
+          "notContains": "${sk}"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$vo",
+          "as": "rko"
+        },
+        {
+          "op": "bind",
+          "path": "$rko[0].id",
+          "as": "top"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${top}.definitionId",
+          "equals": "owner:1534"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "ve"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$ve",
+          "as": "re"
+        },
+        {
+          "op": "agent",
+          "apply": "${re.command}",
+          "actor": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*definitionId=owner:1534&zone=agenda].$size",
+          "atLeast": 1
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vf"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$vf",
+          "as": "rf"
+        },
+        {
+          "op": "agent",
+          "apply": "${rf.command}",
+          "actor": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vg"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$vg",
+          "as": "rg"
+        },
+        {
+          "op": "agent",
+          "apply": "${rg.command}",
+          "actor": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${mother}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "recognizes both new military conflicts as income, with early conservation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "requested-five-fixtures#requestedSetup",
+          "args": [
+            "owner:613"
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turns27"
+        },
+        {
+          "op": "bind",
+          "path": "$turns27.$indexOf:seat-human",
+          "as": "cursor28"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor28}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v29"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$v29",
+          "as": "rk30"
+        },
+        {
+          "op": "expect",
+          "path": "$rk30[id=declare:${subject}].score",
+          "greaterThan": 0
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "early31"
+        },
+        {
+          "op": "set",
+          "path": "$early31.factions[seatId=seat-human].influenceRating",
+          "value": 6
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$early31",
+          "as": "rk32"
+        },
+        {
+          "op": "expect",
+          "path": "$rk32[id=declare:${subject}].score",
+          "lessThan": 0
+        },
+        {
+          "op": "base",
+          "fixture": "requested-five-fixtures#requestedSetup",
+          "args": [
+            "owner:807"
+          ],
+          "as": "second"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turns33"
+        },
+        {
+          "op": "bind",
+          "path": "$turns33.$indexOf:seat-human",
+          "as": "cursor34"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor34}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v35"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$v35",
+          "as": "rk36"
+        },
+        {
+          "op": "expect",
+          "path": "$rk36[id=declare:${subject}].score",
+          "greaterThan": 0
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "early37"
+        },
+        {
+          "op": "set",
+          "path": "$early37.factions[seatId=seat-human].influenceRating",
+          "value": 6
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$early37",
+          "as": "rk38"
+        },
+        {
+          "op": "expect",
+          "path": "$rk38[id=declare:${subject}].score",
+          "lessThan": 0
+        }
+      ]
+    },
+    {
+      "name": "uses native highest-ability previews without mutating the match or inspecting hidden cards",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:511",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:797",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "support",
+          "as": "incoming39"
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "intrigue",
+              "cardInstanceId": "${incoming39}",
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${incoming39}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${incoming39}].strengthAdjustments",
+          "value": [
+            {
+              "id": "public-test-support",
+              "sourceInstanceId": "${incoming39}",
+              "role": "support",
+              "sideSeat": "seat-narn",
+              "amount": 5
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[cardInstanceId=${incoming39}].id",
+          "as": "cid40"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turns41"
+        },
+        {
+          "op": "bind",
+          "path": "$turns41.$indexOf:seat-human",
+          "as": "cursor42"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor42}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[*id=pass||id=play:${event}]",
+          "as": "opts43"
+        },
+        {
+          "op": "set",
+          "path": "state.pending.options",
+          "value": "${opts43}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "offered44"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "snap45"
+        },
+        {
+          "op": "bind",
+          "path": "$snap45.$json",
+          "as": "before"
+        },
+        {
+          "op": "expect",
+          "path": "$offered44.pending.decision.options[id=play:${event}].developmentChoices",
+          "some": {
+            "targets": {
+              "$some": {
+                "targetRef": "${fleet}",
+                "conflicts": {
+                  "$some": {
+                    "conflictId": "${cid40}",
+                    "role": "oppose"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "ignored46"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "snapAfter47"
+        },
+        {
+          "op": "bind",
+          "path": "$snapAfter47.$json",
+          "as": "after48"
+        },
+        {
+          "op": "expect",
+          "path": "$after48",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.faceDown",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turns49"
+        },
+        {
+          "op": "bind",
+          "path": "$turns49.$indexOf:seat-human",
+          "as": "cursor50"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor50}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[*id=pass||id=play:${event}]",
+          "as": "opts51"
+        },
+        {
+          "op": "set",
+          "path": "state.pending.options",
+          "value": "${opts51}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v52"
+        },
+        {
+          "op": "expect",
+          "path": "$v52.pending.decision.options[id=play:${event}].developmentChoices",
+          "absent": true
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "nv53"
+        },
+        {
+          "op": "expect",
+          "path": "$nv53.cards[viewRef=${fleet}].effectiveTraits",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turns54"
+        },
+        {
+          "op": "bind",
+          "path": "$turns54.$indexOf:seat-human",
+          "as": "cursor55"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor55}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[*id=pass||id=play:${event}]",
+          "as": "opts56"
+        },
+        {
+          "op": "set",
+          "path": "state.pending.options",
+          "value": "${opts56}"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$offered44",
+          "as": "original57"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[name=Meditation].id",
+          "as": "meditationId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${meditationId}",
+          "zone": "hand"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v58"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$v58",
+          "as": "rk59"
+        },
+        {
+          "op": "expect",
+          "path": "$rk59",
+          "equals": "${original57}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v60"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v60",
+          "as": "r61"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${r61.command.args.optionIds}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "v62"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v62",
+          "as": "r63"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "options": "${r63.command.args.optionIds}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v64"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v64",
+          "as": "r65"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${r65.command.args.optionIds}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "v66"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v66",
+          "as": "r67"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "options": "${r67.command.args.optionIds}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v68"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v68",
+          "as": "r69"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${r69.command.args.optionIds}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v70"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v70",
+          "as": "r71"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${r71.command.args.optionIds}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v72"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v72",
+          "as": "r73"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${r73.command.args.optionIds}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${event}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turns75"
+        },
+        {
+          "op": "bind",
+          "path": "$turns75.$indexOf:seat-human",
+          "as": "cursor76"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor76}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[*id=pass||id=oppose:${fleet}:${cid40}]",
+          "as": "opts77"
+        },
+        {
+          "op": "set",
+          "path": "state.pending.options",
+          "value": "${opts77}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "next74"
+        },
+        {
+          "op": "expect",
+          "path": "$next74.pending.decision.options[id=oppose:${fleet}:${cid40}].participationStrength",
+          "greaterThan": 5
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v78"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v78",
+          "as": "r79"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${r79.command.args.optionIds}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${incoming39}].commitments",
+          "some": {
+            "instanceId": "${fleet}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "cancels a threatening rival conflict and never spends cancellation on our own",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.vorlon",
+          "value": 3
+        },
+        {
+          "op": "bind",
+          "path": "catalog[name=You Are Not Ready].id",
+          "as": "yanr"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${yanr}",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "support",
+          "as": "incoming80"
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "cardInstanceId": "${incoming80}",
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${incoming80}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${incoming80}].strengthAdjustments",
+          "value": [
+            {
+              "id": "public-test-support",
+              "sourceInstanceId": "${incoming80}",
+              "role": "support",
+              "sideSeat": "seat-narn",
+              "amount": 5
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[cardInstanceId=${incoming80}].id",
+          "as": "cid81"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turns82"
+        },
+        {
+          "op": "bind",
+          "path": "$turns82.$indexOf:seat-human",
+          "as": "cursor83"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor83}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[*id=pass||id=play:${event}]",
+          "as": "opts84"
+        },
+        {
+          "op": "set",
+          "path": "state.pending.options",
+          "value": "${opts84}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "offered85"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$offered85",
+          "as": "rk86"
+        },
+        {
+          "op": "expect",
+          "path": "$rk86[id=play:${event}].score",
+          "greaterThan": 0
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "own87"
+        },
+        {
+          "op": "set",
+          "path": "$own87.conflicts[id=${cid81}].initiatorSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$own87",
+          "as": "rk88"
+        },
+        {
+          "op": "expect",
+          "path": "$rk88[id=play:${event}].score",
+          "lessThan": 0
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v89"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v89",
+          "as": "r90"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${r90.command.args.optionIds}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${incoming80}].status",
+          "equals": "canceled"
+        }
+      ]
+    },
+    {
+      "name": "draws with Meditation only while the hand has room for useful options",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[name=Meditation].id",
+          "as": "meditationId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${meditationId}",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turns91"
+        },
+        {
+          "op": "bind",
+          "path": "$turns91.$indexOf:seat-human",
+          "as": "cursor92"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor92}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[*id=pass||id=play:${event}]",
+          "as": "opts93"
+        },
+        {
+          "op": "set",
+          "path": "state.pending.options",
+          "value": "${opts93}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "offered94"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$offered94",
+          "as": "rk95"
+        },
+        {
+          "op": "expect",
+          "path": "$rk95[id=play:${event}].score",
+          "greaterThan": 0
+        },
+        {
+          "op": "bind",
+          "path": "$offered94.hand[0]",
+          "as": "h096"
+        },
+        {
+          "op": "push",
+          "path": "$offered94.hand",
+          "value": "${h096}"
+        },
+        {
+          "op": "push",
+          "path": "$offered94.hand",
+          "value": "${h096}"
+        },
+        {
+          "op": "push",
+          "path": "$offered94.hand",
+          "value": "${h096}"
+        },
+        {
+          "op": "push",
+          "path": "$offered94.hand",
+          "value": "${h096}"
+        },
+        {
+          "op": "push",
+          "path": "$offered94.hand",
+          "value": "${h096}"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$offered94",
+          "as": "rk97"
+        },
+        {
+          "op": "expect",
+          "path": "$rk97[id=play:${event}].score",
+          "lessThan": 0
+        }
+      ]
+    },
+    {
+      "name": "keeps Fulcrum while the coalition is small, then recognizes Safety's promoted ambassadors",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "requested-five-fixtures#requestedSetup",
+          "args": [
+            "owner:1269"
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Non-Aligned"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "bind",
+          "path": "catalog[name=Fulcrum of Power].id",
+          "as": "fulcrum"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${fulcrum}",
+          "zone": "agenda"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[name=Kalika Qwal'mizra].id",
+          "as": "ic98"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${ic98}",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[name=Lethke Zum Bartrado].id",
+          "as": "ic99"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${ic99}",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turns100"
+        },
+        {
+          "op": "bind",
+          "path": "$turns100.$indexOf:seat-human",
+          "as": "cursor101"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor101}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[*id=pass||id=sponsor:${subject}]",
+          "as": "opts102"
+        },
+        {
+          "op": "set",
+          "path": "state.pending.options",
+          "value": "${opts102}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v103"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$v103",
+          "as": "rk104"
+        },
+        {
+          "op": "expect",
+          "path": "$rk104[id=sponsor:${subject}].score",
+          "lessThan": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[name=Milashi Voktal].id",
+          "as": "ic105"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${ic105}",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[name=Kullenbrak].id",
+          "as": "ic106"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${ic106}",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[name=Lemm Uh'Ekim].id",
+          "as": "ic107"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${ic107}",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[name=Vizak].id",
+          "as": "ic108"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${ic108}",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turns109"
+        },
+        {
+          "op": "bind",
+          "path": "$turns109.$indexOf:seat-human",
+          "as": "cursor110"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor110}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[*id=pass||id=sponsor:${subject}]",
+          "as": "opts111"
+        },
+        {
+          "op": "set",
+          "path": "state.pending.options",
+          "value": "${opts111}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v112"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$v112",
+          "as": "rk113"
+        },
+        {
+          "op": "expect",
+          "path": "$rk113[id=sponsor:${subject}].score",
+          "greaterThan": 0
+        }
+      ]
+    },
+    {
+      "name": "does not abandon Servants of Order for a duplicate or a costly mark-development bridge",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "bind",
+          "path": "catalog[name=Servants of Order].id",
+          "as": "servants"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${servants}",
+          "zone": "agenda"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hamb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hamb}.marks.vorlon",
+          "value": 5
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${servants}",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[name=Disciple of Light].id",
+          "as": "disciple"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${disciple}",
+          "zone": "hand",
+          "as": "bridge"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turns114"
+        },
+        {
+          "op": "bind",
+          "path": "$turns114.$indexOf:seat-human",
+          "as": "cursor115"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor115}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[*id=pass||id=sponsor:${copy}||id=sponsor:${bridge}]",
+          "as": "opts116"
+        },
+        {
+          "op": "set",
+          "path": "state.pending.options",
+          "value": "${opts116}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v117"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$v117",
+          "as": "rk118"
+        },
+        {
+          "op": "expect",
+          "path": "$rk118[id=sponsor:${copy}].score",
+          "lessThan": 0
+        },
+        {
+          "op": "expect",
+          "path": "$rk118[id=sponsor:${bridge}].score",
+          "lessThan": 0
+        }
+      ]
+    },
+    {
+      "name": "budgets Knowledge is Power and uses the normal declaration and target commands",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "requested-five-fixtures#requestedSetup",
+          "args": [
+            "owner:758"
+          ]
+        },
+        {
+          "op": "agent",
+          "create": "h",
+          "kind": "heuristic"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "bind",
+          "path": "catalog[name=Lord Refa].id",
+          "as": "lordrefa"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${lordrefa}",
+          "zone": "support",
+          "as": "diplomat"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${diplomat}.printedDelta.intrigue",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "turns119"
+        },
+        {
+          "op": "bind",
+          "path": "$turns119.$indexOf:seat-human",
+          "as": "cursor120"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor120}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "bind",
+          "value": "declare-table-agenda:${subject}:${gen}",
+          "as": "opt"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[*id=decline||id=${opt}]",
+          "as": "opts"
+        },
+        {
+          "op": "set",
+          "path": "state.pending.options",
+          "value": "${opts}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v121"
+        },
+        {
+          "op": "agent",
+          "rank": "h",
+          "observation": "$v121",
+          "as": "rk122"
+        },
+        {
+          "op": "expect",
+          "path": "$rk122[id=${opt}].score",
+          "greaterThan": 0
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v123"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v123",
+          "as": "r124"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${r124.command.args.optionIds}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "v125"
+        },
+        {
+          "op": "agent",
+          "decide": "h",
+          "observation": "$v125",
+          "as": "r126"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": "${r126.command.args.optionIds}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "some": {
+            "behaviorId": "conflict.knowledge-is-power",
+            "targetFactionSeat": "seat-narn"
+          }
+        }
+      ]
+    },
+    {
+      "name": "keeps highest-ability overlays isolated between roles, conflicts and existing permissions",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:511",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:797",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "support",
+          "as": "incomingCard"
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "intrigue",
+              "cardInstanceId": "${incomingCard}",
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${incomingCard}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${incomingCard}].strengthAdjustments",
+          "value": [
+            {
+              "id": "public-test-support",
+              "sourceInstanceId": "${incomingCard}",
+              "role": "support",
+              "sideSeat": "seat-narn",
+              "amount": 5
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[cardInstanceId=${incomingCard}].id",
+          "as": "firstId"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[cardInstanceId=${incomingCard}]",
+          "as": "second"
+        },
+        {
+          "op": "set",
+          "path": "$second.id",
+          "value": "${firstId}-second"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": "${second}"
+        },
+        {
+          "op": "bind",
+          "path": "$second.id",
+          "as": "secondId"
+        },
+        {
+          "op": "invoke",
+          "method": "highestParticipationPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            },
+            "${fleet}"
+          ],
+          "as": "initial"
+        },
+        {
+          "op": "expect",
+          "path": "$initial",
+          "some": {
+            "targets": {
+              "$some": {
+                "conflicts": {
+                  "$some": {
+                    "conflictId": "${firstId}"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$initial",
+          "some": {
+            "targets": {
+              "$some": {
+                "conflicts": {
+                  "$some": {
+                    "conflictId": "${secondId}"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.entryGeneration",
+          "as": "generation"
+        },
+        {
+          "op": "set",
+          "path": "state.participationPolicies",
+          "value": [
+            {
+              "id": "existing-permission",
+              "kind": "highest",
+              "actorSeat": "seat-human",
+              "turn": "${turn}",
+              "sourceId": "${event}",
+              "targetId": "${fleet}",
+              "generation": "${generation}",
+              "conflictId": "${firstId}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "snapBefore"
+        },
+        {
+          "op": "bind",
+          "path": "$snapBefore.$json",
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "highestParticipationPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            },
+            "${fleet}"
+          ],
+          "as": "quotes"
+        },
+        {
+          "op": "expect",
+          "path": "$quotes",
+          "none": {
+            "targets": {
+              "$some": {
+                "conflicts": {
+                  "$some": {
+                    "conflictId": "${firstId}"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$quotes",
+          "some": {
+            "targets": {
+              "$some": {
+                "conflicts": {
+                  "$some": {
+                    "conflictId": "${secondId}"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "snapAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$snapAfter.$json",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "highestParticipationPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            },
+            "${fleet}"
+          ],
+          "as": "rotatedPreviews"
+        },
+        {
+          "op": "expect",
+          "path": "$rotatedPreviews",
+          "equals": []
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.faceDown",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "highestParticipationPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            },
+            "${fleet}"
+          ],
+          "as": "hiddenPreviews"
+        },
+        {
+          "op": "expect",
+          "path": "$hiddenPreviews",
+          "absent": true
+        }
+      ],
+      "notes": [
+        "expect(engine.state.participationPolicies).toBe(policies): JavaScript object identity of the same array, not game behaviour. The array's contents are part of the snapshot compared by the $snapAfter.$json expectation."
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "accepts only offered free-entry commands through the bounded controller runner",
+      "reason": "needs-primitive: the second assertion replaces the seat controller answer with a freeCharacterEntry command whose actionId is an unoffered id (the rewritten decide policy); the scripted agent op only yields submitChoice commands (decisionCommand), so it cannot reproduce the rewritten command kind, and the first assertion alone does not complete the original test"
+    }
+  ]
+}

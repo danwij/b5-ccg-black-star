@@ -1,0 +1,2429 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-utility-characters.test.ts",
+  "tests": [
+    {
+      "name": "Utility characters: R1 activation, sustain, marks, building; R2 Katz / Valo > owner:70 completes its printed behavior via command choices",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "owner:70"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sustainLeadership",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Utility characters: R1 activation, sustain, marks, building; R2 Katz / Valo > owner:672 completes its printed behavior via command choices",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "owner:672"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "u1",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": {
+            "$min": [
+              5,
+              {
+                "$add": [
+                  "${u1}",
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "u1id"
+        },
+        {
+          "op": "bind",
+          "as": "u1turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "bind",
+          "as": "u1seq0",
+          "path": "state.sequence"
+        },
+        {
+          "op": "set",
+          "path": "state.sequence",
+          "value": {
+            "$add": [
+              "${u1seq0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "u1seq",
+          "path": "state.sequence"
+        },
+        {
+          "op": "push",
+          "path": "state.changeLog",
+          "value": {
+            "id": "utility-unrest-${u1id}",
+            "kind": "unrest",
+            "unrestSeatId": "seat-narn",
+            "amount": 2,
+            "turn": "${u1turn}",
+            "sequence": "${u1seq}",
+            "reversed": false
+          }
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              7
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Utility characters: R1 activation, sustain, marks, building; R2 Katz / Valo > owner:747 completes its printed behavior via command choices",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "owner:747"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.ignoresNormalDamage",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "ign"
+        },
+        {
+          "op": "expect",
+          "path": "$ign",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.normalDamage",
+          "value": 100
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.minbari.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ab"
+        },
+        {
+          "op": "expect",
+          "path": "$ab",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Utility characters: R1 activation, sustain, marks, building; R2 Katz / Valo > owner:828 completes its printed behavior via command choices",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "owner:828"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "shadow"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.marks.shadow",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.marks.doom",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Utility characters: R1 activation, sustain, marks, building; R2 Katz / Valo > owner:930 completes its printed behavior via command choices",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "owner:930"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "build"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Utility characters: R1 activation, sustain, marks, building; R2 Katz / Valo > Lord Valo exposes a real mark choice and pays both rotations only at resolution",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "owner:828"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "activate-purge-mark"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id.$sorted",
+          "equals": [
+            "doom",
+            "shadow"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.rotated",
+          "equals": false
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "doom"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.marks",
+          "equals": {
+            "shadow": 1,
+            "doom": 0
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Utility characters: R1 activation, sustain, marks, building; R2 Katz / Valo > Lord Valo rejects an illegal payment target: enemy",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "owner:828"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Utility characters: R1 activation, sustain, marks, building; R2 Katz / Valo > Lord Valo rejects an illegal payment target: rotated",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "owner:828"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Utility characters: R1 activation, sustain, marks, building; R2 Katz / Valo > Lord Valo rejects an illegal payment target: neutralized",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "owner:828"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Utility characters: R1 activation, sustain, marks, building; R2 Katz / Valo > Lord Valo rejects an illegal payment target: empty",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "owner:828"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.marks",
+          "value": {}
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Utility characters: R1 activation, sustain, marks, building; R2 Katz / Valo > Lord Valo rejects an illegal payment target: self",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "owner:828"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks.doom",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Utility characters: R1 activation, sustain, marks, building; R2 Katz / Valo > Lord Valo honors Ulkesh's purge prohibition without hiding other marks",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "owner:828"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.marks",
+          "value": {
+            "vorlon": 1,
+            "doom": 1,
+            "shadow": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1573",
+          "zone": "support",
+          "as": "ulkesh",
+          "set": {
+            "neutralized": true
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "equals": [
+            "doom",
+            "shadow"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "doom"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.marks.vorlon",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Utility characters: R1 activation, sustain, marks, building; R2 Katz / Valo > Valo rechecks both payment cards and mark existence after a serialized choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "owner:828"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.rotated",
+          "value": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "shadow",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.marks.shadow",
+          "value": 0
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "shadow",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "shadow"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.marks.shadow",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Utility characters: R1 activation, sustain, marks, building; R2 Katz / Valo > R2 Lord Valo can remove a Shadow character's last actual mark, including a printed starting mark",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "owner:828"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.marks",
+          "value": {}
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:78",
+          "zone": "support",
+          "as": "shadow",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${shadow}"
+            },
+            "shadow"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "factionHasMark",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "shadow"
+          ],
+          "as": "fh"
+        },
+        {
+          "op": "expect",
+          "path": "$fh",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Utility characters: R1 activation, sustain, marks, building; R2 Katz / Valo > ISN Reporter lowers a chosen increased rating by one, rather than undoing a whole increase",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "owner:672"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "u2",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": {
+            "$min": [
+              5,
+              {
+                "$add": [
+                  "${u2}",
+                  3
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "u2id"
+        },
+        {
+          "op": "bind",
+          "as": "u2turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "bind",
+          "as": "u2seq0",
+          "path": "state.sequence"
+        },
+        {
+          "op": "set",
+          "path": "state.sequence",
+          "value": {
+            "$add": [
+              "${u2seq0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "u2seq",
+          "path": "state.sequence"
+        },
+        {
+          "op": "push",
+          "path": "state.changeLog",
+          "value": {
+            "id": "utility-unrest-${u2id}",
+            "kind": "unrest",
+            "unrestSeatId": "seat-narn",
+            "amount": 3,
+            "turn": "${u2turn}",
+            "sequence": "${u2seq}",
+            "reversed": false
+          }
+        },
+        {
+          "op": "bind",
+          "as": "u3",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": {
+            "$min": [
+              5,
+              {
+                "$add": [
+                  "${u3}",
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "u3id"
+        },
+        {
+          "op": "bind",
+          "as": "u3turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "bind",
+          "as": "u3seq0",
+          "path": "state.sequence"
+        },
+        {
+          "op": "set",
+          "path": "state.sequence",
+          "value": {
+            "$add": [
+              "${u3seq0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "u3seq",
+          "path": "state.sequence"
+        },
+        {
+          "op": "push",
+          "path": "state.changeLog",
+          "value": {
+            "id": "utility-unrest-${u3id}",
+            "kind": "unrest",
+            "unrestSeatId": "seat-human",
+            "amount": 1,
+            "turn": "${u3turn}",
+            "sequence": "${u3seq}",
+            "reversed": false
+          }
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              7
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Utility characters: R1 activation, sustain, marks, building; R2 Katz / Valo > ISN Reporter rejects an ineligible window/payment: none",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "owner:672"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Utility characters: R1 activation, sustain, marks, building; R2 Katz / Valo > ISN Reporter rejects an ineligible window/payment: old-turn",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "owner:672"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "u4",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": {
+            "$min": [
+              5,
+              {
+                "$add": [
+                  "${u4}",
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "u4id"
+        },
+        {
+          "op": "bind",
+          "as": "u4turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "bind",
+          "as": "u4seq0",
+          "path": "state.sequence"
+        },
+        {
+          "op": "set",
+          "path": "state.sequence",
+          "value": {
+            "$add": [
+              "${u4seq0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "u4seq",
+          "path": "state.sequence"
+        },
+        {
+          "op": "push",
+          "path": "state.changeLog",
+          "value": {
+            "id": "utility-unrest-${u4id}",
+            "kind": "unrest",
+            "unrestSeatId": "seat-narn",
+            "amount": 2,
+            "turn": "${u4turn}",
+            "sequence": "${u4seq}",
+            "reversed": false
+          }
+        },
+        {
+          "op": "bind",
+          "as": "turnNow",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.changeLog[-1].turn",
+          "value": {
+            "$add": [
+              "${turnNow}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Utility characters: R1 activation, sustain, marks, building; R2 Katz / Valo > ISN Reporter rejects an ineligible window/payment: reversed",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "owner:672"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "u5",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": {
+            "$min": [
+              5,
+              {
+                "$add": [
+                  "${u5}",
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "u5id"
+        },
+        {
+          "op": "bind",
+          "as": "u5turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "bind",
+          "as": "u5seq0",
+          "path": "state.sequence"
+        },
+        {
+          "op": "set",
+          "path": "state.sequence",
+          "value": {
+            "$add": [
+              "${u5seq0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "u5seq",
+          "path": "state.sequence"
+        },
+        {
+          "op": "push",
+          "path": "state.changeLog",
+          "value": {
+            "id": "utility-unrest-${u5id}",
+            "kind": "unrest",
+            "unrestSeatId": "seat-narn",
+            "amount": 2,
+            "turn": "${u5turn}",
+            "sequence": "${u5seq}",
+            "reversed": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.changeLog[-1].reversed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Utility characters: R1 activation, sustain, marks, building; R2 Katz / Valo > ISN Reporter rejects an ineligible window/payment: before-action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "owner:672"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "u6",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": {
+            "$min": [
+              5,
+              {
+                "$add": [
+                  "${u6}",
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "u6id"
+        },
+        {
+          "op": "bind",
+          "as": "u6turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "bind",
+          "as": "u6seq0",
+          "path": "state.sequence"
+        },
+        {
+          "op": "set",
+          "path": "state.sequence",
+          "value": {
+            "$add": [
+              "${u6seq0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "u6seq",
+          "path": "state.sequence"
+        },
+        {
+          "op": "push",
+          "path": "state.changeLog",
+          "value": {
+            "id": "utility-unrest-${u6id}",
+            "kind": "unrest",
+            "unrestSeatId": "seat-narn",
+            "amount": 2,
+            "turn": "${u6turn}",
+            "sequence": "${u6seq}",
+            "reversed": false
+          }
+        },
+        {
+          "op": "bind",
+          "as": "lss",
+          "path": "state.factions[seatId=seat-human].lastSubstantiveSequence"
+        },
+        {
+          "op": "set",
+          "path": "state.changeLog[-1].sequence",
+          "value": "${lss}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Utility characters: R1 activation, sustain, marks, building; R2 Katz / Valo > ISN Reporter rejects an ineligible window/payment: unaffordable",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "owner:672"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "u7",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": {
+            "$min": [
+              5,
+              {
+                "$add": [
+                  "${u7}",
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "u7id"
+        },
+        {
+          "op": "bind",
+          "as": "u7turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "bind",
+          "as": "u7seq0",
+          "path": "state.sequence"
+        },
+        {
+          "op": "set",
+          "path": "state.sequence",
+          "value": {
+            "$add": [
+              "${u7seq0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "u7seq",
+          "path": "state.sequence"
+        },
+        {
+          "op": "push",
+          "path": "state.changeLog",
+          "value": {
+            "id": "utility-unrest-${u7id}",
+            "kind": "unrest",
+            "unrestSeatId": "seat-narn",
+            "amount": 2,
+            "turn": "${u7turn}",
+            "sequence": "${u7seq}",
+            "reversed": false
+          }
+        },
+        {
+          "op": "bind",
+          "as": "ai",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": {
+            "$add": [
+              "${ai}",
+              6
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Utility characters: R1 activation, sustain, marks, building; R2 Katz / Valo > Katz preserves full abilities and normal damage until end-of-turn neutralization",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "owner:747"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.normalDamage",
+          "value": 10
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.minbari.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ab"
+        },
+        {
+          "op": "expect",
+          "path": "$ab",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "checkNeutralization",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 10
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.severeDamage",
+          "equals": 8
+        }
+      ]
+    },
+    {
+      "name": "Utility characters: R1 activation, sustain, marks, building; R2 Katz / Valo > Katz cannot target an ineligible character: normal",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "owner:747"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.minbari.diplomat",
+          "zone": "support",
+          "as": "second"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${peer}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Utility characters: R1 activation, sustain, marks, building; R2 Katz / Valo > Katz cannot target an ineligible character: severe",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "owner:747"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.severeDamage",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.minbari.diplomat",
+          "zone": "support",
+          "as": "second"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${peer}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Utility characters: R1 activation, sustain, marks, building; R2 Katz / Valo > Katz cannot target an ineligible character: wrong-race",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "owner:747",
+            {
+              "$card": "fixture.human.diplomat"
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.minbari.diplomat",
+          "zone": "support",
+          "as": "second"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${peer}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Utility characters: R1 activation, sustain, marks, building; R2 Katz / Valo > Katz does not prevent explicit forced neutralization and does not survive recipient re-entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "owner:747"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "invoke",
+          "method": "markNeutralized",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            "support",
+            "seat-human",
+            "putIntoPlay"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.ignoresNormalDamage",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "ign"
+        },
+        {
+          "op": "expect",
+          "path": "$ign",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Utility characters: R1 activation, sustain, marks, building; R2 Katz / Valo > Katz resumes target selection from a snapshot and rechecks damage before committing",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "owner:747"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.ignoresNormalDamage",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "ign"
+        },
+        {
+          "op": "expect",
+          "path": "$ign",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Utility characters: R1 activation, sustain, marks, building; R2 Katz / Valo > Ambitious Captain cannot sustain leadership of a fleet with normal damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "owner:70"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sustainLeadership",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Utility characters: R1 activation, sustain, marks, building; R2 Katz / Valo > Ambitious Captain cannot sustain leadership of a fleet with severe damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "owner:70"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.severeDamage",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sustainLeadership",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Utility characters: R1 activation, sustain, marks, building; R2 Katz / Valo > a healthy fleet permits sustain, but stale damage invalidates the offered choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "owner:70"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.kind",
+          "equals": "sustain"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Utility characters: R1 activation, sustain, marks, building; R2 Katz / Valo > blanking Ambitious Captain removes only his sustain restriction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "owner:70"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "sustain:${subject}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Utility characters: R1 activation, sustain, marks, building; R2 Katz / Valo > Miziri's separate influence gain uses her rating before building: 5",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "owner:930"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "build"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "build-pick"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Utility characters: R1 activation, sustain, marks, building; R2 Katz / Valo > Miziri's separate influence gain uses her rating before building: 6",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "owner:930"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 6
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "build"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "build-pick"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Utility characters: R1 activation, sustain, marks, building; R2 Katz / Valo > choosing a different builder does not award Miziri's bonus",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "owner:930"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "build"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 6
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Utility characters: R1 activation, sustain, marks, building; R2 Katz / Valo > builder selection resumes from a snapshot and rechecks readiness before charging",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "owner:930"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "build"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[-2].kind",
+          "equals": "buildInfluence"
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[-1].kind",
+          "equals": "gainInfluence"
+        }
+      ]
+    },
+    {
+      "name": "Utility characters: R1 activation, sustain, marks, building; R2 Katz / Valo > Miziri's ordinary influence bonus can be reversed without reversing the protected build",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "owner:930"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "build"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.reverse-gain",
+          "zone": "hand",
+          "as": "reverse"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${reverse}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 6
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.reverse-build",
+          "zone": "hand",
+          "as": "unbuild"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${unbuild}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 6
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[kind=buildInfluence].reversed",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Utility characters: R1 activation, sustain, marks, building; R2 Katz / Valo > Miziri refuses contingency placement while retaining normal blanking behavior",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "utility-character-fixtures#utilitySetup",
+          "args": [
+            "owner:930"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.contingency.a",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${subject}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${card}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.attachedTo",
+          "equals": "${subject}"
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

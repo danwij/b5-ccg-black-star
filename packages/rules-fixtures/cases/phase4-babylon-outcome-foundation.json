@@ -1,0 +1,860 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-babylon-outcome-foundation.test.ts",
+  "tests": [
+    {
+      "name": "next Babylon outcome batch: ready current-ability power foundation > aggregates six plus four Diplomacy before counting whole groups of ten",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "characterIds",
+          "path": "catalog[*primaryType=character].$map:id"
+        },
+        {
+          "each": "state.instances[*definitionId in ${characterIds}].$map:id",
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "owner:16",
+          "from": "owner:16",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.agenda.ready-diplomacy"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:16",
+          "zone": "agenda",
+          "as": "agenda"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.ready-diplomacy-character",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "printedAbilities": {
+              "diplomacy": 6
+            },
+            "printedMarks": {},
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.ready-diplomacy-character",
+          "zone": "support",
+          "as": "first"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.ready-diplomacy-character",
+          "zone": "innerCircle",
+          "as": "second"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.printedDelta.diplomacy",
+          "value": -2
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "expect",
+          "path": "$p1",
+          "equals": 51
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.printedDelta.diplomacy",
+          "value": -3
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p2"
+        },
+        {
+          "op": "expect",
+          "path": "$p2",
+          "equals": 50
+        }
+      ]
+    },
+    {
+      "name": "next Babylon outcome batch: ready current-ability power foundation > tracks ready and neutralized status live",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "characterIds",
+          "path": "catalog[*primaryType=character].$map:id"
+        },
+        {
+          "each": "state.instances[*definitionId in ${characterIds}].$map:id",
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "owner:16",
+          "from": "owner:16",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.agenda.ready-diplomacy"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:16",
+          "zone": "agenda",
+          "as": "agenda"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.ready-diplomacy-character",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "printedAbilities": {
+              "diplomacy": 6
+            },
+            "printedMarks": {},
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.ready-diplomacy-character",
+          "zone": "support",
+          "as": "first"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.ready-diplomacy-character",
+          "zone": "innerCircle",
+          "as": "second"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.printedDelta.diplomacy",
+          "value": -2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.rotated",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "expect",
+          "path": "$p1",
+          "equals": 50
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.rotated",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p2"
+        },
+        {
+          "op": "expect",
+          "path": "$p2",
+          "equals": 51
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.neutralized",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p3"
+        },
+        {
+          "op": "expect",
+          "path": "$p3",
+          "equals": 50
+        }
+      ]
+    },
+    {
+      "name": "next Babylon outcome batch: ready current-ability power foundation > uses current damage-reduced Diplomacy rather than printed ability",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "characterIds",
+          "path": "catalog[*primaryType=character].$map:id"
+        },
+        {
+          "each": "state.instances[*definitionId in ${characterIds}].$map:id",
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "owner:16",
+          "from": "owner:16",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.agenda.ready-diplomacy"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:16",
+          "zone": "agenda",
+          "as": "agenda"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.ready-diplomacy-character",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "printedAbilities": {
+              "diplomacy": 6
+            },
+            "printedMarks": {},
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.ready-diplomacy-character",
+          "zone": "support",
+          "as": "first"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.ready-diplomacy-character",
+          "zone": "innerCircle",
+          "as": "second"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.printedDelta.diplomacy",
+          "value": -2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${first}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "expect",
+          "path": "$p1",
+          "equals": 50
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${first}.normalDamage",
+          "value": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p2"
+        },
+        {
+          "op": "expect",
+          "path": "$p2",
+          "equals": 51
+        }
+      ]
+    },
+    {
+      "name": "next Babylon outcome batch: ready current-ability power foundation > excludes other factions and out-of-play characters",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "characterIds",
+          "path": "catalog[*primaryType=character].$map:id"
+        },
+        {
+          "each": "state.instances[*definitionId in ${characterIds}].$map:id",
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "owner:16",
+          "from": "owner:16",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.agenda.ready-diplomacy"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:16",
+          "zone": "agenda",
+          "as": "agenda"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.ready-diplomacy-character",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "printedAbilities": {
+              "diplomacy": 6
+            },
+            "printedMarks": {},
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.ready-diplomacy-character",
+          "zone": "support",
+          "as": "first"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.ready-diplomacy-character",
+          "zone": "innerCircle",
+          "as": "second"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.printedDelta.diplomacy",
+          "value": -2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.ready-diplomacy-character",
+          "zone": "support",
+          "as": "enemy"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.ready-diplomacy-character",
+          "zone": "hand",
+          "as": "hand"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.printedDelta.diplomacy",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hand}.printedDelta.diplomacy",
+          "value": 20
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "expect",
+          "path": "$p1",
+          "equals": 51
+        }
+      ]
+    },
+    {
+      "name": "next Babylon outcome batch: ready current-ability power foundation > suppresses the source bonus when blanked or removed",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "characterIds",
+          "path": "catalog[*primaryType=character].$map:id"
+        },
+        {
+          "each": "state.instances[*definitionId in ${characterIds}].$map:id",
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "owner:16",
+          "from": "owner:16",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.agenda.ready-diplomacy"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:16",
+          "zone": "agenda",
+          "as": "agenda"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.ready-diplomacy-character",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "printedAbilities": {
+              "diplomacy": 6
+            },
+            "printedMarks": {},
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.ready-diplomacy-character",
+          "zone": "support",
+          "as": "first"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.ready-diplomacy-character",
+          "zone": "innerCircle",
+          "as": "second"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.printedDelta.diplomacy",
+          "value": -2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${agenda}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "expect",
+          "path": "$p1",
+          "equals": 50
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${agenda}.suppressed",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p2"
+        },
+        {
+          "op": "expect",
+          "path": "$p2",
+          "equals": 51
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${agenda}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p3"
+        },
+        {
+          "op": "expect",
+          "path": "$p3",
+          "equals": 50
+        }
+      ]
+    },
+    {
+      "name": "next Babylon outcome batch: ready current-ability power foundation > counts multiple whole groups without per-character rounding",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "characterIds",
+          "path": "catalog[*primaryType=character].$map:id"
+        },
+        {
+          "each": "state.instances[*definitionId in ${characterIds}].$map:id",
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "owner:16",
+          "from": "owner:16",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.agenda.ready-diplomacy"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:16",
+          "zone": "agenda",
+          "as": "agenda"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.ready-diplomacy-character",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "printedAbilities": {
+              "diplomacy": 6
+            },
+            "printedMarks": {},
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.ready-diplomacy-character",
+          "zone": "support",
+          "as": "first"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.ready-diplomacy-character",
+          "zone": "innerCircle",
+          "as": "second"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.printedDelta.diplomacy",
+          "value": -2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${first}.printedDelta.diplomacy",
+          "value": 11
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "expect",
+          "path": "$p1",
+          "equals": 52
+        }
+      ]
+    },
+    {
+      "name": "next Babylon outcome batch: ready current-ability power foundation > restores identical power after snapshot reload",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "isa-policy-card-fixtures#isaPolicySetup",
+          "args": [
+            "owner:1505"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "characterIds",
+          "path": "catalog[*primaryType=character].$map:id"
+        },
+        {
+          "each": "state.instances[*definitionId in ${characterIds}].$map:id",
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "owner:16",
+          "from": "owner:16",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.agenda.ready-diplomacy"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:16",
+          "zone": "agenda",
+          "as": "agenda"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.ready-diplomacy-character",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "printedAbilities": {
+              "diplomacy": 6
+            },
+            "printedMarks": {},
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.ready-diplomacy-character",
+          "zone": "support",
+          "as": "first"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.ready-diplomacy-character",
+          "zone": "innerCircle",
+          "as": "second"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.printedDelta.diplomacy",
+          "value": -2
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "expect",
+          "path": "$p1",
+          "equals": 51
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

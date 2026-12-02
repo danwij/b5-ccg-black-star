@@ -1,0 +1,520 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/species-allowance-query.test.ts",
+  "tests": [
+    {
+      "name": "species allowance aggregation > matches individual species checks across loyalty, traits, control and zone changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassador"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${ambassador}.definitionId",
+          "as": "ambassadorDefinition"
+        },
+        {
+          "op": "defineCard",
+          "id": "allowance-species",
+          "from": "${ambassadorDefinition}",
+          "set": {
+            "name": "Brakiri Visitor",
+            "printedRace": "Non-Aligned",
+            "species": [
+              "Drazi"
+            ],
+            "boldTraits": [
+              "Gaim",
+              "NotVree"
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${ambassador}",
+          "as": "memberSource"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.allowance-member",
+          "value": "${memberSource}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.allowance-member.id",
+          "value": "allowance-member"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.allowance-member.definitionId",
+          "value": "allowance-species"
+        },
+        {
+          "op": "invoke",
+          "method": "isSpeciesMember",
+          "args": [
+            {
+              "$ref": "state.instances.allowance-member"
+            },
+            "Vree"
+          ],
+          "as": "vree"
+        },
+        {
+          "op": "expect",
+          "path": "$vree",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "isSpeciesMember",
+          "args": [
+            {
+              "$ref": "state.instances.allowance-member"
+            },
+            "Brakiri"
+          ],
+          "as": "brakiri"
+        },
+        {
+          "op": "expect",
+          "path": "$brakiri",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "speciesAllowance",
+          "args": [
+            {
+              "$ref": "state.instances.${ambassador}"
+            }
+          ],
+          "as": "allow1"
+        },
+        {
+          "op": "expect",
+          "path": "$allow1",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.allowance-member.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "before2"
+        },
+        {
+          "op": "invoke",
+          "method": "speciesAllowance",
+          "args": [
+            {
+              "$ref": "state.instances.${ambassador}"
+            }
+          ],
+          "as": "allow2"
+        },
+        {
+          "op": "expect",
+          "path": "$allow2",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "after2"
+        },
+        {
+          "op": "expect",
+          "path": "$after2",
+          "equals": "${before2}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.allowance-member.loyaltyRace",
+          "value": "Narn"
+        },
+        {
+          "op": "invoke",
+          "method": "isSpeciesMember",
+          "args": [
+            {
+              "$ref": "state.instances.allowance-member"
+            },
+            "Drazi"
+          ],
+          "as": "drazi"
+        },
+        {
+          "op": "expect",
+          "path": "$drazi",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "speciesAllowance",
+          "args": [
+            {
+              "$ref": "state.instances.${ambassador}"
+            }
+          ],
+          "as": "allowNarn"
+        },
+        {
+          "op": "expect",
+          "path": "$allowNarn",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "before3"
+        },
+        {
+          "op": "invoke",
+          "method": "speciesAllowance",
+          "args": [
+            {
+              "$ref": "state.instances.${ambassador}"
+            }
+          ],
+          "as": "allow3"
+        },
+        {
+          "op": "expect",
+          "path": "$allow3",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "after3"
+        },
+        {
+          "op": "expect",
+          "path": "$after3",
+          "equals": "${before3}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.allowance-member.loyaltyRace",
+          "value": "Non-Aligned"
+        },
+        {
+          "op": "invoke",
+          "method": "speciesAllowance",
+          "args": [
+            {
+              "$ref": "state.instances.${ambassador}"
+            }
+          ],
+          "as": "allowNonAligned"
+        },
+        {
+          "op": "expect",
+          "path": "$allowNonAligned",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "before4"
+        },
+        {
+          "op": "invoke",
+          "method": "speciesAllowance",
+          "args": [
+            {
+              "$ref": "state.instances.${ambassador}"
+            }
+          ],
+          "as": "allow4"
+        },
+        {
+          "op": "expect",
+          "path": "$allow4",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "after4"
+        },
+        {
+          "op": "expect",
+          "path": "$after4",
+          "equals": "${before4}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.allowance-member.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "before5"
+        },
+        {
+          "op": "invoke",
+          "method": "speciesAllowance",
+          "args": [
+            {
+              "$ref": "state.instances.${ambassador}"
+            }
+          ],
+          "as": "allow5"
+        },
+        {
+          "op": "expect",
+          "path": "$allow5",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "after5"
+        },
+        {
+          "op": "expect",
+          "path": "$after5",
+          "equals": "${before5}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.allowance-member.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.allowance-member.zone",
+          "value": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "before6"
+        },
+        {
+          "op": "invoke",
+          "method": "speciesAllowance",
+          "args": [
+            {
+              "$ref": "state.instances.${ambassador}"
+            }
+          ],
+          "as": "allow6"
+        },
+        {
+          "op": "expect",
+          "path": "$allow6",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "after6"
+        },
+        {
+          "op": "expect",
+          "path": "$after6",
+          "equals": "${before6}"
+        }
+      ]
+    },
+    {
+      "name": "retains Pak species identity while its four non-League loyalties exclude Fulcrum allowance",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "ambassador"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:1026",
+          "defined": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1026",
+          "zone": "innerCircle",
+          "as": "host"
+        },
+        {
+          "op": "invoke",
+          "method": "isSpeciesMember",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "Pak'ma'ra"
+          ],
+          "as": "hostSpecies"
+        },
+        {
+          "op": "expect",
+          "path": "$hostSpecies",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "speciesAllowance",
+          "args": [
+            {
+              "$ref": "state.instances.${ambassador}"
+            }
+          ],
+          "as": "allowance"
+        },
+        {
+          "op": "expect",
+          "path": "$allowance",
+          "equals": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1688",
+          "zone": "support",
+          "as": "enhancement"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enhancement}.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "call",
+          "function": "stats.effectiveLoyalties",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "owner:1026"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "loyalties"
+        },
+        {
+          "op": "expect",
+          "path": "$loyalties",
+          "equals": [
+            "Centauri",
+            "Human",
+            "Minbari",
+            "Narn"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "isSpeciesMember",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "Pak'ma'ra"
+          ],
+          "as": "hostSpeciesAttached"
+        },
+        {
+          "op": "expect",
+          "path": "$hostSpeciesAttached",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "speciesAllowance",
+          "args": [
+            {
+              "$ref": "state.instances.${ambassador}"
+            }
+          ],
+          "as": "allowanceAttached"
+        },
+        {
+          "op": "expect",
+          "path": "$allowanceAttached",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${enhancement}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "isSpeciesMember",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "Pak'ma'ra"
+          ],
+          "as": "hostSpeciesDiscarded"
+        },
+        {
+          "op": "expect",
+          "path": "$hostSpeciesDiscarded",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "speciesAllowance",
+          "args": [
+            {
+              "$ref": "state.instances.${ambassador}"
+            }
+          ],
+          "as": "allowanceDiscarded"
+        },
+        {
+          "op": "expect",
+          "path": "$allowanceDiscarded",
+          "equals": 1
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

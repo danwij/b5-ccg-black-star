@@ -1,0 +1,3128 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/nightwatch-five-fixtures.ts",
+  "templates": [
+    {
+      "id": "0c4e41a1f8860c89",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "find",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "support",
+          "as": "nightwatchSource"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances[\"${nightwatchSource}\"]"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Nightwatch"
+              }
+            ],
+            [
+              "${nightwatchSource}"
+            ]
+          ]
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.narn.diplomat",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "nightwatchTarget"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${nightwatchTarget}\"].loyaltyRace",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${nightwatchTarget}\"].printedDelta.diplomacy",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${nightwatchSource}\"].printedDelta.diplomacy",
+          "value": 30
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${nightwatchSource}\"]"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "malcontentIntrigueBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${nightwatchTarget}\"].controllerSeat",
+          "as": "nightwatchTargetController"
+        },
+        {
+          "op": "serial",
+          "as": "nightwatchConflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${nightwatchConflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${nightwatchTarget}",
+                  "seatId": "${nightwatchTargetController}",
+                  "sideSeat": "${nightwatchTargetController}",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${nightwatchSource}:${nightwatchTarget}:wave-conflict-${nightwatchConflictSerial}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${nightwatchTarget}\"].normalDamage",
+          "atLeast": {
+            "$add": [
+              "${malcontentIntrigueBefore}",
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "0c4e41a1f8860c89-character-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "find",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "support",
+          "as": "nightwatchSource"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances[\"${nightwatchSource}\"]"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Nightwatch"
+              }
+            ],
+            [
+              "${nightwatchSource}"
+            ]
+          ]
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "nightwatchTarget"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${nightwatchTarget}\"].loyaltyRace",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${nightwatchTarget}\"].printedDelta.diplomacy",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${nightwatchSource}\"].printedDelta.diplomacy",
+          "value": 30
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${nightwatchSource}\"]"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "malcontentIntrigueBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${nightwatchTarget}\"].controllerSeat",
+          "as": "nightwatchTargetController"
+        },
+        {
+          "op": "serial",
+          "as": "nightwatchConflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${nightwatchConflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${nightwatchTarget}",
+                  "seatId": "${nightwatchTargetController}",
+                  "sideSeat": "${nightwatchTargetController}",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${nightwatchSource}:${nightwatchTarget}:wave-conflict-${nightwatchConflictSerial}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${nightwatchTarget}\"].normalDamage",
+          "atLeast": {
+            "$add": [
+              "${malcontentIntrigueBefore}",
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "0c4e41a1f8860c89-xenophobia",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "find",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "nightwatchSource"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "xenophobiaTarget"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${xenophobiaTarget}\"].loyaltyRace",
+          "value": "Narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${nightwatchSource}"
+        },
+        {
+          "op": "invoke",
+          "method": "effectiveBoldTraits",
+          "args": [
+            {
+              "$ref": "state.instances[\"${xenophobiaTarget}\"]"
+            }
+          ],
+          "as": "xenophobiaTargetTraits"
+        },
+        {
+          "op": "expect",
+          "path": "$xenophobiaTargetTraits.$json",
+          "contains": "Nightwatch"
+        }
+      ]
+    },
+    {
+      "id": "4f255829b08c8a6c",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "sourceInstance"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances[\"${sourceInstance}\"]"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Nightwatch"
+              }
+            ],
+            [
+              "${sourceInstance}"
+            ]
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$host",
+          "as": "targetInstance"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${targetInstance}\"].loyaltyRace",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${targetInstance}\"].printedDelta.diplomacy",
+          "value": 20
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${sourceInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${targetInstance}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${targetInstance}\"].normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${sourceInstance}\"]"
+            },
+            "strife"
+          ],
+          "as": "strifeTotal"
+        },
+        {
+          "op": "expect",
+          "path": "$strifeTotal",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "4f255829b08c8a6c-character",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "sourceInstance"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances[\"${sourceInstance}\"]"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Nightwatch"
+              }
+            ],
+            [
+              "${sourceInstance}"
+            ]
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "targetInstance"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${targetInstance}\"].loyaltyRace",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${targetInstance}\"].printedDelta.diplomacy",
+          "value": 20
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${sourceInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${targetInstance}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${targetInstance}\"].normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${sourceInstance}\"]"
+            },
+            "strife"
+          ],
+          "as": "strifeTotal"
+        },
+        {
+          "op": "expect",
+          "path": "$strifeTotal",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "c3e9d316505573f2",
+      "params": [],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+          "args": [
+            "owner:999"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.loyaltyRace",
+          "value": "Narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1709",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "trait-benefit"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "conspiracy"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.conspiracy",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "c3e9d316505573f2-group",
+      "params": [
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+          "args": [
+            "owner:999"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.loyaltyRace",
+          "value": "Narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1709",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "trait-benefit"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "conspiracy"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.conspiracy",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "d6eb6a6acf0de710",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "find",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "support",
+          "as": "nightwatchSource"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances[\"${nightwatchSource}\"]"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Nightwatch"
+              }
+            ],
+            [
+              "${nightwatchSource}"
+            ]
+          ]
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.narn.diplomat",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "nightwatchTarget"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${nightwatchTarget}\"].loyaltyRace",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${nightwatchTarget}\"].printedDelta.diplomacy",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${nightwatchSource}\"].printedDelta.diplomacy",
+          "value": 30
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${nightwatchSource}\"]"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "malcontentIntrigueBefore"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${nightwatchTarget}\"].controllerSeat",
+          "as": "nightwatchTargetController"
+        },
+        {
+          "op": "serial",
+          "as": "nightwatchConflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${nightwatchConflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${nightwatchTarget}",
+                  "seatId": "${nightwatchTargetController}",
+                  "sideSeat": "${nightwatchTargetController}",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${nightwatchSource}:${nightwatchTarget}:wave-conflict-${nightwatchConflictSerial}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${nightwatchTarget}\"].normalDamage",
+          "atLeast": {
+            "$add": [
+              "${malcontentIntrigueBefore}",
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "d6eb6a6acf0de710-branch-1",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "find",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "nightwatchSource"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "xenophobiaTarget"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${xenophobiaTarget}\"].loyaltyRace",
+          "value": "Narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${nightwatchSource}"
+        },
+        {
+          "op": "invoke",
+          "method": "effectiveBoldTraits",
+          "args": [
+            {
+              "$ref": "state.instances[\"${xenophobiaTarget}\"]"
+            }
+          ],
+          "as": "xenophobiaTargetTraits"
+        },
+        {
+          "op": "expect",
+          "path": "$xenophobiaTargetTraits.$json",
+          "contains": "Nightwatch"
+        }
+      ]
+    },
+    {
+      "id": "ce14721337b8a371",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+          "args": [
+            "owner:999"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.loyaltyRace",
+          "value": "Narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1709",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "trait-benefit"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "conspiracy"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.conspiracy",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "d79e7f7ee48f4493",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "sourceInstance"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances[\"${sourceInstance}\"]"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Nightwatch"
+              }
+            ],
+            [
+              "${sourceInstance}"
+            ]
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$host",
+          "as": "targetInstance"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${targetInstance}\"].loyaltyRace",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${targetInstance}\"].printedDelta.diplomacy",
+          "value": 20
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${sourceInstance}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${targetInstance}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${targetInstance}\"].normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${sourceInstance}\"]"
+            },
+            "strife"
+          ],
+          "as": "strifeTotal"
+        },
+        {
+          "op": "expect",
+          "path": "$strifeTotal",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "4c8ce1cfba10a1ff",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "newtonSource"
+        },
+        {
+          "op": "bind",
+          "path": "$host",
+          "as": "nightwatchHost"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${newtonSource}"
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.narn.diplomat",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "nightwatchOpponent",
+          "set": {
+            "loyaltyRace": "Narn"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${nightwatchOpponent}.printedDelta.diplomacy",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${nightwatchOpponent}.printedDelta.intrigue",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${nightwatchHost}.printedDelta.intrigue",
+          "value": 5
+        },
+        {
+          "op": "serial",
+          "as": "nightwatchConflict"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${nightwatchConflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${nightwatchOpponent}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${nightwatchHost}:${nightwatchOpponent}:wave-conflict-${nightwatchConflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "reveal:${newtonSource}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${newtonSource}"
+        },
+        {
+          "op": "invoke",
+          "method": "effectiveBoldTraits",
+          "args": [
+            {
+              "$ref": "state.instances.${nightwatchHost}"
+            }
+          ],
+          "as": "newtonTraits"
+        },
+        {
+          "op": "expect",
+          "path": "$newtonTraits.$json",
+          "contains": "Nightwatch"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${newtonSource}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "id": "4c8ce1cfba10a1ff-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "newtonSource"
+        },
+        {
+          "op": "bind",
+          "path": "$host",
+          "as": "nightwatchHost"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${newtonSource}"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "nightwatchOpponent",
+          "set": {
+            "loyaltyRace": "Narn"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${nightwatchOpponent}.printedDelta.diplomacy",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${nightwatchOpponent}.printedDelta.intrigue",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${nightwatchHost}.printedDelta.intrigue",
+          "value": 5
+        },
+        {
+          "op": "serial",
+          "as": "nightwatchConflict"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${nightwatchConflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${nightwatchOpponent}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${nightwatchHost}:${nightwatchOpponent}:wave-conflict-${nightwatchConflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "reveal:${newtonSource}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${newtonSource}"
+        },
+        {
+          "op": "invoke",
+          "method": "effectiveBoldTraits",
+          "args": [
+            {
+              "$ref": "state.instances.${nightwatchHost}"
+            }
+          ],
+          "as": "newtonTraits"
+        },
+        {
+          "op": "expect",
+          "path": "$newtonTraits.$json",
+          "contains": "Nightwatch"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${newtonSource}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "id": "cb2cdda0adc6d5db",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "xenophobiaSource"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "xenophobiaPeer",
+          "set": {
+            "loyaltyRace": "Narn"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${xenophobiaSource}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${xenophobiaPeer}"
+        },
+        {
+          "op": "invoke",
+          "method": "effectiveBoldTraits",
+          "args": [
+            {
+              "$ref": "state.instances.${xenophobiaPeer}"
+            }
+          ],
+          "as": "xenophobiaTraits"
+        },
+        {
+          "op": "expect",
+          "path": "$xenophobiaTraits.$json",
+          "contains": "Nightwatch"
+        }
+      ]
+    },
+    {
+      "id": "7f2b4809c91adb4b",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "newtonSource"
+        },
+        {
+          "op": "bind",
+          "path": "$host",
+          "as": "nightwatchHost"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${newtonSource}"
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.narn.diplomat",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "nightwatchOpponent",
+          "set": {
+            "loyaltyRace": "Narn"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${nightwatchOpponent}.printedDelta.diplomacy",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${nightwatchOpponent}.printedDelta.intrigue",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${nightwatchHost}.printedDelta.intrigue",
+          "value": 5
+        },
+        {
+          "op": "serial",
+          "as": "nightwatchConflict"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${nightwatchConflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${nightwatchOpponent}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${nightwatchHost}:${nightwatchOpponent}:wave-conflict-${nightwatchConflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "reveal:${newtonSource}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${newtonSource}"
+        },
+        {
+          "op": "invoke",
+          "method": "effectiveBoldTraits",
+          "args": [
+            {
+              "$ref": "state.instances.${nightwatchHost}"
+            }
+          ],
+          "as": "newtonTraits"
+        },
+        {
+          "op": "expect",
+          "path": "$newtonTraits.$json",
+          "contains": "Nightwatch"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${newtonSource}.zone",
+          "equals": "discard"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "0c4e41a1f8860c89",
+      "name": "enabled card: 'Malcontent' ('owner:859') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:859"
+      }
+    },
+    {
+      "template": "0c4e41a1f8860c89",
+      "name": "enabled card: 'Malcontent' ('owner:859') > layer mechanism — behavior:character.malcontent, flag:sponsorshipLoyalty",
+      "args": {
+        "subject": "owner:859"
+      }
+    },
+    {
+      "template": "0c4e41a1f8860c89",
+      "name": "enabled card: 'Malcontent' ('owner:859') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:859"
+      }
+    },
+    {
+      "template": "0c4e41a1f8860c89",
+      "name": "enabled card: 'Malcontent' ('owner:859') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:859"
+      }
+    },
+    {
+      "template": "0c4e41a1f8860c89",
+      "name": "enabled card: 'Malcontent' ('owner:859') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:859"
+      }
+    },
+    {
+      "template": "0c4e41a1f8860c89",
+      "name": "enabled card: 'Malcontent' ('owner:859') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:859"
+      }
+    },
+    {
+      "template": "0c4e41a1f8860c89",
+      "name": "enabled card: 'Malcontent' ('owner:859') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:859"
+      }
+    },
+    {
+      "template": "0c4e41a1f8860c89",
+      "name": "enabled card: 'Malcontent' ('owner:859') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:859"
+      }
+    },
+    {
+      "template": "0c4e41a1f8860c89",
+      "name": "enabled card: 'Malcontent' ('owner:859') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:859"
+      }
+    },
+    {
+      "template": "0c4e41a1f8860c89",
+      "name": "enabled card: 'Malcontent' ('owner:859') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:859"
+      }
+    },
+    {
+      "template": "0c4e41a1f8860c89",
+      "name": "enabled card: 'Malcontent' ('owner:859') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:859"
+      }
+    },
+    {
+      "template": "0c4e41a1f8860c89",
+      "name": "enabled card: 'Malcontent' ('owner:859') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:859"
+      }
+    },
+    {
+      "template": "0c4e41a1f8860c89-character-peer",
+      "name": "enabled card: 'Malcontent' ('owner:859') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:859",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "0c4e41a1f8860c89-character-peer",
+      "name": "enabled card: 'Malcontent' ('owner:859') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:859",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "0c4e41a1f8860c89-character-peer",
+      "name": "enabled card: 'Malcontent' ('owner:859') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:859",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "0c4e41a1f8860c89-character-peer",
+      "name": "enabled card: 'Malcontent' ('owner:859') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:859",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "0c4e41a1f8860c89-character-peer",
+      "name": "enabled card: 'Malcontent' ('owner:859') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:859",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "0c4e41a1f8860c89-xenophobia",
+      "name": "enabled card: 'Xenophobia' ('owner:1709') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:1709"
+      }
+    },
+    {
+      "template": "0c4e41a1f8860c89-xenophobia",
+      "name": "enabled card: 'Xenophobia' ('owner:1709') > layer mechanism — behavior:event.xenophobia, op:grantTrait",
+      "args": {
+        "subject": "owner:1709"
+      }
+    },
+    {
+      "template": "4f255829b08c8a6c",
+      "name": "enabled card: 'Sniper' ('owner:1371') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:1371"
+      }
+    },
+    {
+      "template": "4f255829b08c8a6c",
+      "name": "enabled card: 'Sniper' ('owner:1371') > layer mechanism — behavior:character.sniper, flag:selfTraitAbilityBonus, flag:sponsorshipLoyalty",
+      "args": {
+        "subject": "owner:1371"
+      }
+    },
+    {
+      "template": "4f255829b08c8a6c",
+      "name": "enabled card: 'Sniper' ('owner:1371') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:1371"
+      }
+    },
+    {
+      "template": "4f255829b08c8a6c",
+      "name": "enabled card: 'Sniper' ('owner:1371') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:1371"
+      }
+    },
+    {
+      "template": "4f255829b08c8a6c",
+      "name": "enabled card: 'Sniper' ('owner:1371') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:1371"
+      }
+    },
+    {
+      "template": "4f255829b08c8a6c",
+      "name": "enabled card: 'Sniper' ('owner:1371') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:1371"
+      }
+    },
+    {
+      "template": "4f255829b08c8a6c",
+      "name": "enabled card: 'Sniper' ('owner:1371') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:1371"
+      }
+    },
+    {
+      "template": "4f255829b08c8a6c",
+      "name": "enabled card: 'Sniper' ('owner:1371') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:1371"
+      }
+    },
+    {
+      "template": "4f255829b08c8a6c",
+      "name": "enabled card: 'Sniper' ('owner:1371') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:1371"
+      }
+    },
+    {
+      "template": "4f255829b08c8a6c",
+      "name": "enabled card: 'Sniper' ('owner:1371') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:1371"
+      }
+    },
+    {
+      "template": "4f255829b08c8a6c",
+      "name": "enabled card: 'Sniper' ('owner:1371') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:1371"
+      }
+    },
+    {
+      "template": "4f255829b08c8a6c",
+      "name": "enabled card: 'Sniper' ('owner:1371') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:1371"
+      }
+    },
+    {
+      "template": "4f255829b08c8a6c-character",
+      "name": "enabled card: 'Sniper' ('owner:1371') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1371",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "4f255829b08c8a6c-character",
+      "name": "enabled card: 'Sniper' ('owner:1371') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1371",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "4f255829b08c8a6c-character",
+      "name": "enabled card: 'Sniper' ('owner:1371') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1371",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "4f255829b08c8a6c-character",
+      "name": "enabled card: 'Sniper' ('owner:1371') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1371",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "4f255829b08c8a6c-character",
+      "name": "enabled card: 'Sniper' ('owner:1371') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1371",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "c3e9d316505573f2",
+      "name": "enabled card: 'Nightwatch Collaborators' ('owner:999') > layer core — type-appropriate core pipeline",
+      "args": {}
+    },
+    {
+      "template": "c3e9d316505573f2",
+      "name": "enabled card: 'Nightwatch Collaborators' ('owner:999') > layer mechanism — behavior:group.nightwatch-collaborators",
+      "args": {}
+    },
+    {
+      "template": "c3e9d316505573f2",
+      "name": "enabled card: 'Nightwatch Collaborators' ('owner:999') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {}
+    },
+    {
+      "template": "c3e9d316505573f2",
+      "name": "enabled card: 'Nightwatch Collaborators' ('owner:999') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {}
+    },
+    {
+      "template": "c3e9d316505573f2",
+      "name": "enabled card: 'Nightwatch Collaborators' ('owner:999') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {}
+    },
+    {
+      "template": "c3e9d316505573f2",
+      "name": "enabled card: 'Nightwatch Collaborators' ('owner:999') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {}
+    },
+    {
+      "template": "c3e9d316505573f2",
+      "name": "enabled card: 'Nightwatch Collaborators' ('owner:999') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {}
+    },
+    {
+      "template": "c3e9d316505573f2-group",
+      "name": "enabled card: 'Nightwatch Collaborators' ('owner:999') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "c3e9d316505573f2-group",
+      "name": "enabled card: 'Nightwatch Collaborators' ('owner:999') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "c3e9d316505573f2-group",
+      "name": "enabled card: 'Nightwatch Collaborators' ('owner:999') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "c3e9d316505573f2-group",
+      "name": "enabled card: 'Nightwatch Collaborators' ('owner:999') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "c3e9d316505573f2-group",
+      "name": "enabled card: 'Nightwatch Collaborators' ('owner:999') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "d6eb6a6acf0de710",
+      "name": "enabled card: 'Malcontent' ('owner:859') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:859"
+      }
+    },
+    {
+      "template": "d6eb6a6acf0de710-branch-1",
+      "name": "enabled card: 'Xenophobia' ('owner:1709') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:1709"
+      }
+    },
+    {
+      "template": "ce14721337b8a371",
+      "name": "enabled card: 'Nightwatch Collaborators' ('owner:999') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:999"
+      }
+    },
+    {
+      "template": "d79e7f7ee48f4493",
+      "name": "enabled card: 'Sniper' ('owner:1371') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:1371"
+      }
+    },
+    {
+      "template": "4c8ce1cfba10a1ff",
+      "name": "enabled card: 'Newton\\'s Third Law' ('owner:994') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:994"
+      }
+    },
+    {
+      "template": "4c8ce1cfba10a1ff",
+      "name": "enabled card: 'Newton\\'s Third Law' ('owner:994') > layer mechanism — behavior:contingency.newtons-third-law, op:grantTrait",
+      "args": {
+        "subject": "owner:994"
+      }
+    },
+    {
+      "template": "4c8ce1cfba10a1ff-peer",
+      "name": "enabled card: 'Newton\\'s Third Law' ('owner:994') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:994",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "4c8ce1cfba10a1ff-peer",
+      "name": "enabled card: 'Newton\\'s Third Law' ('owner:994') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:994",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "4c8ce1cfba10a1ff-peer",
+      "name": "enabled card: 'Newton\\'s Third Law' ('owner:994') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:994",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "4c8ce1cfba10a1ff-peer",
+      "name": "enabled card: 'Newton\\'s Third Law' ('owner:994') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:994",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "4c8ce1cfba10a1ff-peer",
+      "name": "enabled card: 'Newton\\'s Third Law' ('owner:994') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:994",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "cb2cdda0adc6d5db",
+      "name": "enabled card: 'Xenophobia' ('owner:1709') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1709",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "cb2cdda0adc6d5db",
+      "name": "enabled card: 'Xenophobia' ('owner:1709') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1709",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "cb2cdda0adc6d5db",
+      "name": "enabled card: 'Xenophobia' ('owner:1709') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1709",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "cb2cdda0adc6d5db",
+      "name": "enabled card: 'Xenophobia' ('owner:1709') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1709",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "cb2cdda0adc6d5db",
+      "name": "enabled card: 'Xenophobia' ('owner:1709') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1709",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "7f2b4809c91adb4b",
+      "name": "enabled card: 'Newton\\'s Third Law' ('owner:994') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:994"
+      }
+    }
+  ]
+}

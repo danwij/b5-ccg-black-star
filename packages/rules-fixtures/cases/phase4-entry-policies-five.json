@@ -1,0 +1,1106 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-entry-policies-five.test.ts",
+  "tests": [
+    {
+      "name": "owner:229 applies its reviewed entry policy",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "entry-policies-five-fixtures#entryPolicySetup",
+          "args": [
+            "owner:229"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${sourceId}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "option": "${agendaId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceId}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${agendaId}.zone",
+          "equals": "agenda"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${agendaId}.lastEntryMethod",
+          "equals": "putIntoPlay"
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${agendaId}"
+            }
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "expect",
+          "path": "$beh.agenda.major",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "standardVictoryBlocked",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            }
+          ],
+          "as": "blocked"
+        },
+        {
+          "op": "expect",
+          "path": "$blocked",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hostId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              6
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "owner:229 survives restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "entry-policies-five-fixtures#entryPolicySetup",
+          "args": [
+            "owner:229"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${sourceId}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "${agendaId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceId}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${agendaId}.zone",
+          "equals": "agenda"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${agendaId}.lastEntryMethod",
+          "equals": "putIntoPlay"
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${agendaId}"
+            }
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "expect",
+          "path": "$beh.agenda.major",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "standardVictoryBlocked",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            }
+          ],
+          "as": "blocked"
+        },
+        {
+          "op": "expect",
+          "path": "$blocked",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hostId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              6
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "owner:1704 applies its reviewed entry policy",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "entry-policies-five-fixtures#entryPolicySetup",
+          "args": [
+            "owner:1704"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${sourceId}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${returnedId}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceId}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${returnedId}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${returnedId}.lastEntryMethod",
+          "equals": "returnToPlay"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1704 survives restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "entry-policies-five-fixtures#entryPolicySetup",
+          "args": [
+            "owner:1704"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${sourceId}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${returnedId}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceId}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${returnedId}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${returnedId}.lastEntryMethod",
+          "equals": "returnToPlay"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1478 applies its reviewed entry policy",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "entry-policies-five-fixtures#entryPolicySetup",
+          "args": [
+            "owner:1478"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${sourceId}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceId}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:91",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "invoke",
+          "method": "def",
+          "args": [
+            {
+              "$ref": "state.instances.${agendaId}"
+            }
+          ],
+          "as": "agendaDef"
+        },
+        {
+          "op": "expect",
+          "path": "$agendaDef.identityClass",
+          "equals": "unique"
+        },
+        {
+          "op": "invoke",
+          "method": "identityAllows",
+          "args": [
+            {
+              "$card": "owner:91"
+            },
+            "seat-human"
+          ],
+          "as": "allowed"
+        },
+        {
+          "op": "expect",
+          "path": "$allowed",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "idKey",
+          "path": "catalog.owner:91.identityKey"
+        },
+        {
+          "op": "expect",
+          "path": "state.usedUnique",
+          "contains": "${idKey}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              11
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "owner:1478 survives restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "entry-policies-five-fixtures#entryPolicySetup",
+          "args": [
+            "owner:1478"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${sourceId}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceId}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:91",
+          "zone": "hand",
+          "as": "copy"
+        },
+        {
+          "op": "invoke",
+          "method": "def",
+          "args": [
+            {
+              "$ref": "state.instances.${agendaId}"
+            }
+          ],
+          "as": "agendaDef"
+        },
+        {
+          "op": "expect",
+          "path": "$agendaDef.identityClass",
+          "equals": "unique"
+        },
+        {
+          "op": "invoke",
+          "method": "identityAllows",
+          "args": [
+            {
+              "$card": "owner:91"
+            },
+            "seat-human"
+          ],
+          "as": "allowed"
+        },
+        {
+          "op": "expect",
+          "path": "$allowed",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "idKey",
+          "path": "catalog.owner:91.identityKey"
+        },
+        {
+          "op": "expect",
+          "path": "state.usedUnique",
+          "contains": "${idKey}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              11
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "owner:418 applies its reviewed entry policy",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "entry-policies-five-fixtures#entryPolicySetup",
+          "args": [
+            "owner:418"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${sourceId}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceId}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${fleet}.printedDelta",
+          "value": {
+            "military": 20
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${fleet}:${conflictId}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "oppose:${targetId}:${conflictId}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "option": "return"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflictId}].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflictId}].contested",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceId}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "owner:418 survives restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "entry-policies-five-fixtures#entryPolicySetup",
+          "args": [
+            "owner:418"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${sourceId}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceId}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${fleet}.printedDelta",
+          "value": {
+            "military": 20
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${fleet}:${conflictId}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "oppose:${targetId}:${conflictId}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "return"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflictId}].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflictId}].contested",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceId}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "owner:198 applies its reviewed entry policy",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "entry-policies-five-fixtures#entryPolicySetup",
+          "args": [
+            "owner:198"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sourceId}.marks.conspiracy",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${sourceId}:${replacementId}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceId}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${replacementId}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "equals": "${replacementId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${replacementId}.marks.conspiracy",
+          "atLeast": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.sheridanSucceededSinclair",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              10
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "owner:198 survives restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "entry-policies-five-fixtures#entryPolicySetup",
+          "args": [
+            "owner:198"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sourceId}.marks.conspiracy",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${sourceId}:${replacementId}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceId}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${replacementId}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "equals": "${replacementId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${replacementId}.marks.conspiracy",
+          "atLeast": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.sheridanSucceededSinclair",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              10
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Charting the Course cannot replace even a hidden agenda",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "entry-policies-five-fixtures#entryPolicySetup",
+          "args": [
+            "owner:229"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:91",
+          "zone": "agenda",
+          "as": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${agenda}.faceDown",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${sourceId}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hostId}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Charting binds its private search to the exact deck entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "entry-policies-five-fixtures#entryPolicySetup",
+          "args": [
+            "owner:229"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${sourceId}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${agendaId}.secretKey",
+          "value": "new-entry"
+        },
+        {
+          "op": "bind",
+          "as": "rotated",
+          "path": "state.instances.${hostId}.rotated"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "choose",
+          "option": "${agendaId}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hostId}.rotated",
+          "equals": "${rotated}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        }
+      ]
+    },
+    {
+      "name": "Working Together rejects a tension above its starting level",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "entry-policies-five-fixtures#entryPolicySetup",
+          "args": [
+            "owner:1704"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${sourceId}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "The Circle Is Joined leaves existing duplicates in place",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "entry-policies-five-fixtures#entryPolicySetup",
+          "args": [
+            "owner:1478"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:91",
+          "zone": "agenda",
+          "as": "copy"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${sourceId}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceId}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${copy}.zone",
+          "equals": "agenda"
+        },
+        {
+          "op": "invoke",
+          "method": "def",
+          "args": [
+            {
+              "$ref": "state.instances.${copy}"
+            }
+          ],
+          "as": "copyDef"
+        },
+        {
+          "op": "expect",
+          "path": "$copyDef.identityClass",
+          "equals": "unique"
+        }
+      ]
+    },
+    {
+      "name": "Captain Sheridan's successor still requires ten influence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "entry-policies-five-fixtures#entryPolicySetup",
+          "args": [
+            "owner:198"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 41
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${sourceId}:${replacementId}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true,
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sourceId}.zone",
+          "equals": "innerCircle"
+        }
+      ]
+    },
+    {
+      "name": "Captain Sheridan preserves the explicit Honored Position exception (R2:p16:e4)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "entry-policies-five-fixtures#entryPolicySetup",
+          "args": [
+            "owner:198"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "identityAllows",
+          "args": [
+            {
+              "$card": "owner:731"
+            },
+            "seat-human"
+          ],
+          "as": "allowed"
+        },
+        {
+          "op": "expect",
+          "path": "$allowed",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${sourceId}"
+            },
+            [
+              {
+                "op": "takeNamedOutsideIntoSupport",
+                "name": "Jeffrey Sinclair",
+                "grantFreeReplaceWith": "Entil'zha"
+              }
+            ],
+            []
+          ],
+          "as": null
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*definitionId=owner:731&zone=support].length",
+          "greaterThan": 0
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

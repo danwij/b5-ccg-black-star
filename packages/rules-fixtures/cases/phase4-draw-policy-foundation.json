@@ -1,0 +1,193 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-draw-policy-foundation.test.ts",
+ "tests": [
+  {
+   "name": "Draw policy foundation / R1 Draw Round p14 and C40/C45 > records native free drawing separately from a paid draw at its actual cost",
+   "steps": [
+    {"op": "base", "fixture": "power-basis-card-fixtures#powerSetup", "args": ["owner:1223", "hand"]},
+    {"op": "set", "path": "state.preferences.seat-human", "value": {"autoDeclineOptional": false}},
+    {"op": "set", "path": "state.preferences.seat-narn", "value": {"autoDeclineOptional": false}},
+    {"op": "set", "path": "state.phase", "value": "draw"},
+    {"op": "set", "path": "state.pending", "value": null},
+    {"op": "invoke", "method": "deck", "args": ["seat-human"], "as": "deckBefore"},
+    {"op": "bind", "path": "$deckBefore[0].id", "as": "freeId"},
+    {"op": "invoke", "method": "requiredDraw", "args": ["seat-human", 1]},
+    {"op": "expect", "path": "state.drawHistory[-1]", "partial": {"seatId": "seat-human", "instanceId": "${freeId}", "kind": "free", "phase": "draw", "pile": "deck"}},
+    {"op": "expect", "path": "state.pending.resume.flow", "equals": "buy"},
+    {"op": "invoke", "method": "deck", "args": ["seat-human"], "as": "deckAfterFree"},
+    {"op": "bind", "path": "$deckAfterFree[0].id", "as": "paidId"},
+    {"op": "choose", "actor": "seat-human", "option": "buy"},
+    {"op": "expect", "path": "state.drawHistory[-1]", "partial": {"instanceId": "${paidId}", "kind": "purchase", "influencePaid": 3}},
+    {"op": "expect", "path": "state.factions[seatId=seat-human].appliedInfluence", "equals": 3}
+   ]
+  },
+  {
+   "name": "Draw policy foundation / R1 Draw Round p14 and C40/C45 > a zero-cost purchase remains a purchase with no paid influence",
+   "steps": [
+    {"op": "base", "fixture": "power-basis-card-fixtures#powerSetup", "args": ["owner:1223", "hand"]},
+    {"op": "set", "path": "state.preferences.seat-human", "value": {"autoDeclineOptional": false}},
+    {"op": "set", "path": "state.preferences.seat-narn", "value": {"autoDeclineOptional": false}},
+    {"op": "defineCard", "id": "draw-cost", "from": "fixture.human.diplomat", "set": {"primaryType": "enhancement", "behaviorRefsByRuleset": {"published-original-v1": "enhancement.domestic-concerns"}}},
+    {"op": "inject", "seat": "seat-human", "definition": "draw-cost", "zone": "support"},
+    {"op": "set", "path": "state.factions[seatId=seat-human].unrest", "value": 0},
+    {"op": "inject", "seat": "seat-human", "definition": "draw-cost", "zone": "support"},
+    {"op": "inject", "seat": "seat-human", "definition": "draw-cost", "zone": "support"},
+    {"op": "set", "path": "state.phase", "value": "draw"},
+    {"op": "set", "path": "state.pending", "value": null},
+    {"op": "invoke", "method": "offerBuy", "args": ["seat-human"]},
+    {"op": "choose", "actor": "seat-human", "option": "buy"},
+    {"op": "expect", "path": "state.drawHistory[-1]", "partial": {"kind": "purchase", "influencePaid": 0}},
+    {"op": "expect", "path": "state.factions[seatId=seat-human].appliedInfluence", "equals": 0}
+   ]
+  },
+  {
+   "name": "Draw policy foundation / R1 Draw Round p14 and C40/C45 > declining purchase draws no card and produces no purchase receipt",
+   "steps": [
+    {"op": "base", "fixture": "power-basis-card-fixtures#powerSetup", "args": ["owner:1223", "hand"]},
+    {"op": "set", "path": "state.preferences.seat-human", "value": {"autoDeclineOptional": false}},
+    {"op": "set", "path": "state.preferences.seat-narn", "value": {"autoDeclineOptional": false}},
+    {"op": "set", "path": "state.phase", "value": "draw"},
+    {"op": "set", "path": "state.pending", "value": null},
+    {"op": "invoke", "method": "offerBuy", "args": ["seat-human"]},
+    {"op": "choose", "actor": "seat-human", "option": "decline"},
+    {"op": "expect", "path": "state.drawHistory[*seatId=seat-human&kind=purchase]", "default": [], "equals": []},
+    {"op": "expect", "path": "state.factions[seatId=seat-human].appliedInfluence", "equals": 0}
+   ]
+  },
+  {
+   "name": "Draw policy foundation / R1 Draw Round p14 and C40/C45 > rejects an unaffordable pending purchase without a draw or payment",
+   "steps": [
+    {"op": "base", "fixture": "power-basis-card-fixtures#powerSetup", "args": ["owner:1223", "hand"]},
+    {"op": "set", "path": "state.preferences.seat-human", "value": {"autoDeclineOptional": false}},
+    {"op": "set", "path": "state.preferences.seat-narn", "value": {"autoDeclineOptional": false}},
+    {"op": "set", "path": "state.phase", "value": "draw"},
+    {"op": "set", "path": "state.pending", "value": null},
+    {"op": "invoke", "method": "offerBuy", "args": ["seat-human"]},
+    {"op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 0},
+    {"op": "bind", "path": "state.deckOrder.seat-human", "as": "before"},
+    {"op": "choose", "actor": "seat-human", "option": "buy", "allowError": true},
+    {"op": "expect", "path": "result.ok", "equals": false},
+    {"op": "expect", "path": "state.deckOrder.seat-human", "equals": "${before}"},
+    {"op": "expect", "path": "state.drawHistory", "default": [], "equals": []}
+   ]
+  },
+  {
+   "name": "Draw policy foundation / R1 Draw Round p14 and C40/C45 > records a source-attributed card effect targeting another player without calling it a purchase",
+   "steps": [
+    {"op": "base", "fixture": "power-basis-card-fixtures#powerSetup", "args": ["owner:1223", "hand"]},
+    {"op": "set", "path": "state.preferences.seat-human", "value": {"autoDeclineOptional": false}},
+    {"op": "set", "path": "state.preferences.seat-narn", "value": {"autoDeclineOptional": false}},
+    {"op": "invoke", "method": "deck", "args": ["seat-narn"], "as": "narnDeck"},
+    {"op": "bind", "path": "$narnDeck[0].id", "as": "b0"},
+    {"op": "bind", "path": "$narnDeck[1].id", "as": "b1"},
+    {"op": "bind", "value": ["${b0}", "${b1}"], "as": "before"},
+    {"op": "bind", "path": "state.factions[seatId=seat-narn].ambassadorInstanceId", "as": "narnAmb"},
+    {"op": "bind", "path": "state.instances.${subject}.entryGeneration", "as": "subjectGen"},
+    {"op": "invoke", "method": "applyOps", "args": ["seat-human", {"$ref": "state.instances.${subject}"}, [{"op": "drawCards", "amount": 2, "who": "target"}], ["${narnAmb}"]]},
+    {"op": "expect", "path": "state.drawHistory.$map:instanceId", "equals": "${before}"},
+    {"op": "expect", "path": "state.drawHistory", "every": {"kind": "card-effect", "seatId": "seat-narn", "sourceId": "${subject}", "sourceGeneration": "${subjectGen}"}},
+    {"op": "invoke", "method": "deck", "args": ["seat-narn"], "as": "narnAfter"},
+    {"op": "expect", "path": "$narnAfter[*id in ${before}]", "length": 0}
+   ]
+  },
+  {
+   "name": "Draw policy foundation / R1 Draw Round p14 and C40/C45 > an empty optional effect is not a required-draw failure and creates no fake receipt",
+   "steps": [
+    {"op": "base", "fixture": "power-basis-card-fixtures#powerSetup", "args": ["owner:1223", "hand"]},
+    {"op": "set", "path": "state.preferences.seat-human", "value": {"autoDeclineOptional": false}},
+    {"op": "set", "path": "state.preferences.seat-narn", "value": {"autoDeclineOptional": false}},
+    {"op": "set", "path": "state.deckOrder.seat-human", "value": []},
+    {"op": "invoke", "method": "applyOps", "args": ["seat-human", {"$ref": "state.instances.${subject}"}, [{"op": "drawCards", "amount": 2}], []]},
+    {"op": "expect", "path": "state.drawHistory", "default": [], "equals": []},
+    {"op": "expect", "path": "state.factions[seatId=seat-human].eliminated", "equals": false}
+   ]
+  },
+  {
+   "name": "Draw policy foundation / R1 Draw Round p14 and C40/C45 > snapshots hand sizes exactly at the Draw Round boundary before optional discards",
+   "steps": [
+    {"op": "base", "fixture": "power-basis-card-fixtures#powerSetup", "args": ["owner:1223", "hand"]},
+    {"op": "set", "path": "state.preferences.seat-human", "value": {"autoDeclineOptional": false}},
+    {"op": "set", "path": "state.preferences.seat-narn", "value": {"autoDeclineOptional": false}},
+    {"op": "invoke", "method": "hand", "args": ["seat-human"], "as": "handH"},
+    {"op": "bind", "path": "$handH.length", "as": "sizeH"},
+    {"op": "invoke", "method": "hand", "args": ["seat-narn"], "as": "handN"},
+    {"op": "bind", "path": "$handN.length", "as": "sizeN"},
+    {"op": "set", "path": "state.pending", "value": null},
+    {"op": "invoke", "method": "beginDraw", "args": []},
+    {"op": "bind", "path": "state.turn", "as": "turn"},
+    {"op": "bind", "value": {"turn": "${turn}", "handSizes": {"seat-human": "${sizeH}", "seat-narn": "${sizeN}"}}, "as": "expectedStart"},
+    {"op": "expect", "path": "state.drawRoundStart", "equals": "${expectedStart}"},
+    {"op": "invoke", "method": "moveZone", "args": [{"$ref": "state.instances.${subject}"}, "discard"]},
+    {"op": "expect", "path": "state.drawRoundStart.handSizes.seat-human", "equals": "${sizeH}"}
+   ]
+  },
+  {
+   "name": "Draw policy foundation / R1 Draw Round p14 and C40/C45 > serializes and replays a native purchase choice with identical private state and observations",
+   "steps": [
+    {"op": "base", "fixture": "power-basis-card-fixtures#powerSetup", "args": ["owner:1223", "hand"]},
+    {"op": "set", "path": "state.preferences.seat-human", "value": {"autoDeclineOptional": false}},
+    {"op": "set", "path": "state.preferences.seat-narn", "value": {"autoDeclineOptional": false}},
+    {"op": "set", "path": "state.phase", "value": "draw"},
+    {"op": "set", "path": "state.pending", "value": null},
+    {"op": "invoke", "method": "offerBuy", "args": ["seat-human"]},
+    {"op": "save", "name": "start"},
+    {"op": "bind", "path": "state.pending.decisionId", "as": "decisionId"},
+    {"op": "command", "actor": "seat-human", "commandId": "saved-draw", "kind": "submitChoice", "args": {"decisionId": "${decisionId}", "optionIds": ["buy"]}},
+    {"op": "bind", "path": "state", "as": "endState"},
+    {"op": "bind", "path": "view.seat-narn", "as": "viewEnd"},
+    {"op": "restore", "name": "start"},
+    {"op": "command", "actor": "seat-human", "commandId": "saved-draw", "kind": "submitChoice", "args": {"decisionId": "${decisionId}", "optionIds": ["buy"]}},
+    {"op": "expect", "path": "state", "equals": "${endState}"},
+    {"op": "expect", "path": "view.seat-narn", "equals": "${viewEnd}"}
+   ]
+  },
+  {
+   "name": "Draw policy foundation / R1 Draw Round p14 and C40/C45 > draw provenance and opponent card identities remain absent from observations",
+   "steps": [
+    {"op": "base", "fixture": "power-basis-card-fixtures#powerSetup", "args": ["owner:1223", "hand"]},
+    {"op": "set", "path": "state.preferences.seat-human", "value": {"autoDeclineOptional": false}},
+    {"op": "set", "path": "state.preferences.seat-narn", "value": {"autoDeclineOptional": false}},
+    {"op": "invoke", "method": "deck", "args": ["seat-human"], "as": "deckA"},
+    {"op": "bind", "path": "$deckA[0].id", "as": "target"},
+    {"op": "invoke", "method": "drawOne", "args": ["seat-human", {"$invoke": {"method": "deck", "args": ["seat-human"]}}, {"kind": "free"}]},
+    {"op": "expect", "path": "view.seat-narn.$json", "notContains": "drawHistory"},
+    {"op": "expect", "path": "view.seat-narn.$json", "notContains": "${target}"},
+    {"op": "expect", "path": "state.drawHistory[-1].instanceId", "equals": "${target}"}
+   ]
+  },
+  {
+   "name": "Draw policy foundation / R1 Draw Round p14 and C40/C45 > a legacy snapshot without the optional ledger remains loadable",
+   "steps": [
+    {"op": "base", "fixture": "power-basis-card-fixtures#powerSetup", "args": ["owner:1223", "hand"]},
+    {"op": "set", "path": "state.preferences.seat-human", "value": {"autoDeclineOptional": false}},
+    {"op": "set", "path": "state.preferences.seat-narn", "value": {"autoDeclineOptional": false}},
+    {"op": "bind", "path": "state", "as": "legacy"},
+    {"op": "delete", "path": "$legacy.drawHistory"},
+    {"op": "delete", "path": "$legacy.drawRoundStart"},
+    {"op": "invoke", "method": "restore", "args": ["${legacy}"]},
+    {"op": "invoke", "method": "deck", "args": ["seat-human"], "as": "nextDeck"},
+    {"op": "bind", "path": "$nextDeck[0].id", "as": "next"},
+    {"op": "invoke", "method": "drawOne", "args": ["seat-human", {"$invoke": {"method": "deck", "args": ["seat-human"]}}]},
+    {"op": "expect", "path": "state.drawHistory", "length": 1},
+    {"op": "expect", "path": "state.drawHistory[0]", "partial": {"instanceId": "${next}", "kind": "card-effect"}}
+   ]
+  },
+  {
+   "name": "Draw policy foundation / R1 Draw Round p14 and C40/C45 > distinguishes a native Crusade draw without consuming the main deck",
+   "steps": [
+    {"op": "base", "fixture": "power-basis-card-fixtures#powerSetup", "args": ["owner:1223", "hand"]},
+    {"op": "set", "path": "state.preferences.seat-human", "value": {"autoDeclineOptional": false}},
+    {"op": "set", "path": "state.preferences.seat-narn", "value": {"autoDeclineOptional": false}},
+    {"op": "inject", "seat": "seat-human", "definition": "owner:1223", "zone": "crusade", "as": "card"},
+    {"op": "set", "path": "state.crusadeHostId.seat-human", "value": "${host}"},
+    {"op": "set", "path": "state.crusadeOrder.seat-human", "value": ["${card}"]},
+    {"op": "bind", "path": "state.deckOrder.seat-human", "as": "main"},
+    {"op": "invoke", "method": "crusadeDraw", "args": ["seat-human", "${host}"]},
+    {"op": "expect", "path": "state.deckOrder.seat-human", "equals": "${main}"},
+    {"op": "expect", "path": "state.drawHistory[-1]", "partial": {"kind": "card-effect", "pile": "crusade", "sourceId": "${host}", "instanceId": "${card}"}},
+    {"op": "expect", "path": "state.instances.${card}.zone", "equals": "hand"}
+   ]
+  }
+ ]
+}

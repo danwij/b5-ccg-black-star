@@ -1,0 +1,1260 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/fleet-aid-fixtures.ts",
+  "templates": [
+    {
+      "id": "f1daeb7ae31b6a64",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "aidSource"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "aidRecipient"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${aidRecipient}.definitionId",
+          "as": "aidRecipientDefinition"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "militaryBefore",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${aidRecipient}"
+            },
+            {
+              "$card": "${aidRecipientDefinition}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${aidSource}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "militaryAfter",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${aidRecipient}"
+            },
+            {
+              "$card": "${aidRecipientDefinition}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$militaryAfter",
+          "equals": {
+            "$add": [
+              "${militaryBefore}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${aidSource}.rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "sourceCommitted",
+          "value": false
+        },
+        {
+          "op": "for",
+          "over": {
+            "aidConflict": "state.conflicts"
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "sourceCommitment": "$aidConflict.commitments[*instanceId=${aidSource}]"
+              },
+              "steps": [
+                {
+                  "op": "bind",
+                  "as": "sourceCommitted",
+                  "value": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$sourceCommitted",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "f1daeb7ae31b6a64-fixture-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "aidSource"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "aidRecipient"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${aidRecipient}.definitionId",
+          "as": "aidRecipientDefinition"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "militaryBefore",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${aidRecipient}"
+            },
+            {
+              "$card": "${aidRecipientDefinition}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${aidSource}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "militaryAfter",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${aidRecipient}"
+            },
+            {
+              "$card": "${aidRecipientDefinition}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$militaryAfter",
+          "equals": {
+            "$add": [
+              "${militaryBefore}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${aidSource}.rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "sourceCommitted",
+          "value": false
+        },
+        {
+          "op": "for",
+          "over": {
+            "aidConflict": "state.conflicts"
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "sourceCommitment": "$aidConflict.commitments[*instanceId=${aidSource}]"
+              },
+              "steps": [
+                {
+                  "op": "bind",
+                  "as": "sourceCommitted",
+                  "value": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$sourceCommitted",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "effa5dd75f31ab44",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "aidSource"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "aidRecipient"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${aidRecipient}.definitionId",
+          "as": "aidRecipientDefinition"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "militaryBefore",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${aidRecipient}"
+            },
+            {
+              "$card": "${aidRecipientDefinition}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${aidSource}",
+          "allowError": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "militaryAfter",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${aidRecipient}"
+            },
+            {
+              "$card": "${aidRecipientDefinition}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$militaryAfter",
+          "equals": "${militaryBefore}"
+        }
+      ]
+    },
+    {
+      "id": "3aed808acbc49127",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-aid-fixtures#fleetAidSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "aidSource"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "aidRecipient"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${aidRecipient}.definitionId",
+          "as": "aidRecipientDefinition"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "militaryBefore",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${aidRecipient}"
+            },
+            {
+              "$card": "${aidRecipientDefinition}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "sampledLeader"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${sampledLeader}:${aidSource}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${aidSource}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "as": "militaryAfter",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${aidRecipient}"
+            },
+            {
+              "$card": "${aidRecipientDefinition}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$militaryAfter",
+          "equals": {
+            "$add": [
+              "${militaryBefore}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${aidSource}.rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "sourceCommitted",
+          "value": false
+        },
+        {
+          "op": "for",
+          "over": {
+            "aidConflict": "state.conflicts"
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "sourceCommitment": "$aidConflict.commitments[*instanceId=${aidSource}]"
+              },
+              "steps": [
+                {
+                  "op": "bind",
+                  "as": "sourceCommitted",
+                  "value": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$sourceCommitted",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "markNeutralized",
+          "args": [
+            {
+              "$ref": "state.instances.${aidRecipient}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${aidSource}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sampledLeader}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "e505719831628096",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Drakh"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "inject",
+          "definition": "owner:1348",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "drakhDelegate",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "drakhArmada"
+        },
+        {
+          "op": "find",
+          "seat": "seat-human",
+          "definition": "fixture.human.ambassador",
+          "as": "drakhSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${drakhSponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${drakhSponsor}.loyaltyRace",
+          "value": "Drakh"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "armadaPrintedCost"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"owner:1348\"].boldTraits[*@ in Drakh Ambassador,Drakh Ambassador.].length",
+          "as": "drakhAmbassadorTraits"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${drakhArmada}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${armadaPrintedCost}",
+              {
+                "$mul": [
+                  -2,
+                  {
+                    "$min": [
+                      1,
+                      "${drakhAmbassadorTraits}"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${drakhArmada}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${drakhArmada}.normalDamage",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "id": "e505719831628096-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Drakh"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "drakhDelegate",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "drakhArmada"
+        },
+        {
+          "op": "find",
+          "seat": "seat-human",
+          "definition": "fixture.human.ambassador",
+          "as": "drakhSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${drakhSponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${drakhSponsor}.loyaltyRace",
+          "value": "Drakh"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedCost",
+          "as": "armadaPrintedCost"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].boldTraits[*@ in Drakh Ambassador,Drakh Ambassador.].length",
+          "as": "drakhAmbassadorTraits"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${drakhArmada}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${armadaPrintedCost}",
+              {
+                "$mul": [
+                  -2,
+                  {
+                    "$min": [
+                      1,
+                      "${drakhAmbassadorTraits}"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${drakhArmada}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${drakhArmada}.normalDamage",
+          "equals": 2
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "f1daeb7ae31b6a64",
+      "name": "enabled card: 'Support Fleet' ('owner:1428') > layer mechanism — behavior:fleet.support-minbari, flag:fleetActivated, flag:fleetAid",
+      "args": {
+        "subject": "owner:1428"
+      }
+    },
+    {
+      "template": "f1daeb7ae31b6a64",
+      "name": "enabled card: 'Support Fleet' ('owner:1428') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1428"
+      }
+    },
+    {
+      "template": "f1daeb7ae31b6a64",
+      "name": "enabled card: 'Support Fleet' ('owner:1428') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1428"
+      }
+    },
+    {
+      "template": "f1daeb7ae31b6a64",
+      "name": "enabled card: 'Support Fleet' ('owner:1429') > layer mechanism — behavior:fleet.support-narn, flag:fleetActivated, flag:fleetAid",
+      "args": {
+        "subject": "owner:1429"
+      }
+    },
+    {
+      "template": "f1daeb7ae31b6a64",
+      "name": "enabled card: 'Support Fleet' ('owner:1429') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1429"
+      }
+    },
+    {
+      "template": "f1daeb7ae31b6a64",
+      "name": "enabled card: 'Support Fleet' ('owner:1429') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1429"
+      }
+    },
+    {
+      "template": "f1daeb7ae31b6a64",
+      "name": "enabled card: 'Support Fleet' ('owner:1426') > layer mechanism — behavior:fleet.support-centauri, flag:fleetActivated, flag:fleetAid",
+      "args": {
+        "subject": "owner:1426"
+      }
+    },
+    {
+      "template": "f1daeb7ae31b6a64",
+      "name": "enabled card: 'Support Fleet' ('owner:1426') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1426"
+      }
+    },
+    {
+      "template": "f1daeb7ae31b6a64",
+      "name": "enabled card: 'Support Fleet' ('owner:1426') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1426"
+      }
+    },
+    {
+      "template": "f1daeb7ae31b6a64",
+      "name": "enabled card: 'Support Fleet' ('owner:1427') > layer mechanism — behavior:fleet.support-human, flag:fleetActivated, flag:fleetAid",
+      "args": {
+        "subject": "owner:1427"
+      }
+    },
+    {
+      "template": "f1daeb7ae31b6a64",
+      "name": "enabled card: 'Support Fleet' ('owner:1427') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1427"
+      }
+    },
+    {
+      "template": "f1daeb7ae31b6a64",
+      "name": "enabled card: 'Support Fleet' ('owner:1427') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1427"
+      }
+    },
+    {
+      "template": "f1daeb7ae31b6a64-fixture-peer",
+      "name": "enabled card: 'Support Fleet' ('owner:1428') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:1428",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "f1daeb7ae31b6a64-fixture-peer",
+      "name": "enabled card: 'Support Fleet' ('owner:1428') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:1428",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "f1daeb7ae31b6a64-fixture-peer",
+      "name": "enabled card: 'Support Fleet' ('owner:1428') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:1428",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "f1daeb7ae31b6a64-fixture-peer",
+      "name": "enabled card: 'Support Fleet' ('owner:1428') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:1428",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "f1daeb7ae31b6a64-fixture-peer",
+      "name": "enabled card: 'Support Fleet' ('owner:1428') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:1428",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "f1daeb7ae31b6a64-fixture-peer",
+      "name": "enabled card: 'Support Fleet' ('owner:1429') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:1429",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "f1daeb7ae31b6a64-fixture-peer",
+      "name": "enabled card: 'Support Fleet' ('owner:1429') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:1429",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "f1daeb7ae31b6a64-fixture-peer",
+      "name": "enabled card: 'Support Fleet' ('owner:1429') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:1429",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "f1daeb7ae31b6a64-fixture-peer",
+      "name": "enabled card: 'Support Fleet' ('owner:1429') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:1429",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "f1daeb7ae31b6a64-fixture-peer",
+      "name": "enabled card: 'Support Fleet' ('owner:1429') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:1429",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "f1daeb7ae31b6a64-fixture-peer",
+      "name": "enabled card: 'Support Fleet' ('owner:1429') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:1429",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "f1daeb7ae31b6a64-fixture-peer",
+      "name": "enabled card: 'Support Fleet' ('owner:1426') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:1426",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "f1daeb7ae31b6a64-fixture-peer",
+      "name": "enabled card: 'Support Fleet' ('owner:1426') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:1426",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "f1daeb7ae31b6a64-fixture-peer",
+      "name": "enabled card: 'Support Fleet' ('owner:1426') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:1426",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "f1daeb7ae31b6a64-fixture-peer",
+      "name": "enabled card: 'Support Fleet' ('owner:1426') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:1426",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "f1daeb7ae31b6a64-fixture-peer",
+      "name": "enabled card: 'Support Fleet' ('owner:1426') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:1426",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "f1daeb7ae31b6a64-fixture-peer",
+      "name": "enabled card: 'Support Fleet' ('owner:1426') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:1426",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "f1daeb7ae31b6a64-fixture-peer",
+      "name": "enabled card: 'Support Fleet' ('owner:1427') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:1427",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "f1daeb7ae31b6a64-fixture-peer",
+      "name": "enabled card: 'Support Fleet' ('owner:1427') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:1427",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "f1daeb7ae31b6a64-fixture-peer",
+      "name": "enabled card: 'Support Fleet' ('owner:1427') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:1427",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "f1daeb7ae31b6a64-fixture-peer",
+      "name": "enabled card: 'Support Fleet' ('owner:1427') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:1427",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "f1daeb7ae31b6a64-fixture-peer",
+      "name": "enabled card: 'Support Fleet' ('owner:1427') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:1427",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "f1daeb7ae31b6a64-fixture-peer",
+      "name": "enabled card: 'Support Fleet' ('owner:1427') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:1427",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "f1daeb7ae31b6a64-fixture-peer",
+      "name": "enabled card: 'Support Fleet' ('owner:1427') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:1427",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "effa5dd75f31ab44",
+      "name": "enabled card: 'Support Fleet' ('owner:1428') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:1428",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "effa5dd75f31ab44",
+      "name": "enabled card: 'Support Fleet' ('owner:1428') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:1428",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "effa5dd75f31ab44",
+      "name": "enabled card: 'Support Fleet' ('owner:1428') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:1428",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "effa5dd75f31ab44",
+      "name": "enabled card: 'Support Fleet' ('owner:1428') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:1428",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "effa5dd75f31ab44",
+      "name": "enabled card: 'Support Fleet' ('owner:1428') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:1428",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "effa5dd75f31ab44",
+      "name": "enabled card: 'Support Fleet' ('owner:1429') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:1429",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "effa5dd75f31ab44",
+      "name": "enabled card: 'Support Fleet' ('owner:1429') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:1429",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "effa5dd75f31ab44",
+      "name": "enabled card: 'Support Fleet' ('owner:1429') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:1429",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "effa5dd75f31ab44",
+      "name": "enabled card: 'Support Fleet' ('owner:1429') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:1429",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "effa5dd75f31ab44",
+      "name": "enabled card: 'Support Fleet' ('owner:1426') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:1426",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "effa5dd75f31ab44",
+      "name": "enabled card: 'Support Fleet' ('owner:1426') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:1426",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "effa5dd75f31ab44",
+      "name": "enabled card: 'Support Fleet' ('owner:1426') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:1426",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "effa5dd75f31ab44",
+      "name": "enabled card: 'Support Fleet' ('owner:1426') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:1426",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "effa5dd75f31ab44",
+      "name": "enabled card: 'Support Fleet' ('owner:1427') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:1427",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "effa5dd75f31ab44",
+      "name": "enabled card: 'Support Fleet' ('owner:1427') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:1427",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "effa5dd75f31ab44",
+      "name": "enabled card: 'Support Fleet' ('owner:1427') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:1427",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "3aed808acbc49127",
+      "name": "enabled card: 'Support Fleet' ('owner:1428') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1428",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "3aed808acbc49127",
+      "name": "enabled card: 'Support Fleet' ('owner:1428') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1428",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "3aed808acbc49127",
+      "name": "enabled card: 'Support Fleet' ('owner:1428') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1428",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "3aed808acbc49127",
+      "name": "enabled card: 'Support Fleet' ('owner:1429') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1429",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "3aed808acbc49127",
+      "name": "enabled card: 'Support Fleet' ('owner:1429') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1429",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "3aed808acbc49127",
+      "name": "enabled card: 'Support Fleet' ('owner:1429') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1429",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "3aed808acbc49127",
+      "name": "enabled card: 'Support Fleet' ('owner:1426') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1426",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "3aed808acbc49127",
+      "name": "enabled card: 'Support Fleet' ('owner:1426') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1426",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "3aed808acbc49127",
+      "name": "enabled card: 'Support Fleet' ('owner:1426') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1426",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "3aed808acbc49127",
+      "name": "enabled card: 'Support Fleet' ('owner:1427') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1427",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "3aed808acbc49127",
+      "name": "enabled card: 'Support Fleet' ('owner:1427') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1427",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "3aed808acbc49127",
+      "name": "enabled card: 'Support Fleet' ('owner:1427') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1427",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "e505719831628096",
+      "name": "enabled card: 'Drakh Armada' ('owner:405') > layer mechanism — behavior:fleet.drakh-armada, flag:sponsorDiscountPerControlledTrait",
+      "args": {
+        "subject": "owner:405"
+      }
+    },
+    {
+      "template": "e505719831628096-peer",
+      "name": "enabled card: 'Drakh Armada' ('owner:405') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:405",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "e505719831628096-peer",
+      "name": "enabled card: 'Drakh Armada' ('owner:405') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:405",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "e505719831628096-peer",
+      "name": "enabled card: 'Drakh Armada' ('owner:405') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:405",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "e505719831628096-peer",
+      "name": "enabled card: 'Drakh Armada' ('owner:405') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:405",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "e505719831628096-peer",
+      "name": "enabled card: 'Drakh Armada' ('owner:405') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:405",
+        "peer": "owner:34"
+      }
+    }
+  ]
+}

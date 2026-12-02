@@ -1,0 +1,2217 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/inspection-fixtures.ts",
+  "templates": [
+    {
+      "id": "e346307a8fc15458",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "inspector"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "handCard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${inspector}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer2}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "hand-inspection"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "owner:1498": 2,
+            "owner:1525": 10
+          },
+          "as": "sizes"
+        },
+        {
+          "op": "bind",
+          "path": "$sizes.${subject}",
+          "as": "expectedSize"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.cards",
+          "length": "${expectedSize}"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "owner:1498": "${handCard}",
+            "owner:1525": "${deck[0].id}"
+          },
+          "as": "targets"
+        },
+        {
+          "op": "bind",
+          "path": "$targets.${subject}",
+          "as": "target"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards",
+          "some": {
+            "viewRef": "${target}",
+            "hidden": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "e346307a8fc15458-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "inspector"
+        },
+        {
+          "op": "bind",
+          "path": "$peer",
+          "as": "handCard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${inspector}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer2}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "hand-inspection"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "owner:1498": 2,
+            "owner:1525": 10
+          },
+          "as": "sizes"
+        },
+        {
+          "op": "bind",
+          "path": "$sizes.${subject}",
+          "as": "expectedSize"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.cards",
+          "length": "${expectedSize}"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "owner:1498": "${handCard}",
+            "owner:1525": "${deck[0].id}"
+          },
+          "as": "targets"
+        },
+        {
+          "op": "bind",
+          "path": "$targets.${subject}",
+          "as": "target"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards",
+          "some": {
+            "viewRef": "${target}",
+            "hidden": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "c08d04b5e39cf1fb",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "sourceCard"
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder.seat-human[0]",
+          "as": "keptCard"
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder.seat-human[1]",
+          "as": "secondDiscard"
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder.seat-human[3]",
+          "as": "firstDiscard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${sourceCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "drawn-discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human",
+          "length": 7
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${firstDiscard}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${secondDiscard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${firstDiscard}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${keptCard}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "id": "c08d04b5e39cf1fb-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "sourceCard"
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder.seat-human[0]",
+          "as": "keptCard"
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder.seat-human[1]",
+          "as": "secondDiscard"
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder.seat-human[3]",
+          "as": "firstDiscard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${sourceCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "drawn-discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human",
+          "length": 7
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${firstDiscard}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${secondDiscard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${firstDiscard}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${keptCard}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "id": "f29575408abd4598",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "sourceCard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${sourceCard}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.marks.conspiracy",
+          "equals": 1
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.cards",
+          "length": 1
+        }
+      ]
+    },
+    {
+      "id": "f29575408abd4598-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "sourceCard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${sourceCard}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.marks.conspiracy",
+          "equals": 1
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.cards",
+          "length": 1
+        }
+      ]
+    },
+    {
+      "id": "5d1e154aa13ab4ba",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "uncertainFutures"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "inspectionAmbassador"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${uncertainFutures}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${inspectionAmbassador}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "4"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${peer2}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer2}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "id": "5d1e154aa13ab4ba-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "uncertainFutures"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "inspectionAmbassador"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${uncertainFutures}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${inspectionAmbassador}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "4"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${peer2}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer2}.zone",
+          "equals": "discard"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "e346307a8fc15458",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer mechanism — behavior:event.minds-eye, op:inspectCards",
+      "args": {
+        "subject": "owner:1498"
+      }
+    },
+    {
+      "template": "e346307a8fc15458",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer mechanism — behavior:event.things-to-come, op:inspectCards",
+      "args": {
+        "subject": "owner:1525"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × contingency (sample≤5; 5/60) > vs No One Returns",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:1005"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × contingency (sample≤5; 5/60) > vs Shady Dealings",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:1343"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × contingency (sample≤5; 5/60) > vs Unity",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:1595"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × contingency (sample≤5; 5/60) > vs Double-cross",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:399"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × contingency (sample≤5; 5/60) > vs Hard Lessons",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:618"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × event (sample≤5; 5/353) > vs 50 Credits a Week",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:1"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × event (sample≤5; 5/353) > vs Play for Keeps",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:1104"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × event (sample≤5; 5/353) > vs Search for Direction",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:1282"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × event (sample≤5; 5/353) > vs Triple-cross",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:1563"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × event (sample≤5; 5/353) > vs Contact with Vorlons",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:274"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'The Mind\\'s Eye' ('owner:1498') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:1498",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × contingency (sample≤5; 5/60) > vs No One Returns",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:1005"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × contingency (sample≤5; 5/60) > vs Shady Dealings",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:1343"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × contingency (sample≤5; 5/60) > vs Unity",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:1595"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × contingency (sample≤5; 5/60) > vs Double-cross",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:399"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × contingency (sample≤5; 5/60) > vs Hard Lessons",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:618"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × event (sample≤5; 5/353) > vs 50 Credits a Week",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:1"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × event (sample≤5; 5/353) > vs Play for Keeps",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:1104"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × event (sample≤5; 5/353) > vs Search for Direction",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:1282"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × event (sample≤5; 5/353) > vs Triple-cross",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:1563"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × event (sample≤5; 5/353) > vs Contact with Vorlons",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:274"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "e346307a8fc15458-peer",
+      "name": "enabled card: 'Things to Come' ('owner:1525') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:1525",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer mechanism — behavior:event.buy-new-resources, op:drawThenDiscardDrawn",
+      "args": {
+        "subject": "owner:184"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × contingency (sample≤5; 5/60) > vs No One Returns",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:1005"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × contingency (sample≤5; 5/60) > vs Shady Dealings",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:1343"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × contingency (sample≤5; 5/60) > vs Unity",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:1595"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × contingency (sample≤5; 5/60) > vs Double-cross",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:399"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × contingency (sample≤5; 5/60) > vs Hard Lessons",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:618"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × event (sample≤5; 5/353) > vs 50 Credits a Week",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:1"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × event (sample≤5; 5/353) > vs Play for Keeps",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:1104"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × event (sample≤5; 5/353) > vs Search for Direction",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:1282"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × event (sample≤5; 5/353) > vs Triple-cross",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:1563"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × event (sample≤5; 5/353) > vs Contact with Vorlons",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:274"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "c08d04b5e39cf1fb-peer",
+      "name": "enabled card: 'Buy New Resources' ('owner:184') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:184",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "f29575408abd4598",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer mechanism — behavior:event.conspiracy, op:addMark, op:inspectCards",
+      "args": {
+        "subject": "owner:269"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × contingency (sample≤5; 5/60) > vs No One Returns",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:1005"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × contingency (sample≤5; 5/60) > vs Shady Dealings",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:1343"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × contingency (sample≤5; 5/60) > vs Unity",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:1595"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × contingency (sample≤5; 5/60) > vs Double-cross",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:399"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × contingency (sample≤5; 5/60) > vs Hard Lessons",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:618"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × event (sample≤5; 5/353) > vs 50 Credits a Week",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:1"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × event (sample≤5; 5/353) > vs Play for Keeps",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:1104"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × event (sample≤5; 5/353) > vs Search for Direction",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:1282"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × event (sample≤5; 5/353) > vs Triple-cross",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:1563"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × event (sample≤5; 5/353) > vs Contact with Vorlons",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:274"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "f29575408abd4598-peer",
+      "name": "enabled card: 'Conspiracy!' ('owner:269') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:269",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "5d1e154aa13ab4ba",
+      "name": "enabled card: 'Uncertain Futures' ('owner:1577') > layer mechanism — behavior:event.uncertain-futures, flag:variableInfluence",
+      "args": {
+        "subject": "owner:1577"
+      }
+    },
+    {
+      "template": "5d1e154aa13ab4ba-peer",
+      "name": "enabled card: 'Uncertain Futures' ('owner:1577') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:1577",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "5d1e154aa13ab4ba-peer",
+      "name": "enabled card: 'Uncertain Futures' ('owner:1577') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:1577",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "5d1e154aa13ab4ba-peer",
+      "name": "enabled card: 'Uncertain Futures' ('owner:1577') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:1577",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "5d1e154aa13ab4ba-peer",
+      "name": "enabled card: 'Uncertain Futures' ('owner:1577') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:1577",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "5d1e154aa13ab4ba-peer",
+      "name": "enabled card: 'Uncertain Futures' ('owner:1577') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:1577",
+        "peer": "owner:247"
+      }
+    }
+  ]
+}

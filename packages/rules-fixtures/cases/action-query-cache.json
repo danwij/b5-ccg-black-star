@@ -1,0 +1,2976 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/action-query-cache.test.ts",
+  "tests": [
+    {
+      "name": "keeps complete action offers identical with temporary pricing: owner:373",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "owner:373"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turnN",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turnN}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turnN",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turnN}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "mercenary": [
+              false,
+              true
+            ]
+          },
+          "steps": [
+            {
+              "op": "save",
+              "name": "before"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptionsUncached",
+              "args": [
+                "${seat}",
+                "${mercenary}"
+              ],
+              "as": "expected"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "as": "vh",
+              "path": "view.seat-human"
+            },
+            {
+              "op": "bind",
+              "as": "vn",
+              "path": "view.seat-narn"
+            },
+            {
+              "op": "bind",
+              "as": "vs",
+              "path": "view.spectator"
+            },
+            {
+              "op": "bind",
+              "as": "views",
+              "value": [
+                "${vh}",
+                "${vn}",
+                "${vs}"
+              ]
+            },
+            {
+              "op": "restore",
+              "name": "before"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptions",
+              "args": [
+                "${seat}",
+                "${mercenary}"
+              ],
+              "as": "actual"
+            },
+            {
+              "op": "expect",
+              "path": "$actual",
+              "equals": "${expected}"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "now"
+            },
+            {
+              "op": "expect",
+              "path": "$now",
+              "equals": "${settled}"
+            },
+            {
+              "op": "bind",
+              "as": "wh",
+              "path": "view.seat-human"
+            },
+            {
+              "op": "bind",
+              "as": "wn",
+              "path": "view.seat-narn"
+            },
+            {
+              "op": "bind",
+              "as": "ws",
+              "path": "view.spectator"
+            },
+            {
+              "op": "bind",
+              "as": "views2",
+              "value": [
+                "${wh}",
+                "${wn}",
+                "${ws}"
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "$views2",
+              "equals": "${views}"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "mercenary": [
+              false,
+              true
+            ]
+          },
+          "steps": [
+            {
+              "op": "save",
+              "name": "before"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptionsUncached",
+              "args": [
+                "${seat}",
+                "${mercenary}"
+              ],
+              "as": "expected"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "as": "vh",
+              "path": "view.seat-human"
+            },
+            {
+              "op": "bind",
+              "as": "vn",
+              "path": "view.seat-narn"
+            },
+            {
+              "op": "bind",
+              "as": "vs",
+              "path": "view.spectator"
+            },
+            {
+              "op": "bind",
+              "as": "views",
+              "value": [
+                "${vh}",
+                "${vn}",
+                "${vs}"
+              ]
+            },
+            {
+              "op": "restore",
+              "name": "before"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptions",
+              "args": [
+                "${seat}",
+                "${mercenary}"
+              ],
+              "as": "actual"
+            },
+            {
+              "op": "expect",
+              "path": "$actual",
+              "equals": "${expected}"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "now"
+            },
+            {
+              "op": "expect",
+              "path": "$now",
+              "equals": "${settled}"
+            },
+            {
+              "op": "bind",
+              "as": "wh",
+              "path": "view.seat-human"
+            },
+            {
+              "op": "bind",
+              "as": "wn",
+              "path": "view.seat-narn"
+            },
+            {
+              "op": "bind",
+              "as": "ws",
+              "path": "view.spectator"
+            },
+            {
+              "op": "bind",
+              "as": "views2",
+              "value": [
+                "${wh}",
+                "${wn}",
+                "${ws}"
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "$views2",
+              "equals": "${views}"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "mercenary": [
+              false,
+              true
+            ]
+          },
+          "steps": [
+            {
+              "op": "save",
+              "name": "before"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptionsUncached",
+              "args": [
+                "${seat}",
+                "${mercenary}"
+              ],
+              "as": "expected"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "as": "vh",
+              "path": "view.seat-human"
+            },
+            {
+              "op": "bind",
+              "as": "vn",
+              "path": "view.seat-narn"
+            },
+            {
+              "op": "bind",
+              "as": "vs",
+              "path": "view.spectator"
+            },
+            {
+              "op": "bind",
+              "as": "views",
+              "value": [
+                "${vh}",
+                "${vn}",
+                "${vs}"
+              ]
+            },
+            {
+              "op": "restore",
+              "name": "before"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptions",
+              "args": [
+                "${seat}",
+                "${mercenary}"
+              ],
+              "as": "actual"
+            },
+            {
+              "op": "expect",
+              "path": "$actual",
+              "equals": "${expected}"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "now"
+            },
+            {
+              "op": "expect",
+              "path": "$now",
+              "equals": "${settled}"
+            },
+            {
+              "op": "bind",
+              "as": "wh",
+              "path": "view.seat-human"
+            },
+            {
+              "op": "bind",
+              "as": "wn",
+              "path": "view.seat-narn"
+            },
+            {
+              "op": "bind",
+              "as": "ws",
+              "path": "view.spectator"
+            },
+            {
+              "op": "bind",
+              "as": "views2",
+              "value": [
+                "${wh}",
+                "${wn}",
+                "${ws}"
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "$views2",
+              "equals": "${views}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "keeps complete action offers identical with temporary pricing: owner:374",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "owner:374"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turnN",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turnN}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turnN",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turnN}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "mercenary": [
+              false,
+              true
+            ]
+          },
+          "steps": [
+            {
+              "op": "save",
+              "name": "before"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptionsUncached",
+              "args": [
+                "${seat}",
+                "${mercenary}"
+              ],
+              "as": "expected"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "as": "vh",
+              "path": "view.seat-human"
+            },
+            {
+              "op": "bind",
+              "as": "vn",
+              "path": "view.seat-narn"
+            },
+            {
+              "op": "bind",
+              "as": "vs",
+              "path": "view.spectator"
+            },
+            {
+              "op": "bind",
+              "as": "views",
+              "value": [
+                "${vh}",
+                "${vn}",
+                "${vs}"
+              ]
+            },
+            {
+              "op": "restore",
+              "name": "before"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptions",
+              "args": [
+                "${seat}",
+                "${mercenary}"
+              ],
+              "as": "actual"
+            },
+            {
+              "op": "expect",
+              "path": "$actual",
+              "equals": "${expected}"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "now"
+            },
+            {
+              "op": "expect",
+              "path": "$now",
+              "equals": "${settled}"
+            },
+            {
+              "op": "bind",
+              "as": "wh",
+              "path": "view.seat-human"
+            },
+            {
+              "op": "bind",
+              "as": "wn",
+              "path": "view.seat-narn"
+            },
+            {
+              "op": "bind",
+              "as": "ws",
+              "path": "view.spectator"
+            },
+            {
+              "op": "bind",
+              "as": "views2",
+              "value": [
+                "${wh}",
+                "${wn}",
+                "${ws}"
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "$views2",
+              "equals": "${views}"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "mercenary": [
+              false,
+              true
+            ]
+          },
+          "steps": [
+            {
+              "op": "save",
+              "name": "before"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptionsUncached",
+              "args": [
+                "${seat}",
+                "${mercenary}"
+              ],
+              "as": "expected"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "as": "vh",
+              "path": "view.seat-human"
+            },
+            {
+              "op": "bind",
+              "as": "vn",
+              "path": "view.seat-narn"
+            },
+            {
+              "op": "bind",
+              "as": "vs",
+              "path": "view.spectator"
+            },
+            {
+              "op": "bind",
+              "as": "views",
+              "value": [
+                "${vh}",
+                "${vn}",
+                "${vs}"
+              ]
+            },
+            {
+              "op": "restore",
+              "name": "before"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptions",
+              "args": [
+                "${seat}",
+                "${mercenary}"
+              ],
+              "as": "actual"
+            },
+            {
+              "op": "expect",
+              "path": "$actual",
+              "equals": "${expected}"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "now"
+            },
+            {
+              "op": "expect",
+              "path": "$now",
+              "equals": "${settled}"
+            },
+            {
+              "op": "bind",
+              "as": "wh",
+              "path": "view.seat-human"
+            },
+            {
+              "op": "bind",
+              "as": "wn",
+              "path": "view.seat-narn"
+            },
+            {
+              "op": "bind",
+              "as": "ws",
+              "path": "view.spectator"
+            },
+            {
+              "op": "bind",
+              "as": "views2",
+              "value": [
+                "${wh}",
+                "${wn}",
+                "${ws}"
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "$views2",
+              "equals": "${views}"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "mercenary": [
+              false,
+              true
+            ]
+          },
+          "steps": [
+            {
+              "op": "save",
+              "name": "before"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptionsUncached",
+              "args": [
+                "${seat}",
+                "${mercenary}"
+              ],
+              "as": "expected"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "as": "vh",
+              "path": "view.seat-human"
+            },
+            {
+              "op": "bind",
+              "as": "vn",
+              "path": "view.seat-narn"
+            },
+            {
+              "op": "bind",
+              "as": "vs",
+              "path": "view.spectator"
+            },
+            {
+              "op": "bind",
+              "as": "views",
+              "value": [
+                "${vh}",
+                "${vn}",
+                "${vs}"
+              ]
+            },
+            {
+              "op": "restore",
+              "name": "before"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptions",
+              "args": [
+                "${seat}",
+                "${mercenary}"
+              ],
+              "as": "actual"
+            },
+            {
+              "op": "expect",
+              "path": "$actual",
+              "equals": "${expected}"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "now"
+            },
+            {
+              "op": "expect",
+              "path": "$now",
+              "equals": "${settled}"
+            },
+            {
+              "op": "bind",
+              "as": "wh",
+              "path": "view.seat-human"
+            },
+            {
+              "op": "bind",
+              "as": "wn",
+              "path": "view.seat-narn"
+            },
+            {
+              "op": "bind",
+              "as": "ws",
+              "path": "view.spectator"
+            },
+            {
+              "op": "bind",
+              "as": "views2",
+              "value": [
+                "${wh}",
+                "${wn}",
+                "${ws}"
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "$views2",
+              "equals": "${views}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "keeps complete action offers identical with temporary pricing: owner:375",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "owner:375"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turnN",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turnN}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turnN",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turnN}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "mercenary": [
+              false,
+              true
+            ]
+          },
+          "steps": [
+            {
+              "op": "save",
+              "name": "before"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptionsUncached",
+              "args": [
+                "${seat}",
+                "${mercenary}"
+              ],
+              "as": "expected"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "as": "vh",
+              "path": "view.seat-human"
+            },
+            {
+              "op": "bind",
+              "as": "vn",
+              "path": "view.seat-narn"
+            },
+            {
+              "op": "bind",
+              "as": "vs",
+              "path": "view.spectator"
+            },
+            {
+              "op": "bind",
+              "as": "views",
+              "value": [
+                "${vh}",
+                "${vn}",
+                "${vs}"
+              ]
+            },
+            {
+              "op": "restore",
+              "name": "before"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptions",
+              "args": [
+                "${seat}",
+                "${mercenary}"
+              ],
+              "as": "actual"
+            },
+            {
+              "op": "expect",
+              "path": "$actual",
+              "equals": "${expected}"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "now"
+            },
+            {
+              "op": "expect",
+              "path": "$now",
+              "equals": "${settled}"
+            },
+            {
+              "op": "bind",
+              "as": "wh",
+              "path": "view.seat-human"
+            },
+            {
+              "op": "bind",
+              "as": "wn",
+              "path": "view.seat-narn"
+            },
+            {
+              "op": "bind",
+              "as": "ws",
+              "path": "view.spectator"
+            },
+            {
+              "op": "bind",
+              "as": "views2",
+              "value": [
+                "${wh}",
+                "${wn}",
+                "${ws}"
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "$views2",
+              "equals": "${views}"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "mercenary": [
+              false,
+              true
+            ]
+          },
+          "steps": [
+            {
+              "op": "save",
+              "name": "before"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptionsUncached",
+              "args": [
+                "${seat}",
+                "${mercenary}"
+              ],
+              "as": "expected"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "as": "vh",
+              "path": "view.seat-human"
+            },
+            {
+              "op": "bind",
+              "as": "vn",
+              "path": "view.seat-narn"
+            },
+            {
+              "op": "bind",
+              "as": "vs",
+              "path": "view.spectator"
+            },
+            {
+              "op": "bind",
+              "as": "views",
+              "value": [
+                "${vh}",
+                "${vn}",
+                "${vs}"
+              ]
+            },
+            {
+              "op": "restore",
+              "name": "before"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptions",
+              "args": [
+                "${seat}",
+                "${mercenary}"
+              ],
+              "as": "actual"
+            },
+            {
+              "op": "expect",
+              "path": "$actual",
+              "equals": "${expected}"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "now"
+            },
+            {
+              "op": "expect",
+              "path": "$now",
+              "equals": "${settled}"
+            },
+            {
+              "op": "bind",
+              "as": "wh",
+              "path": "view.seat-human"
+            },
+            {
+              "op": "bind",
+              "as": "wn",
+              "path": "view.seat-narn"
+            },
+            {
+              "op": "bind",
+              "as": "ws",
+              "path": "view.spectator"
+            },
+            {
+              "op": "bind",
+              "as": "views2",
+              "value": [
+                "${wh}",
+                "${wn}",
+                "${ws}"
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "$views2",
+              "equals": "${views}"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "mercenary": [
+              false,
+              true
+            ]
+          },
+          "steps": [
+            {
+              "op": "save",
+              "name": "before"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptionsUncached",
+              "args": [
+                "${seat}",
+                "${mercenary}"
+              ],
+              "as": "expected"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "as": "vh",
+              "path": "view.seat-human"
+            },
+            {
+              "op": "bind",
+              "as": "vn",
+              "path": "view.seat-narn"
+            },
+            {
+              "op": "bind",
+              "as": "vs",
+              "path": "view.spectator"
+            },
+            {
+              "op": "bind",
+              "as": "views",
+              "value": [
+                "${vh}",
+                "${vn}",
+                "${vs}"
+              ]
+            },
+            {
+              "op": "restore",
+              "name": "before"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptions",
+              "args": [
+                "${seat}",
+                "${mercenary}"
+              ],
+              "as": "actual"
+            },
+            {
+              "op": "expect",
+              "path": "$actual",
+              "equals": "${expected}"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "now"
+            },
+            {
+              "op": "expect",
+              "path": "$now",
+              "equals": "${settled}"
+            },
+            {
+              "op": "bind",
+              "as": "wh",
+              "path": "view.seat-human"
+            },
+            {
+              "op": "bind",
+              "as": "wn",
+              "path": "view.seat-narn"
+            },
+            {
+              "op": "bind",
+              "as": "ws",
+              "path": "view.spectator"
+            },
+            {
+              "op": "bind",
+              "as": "views2",
+              "value": [
+                "${wh}",
+                "${wn}",
+                "${ws}"
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "$views2",
+              "equals": "${views}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "keeps complete action offers identical with temporary pricing: owner:376",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "owner:376"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turnN",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turnN}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turnN",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turnN}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "mercenary": [
+              false,
+              true
+            ]
+          },
+          "steps": [
+            {
+              "op": "save",
+              "name": "before"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptionsUncached",
+              "args": [
+                "${seat}",
+                "${mercenary}"
+              ],
+              "as": "expected"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "as": "vh",
+              "path": "view.seat-human"
+            },
+            {
+              "op": "bind",
+              "as": "vn",
+              "path": "view.seat-narn"
+            },
+            {
+              "op": "bind",
+              "as": "vs",
+              "path": "view.spectator"
+            },
+            {
+              "op": "bind",
+              "as": "views",
+              "value": [
+                "${vh}",
+                "${vn}",
+                "${vs}"
+              ]
+            },
+            {
+              "op": "restore",
+              "name": "before"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptions",
+              "args": [
+                "${seat}",
+                "${mercenary}"
+              ],
+              "as": "actual"
+            },
+            {
+              "op": "expect",
+              "path": "$actual",
+              "equals": "${expected}"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "now"
+            },
+            {
+              "op": "expect",
+              "path": "$now",
+              "equals": "${settled}"
+            },
+            {
+              "op": "bind",
+              "as": "wh",
+              "path": "view.seat-human"
+            },
+            {
+              "op": "bind",
+              "as": "wn",
+              "path": "view.seat-narn"
+            },
+            {
+              "op": "bind",
+              "as": "ws",
+              "path": "view.spectator"
+            },
+            {
+              "op": "bind",
+              "as": "views2",
+              "value": [
+                "${wh}",
+                "${wn}",
+                "${ws}"
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "$views2",
+              "equals": "${views}"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "mercenary": [
+              false,
+              true
+            ]
+          },
+          "steps": [
+            {
+              "op": "save",
+              "name": "before"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptionsUncached",
+              "args": [
+                "${seat}",
+                "${mercenary}"
+              ],
+              "as": "expected"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "as": "vh",
+              "path": "view.seat-human"
+            },
+            {
+              "op": "bind",
+              "as": "vn",
+              "path": "view.seat-narn"
+            },
+            {
+              "op": "bind",
+              "as": "vs",
+              "path": "view.spectator"
+            },
+            {
+              "op": "bind",
+              "as": "views",
+              "value": [
+                "${vh}",
+                "${vn}",
+                "${vs}"
+              ]
+            },
+            {
+              "op": "restore",
+              "name": "before"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptions",
+              "args": [
+                "${seat}",
+                "${mercenary}"
+              ],
+              "as": "actual"
+            },
+            {
+              "op": "expect",
+              "path": "$actual",
+              "equals": "${expected}"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "now"
+            },
+            {
+              "op": "expect",
+              "path": "$now",
+              "equals": "${settled}"
+            },
+            {
+              "op": "bind",
+              "as": "wh",
+              "path": "view.seat-human"
+            },
+            {
+              "op": "bind",
+              "as": "wn",
+              "path": "view.seat-narn"
+            },
+            {
+              "op": "bind",
+              "as": "ws",
+              "path": "view.spectator"
+            },
+            {
+              "op": "bind",
+              "as": "views2",
+              "value": [
+                "${wh}",
+                "${wn}",
+                "${ws}"
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "$views2",
+              "equals": "${views}"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "mercenary": [
+              false,
+              true
+            ]
+          },
+          "steps": [
+            {
+              "op": "save",
+              "name": "before"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptionsUncached",
+              "args": [
+                "${seat}",
+                "${mercenary}"
+              ],
+              "as": "expected"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "as": "vh",
+              "path": "view.seat-human"
+            },
+            {
+              "op": "bind",
+              "as": "vn",
+              "path": "view.seat-narn"
+            },
+            {
+              "op": "bind",
+              "as": "vs",
+              "path": "view.spectator"
+            },
+            {
+              "op": "bind",
+              "as": "views",
+              "value": [
+                "${vh}",
+                "${vn}",
+                "${vs}"
+              ]
+            },
+            {
+              "op": "restore",
+              "name": "before"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptions",
+              "args": [
+                "${seat}",
+                "${mercenary}"
+              ],
+              "as": "actual"
+            },
+            {
+              "op": "expect",
+              "path": "$actual",
+              "equals": "${expected}"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "now"
+            },
+            {
+              "op": "expect",
+              "path": "$now",
+              "equals": "${settled}"
+            },
+            {
+              "op": "bind",
+              "as": "wh",
+              "path": "view.seat-human"
+            },
+            {
+              "op": "bind",
+              "as": "wn",
+              "path": "view.seat-narn"
+            },
+            {
+              "op": "bind",
+              "as": "ws",
+              "path": "view.spectator"
+            },
+            {
+              "op": "bind",
+              "as": "views2",
+              "value": [
+                "${wh}",
+                "${wn}",
+                "${ws}"
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "$views2",
+              "equals": "${views}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "keeps complete action offers identical with temporary pricing: owner:1234",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "owner:1234"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turnN",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turnN}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Psi Cop"
+              }
+            ],
+            [
+              "${host}"
+            ]
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "mercenary": [
+              false,
+              true
+            ]
+          },
+          "steps": [
+            {
+              "op": "save",
+              "name": "before"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptionsUncached",
+              "args": [
+                "${seat}",
+                "${mercenary}"
+              ],
+              "as": "expected"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "as": "vh",
+              "path": "view.seat-human"
+            },
+            {
+              "op": "bind",
+              "as": "vn",
+              "path": "view.seat-narn"
+            },
+            {
+              "op": "bind",
+              "as": "vs",
+              "path": "view.spectator"
+            },
+            {
+              "op": "bind",
+              "as": "views",
+              "value": [
+                "${vh}",
+                "${vn}",
+                "${vs}"
+              ]
+            },
+            {
+              "op": "restore",
+              "name": "before"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptions",
+              "args": [
+                "${seat}",
+                "${mercenary}"
+              ],
+              "as": "actual"
+            },
+            {
+              "op": "expect",
+              "path": "$actual",
+              "equals": "${expected}"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "now"
+            },
+            {
+              "op": "expect",
+              "path": "$now",
+              "equals": "${settled}"
+            },
+            {
+              "op": "bind",
+              "as": "wh",
+              "path": "view.seat-human"
+            },
+            {
+              "op": "bind",
+              "as": "wn",
+              "path": "view.seat-narn"
+            },
+            {
+              "op": "bind",
+              "as": "ws",
+              "path": "view.spectator"
+            },
+            {
+              "op": "bind",
+              "as": "views2",
+              "value": [
+                "${wh}",
+                "${wn}",
+                "${ws}"
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "$views2",
+              "equals": "${views}"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "mercenary": [
+              false,
+              true
+            ]
+          },
+          "steps": [
+            {
+              "op": "save",
+              "name": "before"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptionsUncached",
+              "args": [
+                "${seat}",
+                "${mercenary}"
+              ],
+              "as": "expected"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "as": "vh",
+              "path": "view.seat-human"
+            },
+            {
+              "op": "bind",
+              "as": "vn",
+              "path": "view.seat-narn"
+            },
+            {
+              "op": "bind",
+              "as": "vs",
+              "path": "view.spectator"
+            },
+            {
+              "op": "bind",
+              "as": "views",
+              "value": [
+                "${vh}",
+                "${vn}",
+                "${vs}"
+              ]
+            },
+            {
+              "op": "restore",
+              "name": "before"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptions",
+              "args": [
+                "${seat}",
+                "${mercenary}"
+              ],
+              "as": "actual"
+            },
+            {
+              "op": "expect",
+              "path": "$actual",
+              "equals": "${expected}"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "now"
+            },
+            {
+              "op": "expect",
+              "path": "$now",
+              "equals": "${settled}"
+            },
+            {
+              "op": "bind",
+              "as": "wh",
+              "path": "view.seat-human"
+            },
+            {
+              "op": "bind",
+              "as": "wn",
+              "path": "view.seat-narn"
+            },
+            {
+              "op": "bind",
+              "as": "ws",
+              "path": "view.spectator"
+            },
+            {
+              "op": "bind",
+              "as": "views2",
+              "value": [
+                "${wh}",
+                "${wn}",
+                "${ws}"
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "$views2",
+              "equals": "${views}"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "mercenary": [
+              false,
+              true
+            ]
+          },
+          "steps": [
+            {
+              "op": "save",
+              "name": "before"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptionsUncached",
+              "args": [
+                "${seat}",
+                "${mercenary}"
+              ],
+              "as": "expected"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "as": "vh",
+              "path": "view.seat-human"
+            },
+            {
+              "op": "bind",
+              "as": "vn",
+              "path": "view.seat-narn"
+            },
+            {
+              "op": "bind",
+              "as": "vs",
+              "path": "view.spectator"
+            },
+            {
+              "op": "bind",
+              "as": "views",
+              "value": [
+                "${vh}",
+                "${vn}",
+                "${vs}"
+              ]
+            },
+            {
+              "op": "restore",
+              "name": "before"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptions",
+              "args": [
+                "${seat}",
+                "${mercenary}"
+              ],
+              "as": "actual"
+            },
+            {
+              "op": "expect",
+              "path": "$actual",
+              "equals": "${expected}"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "now"
+            },
+            {
+              "op": "expect",
+              "path": "$now",
+              "equals": "${settled}"
+            },
+            {
+              "op": "bind",
+              "as": "wh",
+              "path": "view.seat-human"
+            },
+            {
+              "op": "bind",
+              "as": "wn",
+              "path": "view.seat-narn"
+            },
+            {
+              "op": "bind",
+              "as": "ws",
+              "path": "view.spectator"
+            },
+            {
+              "op": "bind",
+              "as": "views2",
+              "value": [
+                "${wh}",
+                "${wn}",
+                "${ws}"
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "$views2",
+              "equals": "${views}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "keeps sponsor-action mode previews and views identical: owner:37",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsor-action-fixtures#actionSetup",
+          "args": [
+            "owner:37"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "mercenary": [
+              false,
+              true
+            ]
+          },
+          "steps": [
+            {
+              "op": "save",
+              "name": "before"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptionsUncached",
+              "args": [
+                "${seat}",
+                "${mercenary}"
+              ],
+              "as": "expected"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "as": "vh",
+              "path": "view.seat-human"
+            },
+            {
+              "op": "bind",
+              "as": "vn",
+              "path": "view.seat-narn"
+            },
+            {
+              "op": "bind",
+              "as": "vs",
+              "path": "view.spectator"
+            },
+            {
+              "op": "bind",
+              "as": "views",
+              "value": [
+                "${vh}",
+                "${vn}",
+                "${vs}"
+              ]
+            },
+            {
+              "op": "restore",
+              "name": "before"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptions",
+              "args": [
+                "${seat}",
+                "${mercenary}"
+              ],
+              "as": "actual"
+            },
+            {
+              "op": "expect",
+              "path": "$actual",
+              "equals": "${expected}"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "now"
+            },
+            {
+              "op": "expect",
+              "path": "$now",
+              "equals": "${settled}"
+            },
+            {
+              "op": "bind",
+              "as": "wh",
+              "path": "view.seat-human"
+            },
+            {
+              "op": "bind",
+              "as": "wn",
+              "path": "view.seat-narn"
+            },
+            {
+              "op": "bind",
+              "as": "ws",
+              "path": "view.spectator"
+            },
+            {
+              "op": "bind",
+              "as": "views2",
+              "value": [
+                "${wh}",
+                "${wn}",
+                "${ws}"
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "$views2",
+              "equals": "${views}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "keeps sponsor-action mode previews and views identical: owner:1311",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sponsor-action-fixtures#actionSetup",
+          "args": [
+            "owner:1311"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "mercenary": [
+              false,
+              true
+            ]
+          },
+          "steps": [
+            {
+              "op": "save",
+              "name": "before"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptionsUncached",
+              "args": [
+                "${seat}",
+                "${mercenary}"
+              ],
+              "as": "expected"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "as": "vh",
+              "path": "view.seat-human"
+            },
+            {
+              "op": "bind",
+              "as": "vn",
+              "path": "view.seat-narn"
+            },
+            {
+              "op": "bind",
+              "as": "vs",
+              "path": "view.spectator"
+            },
+            {
+              "op": "bind",
+              "as": "views",
+              "value": [
+                "${vh}",
+                "${vn}",
+                "${vs}"
+              ]
+            },
+            {
+              "op": "restore",
+              "name": "before"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptions",
+              "args": [
+                "${seat}",
+                "${mercenary}"
+              ],
+              "as": "actual"
+            },
+            {
+              "op": "expect",
+              "path": "$actual",
+              "equals": "${expected}"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "now"
+            },
+            {
+              "op": "expect",
+              "path": "$now",
+              "equals": "${settled}"
+            },
+            {
+              "op": "bind",
+              "as": "wh",
+              "path": "view.seat-human"
+            },
+            {
+              "op": "bind",
+              "as": "wn",
+              "path": "view.seat-narn"
+            },
+            {
+              "op": "bind",
+              "as": "ws",
+              "path": "view.spectator"
+            },
+            {
+              "op": "bind",
+              "as": "views2",
+              "value": [
+                "${wh}",
+                "${wn}",
+                "${ws}"
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "$views2",
+              "equals": "${views}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "keeps event-mode and replacement previews identical to uncached queries",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "as": "modeRefs",
+          "value": [
+            "event.with-us-or-against-us",
+            "event.retributive-strike",
+            "event.pestilence-famine-death",
+            "event.destiny-fulfilled",
+            "event.null-field",
+            "event.id-die-first",
+            "event.mass-rioting",
+            "event.state-visit"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "modeIds",
+          "path": "catalog[*behaviorRefsByRuleset.published-original-v1 in ${modeRefs}].$map:id"
+        },
+        {
+          "op": "expect",
+          "path": "$modeIds[0]",
+          "defined": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${modeIds[0]}",
+          "zone": "hand"
+        },
+        {
+          "op": "bind",
+          "as": "replRefs",
+          "value": [
+            "character.zathras-who-was",
+            "character.za-thras",
+            "character.zathras-restorer",
+            "character.zathras-interceptor",
+            "character.z-prime-athras",
+            "character.zat-hras",
+            "character.zath-ras",
+            "character.zathra-s",
+            "character.zathr-as"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "replIds",
+          "path": "catalog[*behaviorRefsByRuleset.published-original-v1 in ${replRefs}].$map:id"
+        },
+        {
+          "op": "expect",
+          "path": "$replIds[0]",
+          "defined": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${replIds[0]}",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${replIds[0]}",
+          "zone": "hand"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "mercenary": [
+              false,
+              true
+            ]
+          },
+          "steps": [
+            {
+              "op": "save",
+              "name": "before"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptionsUncached",
+              "args": [
+                "${seat}",
+                "${mercenary}"
+              ],
+              "as": "expected"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "as": "vh",
+              "path": "view.seat-human"
+            },
+            {
+              "op": "bind",
+              "as": "vn",
+              "path": "view.seat-narn"
+            },
+            {
+              "op": "bind",
+              "as": "vs",
+              "path": "view.spectator"
+            },
+            {
+              "op": "bind",
+              "as": "views",
+              "value": [
+                "${vh}",
+                "${vn}",
+                "${vs}"
+              ]
+            },
+            {
+              "op": "restore",
+              "name": "before"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptions",
+              "args": [
+                "${seat}",
+                "${mercenary}"
+              ],
+              "as": "actual"
+            },
+            {
+              "op": "expect",
+              "path": "$actual",
+              "equals": "${expected}"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "now"
+            },
+            {
+              "op": "expect",
+              "path": "$now",
+              "equals": "${settled}"
+            },
+            {
+              "op": "bind",
+              "as": "wh",
+              "path": "view.seat-human"
+            },
+            {
+              "op": "bind",
+              "as": "wn",
+              "path": "view.seat-narn"
+            },
+            {
+              "op": "bind",
+              "as": "ws",
+              "path": "view.spectator"
+            },
+            {
+              "op": "bind",
+              "as": "views2",
+              "value": [
+                "${wh}",
+                "${wn}",
+                "${ws}"
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "$views2",
+              "equals": "${views}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "refreshes attachment and controller indexes after speculative mutations, including exceptions",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "as": "host",
+          "path": "state.instances.$keys[0]"
+        },
+        {
+          "op": "bind",
+          "as": "source",
+          "path": "state.instances.$keys[1]"
+        },
+        {
+          "op": "bind",
+          "as": "other",
+          "path": "state.instances.$keys[2]"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.attachedCards",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                "${host}"
+              ],
+              "as": "attachedHost"
+            },
+            {
+              "op": "expect",
+              "path": "$attachedHost",
+              "some": {
+                "id": "${source}"
+              }
+            },
+            {
+              "op": "call",
+              "function": "stats.controlled",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                "seat-human"
+              ],
+              "as": "ctrlHuman"
+            },
+            {
+              "op": "expect",
+              "path": "$ctrlHuman",
+              "some": {
+                "id": "${source}"
+              }
+            },
+            {
+              "op": "scope",
+              "function": "stats.withoutProjectionStatCache",
+              "args": [
+                {
+                  "$ref": "state"
+                }
+              ],
+              "throws": "preview failed",
+              "steps": [
+                {
+                  "op": "set",
+                  "path": "state.instances.${source}.attachedTo",
+                  "value": "${other}"
+                },
+                {
+                  "op": "set",
+                  "path": "state.instances.${source}.controllerSeat",
+                  "value": "seat-narn"
+                },
+                {
+                  "op": "call",
+                  "function": "stats.attachedCards",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    "${host}"
+                  ],
+                  "as": "attachedHostPreview"
+                },
+                {
+                  "op": "expect",
+                  "path": "$attachedHostPreview",
+                  "none": {
+                    "id": "${source}"
+                  }
+                },
+                {
+                  "op": "call",
+                  "function": "stats.controlled",
+                  "args": [
+                    {
+                      "$ref": "state"
+                    },
+                    "seat-narn"
+                  ],
+                  "as": "ctrlNarnPreview"
+                },
+                {
+                  "op": "expect",
+                  "path": "$ctrlNarnPreview",
+                  "some": {
+                    "id": "${source}"
+                  }
+                },
+                {
+                  "op": "raise",
+                  "message": "preview failed"
+                }
+              ]
+            },
+            {
+              "op": "call",
+              "function": "stats.attachedCards",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                "${host}"
+              ],
+              "as": "attachedHostAfter"
+            },
+            {
+              "op": "expect",
+              "path": "$attachedHostAfter",
+              "none": {
+                "id": "${source}"
+              }
+            },
+            {
+              "op": "call",
+              "function": "stats.attachedCards",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                "${other}"
+              ],
+              "as": "attachedOtherAfter"
+            },
+            {
+              "op": "expect",
+              "path": "$attachedOtherAfter",
+              "some": {
+                "id": "${source}"
+              }
+            },
+            {
+              "op": "call",
+              "function": "stats.controlled",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                "seat-human"
+              ],
+              "as": "ctrlHumanAfter"
+            },
+            {
+              "op": "expect",
+              "path": "$ctrlHumanAfter",
+              "none": {
+                "id": "${source}"
+              }
+            },
+            {
+              "op": "call",
+              "function": "stats.controlled",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                "seat-narn"
+              ],
+              "as": "ctrlNarnAfter"
+            },
+            {
+              "op": "expect",
+              "path": "$ctrlNarnAfter",
+              "some": {
+                "id": "${source}"
+              }
+            }
+          ]
+        },
+        {
+          "op": "delete",
+          "path": "state.instances.${source}"
+        },
+        {
+          "op": "call",
+          "function": "stats.attachedCards",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${other}"
+          ],
+          "as": "attachedOtherFinal"
+        },
+        {
+          "op": "expect",
+          "path": "$attachedOtherFinal",
+          "none": {
+            "id": "${source}"
+          }
+        }
+      ]
+    }
+  ]
+}

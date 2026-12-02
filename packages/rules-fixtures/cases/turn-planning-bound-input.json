@@ -1,0 +1,11 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/turn-planning-bound-input.test.ts",
+  "tests": [],
+  "outOfScope": [
+    {
+      "name": "binds the first planned command to the authorized input without a reconstructed declaration projection",
+      "reason": "rule 1 (computer-player subject): planTurn runs HeuristicAgent over a sandbox and the test asserts the planned declaration and expected board and rule keys. Rule 3 also applies: the vi.spyOn of Engine.prototype.projectView checks `this !== e` so it must reach the sandbox engines planTurn creates, which a case `spy` (current engine only) cannot do. Out of scope regardless of the spy."
+    }
+  ]
+}

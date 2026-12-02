@@ -1,0 +1,143 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-alliance-of-races.test.ts",
+  "tests": [
+    {
+      "name": "Alliance of Races / R2:p7:e6 (2000-07-05) > transfers one real influence once per turn without applying influence or rotating the agenda",
+      "steps": [
+        { "op": "base", "fixture": "isa-policy-card-fixtures#isaPolicySetup", "args": ["owner:1505"] },
+        { "op": "patchCard", "id": "owner:63", "set": { "behaviorRefsByRuleset": { "published-original-v1": "agenda.alliance-of-races" } } },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:63", "zone": "agenda", "as": "agenda" },
+        { "op": "bind", "path": "state.babylon5Influence", "as": "before" },
+        { "op": "action", "actor": "seat-human", "option": "babylon-transfer:${agenda}" },
+        { "op": "expect", "path": "state.factions[seatId=seat-human].influenceRating", "equals": 49 },
+        { "op": "expect", "path": "state.factions[seatId=seat-human].appliedInfluence", "equals": 0 },
+        { "op": "expect", "path": "state.babylon5Influence", "equals": { "$add": ["${before}", 1] } },
+        { "op": "expect", "path": "state.instances.${agenda}.rotated", "equals": false },
+        { "op": "action", "actor": "seat-human", "option": "babylon-transfer:${agenda}", "allowError": true },
+        { "op": "expect", "path": "result.ok", "equals": false },
+        { "op": "expect", "path": "state.factions[seatId=seat-human].influenceRating", "equals": 49 }
+      ]
+    },
+    {
+      "name": "Alliance of Races / R2:p7:e6 (2000-07-05) > cannot reset its per-turn transfer by leaving and reentering the same printing",
+      "steps": [
+        { "op": "base", "fixture": "isa-policy-card-fixtures#isaPolicySetup", "args": ["owner:1505"] },
+        { "op": "patchCard", "id": "owner:63", "set": { "behaviorRefsByRuleset": { "published-original-v1": "agenda.alliance-of-races" } } },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:63", "zone": "agenda", "as": "agenda" },
+        { "op": "action", "actor": "seat-human", "option": "babylon-transfer:${agenda}" },
+        { "op": "invoke", "method": "removeInstance", "args": [{ "$ref": "state.instances.${agenda}" }, "discard"] },
+        { "op": "invoke", "method": "enterPlay", "args": [{ "$ref": "state.instances.${agenda}" }, "agenda", "seat-human", "sponsor"] },
+        { "op": "invoke", "method": "canTransferToBabylon", "args": ["seat-human", { "$ref": "state.instances.${agenda}" }], "as": "canBefore" },
+        { "op": "expect", "path": "$canBefore", "equals": false },
+        { "op": "bind", "path": "state.turn", "as": "turn" },
+        { "op": "set", "path": "state.turn", "value": { "$add": ["${turn}", 1] } },
+        { "op": "invoke", "method": "canTransferToBabylon", "args": ["seat-human", { "$ref": "state.instances.${agenda}" }], "as": "canAfter" },
+        { "op": "expect", "path": "$canAfter", "equals": true }
+      ]
+    },
+    {
+      "name": "Alliance of Races / R2:p7:e6 (2000-07-05) > honors the donor floor, source blanking and general transfer bans",
+      "steps": [
+        { "op": "base", "fixture": "isa-policy-card-fixtures#isaPolicySetup", "args": ["owner:1505"] },
+        { "op": "patchCard", "id": "owner:63", "set": { "behaviorRefsByRuleset": { "published-original-v1": "agenda.alliance-of-races" } } },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:63", "zone": "agenda", "as": "agenda" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 3 },
+        { "op": "invoke", "method": "canTransferToBabylon", "args": ["seat-human", { "$ref": "state.instances.${agenda}" }], "as": "floorBlocked" },
+        { "op": "expect", "path": "$floorBlocked", "equals": false },
+        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 4 },
+        { "op": "set", "path": "state.instances.${agenda}.suppressed", "value": true },
+        { "op": "invoke", "method": "canTransferToBabylon", "args": ["seat-human", { "$ref": "state.instances.${agenda}" }], "as": "blanked" },
+        { "op": "expect", "path": "$blanked", "equals": false },
+        { "op": "set", "path": "state.instances.${agenda}.suppressed", "value": false },
+        { "op": "invoke", "method": "applyOps", "args": ["seat-human", { "$ref": "state.instances.${host}" }, [{ "op": "turnRule", "kind": "block-transfers" }], []] },
+        { "op": "invoke", "method": "canTransferToBabylon", "args": ["seat-human", { "$ref": "state.instances.${agenda}" }], "as": "banned" },
+        { "op": "expect", "path": "$banned", "equals": false }
+      ]
+    },
+    {
+      "name": "Alliance of Races / R2:p7:e6 (2000-07-05) > latches a pre-war threshold, then follows current Babylon influence below twenty",
+      "steps": [
+        { "op": "base", "fixture": "isa-policy-card-fixtures#isaPolicySetup", "args": ["owner:1505"] },
+        { "op": "patchCard", "id": "owner:63", "set": { "behaviorRefsByRuleset": { "published-original-v1": "agenda.alliance-of-races" } } },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:63", "zone": "agenda", "as": "agenda" },
+        { "op": "invoke", "method": "applyOps", "args": ["seat-human", { "$ref": "state.instances.${host}" }, [{ "op": "setBabylonInfluence", "amount": 20 }, { "op": "loseBabylonInfluence", "amount": 3 }], []] },
+        { "op": "expect", "path": "state.babylonReachedTwentyBeforeShadowWar", "equals": true },
+        { "op": "call", "function": "stats.powerOf", "args": [{ "$ref": "state.factions[seatId=seat-human]" }, { "$ref": "state" }, { "$catalog": true }], "as": "power" },
+        { "op": "expect", "path": "$power", "equals": 67 },
+        { "op": "invoke", "method": "applyOps", "args": ["seat-human", { "$ref": "state.instances.${host}" }, [{ "op": "startShadowWar" }], []] },
+        { "op": "call", "function": "stats.powerOf", "args": [{ "$ref": "state.factions[seatId=seat-human]" }, { "$ref": "state" }, { "$catalog": true }], "as": "powerAfterWar" },
+        { "op": "expect", "path": "$powerAfterWar", "equals": 67 }
+      ]
+    },
+    {
+      "name": "Alliance of Races / R2:p7:e6 (2000-07-05) > remembers the threshold while the agenda is blank and restores the current bonus",
+      "steps": [
+        { "op": "base", "fixture": "isa-policy-card-fixtures#isaPolicySetup", "args": ["owner:1505"] },
+        { "op": "patchCard", "id": "owner:63", "set": { "behaviorRefsByRuleset": { "published-original-v1": "agenda.alliance-of-races" } } },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:63", "zone": "agenda", "as": "agenda" },
+        { "op": "set", "path": "state.instances.${agenda}.suppressed", "value": true },
+        { "op": "invoke", "method": "applyOps", "args": ["seat-human", { "$ref": "state.instances.${host}" }, [{ "op": "setBabylonInfluence", "amount": 21 }, { "op": "loseBabylonInfluence", "amount": 4 }], []] },
+        { "op": "call", "function": "stats.powerOf", "args": [{ "$ref": "state.factions[seatId=seat-human]" }, { "$ref": "state" }, { "$catalog": true }], "as": "powerBlank" },
+        { "op": "expect", "path": "$powerBlank", "equals": 50 },
+        { "op": "set", "path": "state.instances.${agenda}.suppressed", "value": false },
+        { "op": "call", "function": "stats.powerOf", "args": [{ "$ref": "state.factions[seatId=seat-human]" }, { "$ref": "state" }, { "$catalog": true }], "as": "powerRestored" },
+        { "op": "expect", "path": "$powerRestored", "equals": 67 }
+      ]
+    },
+    {
+      "name": "Alliance of Races / R2:p7:e6 (2000-07-05) > does not latch a threshold reached after the war begins, even if that war later ends",
+      "steps": [
+        { "op": "base", "fixture": "isa-policy-card-fixtures#isaPolicySetup", "args": ["owner:1505"] },
+        { "op": "patchCard", "id": "owner:63", "set": { "behaviorRefsByRuleset": { "published-original-v1": "agenda.alliance-of-races" } } },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:63", "zone": "agenda", "as": "agenda" },
+        { "op": "invoke", "method": "applyOps", "args": ["seat-human", { "$ref": "state.instances.${host}" }, [{ "op": "startShadowWar" }, { "op": "setBabylonInfluence", "amount": 21 }], []] },
+        { "op": "expect", "path": "state.babylonReachedTwentyBeforeShadowWar", "notEquals": true },
+        { "op": "set", "path": "state.shadowWar", "value": false },
+        { "op": "call", "function": "stats.powerOf", "args": [{ "$ref": "state.factions[seatId=seat-human]" }, { "$ref": "state" }, { "$catalog": true }], "as": "power" },
+        { "op": "expect", "path": "$power", "equals": 50 }
+      ]
+    },
+    {
+      "name": "Alliance of Races / R2:p7:e6 (2000-07-05) > does not count Babylon twenty after an elder has already crossed its war-start threshold in the same effect",
+      "steps": [
+        { "op": "base", "fixture": "isa-policy-card-fixtures#isaPolicySetup", "args": ["owner:1505"] },
+        { "op": "patchCard", "id": "owner:63", "set": { "behaviorRefsByRuleset": { "published-original-v1": "agenda.alliance-of-races" } } },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:63", "zone": "agenda", "as": "agenda" },
+        { "op": "invoke", "method": "applyOps", "args": ["seat-human", { "$ref": "state.instances.${host}" }, [{ "op": "gainShadowInfluence", "amount": 20 }, { "op": "setBabylonInfluence", "amount": 20 }], []] },
+        { "op": "invoke", "method": "checkShadowWarThreshold", "args": [] },
+        { "op": "expect", "path": "state.shadowWar", "equals": true },
+        { "op": "expect", "path": "state.babylonReachedTwentyBeforeShadowWar", "notEquals": true },
+        { "op": "call", "function": "stats.powerOf", "args": [{ "$ref": "state.factions[seatId=seat-human]" }, { "$ref": "state" }, { "$catalog": true }], "as": "power" },
+        { "op": "expect", "path": "$power", "equals": 50 }
+      ]
+    },
+    {
+      "name": "Alliance of Races / R2:p7:e6 (2000-07-05) > records the threshold before an immediately subsequent scripted start in the same effect",
+      "steps": [
+        { "op": "base", "fixture": "isa-policy-card-fixtures#isaPolicySetup", "args": ["owner:1505"] },
+        { "op": "patchCard", "id": "owner:63", "set": { "behaviorRefsByRuleset": { "published-original-v1": "agenda.alliance-of-races" } } },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:63", "zone": "agenda", "as": "agenda" },
+        { "op": "invoke", "method": "applyOps", "args": ["seat-human", { "$ref": "state.instances.${host}" }, [{ "op": "setBabylonInfluence", "amount": 20 }, { "op": "startShadowWar" }, { "op": "loseBabylonInfluence", "amount": 1 }], []] },
+        { "op": "call", "function": "stats.powerOf", "args": [{ "$ref": "state.factions[seatId=seat-human]" }, { "$ref": "state" }, { "$catalog": true }], "as": "power" },
+        { "op": "expect", "path": "$power", "equals": 69 }
+      ]
+    },
+    {
+      "name": "Alliance of Races / R2:p7:e6 (2000-07-05) > retains historical eligibility and transfer use through snapshot restoration",
+      "steps": [
+        { "op": "base", "fixture": "isa-policy-card-fixtures#isaPolicySetup", "args": ["owner:1505"] },
+        { "op": "patchCard", "id": "owner:63", "set": { "behaviorRefsByRuleset": { "published-original-v1": "agenda.alliance-of-races" } } },
+        { "op": "inject", "seat": "seat-human", "definition": "owner:63", "zone": "agenda", "as": "agenda" },
+        { "op": "action", "actor": "seat-human", "option": "babylon-transfer:${agenda}" },
+        { "op": "invoke", "method": "applyOps", "args": ["seat-human", { "$ref": "state.instances.${host}" }, [{ "op": "setBabylonInfluence", "amount": 20 }, { "op": "loseBabylonInfluence", "amount": 5 }], []] },
+        { "op": "restart", "as": "restored" },
+        { "op": "call", "function": "stats.powerOf", "args": [{ "$ref": "state.factions[seatId=seat-human]" }, { "$ref": "state" }, { "$catalog": true }], "as": "power" },
+        { "op": "expect", "path": "$power", "equals": 64 },
+        { "op": "invoke", "method": "canTransferToBabylon", "args": ["seat-human", { "$ref": "state.instances.${agenda}" }], "as": "canTransfer" },
+        { "op": "expect", "path": "$canTransfer", "equals": false }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

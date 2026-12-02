@@ -1,0 +1,3742 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-nightwatch-five.test.ts",
+ "tests": [
+  {
+   "name": "Nightwatch five / native full card > owner:1709 uses complete native behavior",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:1709"
+     ],
+     "as": "discarded"
+    },
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:1709"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.loyaltyRace",
+     "value": "Narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "effectiveBoldTraits",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "traits"
+    },
+    {
+     "op": "expect",
+     "path": "$traits.$json",
+     "contains": "Nightwatch"
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > owner:994 uses complete native behavior",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:994"
+     ],
+     "as": "discarded"
+    },
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:994"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "place:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.loyaltyRace",
+     "value": "Narn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.diplomacy",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.intrigue",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.printedDelta.intrigue",
+     "value": 5
+    },
+    {
+     "op": "serial",
+     "as": "cid"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cid}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${host}:${target}:wave-conflict-${cid}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "contains": "reveal:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "reveal:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "effectiveBoldTraits",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "traits"
+    },
+    {
+     "op": "expect",
+     "path": "$traits.$json",
+     "contains": "Nightwatch"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > owner:859 uses complete native behavior",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:859"
+     ],
+     "as": "discarded"
+    },
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:859"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${subject}"
+      ]
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.loyaltyRace",
+     "value": "Narn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.diplomacy",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.printedDelta.diplomacy",
+     "value": 30
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:859"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "serial",
+     "as": "cid"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cid}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${subject}:${target}:wave-conflict-${cid}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "atLeast": {
+      "$add": [
+       "${before}",
+       3
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > owner:999 uses complete native behavior",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:999"
+     ],
+     "as": "discarded"
+    },
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:999"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Narn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.loyaltyRace",
+     "value": "Narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1709",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "trait-benefit"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "conspiracy"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.marks.conspiracy",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > owner:1371 uses complete native behavior",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:1371"
+     ],
+     "as": "discarded"
+    },
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:1371"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${subject}"
+      ]
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.loyaltyRace",
+     "value": "Narn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.printedDelta.diplomacy",
+     "value": 20
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.normalDamage",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 3
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "strife"
+     ],
+     "as": "mt"
+    },
+    {
+     "op": "expect",
+     "path": "$mt",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > Xenophobia forbids the Human race including Psi Corps false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:1709"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].psiCorps",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > Xenophobia forbids the Human race including Psi Corps true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:1709"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].psiCorps",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > Xenophobia rejects a controlled Neutral or foreign-loyal character",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:1709"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.loyaltyRace",
+     "value": "Neutral"
+    },
+    {
+     "op": "invoke",
+     "method": "eventPlayLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "l1"
+    },
+    {
+     "op": "expect",
+     "path": "$l1",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.loyaltyRace",
+     "value": "Human"
+    },
+    {
+     "op": "invoke",
+     "method": "eventPlayLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "l2"
+    },
+    {
+     "op": "expect",
+     "path": "$l2",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > Xenophobia excludes another player's loyal character",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:1709"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.loyaltyRace",
+     "value": "Narn"
+    },
+    {
+     "op": "invoke",
+     "method": "eventAdditionalTargetLegal",
+     "args": [
+      "seat-human",
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${subject}"
+         }
+        ],
+        "path": "event"
+       }
+      },
+      {
+       "$ref": "state.instances.${peer}"
+      }
+     ],
+     "as": "ok"
+    },
+    {
+     "op": "expect",
+     "path": "$ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > Xenophobia rechecks loyalty after its saved target choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:1709"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.narn.diplomat",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.loyaltyRace",
+     "value": "Narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.loyaltyRace",
+     "value": "Human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > Xenophobia reversal removes the trait but preserves the earned Collaborators bonus",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:1709"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:999",
+     "zone": "support"
+    },
+    {
+     "op": "bind",
+     "as": "hostDef",
+     "path": "state.instances.${host}.definitionId"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${hostDef}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "base"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "diplomacy"
+    },
+    {
+     "op": "bind",
+     "as": "playId",
+     "path": "state.eventPlays[-1].id"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseEventPlay",
+     "args": [
+      "seat-narn",
+      "${playId}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "effectiveBoldTraits",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "traits"
+    },
+    {
+     "op": "expect",
+     "path": "$traits.$json",
+     "notContains": "Nightwatch"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${hostDef}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "cur"
+    },
+    {
+     "op": "expect",
+     "path": "$cur",
+     "equals": {
+      "$add": [
+       "${base}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > Collaborators offers a real diplomacy benefit",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:999"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Narn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.loyaltyRace",
+     "value": "Narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1709",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "bind",
+     "as": "hostDef",
+     "path": "state.instances.${host}.definitionId"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${hostDef}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "equals": [
+      "diplomacy",
+      "intrigue",
+      "conspiracy"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "diplomacy"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${hostDef}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": {
+      "$add": [
+       "${before}",
+       2
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > Collaborators offers a real intrigue benefit",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:999"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Narn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.loyaltyRace",
+     "value": "Narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1709",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "bind",
+     "as": "hostDef",
+     "path": "state.instances.${host}.definitionId"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${hostDef}"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "equals": [
+      "diplomacy",
+      "intrigue",
+      "conspiracy"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "intrigue"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${hostDef}"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > Collaborators offers a real conspiracy benefit",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:999"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Narn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.loyaltyRace",
+     "value": "Narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1709",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "bind",
+     "as": "hostDef",
+     "path": "state.instances.${host}.definitionId"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${hostDef}"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "equals": [
+      "diplomacy",
+      "intrigue",
+      "conspiracy"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "conspiracy"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.marks.conspiracy",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > Collaborators keeps a benefit through source departure and later Nightwatch loss",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:999"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${host}"
+      ]
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "intrigue"
+    },
+    {
+     "op": "bind",
+     "as": "hostDef",
+     "path": "state.instances.${host}.definitionId"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${hostDef}"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.acquiredTraits",
+     "value": []
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${hostDef}"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > Collaborators fires again after actual loss and reacquisition (R2:p80:e2)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:999"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${host}"
+      ]
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "conspiracy"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.acquiredTraits",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${host}"
+      ]
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "conspiracy"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.marks.conspiracy",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > already Nightwatch and punctuated printed Nightwatch do not trigger (R2:p79:e11,p85:e10)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:999"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hostDef",
+     "path": "state.instances.${host}.definitionId"
+    },
+    {
+     "op": "patchCard",
+     "id": "${hostDef}",
+     "set": {
+      "boldTraits": [
+       "Nightwatch. Media."
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${host}"
+      ]
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.traitBenefits",
+     "length": 0,
+     "default": []
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "trait-benefit"
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > a second grant while already Nightwatch gives no second benefit",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:999"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${host}"
+      ]
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${host}"
+      ]
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "conspiracy"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.marks.conspiracy",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > a blanked Collaborators source does not observe a transition",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:999"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${host}"
+      ]
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.traitBenefits",
+     "length": 0,
+     "default": []
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > an already-triggered benefit survives its source leaving while the choice waits",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:999"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${host}"
+      ]
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "conspiracy"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.marks.conspiracy",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > a serialized Collaborators choice resumes the original pending action",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:999"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "prior",
+     "path": "state.pending.decisionId"
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${host}"
+      ]
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "conspiracy"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.decisionId",
+     "equals": "${prior}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.marks.conspiracy",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > a departed recipient entry receives no queued benefit",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:999"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${host}"
+      ]
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "innerCircle",
+      "seat-human",
+      "returnToPlay"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "conspiracy"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.marks.conspiracy",
+     "equals": 0,
+     "default": 0
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > Collaborators cannot be sponsored or transferred into duplicate custody",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:999"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:999",
+     "zone": "hand",
+     "as": "copy"
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${copy}"
+      }
+     ],
+     "as": "sp"
+    },
+    {
+     "op": "expect",
+     "path": "$sp",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${copy}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${copy}.zone",
+     "value": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "transferControl",
+     "args": [
+      {
+       "$ref": "state.instances.${copy}"
+      },
+      "seat-human",
+      {}
+     ],
+     "throws": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${copy}.controllerSeat",
+     "equals": "seat-narn"
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > Newton's Third Law requires loyal placement and rejects a foreign loyal host",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:994"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.loyaltyRace",
+     "value": "Narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "place:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > Newton does not reveal after attacking Human",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:994"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${host}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.loyaltyRace",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.attackContext",
+     "value": {
+      "attackerId": "${host}",
+      "targetId": "${peer}",
+      "conflictId": "test"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "contingencyMatchesTrigger",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "postAttack"
+     ],
+     "as": "cm"
+    },
+    {
+     "op": "expect",
+     "path": "$cm",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > Newton does not reveal after attacking Neutral",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:994"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${host}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.loyaltyRace",
+     "value": "Neutral"
+    },
+    {
+     "op": "set",
+     "path": "state.attackContext",
+     "value": {
+      "attackerId": "${host}",
+      "targetId": "${peer}",
+      "conflictId": "test"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "contingencyMatchesTrigger",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "postAttack"
+     ],
+     "as": "cm"
+    },
+    {
+     "op": "expect",
+     "path": "$cm",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > Newton is optional, not a participation or defending trigger",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:994"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "place:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.loyaltyRace",
+     "value": "Narn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.diplomacy",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.intrigue",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.printedDelta.intrigue",
+     "value": 5
+    },
+    {
+     "op": "serial",
+     "as": "cid"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cid}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${host}:${target}:wave-conflict-${cid}"
+    },
+    {
+     "op": "invoke",
+     "method": "effectiveBoldTraits",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "traits"
+    },
+    {
+     "op": "expect",
+     "path": "$traits.$json",
+     "notContains": "Nightwatch"
+    },
+    {
+     "op": "set",
+     "path": "state.attackContext",
+     "value": {
+      "attackerId": "${target}",
+      "targetId": "${host}",
+      "conflictId": "test"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "contingencyMatchesTrigger",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "postAttack"
+     ],
+     "as": "cm"
+    },
+    {
+     "op": "expect",
+     "path": "$cm",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > Newton preserves the attack response across a saved Collaborators benefit",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:994"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:999",
+     "zone": "support"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "place:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.loyaltyRace",
+     "value": "Narn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.diplomacy",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.intrigue",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.printedDelta.intrigue",
+     "value": 5
+    },
+    {
+     "op": "serial",
+     "as": "cid"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cid}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${host}:${target}:wave-conflict-${cid}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "reveal:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "trait-benefit"
+    },
+    {
+     "op": "expect",
+     "path": "state.attackContext.attackerId",
+     "equals": "${host}"
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "conspiracy"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.attackContext",
+     "equals": null
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.marks.conspiracy",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > Newton remembers the actual target loyalty even after a discard resets it",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:994"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${host}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard",
+     "as": "peer"
+    },
+    {
+     "op": "bind",
+     "as": "hostGen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.attackContext",
+     "value": {
+      "attackerId": "${host}",
+      "targetId": "${peer}",
+      "conflictId": "test",
+      "attackerRace": "Human",
+      "targetRace": "Narn",
+      "targetType": "character",
+      "attackerGeneration": "${hostGen}"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "contingencyMatchesTrigger",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "postAttack"
+     ],
+     "as": "cm"
+    },
+    {
+     "op": "expect",
+     "path": "$cm",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > owner:859 changes loyalty only through native sponsorship",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:859"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.loyaltyRace",
+     "equals": "Human"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support",
+      "seat-human",
+      "returnToPlay"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.loyaltyRace",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > owner:1371 changes loyalty only through native sponsorship",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:1371"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.loyaltyRace",
+     "equals": "Human"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support",
+      "seat-human",
+      "returnToPlay"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.loyaltyRace",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > Malcontent has both trait bonuses and loses them when blanked",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:859"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${subject}"
+      ]
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:859"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "d"
+    },
+    {
+     "op": "bind",
+     "as": "pdip",
+     "path": "catalog.owner:859.printedAbilities.diplomacy",
+     "default": 0
+    },
+    {
+     "op": "expect",
+     "path": "$d",
+     "equals": {
+      "$add": [
+       "${pdip}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:859"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "i"
+    },
+    {
+     "op": "bind",
+     "as": "pint",
+     "path": "catalog.owner:859.printedAbilities.intrigue",
+     "default": 0
+    },
+    {
+     "op": "expect",
+     "path": "$i",
+     "equals": {
+      "$add": [
+       "${pint}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:859"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "i2"
+    },
+    {
+     "op": "expect",
+     "path": "$i2",
+     "equals": "${pint}"
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > Malcontent compares target loyalty to controller race and never boosts return damage",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:859"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${subject}"
+      ]
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.loyaltyRace",
+     "value": "Narn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.loyaltyRace",
+     "value": "Narn"
+    },
+    {
+     "op": "invoke",
+     "method": "characterAttackModifier",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.instances.${peer}"
+      },
+      "intrigue",
+      true,
+      "outgoing"
+     ],
+     "as": "m1"
+    },
+    {
+     "op": "expect",
+     "path": "$m1",
+     "equals": 3
+    },
+    {
+     "op": "invoke",
+     "method": "characterAttackModifier",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.instances.${peer}"
+      },
+      "intrigue",
+      false,
+      "outgoing"
+     ],
+     "as": "m2"
+    },
+    {
+     "op": "expect",
+     "path": "$m2",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.loyaltyRace",
+     "value": "Human"
+    },
+    {
+     "op": "invoke",
+     "method": "characterAttackModifier",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.instances.${peer}"
+      },
+      "intrigue",
+      true,
+      "outgoing"
+     ],
+     "as": "m3"
+    },
+    {
+     "op": "expect",
+     "path": "$m3",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > Sniper pricing for Human, war false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:1371"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${subject}"
+      ]
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.loyaltyRace",
+     "value": "Human"
+    },
+    {
+     "op": "invoke",
+     "method": "activatedInfluenceCost",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${subject}"
+         }
+        ],
+        "path": "character.activated"
+       }
+      },
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "cost"
+    },
+    {
+     "op": "expect",
+     "path": "$cost",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > Sniper pricing for Narn, war false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:1371"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${subject}"
+      ]
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.loyaltyRace",
+     "value": "Narn"
+    },
+    {
+     "op": "invoke",
+     "method": "activatedInfluenceCost",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${subject}"
+         }
+        ],
+        "path": "character.activated"
+       }
+      },
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "cost"
+    },
+    {
+     "op": "expect",
+     "path": "$cost",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > Sniper pricing for Narn, war true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:1371"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${subject}"
+      ]
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.loyaltyRace",
+     "value": "Narn"
+    },
+    {
+     "op": "invoke",
+     "method": "declareWar",
+     "args": [
+      "seat-human",
+      "seat-narn",
+      "forced"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "activatedInfluenceCost",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${subject}"
+         }
+        ],
+        "path": "character.activated"
+       }
+      },
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "cost"
+    },
+    {
+     "op": "expect",
+     "path": "$cost",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > Sniper pricing for Human, war true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:1371"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${subject}"
+      ]
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.loyaltyRace",
+     "value": "Human"
+    },
+    {
+     "op": "invoke",
+     "method": "declareWar",
+     "args": [
+      "seat-human",
+      "seat-narn",
+      "forced"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "activatedInfluenceCost",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${subject}"
+         }
+        ],
+        "path": "character.activated"
+       }
+      },
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "cost"
+    },
+    {
+     "op": "expect",
+     "path": "$cost",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > Sniper pricing for Neutral, war false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:1371"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${subject}"
+      ]
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.loyaltyRace",
+     "value": "Neutral"
+    },
+    {
+     "op": "invoke",
+     "method": "activatedInfluenceCost",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${subject}"
+         }
+        ],
+        "path": "character.activated"
+       }
+      },
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "cost"
+    },
+    {
+     "op": "expect",
+     "path": "$cost",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > Sniper's conditional Strife is possessed, purgeable, and not a permanent token",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:1371"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "strife"
+     ],
+     "as": "t0"
+    },
+    {
+     "op": "expect",
+     "path": "$t0",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${subject}"
+      ]
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "strife"
+     ],
+     "as": "t1"
+    },
+    {
+     "op": "expect",
+     "path": "$t1",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.marks.strife",
+     "equals": 0,
+     "default": 0
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "purgeMark",
+        "mark": "strife",
+        "amount": 1
+       }
+      ],
+      [
+       "${subject}"
+      ]
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "strife"
+     ],
+     "as": "t2"
+    },
+    {
+     "op": "expect",
+     "path": "$t2",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > Sniper without Nightwatch or with blanked text cannot activate",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:1371"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${subject}"
+      ]
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "strife"
+     ],
+     "as": "t"
+    },
+    {
+     "op": "expect",
+     "path": "$t",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > Sniper rechecks its source trait before payment and rotation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:1371"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${subject}"
+      ]
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.acquiredTraits",
+     "value": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > Sniper remains affordable below its four-point base when a real target costs two",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:1371"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.printedDelta.diplomacy",
+     "value": 20
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${subject}"
+      ]
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "declareWar",
+     "args": [
+      "seat-human",
+      "seat-narn",
+      "forced"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "activate:${subject}"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options[id=${peer}].label",
+     "contains": "2 influence"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.normalDamage",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > Sniper refuses an unaffordable target without rotating or paying",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:1371"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${subject}"
+      ]
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 28
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 28
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > Sniper's saved target choice uses current target race for pricing",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:1371"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${subject}"
+      ]
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.loyaltyRace",
+     "value": "Narn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.printedDelta.diplomacy",
+     "value": 20
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.normalDamage",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > Sniper's conditional mark agrees with shared character and faction queries",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:1371"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${subject}"
+      ]
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.characterMarkCount",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "strife",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "c1"
+    },
+    {
+     "op": "expect",
+     "path": "$c1",
+     "equals": 1
+    },
+    {
+     "op": "call",
+     "function": "stats.factionMarkCount",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      "strife",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "f1"
+    },
+    {
+     "op": "expect",
+     "path": "$f1",
+     "equals": 1
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.acquiredTraits",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "strife"
+     ],
+     "as": "t"
+    },
+    {
+     "op": "expect",
+     "path": "$t",
+     "equals": 0
+    },
+    {
+     "op": "call",
+     "function": "stats.characterMarkCount",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "strife",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "c2"
+    },
+    {
+     "op": "expect",
+     "path": "$c2",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > acquired Nightwatch is counted by Mister Welles even if the member is blanked",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:999"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "welles",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=character.mister-welles].id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${welles}",
+     "zone": "support",
+     "as": "source"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${source}"
+      },
+      {
+       "$card": "${welles}"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Nightwatch"
+       }
+      ],
+      [
+       "${host}"
+      ]
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${source}"
+      },
+      {
+       "$card": "${welles}"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Nightwatch five / native full card > Native Not Meant to Be reverses Xenophobia but not its earned mark",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "nightwatch-five-fixtures#nightwatchSetup",
+     "args": [
+      "owner:1709"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:999",
+     "zone": "support"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "conspiracy"
+    },
+    {
+     "op": "bind",
+     "as": "record",
+     "path": "state.eventPlays[-1].id"
+    },
+    {
+     "op": "bind",
+     "as": "reversalDef",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.not-meant-to-be].id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${reversalDef}",
+     "zone": "hand",
+     "as": "reversal"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${reversal}"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[id=${record}].reversed",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.marks.conspiracy",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "effectiveBoldTraits",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "traits"
+    },
+    {
+     "op": "expect",
+     "path": "$traits.$json",
+     "notContains": "Nightwatch"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1837 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/dynamic-resistance-fixtures.ts",
+  "templates": [
+    {
+      "id": "4b247831ae6f8ffd",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "dynamic-resistance-fixtures#resistanceSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "resistanceSubject",
+          "path": "$subject"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${resistanceSubject}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "resistancePeer"
+        },
+        {
+          "op": "bind",
+          "as": "resistanceHost",
+          "path": "$host"
+        },
+        {
+          "op": "bind",
+          "as": "resistancePeerPsi",
+          "path": "catalog[\"${peer}\"].printedAbilities.psi",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "as": "peerPsiEvidence",
+          "value": [
+            {
+              "psi": "${resistancePeerPsi}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "eligibleLeaderCount",
+          "path": "$peerPsiEvidence[*psi>0].length"
+        },
+        {
+          "op": "bind",
+          "as": "canLeadElite",
+          "value": {
+            "$in": [
+              "${eligibleLeaderCount}",
+              [
+                1
+              ]
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "fleetLeaderAllowed",
+          "args": [
+            {
+              "$ref": "state.instances[\"${resistancePeer}\"]"
+            },
+            {
+              "$ref": "state.instances[\"${resistanceHost}\"]"
+            }
+          ],
+          "as": "sampledLeaderLegal"
+        },
+        {
+          "op": "expect",
+          "path": "$sampledLeaderLegal",
+          "equals": "${canLeadElite}"
+        }
+      ]
+    },
+    {
+      "id": "4b247831ae6f8ffd-natok",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "dynamic-resistance-fixtures#resistanceSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "resistanceSubject",
+          "path": "$subject"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${resistanceSubject}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "resistancePeer"
+        },
+        {
+          "op": "bind",
+          "as": "resistancePeerType",
+          "path": "catalog[\"${peer}\"].primaryType"
+        },
+        {
+          "op": "bind",
+          "as": "resistancePeerName",
+          "path": "catalog[\"${peer}\"].name"
+        },
+        {
+          "op": "bind",
+          "as": "sampledReplacement",
+          "value": [
+            {
+              "type": "${resistancePeerType}",
+              "name": "${resistancePeerName}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "matchingReplacementCount",
+          "path": "$sampledReplacement[*type=character&name=Na'Kal].length"
+        },
+        {
+          "op": "bind",
+          "as": "canReplaceNatok",
+          "value": {
+            "$in": [
+              "${matchingReplacementCount}",
+              [
+                1
+              ]
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "canNamedReplace",
+          "args": [
+            {
+              "$ref": "state.instances[\"${resistancePeer}\"]"
+            },
+            {
+              "$ref": "state.instances[\"${resistanceSubject}\"]"
+            }
+          ],
+          "as": "sampledReplacementLegal"
+        },
+        {
+          "op": "expect",
+          "path": "$sampledReplacementLegal",
+          "equals": "${canReplaceNatok}"
+        }
+      ]
+    },
+    {
+      "id": "4b247831ae6f8ffd-dangerous",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "dynamic-resistance-fixtures#resistanceSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "resistanceConflict",
+          "path": "$conflict.id"
+        },
+        {
+          "op": "bind",
+          "as": "resistanceHost",
+          "path": "$host"
+        },
+        {
+          "op": "bind",
+          "as": "resistanceAttacker",
+          "path": "$attacker"
+        },
+        {
+          "op": "bind",
+          "as": "resistanceAbility",
+          "path": "$type"
+        },
+        {
+          "op": "invoke",
+          "method": "resist",
+          "args": [
+            {
+              "$ref": "state.instances[\"${resistanceHost}\"]"
+            },
+            5,
+            "${resistanceAbility}",
+            false,
+            {
+              "$ref": "state.instances[\"${resistanceAttacker}\"]"
+            },
+            true
+          ],
+          "as": "expectedDamage"
+        },
+        {
+          "op": "expect",
+          "path": "$expectedDamage",
+          "equals": 3
+        },
+        {
+          "op": "bind",
+          "as": "damageBefore",
+          "path": "state.instances[\"${resistanceHost}\"].normalDamage"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${resistanceAttacker}:${resistanceHost}:${resistanceConflict}"
+        },
+        {
+          "op": "bind",
+          "as": "hostNeutralized",
+          "path": "state.instances[\"${resistanceHost}\"].neutralized"
+        },
+        {
+          "op": "bind",
+          "as": "damageRecipient",
+          "value": [
+            {
+              "neutralized": "${hostNeutralized}"
+            }
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "resistanceNormalDamage": "$damageRecipient[*neutralized=false]"
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "state.instances[\"${resistanceHost}\"].normalDamage",
+              "equals": {
+                "$add": [
+                  "${damageBefore}",
+                  "${expectedDamage}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "4b247831ae6f8ffd-dangerous-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "dynamic-resistance-fixtures#resistanceSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "resistanceConflict",
+          "path": "$conflict.id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "resistancePeer"
+        },
+        {
+          "op": "bind",
+          "as": "resistancePeerType",
+          "path": "catalog[\"${peer}\"].primaryType"
+        },
+        {
+          "op": "bind",
+          "as": "resistanceTypeMapping",
+          "value": {
+            "fleet": "military"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "peerConflictType",
+          "path": "$resistanceTypeMapping.${resistancePeerType}",
+          "default": "intrigue"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${resistanceConflict}].type",
+          "value": "${peerConflictType}"
+        },
+        {
+          "op": "bind",
+          "as": "opposeOption",
+          "value": "oppose:${resistancePeer}:${resistanceConflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "resistanceOptions"
+        },
+        {
+          "op": "bind",
+          "as": "legalOppose",
+          "path": "$resistanceOptions[id=${opposeOption}].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${legalOppose}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${resistanceConflict}].commitments[instanceId=${resistancePeer}&role=oppose]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "as": "dangerousGamePolicies",
+          "path": "state.conflictPolicies"
+        },
+        {
+          "op": "set",
+          "path": "state.conflictPolicies",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${resistanceConflict}].commitments[instanceId=${resistancePeer}&role=oppose]"
+            },
+            {
+              "$ref": "state.conflicts[id=${resistanceConflict}]"
+            }
+          ],
+          "as": "contributionWithoutDangerousGame"
+        },
+        {
+          "op": "set",
+          "path": "state.conflictPolicies",
+          "value": "${dangerousGamePolicies}"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${resistanceConflict}].commitments[instanceId=${resistancePeer}&role=oppose]"
+            },
+            {
+              "$ref": "state.conflicts[id=${resistanceConflict}]"
+            }
+          ],
+          "as": "contributionWithDangerousGame"
+        },
+        {
+          "op": "expect",
+          "path": "$contributionWithDangerousGame",
+          "equals": {
+            "$add": [
+              "${contributionWithoutDangerousGame}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "75b734e3e006f3f0",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "dynamic-resistance-fixtures#resistanceSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "stabilizerInstance",
+          "path": "$subject"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "stabilizerPeer"
+        },
+        {
+          "op": "bind",
+          "as": "stabilizerPeerType",
+          "path": "catalog[\"${peer}\"].primaryType"
+        },
+        {
+          "op": "bind",
+          "as": "stabilizerAttachmentExpected",
+          "value": {
+            "$in": [
+              "${stabilizerPeerType}",
+              [
+                "character",
+                "fleet"
+              ]
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${stabilizerInstance}\"]"
+            },
+            {
+              "$ref": "state.instances[\"${stabilizerPeer}\"]"
+            }
+          ],
+          "as": "stabilizerAttachmentLegal"
+        },
+        {
+          "op": "expect",
+          "path": "$stabilizerAttachmentLegal",
+          "equals": "${stabilizerAttachmentExpected}"
+        }
+      ]
+    },
+    {
+      "id": "75b734e3e006f3f0-enhancement",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "dynamic-resistance-fixtures#resistanceSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "stabilizerHost",
+          "path": "$host"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "stabilizerPeer"
+        },
+        {
+          "op": "invoke",
+          "method": "dynamicAttackResistance",
+          "args": [
+            {
+              "$ref": "state.instances[\"${stabilizerHost}\"]"
+            },
+            true
+          ],
+          "as": "originalStabilizerResistance"
+        },
+        {
+          "op": "bind",
+          "as": "extraFleetSerial",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "bind",
+          "as": "extraFleetDefinition",
+          "value": "fixture.faction-stat-${extraFleetSerial}"
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.cruiser",
+          "id": "${extraFleetDefinition}",
+          "set": {
+            "identityKey": "${extraFleetDefinition}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 20
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${extraFleetDefinition}",
+          "zone": "support",
+          "as": "extraStabilizerFleet"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${stabilizerPeer}\"].attachedTo",
+          "value": "${extraStabilizerFleet}"
+        },
+        {
+          "op": "bind",
+          "as": "stabilizerIdentity",
+          "path": "catalog[\"${subject}\"].identityKey"
+        },
+        {
+          "op": "bind",
+          "as": "peerIdentity",
+          "path": "catalog[\"${peer}\"].identityKey"
+        },
+        {
+          "op": "bind",
+          "as": "matchingStabilizerIdentity",
+          "value": {
+            "$in": [
+              "${peerIdentity}",
+              [
+                "${stabilizerIdentity}"
+              ]
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "identityResistanceBonus",
+          "value": {
+            "true": 1,
+            "false": 0
+          }
+        },
+        {
+          "op": "bind",
+          "as": "expectedIdentityBonus",
+          "path": "$identityResistanceBonus.${matchingStabilizerIdentity}"
+        },
+        {
+          "op": "invoke",
+          "method": "dynamicAttackResistance",
+          "args": [
+            {
+              "$ref": "state.instances[\"${stabilizerHost}\"]"
+            },
+            true
+          ],
+          "as": "currentStabilizerResistance"
+        },
+        {
+          "op": "expect",
+          "path": "$currentStabilizerResistance",
+          "equals": {
+            "$add": [
+              "${originalStabilizerResistance}",
+              "${expectedIdentityBonus}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "75b734e3e006f3f0-conflict",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "dynamic-resistance-fixtures#resistanceSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "stabilizerHost",
+          "path": "$host"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "stabilizerPeer"
+        },
+        {
+          "op": "bind",
+          "as": "stabilizerConflict",
+          "path": "$conflict.id"
+        },
+        {
+          "op": "bind",
+          "as": "sampledConflictBehavior",
+          "path": "catalog[\"${peer}\"].behaviorRefsByRuleset.published-original-v1",
+          "default": ""
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${stabilizerConflict}].behaviorId",
+          "value": "${sampledConflictBehavior}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${stabilizerConflict}].cardInstanceId",
+          "value": "${stabilizerPeer}"
+        },
+        {
+          "op": "bind",
+          "as": "sampledConflictName",
+          "path": "catalog[\"${peer}\"].name"
+        },
+        {
+          "op": "bind",
+          "as": "sampledConflictPrint",
+          "path": "catalog[\"${peer}\"].printedText"
+        },
+        {
+          "op": "bind",
+          "as": "sampledConflictText",
+          "path": "catalog[\"${peer}\"].effectiveTextByRuleset.published-original-v1",
+          "default": "${sampledConflictPrint}"
+        },
+        {
+          "op": "invoke",
+          "method": "dynamicAttackResistance",
+          "args": [
+            {
+              "$ref": "state.instances[\"${stabilizerHost}\"]"
+            },
+            true
+          ],
+          "as": "currentStabilizerResistance"
+        },
+        {
+          "op": "bind",
+          "as": "stabilizerConflictEvidence",
+          "value": [
+            "${currentStabilizerResistance}",
+            "${sampledConflictName}",
+            "${sampledConflictText}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$stabilizerConflictEvidence.$json",
+          "matches": "^\\[(?:1,(?:\"babylon 4\",\"(?:[^\"\\\\]|\\\\.)*\"|\"(?:[^\"\\\\]|\\\\.)*\",\"(?:[^\"\\\\]|\\\\.)*babylon 4 conflict(?:[^\"\\\\]|\\\\.)*\")|0,(?!(?:\"babylon 4\",\"(?:[^\"\\\\]|\\\\.)*\"|\"(?:[^\"\\\\]|\\\\.)*\",\"(?:[^\"\\\\]|\\\\.)*babylon 4 conflict(?:[^\"\\\\]|\\\\.)*\")\\])\"(?:[^\"\\\\]|\\\\.)*\",\"(?:[^\"\\\\]|\\\\.)*\")\\]$",
+          "flags": "i"
+        }
+      ]
+    },
+    {
+      "id": "75b734e3e006f3f0-natoth",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "dynamic-resistance-fixtures#resistanceSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "natothHost",
+          "path": "$host"
+        },
+        {
+          "op": "bind",
+          "as": "natothAttacker",
+          "path": "$attacker"
+        },
+        {
+          "op": "bind",
+          "as": "natothConflict",
+          "path": "$conflict.id"
+        },
+        {
+          "op": "bind",
+          "as": "natothAttackType",
+          "path": "$type"
+        },
+        {
+          "op": "invoke",
+          "method": "resist",
+          "args": [
+            {
+              "$ref": "state.instances[\"${natothHost}\"]"
+            },
+            5,
+            "${natothAttackType}",
+            false,
+            {
+              "$ref": "state.instances[\"${natothAttacker}\"]"
+            },
+            true
+          ],
+          "as": "natothExpectedDamage"
+        },
+        {
+          "op": "expect",
+          "path": "$natothExpectedDamage",
+          "equals": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${natothAttacker}:${natothHost}:${natothConflict}"
+        }
+      ]
+    },
+    {
+      "id": "2c410d1561ef647f",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "dynamic-resistance-fixtures#resistanceSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "subjectCard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "zone": "support",
+          "definition": "${peer}",
+          "as": "sampledCard"
+        },
+        {
+          "op": "bind",
+          "path": "$conflict.id",
+          "as": "conflictId"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflictId}].cardInstanceId",
+          "value": "${sampledCard}"
+        },
+        {
+          "op": "invoke",
+          "method": "dangerousGameBonus",
+          "as": "bonus",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflictId}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$bonus",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "id": "2c410d1561ef647f-character",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "dynamic-resistance-fixtures#resistanceSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "subjectCard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "zone": "support",
+          "definition": "${peer}",
+          "as": "sampledCard"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].name",
+          "as": "printedName"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$in": [
+              "${printedName}",
+              [
+                "Na'Toth"
+              ]
+            ]
+          },
+          "as": "isNamed"
+        },
+        {
+          "op": "invoke",
+          "method": "canNamedReplace",
+          "as": "replacementLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${sampledCard}"
+            },
+            {
+              "$ref": "state.instances.${subjectCard}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$replacementLegal",
+          "equals": "${isNamed}"
+        }
+      ]
+    },
+    {
+      "id": "f314b5055a1c5c1a",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "dynamic-resistance-fixtures#resistanceSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "resistancePrinting"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${resistancePrinting}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "$host",
+          "as": "resistanceHost"
+        },
+        {
+          "op": "bind",
+          "path": "$attacker",
+          "as": "resistanceAttacker"
+        },
+        {
+          "op": "bind",
+          "path": "$conflict.id",
+          "as": "resistanceConflict"
+        },
+        {
+          "op": "bind",
+          "path": "$type",
+          "as": "resistanceAbility"
+        },
+        {
+          "op": "invoke",
+          "method": "resist",
+          "args": [
+            {
+              "$ref": "state.instances.${resistanceHost}"
+            },
+            5,
+            "${resistanceAbility}",
+            false,
+            {
+              "$ref": "state.instances.${resistanceAttacker}"
+            },
+            true
+          ],
+          "as": "resistanceExpected"
+        },
+        {
+          "op": "expect",
+          "path": "$resistanceExpected",
+          "equals": 2
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${resistanceHost}.normalDamage",
+          "as": "resistanceBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${resistanceAttacker}:${resistanceHost}:${resistanceConflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${resistanceHost}.normalDamage",
+          "equals": {
+            "$add": [
+              "${resistanceBefore}",
+              "${resistanceExpected}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "f314b5055a1c5c1a-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "dynamic-resistance-fixtures#resistanceSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "resistancePrinting"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${resistancePrinting}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "resistancePeer"
+        },
+        {
+          "op": "bind",
+          "path": "$host",
+          "as": "resistanceHost"
+        },
+        {
+          "op": "bind",
+          "path": "$attacker",
+          "as": "resistanceAttacker"
+        },
+        {
+          "op": "bind",
+          "path": "$conflict.id",
+          "as": "resistanceConflict"
+        },
+        {
+          "op": "bind",
+          "path": "$type",
+          "as": "resistanceAbility"
+        },
+        {
+          "op": "invoke",
+          "method": "resist",
+          "args": [
+            {
+              "$ref": "state.instances.${resistanceHost}"
+            },
+            5,
+            "${resistanceAbility}",
+            false,
+            {
+              "$ref": "state.instances.${resistanceAttacker}"
+            },
+            true
+          ],
+          "as": "resistanceExpected"
+        },
+        {
+          "op": "expect",
+          "path": "$resistanceExpected",
+          "equals": 2
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${resistanceHost}.normalDamage",
+          "as": "resistanceBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${resistanceAttacker}:${resistanceHost}:${resistanceConflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${resistanceHost}.normalDamage",
+          "equals": {
+            "$add": [
+              "${resistanceBefore}",
+              "${resistanceExpected}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "f314b5055a1c5c1a-leader",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "dynamic-resistance-fixtures#resistanceSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "resistancePrinting"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${resistancePrinting}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "$host",
+          "as": "resistanceHost"
+        },
+        {
+          "op": "bind",
+          "path": "$attacker",
+          "as": "resistanceAttacker"
+        },
+        {
+          "op": "bind",
+          "path": "$conflict.id",
+          "as": "resistanceConflict"
+        },
+        {
+          "op": "bind",
+          "path": "$type",
+          "as": "resistanceAbility"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${resistancePrinting}"
+            },
+            "strife"
+          ],
+          "as": "resistanceStrife"
+        },
+        {
+          "op": "invoke",
+          "method": "resist",
+          "args": [
+            {
+              "$ref": "state.instances.${resistanceHost}"
+            },
+            5,
+            "${resistanceAbility}",
+            false,
+            {
+              "$ref": "state.instances.${resistanceAttacker}"
+            },
+            true
+          ],
+          "as": "resistanceExpected"
+        },
+        {
+          "op": "expect",
+          "path": "$resistanceExpected",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  5,
+                  {
+                    "$mul": [
+                      -1,
+                      "${resistanceStrife}"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${resistanceHost}.normalDamage",
+          "as": "resistanceBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${resistanceAttacker}:${resistanceHost}:${resistanceConflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${resistanceHost}.normalDamage",
+          "equals": {
+            "$add": [
+              "${resistanceBefore}",
+              "${resistanceExpected}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "cb9d50bbab930b4e",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "dynamic-resistance-fixtures#resistanceSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "natothHost",
+          "path": "$host"
+        },
+        {
+          "op": "bind",
+          "as": "natothAttacker",
+          "path": "$attacker"
+        },
+        {
+          "op": "bind",
+          "as": "natothConflict",
+          "path": "$conflict.id"
+        },
+        {
+          "op": "bind",
+          "as": "natothAttackType",
+          "path": "$type"
+        },
+        {
+          "op": "invoke",
+          "method": "resist",
+          "args": [
+            {
+              "$ref": "state.instances[\"${natothHost}\"]"
+            },
+            5,
+            "${natothAttackType}",
+            false,
+            {
+              "$ref": "state.instances[\"${natothAttacker}\"]"
+            },
+            true
+          ],
+          "as": "natothExpectedDamage"
+        },
+        {
+          "op": "expect",
+          "path": "$natothExpectedDamage",
+          "equals": 4
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${natothHost}.normalDamage",
+          "as": "timeBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${natothAttacker}:${natothHost}:${natothConflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${natothHost}.normalDamage",
+          "equals": {
+            "$add": [
+              "${timeBefore}",
+              "${natothExpectedDamage}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "cb9d50bbab930b4e-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "dynamic-resistance-fixtures#resistanceSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "resistanceLeader"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${resistanceLeader}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "resistanceFleet"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${resistanceLeader}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${resistanceLeader}:${resistanceFleet}"
+        },
+        {
+          "op": "invoke",
+          "method": "ledFleetAttackDamageResist",
+          "args": [
+            {
+              "$ref": "state.instances.${resistanceFleet}"
+            }
+          ],
+          "as": "leaderFleetResistance"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${resistanceLeader}"
+            },
+            "strife"
+          ],
+          "as": "leaderStrife"
+        },
+        {
+          "op": "expect",
+          "path": "$leaderFleetResistance",
+          "equals": "${leaderStrife}"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "4b247831ae6f8ffd",
+      "name": "enabled card: 'Elite Black Omega' ('owner:437') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:437",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "4b247831ae6f8ffd",
+      "name": "enabled card: 'Elite Black Omega' ('owner:437') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:437",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "4b247831ae6f8ffd",
+      "name": "enabled card: 'Elite Black Omega' ('owner:437') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:437",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "4b247831ae6f8ffd",
+      "name": "enabled card: 'Elite Black Omega' ('owner:437') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:437",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "4b247831ae6f8ffd",
+      "name": "enabled card: 'Elite Black Omega' ('owner:437') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:437",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "4b247831ae6f8ffd-natok",
+      "name": "enabled card: 'General Na\\'Tok' ('owner:584') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:584",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "4b247831ae6f8ffd-natok",
+      "name": "enabled card: 'General Na\\'Tok' ('owner:584') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:584",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "4b247831ae6f8ffd-natok",
+      "name": "enabled card: 'General Na\\'Tok' ('owner:584') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:584",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "4b247831ae6f8ffd-natok",
+      "name": "enabled card: 'General Na\\'Tok' ('owner:584') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:584",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "4b247831ae6f8ffd-natok",
+      "name": "enabled card: 'General Na\\'Tok' ('owner:584') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:584",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "4b247831ae6f8ffd-dangerous",
+      "name": "enabled card: 'Dangerous Game' ('owner:310') > layer mechanism — behavior:event.dangerous-game, op:conflictPolicy",
+      "args": {
+        "subject": "owner:310"
+      }
+    },
+    {
+      "template": "4b247831ae6f8ffd-dangerous-peer",
+      "name": "enabled card: 'Dangerous Game' ('owner:310') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:310",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "4b247831ae6f8ffd-dangerous-peer",
+      "name": "enabled card: 'Dangerous Game' ('owner:310') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:310",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "4b247831ae6f8ffd-dangerous-peer",
+      "name": "enabled card: 'Dangerous Game' ('owner:310') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:310",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "4b247831ae6f8ffd-dangerous-peer",
+      "name": "enabled card: 'Dangerous Game' ('owner:310') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:310",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "4b247831ae6f8ffd-dangerous-peer",
+      "name": "enabled card: 'Dangerous Game' ('owner:310') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:310",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "4b247831ae6f8ffd-dangerous-peer",
+      "name": "enabled card: 'Dangerous Game' ('owner:310') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:310",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "4b247831ae6f8ffd-dangerous-peer",
+      "name": "enabled card: 'Dangerous Game' ('owner:310') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:310",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "4b247831ae6f8ffd-dangerous-peer",
+      "name": "enabled card: 'Dangerous Game' ('owner:310') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:310",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "4b247831ae6f8ffd-dangerous-peer",
+      "name": "enabled card: 'Dangerous Game' ('owner:310') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:310",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "4b247831ae6f8ffd-dangerous-peer",
+      "name": "enabled card: 'Dangerous Game' ('owner:310') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:310",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "75b734e3e006f3f0",
+      "name": "enabled card: 'Time Stabilizer' ('owner:1538') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1538",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "75b734e3e006f3f0",
+      "name": "enabled card: 'Time Stabilizer' ('owner:1538') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1538",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "75b734e3e006f3f0",
+      "name": "enabled card: 'Time Stabilizer' ('owner:1538') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1538",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "75b734e3e006f3f0",
+      "name": "enabled card: 'Time Stabilizer' ('owner:1538') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1538",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "75b734e3e006f3f0",
+      "name": "enabled card: 'Time Stabilizer' ('owner:1538') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1538",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "75b734e3e006f3f0",
+      "name": "enabled card: 'Time Stabilizer' ('owner:1538') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:1538",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "75b734e3e006f3f0",
+      "name": "enabled card: 'Time Stabilizer' ('owner:1538') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:1538",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "75b734e3e006f3f0",
+      "name": "enabled card: 'Time Stabilizer' ('owner:1538') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:1538",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "75b734e3e006f3f0",
+      "name": "enabled card: 'Time Stabilizer' ('owner:1538') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:1538",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "75b734e3e006f3f0",
+      "name": "enabled card: 'Time Stabilizer' ('owner:1538') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:1538",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "75b734e3e006f3f0-enhancement",
+      "name": "enabled card: 'Time Stabilizer' ('owner:1538') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:1538",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "75b734e3e006f3f0-enhancement",
+      "name": "enabled card: 'Time Stabilizer' ('owner:1538') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:1538",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "75b734e3e006f3f0-enhancement",
+      "name": "enabled card: 'Time Stabilizer' ('owner:1538') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:1538",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "75b734e3e006f3f0-enhancement",
+      "name": "enabled card: 'Time Stabilizer' ('owner:1538') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:1538",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "75b734e3e006f3f0-enhancement",
+      "name": "enabled card: 'Time Stabilizer' ('owner:1538') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:1538",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "75b734e3e006f3f0-conflict",
+      "name": "enabled card: 'Time Stabilizer' ('owner:1538') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:1538",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "75b734e3e006f3f0-conflict",
+      "name": "enabled card: 'Time Stabilizer' ('owner:1538') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:1538",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "75b734e3e006f3f0-conflict",
+      "name": "enabled card: 'Time Stabilizer' ('owner:1538') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:1538",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "75b734e3e006f3f0-conflict",
+      "name": "enabled card: 'Time Stabilizer' ('owner:1538') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:1538",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "75b734e3e006f3f0-conflict",
+      "name": "enabled card: 'Time Stabilizer' ('owner:1538') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:1538",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "75b734e3e006f3f0-natoth",
+      "name": "enabled card: 'Lady Na\\'Toth' ('owner:773') > layer mechanism — behavior:character.lady-natoth, flag:canReplaceNamed, flag:inherentTraits",
+      "args": {
+        "subject": "owner:773"
+      }
+    },
+    {
+      "template": "2c410d1561ef647f",
+      "name": "enabled card: 'Dangerous Game' ('owner:310') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:310",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "2c410d1561ef647f",
+      "name": "enabled card: 'Dangerous Game' ('owner:310') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:310",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "2c410d1561ef647f",
+      "name": "enabled card: 'Dangerous Game' ('owner:310') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:310",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "2c410d1561ef647f",
+      "name": "enabled card: 'Dangerous Game' ('owner:310') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:310",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "2c410d1561ef647f",
+      "name": "enabled card: 'Dangerous Game' ('owner:310') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:310",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "2c410d1561ef647f-character",
+      "name": "enabled card: 'Lady Na\\'Toth' ('owner:773') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:773",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "2c410d1561ef647f-character",
+      "name": "enabled card: 'Lady Na\\'Toth' ('owner:773') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:773",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "2c410d1561ef647f-character",
+      "name": "enabled card: 'Lady Na\\'Toth' ('owner:773') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:773",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "2c410d1561ef647f-character",
+      "name": "enabled card: 'Lady Na\\'Toth' ('owner:773') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:773",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "2c410d1561ef647f-character",
+      "name": "enabled card: 'Lady Na\\'Toth' ('owner:773') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:773",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "f314b5055a1c5c1a",
+      "name": "enabled card: 'Elite Black Omega' ('owner:437') > layer mechanism — behavior:fleet.elite-black-omega, flag:participationUsingMilitary",
+      "args": {
+        "subject": "owner:437"
+      }
+    },
+    {
+      "template": "f314b5055a1c5c1a-peer",
+      "name": "enabled card: 'Elite Black Omega' ('owner:437') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:437",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "f314b5055a1c5c1a-peer",
+      "name": "enabled card: 'Elite Black Omega' ('owner:437') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:437",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "f314b5055a1c5c1a-peer",
+      "name": "enabled card: 'Elite Black Omega' ('owner:437') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:437",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "f314b5055a1c5c1a-peer",
+      "name": "enabled card: 'Elite Black Omega' ('owner:437') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:437",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "f314b5055a1c5c1a-peer",
+      "name": "enabled card: 'Elite Black Omega' ('owner:437') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:437",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "f314b5055a1c5c1a-leader",
+      "name": "enabled card: 'General Na\\'Tok' ('owner:584') > layer mechanism — behavior:character.general-natok, flag:canReplaceNamed",
+      "args": {
+        "subject": "owner:584"
+      }
+    },
+    {
+      "template": "cb9d50bbab930b4e",
+      "name": "enabled card: 'Time Stabilizer' ('owner:1538') > layer mechanism — behavior:enhancement.time-stabilizer",
+      "args": {
+        "subject": "owner:1538"
+      }
+    },
+    {
+      "template": "cb9d50bbab930b4e-peer",
+      "name": "enabled card: 'General Na\\'Tok' ('owner:584') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:584",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "cb9d50bbab930b4e-peer",
+      "name": "enabled card: 'General Na\\'Tok' ('owner:584') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:584",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "cb9d50bbab930b4e-peer",
+      "name": "enabled card: 'General Na\\'Tok' ('owner:584') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:584",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "cb9d50bbab930b4e-peer",
+      "name": "enabled card: 'General Na\\'Tok' ('owner:584') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:584",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "cb9d50bbab930b4e-peer",
+      "name": "enabled card: 'General Na\\'Tok' ('owner:584') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:584",
+        "peer": "owner:329"
+      }
+    }
+  ]
+}

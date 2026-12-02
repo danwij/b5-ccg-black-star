@@ -1,0 +1,3063 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-conflict-policy-cards.test.ts",
+  "tests": [
+    {
+      "name": "Persistent conflict policy batch / R1 actions, sponsorship, War; R2:p74:e9 > owner:549: normal sponsorship and complete behavior",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:549",
+            true
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subject}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${definition.printedCost}"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "fixture.conflict.raises-tensions",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "hasTensionOppositionDuty",
+          "args": [
+            "seat-human"
+          ],
+          "as": "duty"
+        },
+        {
+          "op": "expect",
+          "path": "$duty",
+          "equals": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${subject}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=wave-conflict-${cs}].commitments",
+          "some": {
+            "instanceId": "${subject}",
+            "role": "oppose"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "proj",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${proj}"
+        }
+      ]
+    },
+    {
+      "name": "Persistent conflict policy batch / R1 actions, sponsorship, War; R2:p74:e9 > owner:549: insufficient sponsorship influence is rejected before rotation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:549",
+            true
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 50
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subject}\"].zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${sponsor}\"].rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Persistent conflict policy batch / R1 actions, sponsorship, War; R2:p74:e9 > owner:549: source blanking stops its active text",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:549"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${subject}\"].suppressed",
+          "value": true
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "fixture.conflict.raises-tensions",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "hasTensionOppositionDuty",
+          "args": [
+            "seat-human"
+          ],
+          "as": "duty"
+        },
+        {
+          "op": "expect",
+          "path": "$duty",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Persistent conflict policy batch / R1 actions, sponsorship, War; R2:p74:e9 > owner:549: source departure and saved projection",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:549"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances[\"${subject}\"]"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "fixture.conflict.raises-tensions",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "hasTensionOppositionDuty",
+          "args": [
+            "seat-human"
+          ],
+          "as": "duty"
+        },
+        {
+          "op": "expect",
+          "path": "$duty",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "proj",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${proj}"
+        }
+      ]
+    },
+    {
+      "name": "Persistent conflict policy batch / R1 actions, sponsorship, War; R2:p74:e9 > owner:835: normal sponsorship and complete behavior",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:835",
+            true
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subject}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${definition.printedCost}"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.affirmation-of-power",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=wave-conflict-${cs}].status",
+          "equals": "canceled"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subject}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "proj",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${proj}"
+        }
+      ]
+    },
+    {
+      "name": "Persistent conflict policy batch / R1 actions, sponsorship, War; R2:p74:e9 > owner:835: insufficient sponsorship influence is rejected before rotation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:835",
+            true
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 50
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subject}\"].zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${sponsor}\"].rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Persistent conflict policy batch / R1 actions, sponsorship, War; R2:p74:e9 > owner:835: source blanking stops its active text",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:835"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${subject}\"].suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "none": {
+            "id": "activate:${subject}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Persistent conflict policy batch / R1 actions, sponsorship, War; R2:p74:e9 > owner:835: source departure and saved projection",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:835"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances[\"${subject}\"]"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "proj",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${proj}"
+        }
+      ]
+    },
+    {
+      "name": "Persistent conflict policy batch / R1 actions, sponsorship, War; R2:p74:e9 > owner:935: normal sponsorship and complete behavior",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:935",
+            true
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subject}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${definition.printedCost}"
+        },
+        {
+          "op": "invoke",
+          "method": "extraCardConflictAvailable",
+          "args": [
+            "seat-human"
+          ],
+          "as": "avail"
+        },
+        {
+          "op": "expect",
+          "path": "$avail",
+          "equals": true
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "fixture.conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=wave-conflict-${cs}].won",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subject}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "proj",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${proj}"
+        }
+      ]
+    },
+    {
+      "name": "Persistent conflict policy batch / R1 actions, sponsorship, War; R2:p74:e9 > owner:935: insufficient sponsorship influence is rejected before rotation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:935",
+            true
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 50
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subject}\"].zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${sponsor}\"].rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Persistent conflict policy batch / R1 actions, sponsorship, War; R2:p74:e9 > owner:935: source blanking stops its active text",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:935"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${subject}\"].suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "extraCardConflictAvailable",
+          "args": [
+            "seat-human"
+          ],
+          "as": "avail"
+        },
+        {
+          "op": "expect",
+          "path": "$avail",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Persistent conflict policy batch / R1 actions, sponsorship, War; R2:p74:e9 > owner:935: source departure and saved projection",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:935"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances[\"${subject}\"]"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "extraCardConflictAvailable",
+          "args": [
+            "seat-human"
+          ],
+          "as": "avail"
+        },
+        {
+          "op": "expect",
+          "path": "$avail",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "proj",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${proj}"
+        }
+      ]
+    },
+    {
+      "name": "Persistent conflict policy batch / R1 actions, sponsorship, War; R2:p74:e9 > owner:1076: normal sponsorship and complete behavior",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:1076",
+            true
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subject}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${definition.printedCost}"
+        },
+        {
+          "op": "invoke",
+          "method": "warInitiationPayment",
+          "args": [
+            "seat-human"
+          ],
+          "as": "pay1"
+        },
+        {
+          "op": "expect",
+          "path": "$pay1",
+          "equals": 5
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 51
+        },
+        {
+          "op": "invoke",
+          "method": "warInitiationPayment",
+          "args": [
+            "seat-human"
+          ],
+          "as": "pay2"
+        },
+        {
+          "op": "expect",
+          "path": "$pay2",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "as": "proj",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${proj}"
+        }
+      ]
+    },
+    {
+      "name": "Persistent conflict policy batch / R1 actions, sponsorship, War; R2:p74:e9 > owner:1076: insufficient sponsorship influence is rejected before rotation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:1076",
+            true
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 50
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subject}\"].zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${sponsor}\"].rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Persistent conflict policy batch / R1 actions, sponsorship, War; R2:p74:e9 > owner:1076: source blanking stops its active text",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:1076"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${subject}\"].suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "warInitiationPayment",
+          "args": [
+            "seat-human"
+          ],
+          "as": "pay"
+        },
+        {
+          "op": "expect",
+          "path": "$pay",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Persistent conflict policy batch / R1 actions, sponsorship, War; R2:p74:e9 > owner:1076: source departure and saved projection",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:1076"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances[\"${subject}\"]"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "warInitiationPayment",
+          "args": [
+            "seat-human"
+          ],
+          "as": "pay"
+        },
+        {
+          "op": "expect",
+          "path": "$pay",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "as": "proj",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${proj}"
+        }
+      ]
+    },
+    {
+      "name": "Persistent conflict policy batch / R1 actions, sponsorship, War; R2:p74:e9 > owner:1694: normal sponsorship and complete behavior",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:1694",
+            true
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subject}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${definition.printedCost}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "hand",
+          "as": "narn"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances[\"${narn}\"]"
+            },
+            "support",
+            "seat-narn",
+            "sponsor"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subject}\"].chaos",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "as": "proj",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${proj}"
+        }
+      ]
+    },
+    {
+      "name": "Persistent conflict policy batch / R1 actions, sponsorship, War; R2:p74:e9 > owner:1694: insufficient sponsorship influence is rejected before rotation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:1694",
+            true
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 50
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subject}\"].zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${sponsor}\"].rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Persistent conflict policy batch / R1 actions, sponsorship, War; R2:p74:e9 > owner:1694: source blanking stops its active text",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:1694"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${subject}\"].suppressed",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "hand",
+          "as": "narn"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances[\"${narn}\"]"
+            },
+            "support",
+            "seat-narn",
+            "sponsor"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subject}\"].chaos",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Persistent conflict policy batch / R1 actions, sponsorship, War; R2:p74:e9 > owner:1694: source departure and saved projection",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:1694"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances[\"${subject}\"]"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "proj",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${proj}"
+        }
+      ]
+    },
+    {
+      "name": "Persistent conflict policy batch / R1 actions, sponsorship, War; R2:p74:e9 > Lantz blocks passing only while he has a legal tension-raising opposition",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:549"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "fixture.conflict.raises-tensions",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "o1"
+        },
+        {
+          "op": "expect",
+          "path": "$o1",
+          "none": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${subject}\"].rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "o2"
+        },
+        {
+          "op": "expect",
+          "path": "$o2",
+          "some": {
+            "id": "pass"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Persistent conflict policy batch / R1 actions, sponsorship, War; R2:p74:e9 > Lantz does not require an illegal Military or multi-side opposition",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:549"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "fixture.conflict.raises-tensions",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cs}].type",
+          "value": "military"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cs}].war",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "hasTensionOppositionDuty",
+          "args": [
+            "seat-human"
+          ],
+          "as": "d1"
+        },
+        {
+          "op": "expect",
+          "path": "$d1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cs}].type",
+          "value": "diplomacy"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cs}].multiSide",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "hasTensionOppositionDuty",
+          "args": [
+            "seat-human"
+          ],
+          "as": "d2"
+        },
+        {
+          "op": "expect",
+          "path": "$d2",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Persistent conflict policy batch / R1 actions, sponsorship, War; R2:p74:e9 > Lou distinguishes B5-loss capability from the current winner and rejects Military",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:835"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.affirmation-of-power",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "character.lou-welch"
+          ],
+          "as": "lou"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances[\"${subject}\"]"
+            },
+            {
+              "$path": "$lou.character.activated"
+            },
+            null,
+            "wave-conflict-${cs}"
+          ],
+          "as": "k1"
+        },
+        {
+          "op": "expect",
+          "path": "$k1",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cs}].behaviorId",
+          "value": "conflict.hate-crime"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cs}].type",
+          "value": "intrigue"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances[\"${subject}\"]"
+            },
+            {
+              "$path": "$lou.character.activated"
+            },
+            null,
+            "wave-conflict-${cs}"
+          ],
+          "as": "k2"
+        },
+        {
+          "op": "expect",
+          "path": "$k2",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cs}].type",
+          "value": "military"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances[\"${subject}\"]"
+            },
+            {
+              "$path": "$lou.character.activated"
+            },
+            null,
+            "wave-conflict-${cs}"
+          ],
+          "as": "k3"
+        },
+        {
+          "op": "expect",
+          "path": "$k3",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cs}].type",
+          "value": "diplomacy"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cs}].declarationBlankedAtReveal",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances[\"${subject}\"]"
+            },
+            {
+              "$path": "$lou.character.activated"
+            },
+            null,
+            "wave-conflict-${cs}"
+          ],
+          "as": "k4"
+        },
+        {
+          "op": "expect",
+          "path": "$k4",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Persistent conflict policy batch / R1 actions, sponsorship, War; R2:p74:e9 > Momentum permits two real card declarations and discards on its target's loss, not another faction's",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:935"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "hand",
+          "as": "one"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "hand",
+          "as": "two"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${one}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${two}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[*initiatorSeat=seat-human]",
+          "length": 2
+        },
+        {
+          "op": "invoke",
+          "method": "extraCardConflictAvailable",
+          "args": [
+            "seat-human"
+          ],
+          "as": "avail"
+        },
+        {
+          "op": "expect",
+          "path": "$avail",
+          "equals": false
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "fixture.conflict.raises-tensions",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": false,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "discardEnhancementsOnConflictLoss",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subject}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cs}].initiatorSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "invoke",
+          "method": "discardEnhancementsOnConflictLoss",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subject}\"].zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Persistent conflict policy batch / R1 actions, sponsorship, War; R2:p74:e9 > Momentum's ongoing extra slot composes with Concentrated Effort's scheduled second conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:935"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turnRules",
+          "value": [
+            {
+              "id": "scheduled",
+              "kind": "extra-card-conflict",
+              "actorSeat": "seat-human",
+              "sourceId": "${subject}",
+              "startTurn": "${turn}",
+              "endTurn": "${turn}",
+              "passedSeats": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].extraCardConflictsUsed",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].extraCardConflictUsed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "extraCardConflictAvailable",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].extraCardConflictsUsed",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "extraCardConflictAvailable",
+          "args": [
+            "seat-human"
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Persistent conflict policy batch / R1 actions, sponsorship, War; R2:p74:e9 > Peaceful Solutions charges at equality, including a real War declaration, but not above B5",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:1076"
+          ]
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "war",
+            "kind": "war",
+            "duringCivilWar": false,
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare-war"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "some": {
+            "war": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Persistent conflict policy batch / R1 actions, sponsorship, War; R2:p74:e9 > Peaceful Solutions prevents an unaffordable War, but ordinary Military cards do not pay",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:1076"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 48
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "war",
+            "kind": "war",
+            "duringCivilWar": false,
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.military",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "declare-war"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 48
+        }
+      ]
+    },
+    {
+      "name": "Persistent conflict policy batch / R1 actions, sponsorship, War; R2:p74:e9 > Win-Win counts only another player's actual loyal character/fleet sponsorship",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:1694"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.winwin-Narn-seat-narn-sponsor",
+          "from": "fixture.narn.diplomat",
+          "set": {
+            "identityKey": "fixture.winwin-Narn-seat-narn-sponsor",
+            "printedRace": "Narn",
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.winwin-Narn-seat-narn-sponsor",
+          "zone": "hand",
+          "as": "c0"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances[\"${c0}\"]"
+            },
+            "support",
+            "seat-narn",
+            "sponsor"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.winwin-Human-seat-narn-sponsor",
+          "from": "fixture.narn.diplomat",
+          "set": {
+            "identityKey": "fixture.winwin-Human-seat-narn-sponsor",
+            "printedRace": "Human",
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.winwin-Human-seat-narn-sponsor",
+          "zone": "hand",
+          "as": "c1"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances[\"${c1}\"]"
+            },
+            "support",
+            "seat-narn",
+            "sponsor"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.winwin-Human-seat-human-sponsor",
+          "from": "fixture.narn.diplomat",
+          "set": {
+            "identityKey": "fixture.winwin-Human-seat-human-sponsor",
+            "printedRace": "Human",
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.winwin-Human-seat-human-sponsor",
+          "zone": "hand",
+          "as": "c2"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances[\"${c2}\"]"
+            },
+            "support",
+            "seat-human",
+            "sponsor"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.winwin-Narn-seat-narn-putIntoPlay",
+          "from": "fixture.narn.diplomat",
+          "set": {
+            "identityKey": "fixture.winwin-Narn-seat-narn-putIntoPlay",
+            "printedRace": "Narn",
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.winwin-Narn-seat-narn-putIntoPlay",
+          "zone": "hand",
+          "as": "c3"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances[\"${c3}\"]"
+            },
+            "support",
+            "seat-narn",
+            "putIntoPlay"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subject}\"].chaos",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${subject}\"].suppressed",
+          "value": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subject}\"].chaos",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Persistent conflict policy batch / R1 actions, sponsorship, War; R2:p74:e9 > Win-Win needs a Drakh sponsor and native Drakh custody even when text is blank",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:1694",
+            true
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementSponsorLegal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${subject}\"]"
+            },
+            {
+              "$ref": "state.instances[\"${host}\"]"
+            }
+          ],
+          "as": "l1"
+        },
+        {
+          "op": "expect",
+          "path": "$l1",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementSponsorLegal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${subject}\"]"
+            },
+            {
+              "$ref": "state.instances[\"${sponsor}\"]"
+            }
+          ],
+          "as": "l2"
+        },
+        {
+          "op": "expect",
+          "path": "$l2",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances[\"${subject}\"]"
+            },
+            "support",
+            "seat-human",
+            "putIntoPlay"
+          ],
+          "throws": "Drakh"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subject}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${subject}\"].suppressed",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${subject}\"].controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDrakhEnhancementCustody",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subject}\"].zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Persistent conflict policy batch / R1 actions, sponsorship, War; R2:p74:e9 > Win-Win's another-player predicate follows the enhanced faction, while Chaos stays on the card",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:1694"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${subject}\"].enhancedFactionSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "hand",
+          "as": "narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "human"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances[\"${narn}\"]"
+            },
+            "support",
+            "seat-narn",
+            "sponsor"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subject}\"].chaos",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances[\"${human}\"]"
+            },
+            "support",
+            "seat-human",
+            "sponsor"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subject}\"].chaos",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subject}\"].controllerSeat",
+          "equals": "seat-human"
+        }
+      ]
+    },
+    {
+      "name": "Persistent conflict policy batch / R1 actions, sponsorship, War; R2:p74:e9 > Momentum loses permission while blanked without discarding on a blanked loss",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:935"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "fixture.conflict.raises-tensions",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": false,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${subject}\"].suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "discardEnhancementsOnConflictLoss",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subject}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${subject}\"].suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "extraCardConflictAvailable",
+          "args": [
+            "seat-human"
+          ],
+          "as": "avail"
+        },
+        {
+          "op": "expect",
+          "path": "$avail",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cs}].status",
+          "value": "canceled"
+        },
+        {
+          "op": "invoke",
+          "method": "discardEnhancementsOnConflictLoss",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subject}\"].zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Persistent conflict policy batch / R1 actions, sponsorship, War; R2:p74:e9 > Peaceful Solutions uses current B5 influence and stacks each active copy",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:1076"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 49
+        },
+        {
+          "op": "invoke",
+          "method": "warInitiationPayment",
+          "args": [
+            "seat-human"
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "expect",
+          "path": "$p1",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 50
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1076",
+          "zone": "support",
+          "as": "second"
+        },
+        {
+          "op": "invoke",
+          "method": "warInitiationPayment",
+          "args": [
+            "seat-human"
+          ],
+          "as": "p2"
+        },
+        {
+          "op": "expect",
+          "path": "$p2",
+          "equals": 10
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${second}\"].suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "warInitiationPayment",
+          "args": [
+            "seat-human"
+          ],
+          "as": "p3"
+        },
+        {
+          "op": "expect",
+          "path": "$p3",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Persistent conflict policy batch / R1 actions, sponsorship, War; R2:p74:e9 > Lantz's obligation follows control, positive current ability and conflict lifetime",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:549"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "fixture.conflict.raises-tensions",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "hasTensionOppositionDuty",
+          "args": [
+            "seat-human"
+          ],
+          "as": "d1"
+        },
+        {
+          "op": "expect",
+          "path": "$d1",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${subject}\"].normalDamage",
+          "value": 7
+        },
+        {
+          "op": "invoke",
+          "method": "hasTensionOppositionDuty",
+          "args": [
+            "seat-human"
+          ],
+          "as": "d2"
+        },
+        {
+          "op": "expect",
+          "path": "$d2",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${subject}\"].normalDamage",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${subject}\"].controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "hasTensionOppositionDuty",
+          "args": [
+            "seat-human"
+          ],
+          "as": "d3"
+        },
+        {
+          "op": "expect",
+          "path": "$d3",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${subject}\"].controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cs}].status",
+          "value": "canceled"
+        },
+        {
+          "op": "invoke",
+          "method": "hasTensionOppositionDuty",
+          "args": [
+            "seat-human"
+          ],
+          "as": "d4"
+        },
+        {
+          "op": "expect",
+          "path": "$d4",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Persistent conflict policy batch / R1 actions, sponsorship, War; R2:p74:e9 > Lou snapshots a real target choice and does not pay for a departed target",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:835"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.affirmation-of-power",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "other-conflict",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "diplomacy",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.affirmation-of-power",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": false,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": null,
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": []
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "activate-target"
+        },
+        {
+          "op": "bind",
+          "as": "proj",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${proj}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].status",
+          "value": "canceled"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "wave-conflict-${cs}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subject}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subject}\"].rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Persistent conflict policy batch / R1 actions, sponsorship, War; R2:p74:e9 > Win-Win clears Chaos on departure, and event reversal restores the removed counter state",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:1694"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${subject}\"].chaos",
+          "value": 3
+        },
+        {
+          "op": "engineFlag",
+          "name": "recordingEventEffects",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances[\"${host}\"]"
+            },
+            [
+              {
+                "op": "discardEnhancementReversibly"
+              }
+            ],
+            [
+              "${subject}"
+            ]
+          ]
+        },
+        {
+          "op": "engineFlag",
+          "name": "recordingEventEffects",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subject}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subject}\"].chaos",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[kind=eventZoneChange]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subject}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subject}\"].chaos",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances[\"${subject}\"]"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subject}\"].chaos",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Persistent conflict policy batch / R1 actions, sponsorship, War; R2:p74:e9 > Win-Win rejects sponsor-labelled entry without an actual Drakh character sponsor",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:1694",
+            true
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances[\"${subject}\"]"
+            },
+            "support",
+            "seat-human",
+            "sponsor"
+          ],
+          "throws": "Drakh"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subject}\"].zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Persistent conflict policy batch / R1 actions, sponsorship, War; R2:p74:e9 > Momentum plus Concentrated Effort offers and consumes three actual card declarations",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:935"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turnRules",
+          "value": [
+            {
+              "id": "extra",
+              "kind": "extra-card-conflict",
+              "sourceId": "${subject}",
+              "actorSeat": "seat-human",
+              "startTurn": "${turn}",
+              "endTurn": "${turn}",
+              "passedSeats": []
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "hand",
+          "as": "c1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "hand",
+          "as": "c2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "hand",
+          "as": "c3"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${c1}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${c2}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${c3}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[*initiatorSeat=seat-human]",
+          "length": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].extraCardConflictsUsed",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "extraCardConflictAvailable",
+          "args": [
+            "seat-human"
+          ],
+          "as": "avail"
+        },
+        {
+          "op": "expect",
+          "path": "$avail",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Persistent conflict policy batch / R1 actions, sponsorship, War; R2:p74:e9 > face-down enhancement sources do not grant permissions or trigger printed effects",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:935"
+          ],
+          "as": "face0"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${subject}\"].faceDown",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "extraCardConflictAvailable",
+          "args": [
+            "seat-human"
+          ],
+          "as": "avail"
+        },
+        {
+          "op": "expect",
+          "path": "$avail",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:1076"
+          ],
+          "as": "face1"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${subject}\"].faceDown",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "warInitiationPayment",
+          "args": [
+            "seat-human"
+          ],
+          "as": "pay"
+        },
+        {
+          "op": "expect",
+          "path": "$pay",
+          "equals": 0
+        },
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:1694"
+          ],
+          "as": "face2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${subject}\"].faceDown",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "hand",
+          "as": "narn"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances[\"${narn}\"]"
+            },
+            "support",
+            "seat-narn",
+            "sponsor"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subject}\"].chaos",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Persistent conflict policy batch / R1 actions, sponsorship, War; R2:p74:e9 > Eliminate Threats then Not Meant to Be restores Win-Win's Chaos through the real event path",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-policy-card-fixtures#policyCardSetup",
+          "args": [
+            "owner:1694"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${subject}\"].chaos",
+          "value": 3
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:436",
+          "zone": "hand",
+          "as": "removal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${removal}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subject}\"].zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subject}\"].chaos",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-human",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${removal}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subject}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${subject}\"].chaos",
+          "equals": 3
+        }
+      ]
+    }
+  ]
+}

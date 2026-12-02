@@ -1,0 +1,1963 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/host-policy-fixtures.ts",
+  "templates": [
+    {
+      "id": "0217fb00ef3c59a2",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-policy-fixtures#hostSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "enhancement"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${enhancement}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${enhancement}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${enhancement}\"].attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "eventHostProtected",
+          "args": [
+            "seat-narn",
+            "${host}",
+            "character"
+          ],
+          "as": "foreignBlocks"
+        },
+        {
+          "op": "expect",
+          "path": "$foreignBlocks",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "eventHostProtected",
+          "args": [
+            "seat-human",
+            "${host}",
+            "character"
+          ],
+          "as": "ownPermits"
+        },
+        {
+          "op": "expect",
+          "path": "$ownPermits",
+          "equals": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "sampled"
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${enhancement}\"]"
+            },
+            {
+              "$ref": "state.instances[\"${sampled}\"]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[*ambassadorInstanceId=${sampled}].length",
+          "as": "ambassadors"
+        },
+        {
+          "op": "bind",
+          "as": "isNotAmbassador",
+          "value": {
+            "$in": [
+              "${ambassadors}",
+              [
+                0
+              ]
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": "${isNotAmbassador}"
+        },
+        {
+          "op": "bind",
+          "as": "legality",
+          "value": [
+            "${legal}"
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "legal": "$legality[*@=true]"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.instances[\"${enhancement}\"].attachedTo",
+              "value": "${sampled}"
+            },
+            {
+              "op": "bind",
+              "path": "catalog.${peer}.primaryType",
+              "as": "sampledType"
+            },
+            {
+              "op": "invoke",
+              "method": "eventHostProtected",
+              "args": [
+                "seat-human",
+                "${sampled}",
+                "${sampledType}"
+              ],
+              "as": "nowProtected"
+            },
+            {
+              "op": "expect",
+              "path": "$nowProtected",
+              "equals": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "0217fb00ef3c59a2-agenda",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-policy-fixtures#hostSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "enhancement"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${enhancement}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${enhancement}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${enhancement}\"].attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "eventHostProtected",
+          "args": [
+            "seat-narn",
+            "${host}",
+            "character"
+          ],
+          "as": "foreignBlocks"
+        },
+        {
+          "op": "expect",
+          "path": "$foreignBlocks",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "eventHostProtected",
+          "args": [
+            "seat-human",
+            "${host}",
+            "character"
+          ],
+          "as": "ownPermits"
+        },
+        {
+          "op": "expect",
+          "path": "$ownPermits",
+          "equals": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "agenda",
+          "set": {
+            "marks": {}
+          },
+          "as": "sampled"
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${enhancement}\"]"
+            },
+            {
+              "$ref": "state.instances[\"${sampled}\"]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[*ambassadorInstanceId=${sampled}].length",
+          "as": "ambassadors"
+        },
+        {
+          "op": "bind",
+          "as": "isNotAmbassador",
+          "value": {
+            "$in": [
+              "${ambassadors}",
+              [
+                0
+              ]
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": "${isNotAmbassador}"
+        },
+        {
+          "op": "bind",
+          "as": "legality",
+          "value": [
+            "${legal}"
+          ]
+        },
+        {
+          "op": "for",
+          "over": {
+            "legal": "$legality[*@=true]"
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.instances[\"${enhancement}\"].attachedTo",
+              "value": "${sampled}"
+            },
+            {
+              "op": "bind",
+              "path": "catalog.${peer}.primaryType",
+              "as": "sampledType"
+            },
+            {
+              "op": "invoke",
+              "method": "eventHostProtected",
+              "args": [
+                "seat-human",
+                "${sampled}",
+                "${sampledType}"
+              ],
+              "as": "nowProtected"
+            },
+            {
+              "op": "expect",
+              "path": "$nowProtected",
+              "equals": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "21466cee53def917",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-policy-fixtures#hostSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "enhancement"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${enhancement}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${enhancement}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "damaged",
+          "set": {
+            "normalDamage": 1
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "canRepair",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances[\"${damaged}\"]"
+            }
+          ],
+          "as": "repair"
+        },
+        {
+          "op": "expect",
+          "path": "$repair",
+          "equals": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "sampled",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${sampled}\"].controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${sampled}\"].normalDamage",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "canRepair",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances[\"${sampled}\"]"
+            }
+          ],
+          "as": "sampledRepair"
+        },
+        {
+          "op": "expect",
+          "path": "$sampledRepair",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "21466cee53def917-location",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-policy-fixtures#hostSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "enhancement"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${enhancement}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${enhancement}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "damaged",
+          "set": {
+            "normalDamage": 1
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "canRepair",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances[\"${damaged}\"]"
+            }
+          ],
+          "as": "repair"
+        },
+        {
+          "op": "expect",
+          "path": "$repair",
+          "equals": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "sampled",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "legalFactionEnhancementTargets",
+          "args": [
+            {
+              "$ref": "state.instances[\"${enhancement}\"]"
+            }
+          ],
+          "as": "locations"
+        },
+        {
+          "op": "expect",
+          "path": "$locations",
+          "notContains": "seat-narn"
+        }
+      ]
+    },
+    {
+      "id": "db5876d2b0939583",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-policy-fixtures#hostSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "enhancement"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${enhancement}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${enhancement}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${enhancement}\"].attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${host}\"]"
+            },
+            "conspiracy"
+          ],
+          "as": "conspiracy"
+        },
+        {
+          "op": "expect",
+          "path": "$conspiracy",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${host}\"].zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "invoke",
+          "method": "resist",
+          "args": [
+            {
+              "$ref": "state.instances[\"${host}\"]"
+            },
+            5,
+            "intrigue"
+          ],
+          "as": "resistance"
+        },
+        {
+          "op": "expect",
+          "path": "$resistance",
+          "equals": 4
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "sampled",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "resist",
+          "args": [
+            {
+              "$ref": "state.instances[\"${host}\"]"
+            },
+            50,
+            "intrigue"
+          ],
+          "as": "baseResistance"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${sampled}\"].controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${sampled}\"].zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "bind",
+          "as": "copTraits",
+          "value": [
+            "Psi Corps Character. Psi Cop.",
+            "Psi Cop.",
+            "Human Psi Corps Starting Ambassador. Psi Corps Character. Psi Cop.",
+            "Psi Corps Character. Psi Cop.  Psi Corps Ambassador's Assistant."
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${peer}.boldTraits[*@ in ${copTraits}].length",
+          "as": "copTraitCount"
+        },
+        {
+          "op": "bind",
+          "as": "hasCopTrait",
+          "value": [
+            {
+              "count": "${copTraitCount}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$hasCopTrait[*count>0].length",
+          "as": "delta"
+        },
+        {
+          "op": "invoke",
+          "method": "resist",
+          "args": [
+            {
+              "$ref": "state.instances[\"${host}\"]"
+            },
+            50,
+            "intrigue"
+          ],
+          "as": "afterResistance"
+        },
+        {
+          "op": "expect",
+          "path": "$afterResistance",
+          "equals": {
+            "$add": [
+              "${baseResistance}",
+              {
+                "$mul": [
+                  -1,
+                  "${delta}"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "db5876d2b0939583-captured",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-policy-fixtures#hostSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "enhancement"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${enhancement}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${enhancement}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${enhancement}\"].attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "call",
+          "function": "stats.cardTextBlanked",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${host}\"]"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "hostBlanked"
+        },
+        {
+          "op": "expect",
+          "path": "$hostBlanked",
+          "equals": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "sampled",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${sampled}\"].controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${sampled}\"].capturedFromSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${sampled}\"].suppressed",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${enhancement}\"].attachedTo",
+          "value": "${sampled}"
+        },
+        {
+          "op": "call",
+          "function": "stats.cardTextBlanked",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${sampled}\"]"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "usable"
+        },
+        {
+          "op": "expect",
+          "path": "$usable",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${enhancement}\"].suppressed",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "catalog.${peer}.behaviorRefsByRuleset.published-original-v1",
+          "default": "",
+          "as": "locationRule"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${locationRule}"
+          ],
+          "as": "behavior"
+        },
+        {
+          "op": "bind",
+          "path": "$behavior.location.usableTextWhileCaptured",
+          "default": false,
+          "as": "permission"
+        },
+        {
+          "op": "bind",
+          "as": "inverse",
+          "value": {
+            "true": false,
+            "false": true
+          }
+        },
+        {
+          "op": "bind",
+          "path": "$inverse.${permission}",
+          "as": "expected"
+        },
+        {
+          "op": "call",
+          "function": "stats.cardTextBlanked",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${sampled}\"]"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "blanked"
+        },
+        {
+          "op": "expect",
+          "path": "$blanked",
+          "equals": "${expected}"
+        }
+      ]
+    },
+    {
+      "id": "bc02611da9d28dc3",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-policy-fixtures#hostSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "enhancement"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${host}\"].definitionId",
+          "as": "hostDef"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${host}\"]"
+            },
+            {
+              "$card": "${hostDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${enhancement}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${enhancement}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${enhancement}\"].attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${host}\"]"
+            },
+            {
+              "$card": "${hostDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "diplomacy"
+        },
+        {
+          "op": "expect",
+          "path": "$diplomacy",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${host}\"]"
+            },
+            "destiny"
+          ],
+          "as": "destiny"
+        },
+        {
+          "op": "expect",
+          "path": "$destiny",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${host}\"]"
+            },
+            "vorlon"
+          ],
+          "as": "vorlon"
+        },
+        {
+          "op": "expect",
+          "path": "$vorlon",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "setTension",
+          "args": [
+            "Minbari->Human",
+            5
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions[\"Minbari->Human\"]",
+          "equals": 4
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "sampled",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${enhancement}\"]"
+            },
+            {
+              "$ref": "state.instances[\"${sampled}\"]"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "850252f8942f768a",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-policy-fixtures#hostSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "enhancement"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${enhancement}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${enhancement}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${enhancement}\"].attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${host}\"]"
+            },
+            "conspiracy"
+          ],
+          "as": "conspiracy"
+        },
+        {
+          "op": "expect",
+          "path": "$conspiracy",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${host}\"].zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "invoke",
+          "method": "resist",
+          "args": [
+            {
+              "$ref": "state.instances[\"${host}\"]"
+            },
+            5,
+            "intrigue"
+          ],
+          "as": "resistance"
+        },
+        {
+          "op": "expect",
+          "path": "$resistance",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "id": "850252f8942f768a-egyptian",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-policy-fixtures#hostSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "enhancement"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${enhancement}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${enhancement}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${enhancement}\"].attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "eventHostProtected",
+          "args": [
+            "seat-narn",
+            "${host}",
+            "character"
+          ],
+          "as": "foreign"
+        },
+        {
+          "op": "expect",
+          "path": "$foreign",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "eventHostProtected",
+          "args": [
+            "seat-human",
+            "${host}",
+            "character"
+          ],
+          "as": "self"
+        },
+        {
+          "op": "expect",
+          "path": "$self",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "3a29434f1aa11df6",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-policy-fixtures#hostSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "enhancement"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${enhancement}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${enhancement}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "damaged",
+          "set": {
+            "normalDamage": 1
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "canRepair",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances[\"${damaged}\"]"
+            }
+          ],
+          "as": "repair"
+        },
+        {
+          "op": "expect",
+          "path": "$repair",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "40280061b9458953",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-policy-fixtures#hostSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "enhancement"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${host}\"].definitionId",
+          "as": "hostDef"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${host}\"]"
+            },
+            {
+              "$card": "${hostDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${enhancement}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${enhancement}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${enhancement}\"].attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${host}\"]"
+            },
+            {
+              "$card": "${hostDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "diplomacy"
+        },
+        {
+          "op": "expect",
+          "path": "$diplomacy",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${host}\"]"
+            },
+            "destiny"
+          ],
+          "as": "destiny"
+        },
+        {
+          "op": "expect",
+          "path": "$destiny",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${host}\"]"
+            },
+            "vorlon"
+          ],
+          "as": "vorlon"
+        },
+        {
+          "op": "expect",
+          "path": "$vorlon",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "setTension",
+          "args": [
+            "Minbari->Human",
+            5
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions[\"Minbari->Human\"]",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "id": "9e3449aed2aba769",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "host-policy-fixtures#hostSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "enhancement"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${enhancement}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${enhancement}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${enhancement}\"].attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "call",
+          "function": "stats.cardTextBlanked",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${host}\"]"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "hostBlanked"
+        },
+        {
+          "op": "expect",
+          "path": "$hostBlanked",
+          "equals": false
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "0217fb00ef3c59a2",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "0217fb00ef3c59a2",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "0217fb00ef3c59a2",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "0217fb00ef3c59a2",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "0217fb00ef3c59a2",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "0217fb00ef3c59a2",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "0217fb00ef3c59a2",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "0217fb00ef3c59a2",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "0217fb00ef3c59a2",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "0217fb00ef3c59a2",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "0217fb00ef3c59a2",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "0217fb00ef3c59a2",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "0217fb00ef3c59a2",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "0217fb00ef3c59a2",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "0217fb00ef3c59a2",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "0217fb00ef3c59a2",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × event (sample≤5; 5/353) > vs 50 Credits a Week",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:1"
+      }
+    },
+    {
+      "template": "0217fb00ef3c59a2",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × event (sample≤5; 5/353) > vs Play for Keeps",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:1104"
+      }
+    },
+    {
+      "template": "0217fb00ef3c59a2",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × event (sample≤5; 5/353) > vs Search for Direction",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:1282"
+      }
+    },
+    {
+      "template": "0217fb00ef3c59a2",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × event (sample≤5; 5/353) > vs Triple-cross",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:1563"
+      }
+    },
+    {
+      "template": "0217fb00ef3c59a2",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × event (sample≤5; 5/353) > vs Contact with Vorlons",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:274"
+      }
+    },
+    {
+      "template": "0217fb00ef3c59a2",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "0217fb00ef3c59a2",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "0217fb00ef3c59a2",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "0217fb00ef3c59a2",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "0217fb00ef3c59a2",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "0217fb00ef3c59a2",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "0217fb00ef3c59a2",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "0217fb00ef3c59a2",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "0217fb00ef3c59a2",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "0217fb00ef3c59a2",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "0217fb00ef3c59a2",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "0217fb00ef3c59a2",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "0217fb00ef3c59a2",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "0217fb00ef3c59a2",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "0217fb00ef3c59a2",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "0217fb00ef3c59a2-agenda",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "0217fb00ef3c59a2-agenda",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "0217fb00ef3c59a2-agenda",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "0217fb00ef3c59a2-agenda",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "0217fb00ef3c59a2-agenda",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:431",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "21466cee53def917",
+      "name": "enabled card: 'Dwindling Resources' ('owner:424') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:424",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "21466cee53def917",
+      "name": "enabled card: 'Dwindling Resources' ('owner:424') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:424",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "21466cee53def917",
+      "name": "enabled card: 'Dwindling Resources' ('owner:424') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:424",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "21466cee53def917",
+      "name": "enabled card: 'Dwindling Resources' ('owner:424') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:424",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "21466cee53def917",
+      "name": "enabled card: 'Dwindling Resources' ('owner:424') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:424",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "21466cee53def917-location",
+      "name": "enabled card: 'Dwindling Resources' ('owner:424') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:424",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "21466cee53def917-location",
+      "name": "enabled card: 'Dwindling Resources' ('owner:424') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:424",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "21466cee53def917-location",
+      "name": "enabled card: 'Dwindling Resources' ('owner:424') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:424",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "21466cee53def917-location",
+      "name": "enabled card: 'Dwindling Resources' ('owner:424') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:424",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "21466cee53def917-location",
+      "name": "enabled card: 'Dwindling Resources' ('owner:424') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:424",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "db5876d2b0939583",
+      "name": "enabled card: 'The Badge & The Gloves' ('owner:1476') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1476",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "db5876d2b0939583",
+      "name": "enabled card: 'The Badge & The Gloves' ('owner:1476') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1476",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "db5876d2b0939583",
+      "name": "enabled card: 'The Badge & The Gloves' ('owner:1476') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1476",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "db5876d2b0939583",
+      "name": "enabled card: 'The Badge & The Gloves' ('owner:1476') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1476",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "db5876d2b0939583",
+      "name": "enabled card: 'The Badge & The Gloves' ('owner:1476') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1476",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "db5876d2b0939583-captured",
+      "name": "enabled card: 'Exploitation' ('owner:479') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:479",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "db5876d2b0939583-captured",
+      "name": "enabled card: 'Exploitation' ('owner:479') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:479",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "db5876d2b0939583-captured",
+      "name": "enabled card: 'Exploitation' ('owner:479') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:479",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "db5876d2b0939583-captured",
+      "name": "enabled card: 'Exploitation' ('owner:479') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:479",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "db5876d2b0939583-captured",
+      "name": "enabled card: 'Exploitation' ('owner:479') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:479",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "bc02611da9d28dc3",
+      "name": "enabled card: 'Triluminary' ('owner:1562') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1562",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "bc02611da9d28dc3",
+      "name": "enabled card: 'Triluminary' ('owner:1562') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1562",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "bc02611da9d28dc3",
+      "name": "enabled card: 'Triluminary' ('owner:1562') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1562",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "bc02611da9d28dc3",
+      "name": "enabled card: 'Triluminary' ('owner:1562') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1562",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "bc02611da9d28dc3",
+      "name": "enabled card: 'Triluminary' ('owner:1562') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1562",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "850252f8942f768a",
+      "name": "enabled card: 'The Badge & The Gloves' ('owner:1476') > layer mechanism — behavior:enhancement.badge-gloves",
+      "args": {
+        "subject": "owner:1476"
+      }
+    },
+    {
+      "template": "850252f8942f768a-egyptian",
+      "name": "enabled card: 'Egyptian God of Frustration' ('owner:431') > layer mechanism — behavior:enhancement.egyptian-god",
+      "args": {
+        "subject": "owner:431"
+      }
+    },
+    {
+      "template": "3a29434f1aa11df6",
+      "name": "enabled card: 'Dwindling Resources' ('owner:424') > layer mechanism — behavior:enhancement.dwindling-resources",
+      "args": {
+        "subject": "owner:424"
+      }
+    },
+    {
+      "template": "40280061b9458953",
+      "name": "enabled card: 'Triluminary' ('owner:1562') > layer mechanism — behavior:enhancement.triluminary, flag:hostAbility",
+      "args": {
+        "subject": "owner:1562"
+      }
+    },
+    {
+      "template": "9e3449aed2aba769",
+      "name": "enabled card: 'Exploitation' ('owner:479') > layer mechanism — behavior:enhancement.exploitation",
+      "args": {
+        "subject": "owner:479"
+      }
+    }
+  ]
+}

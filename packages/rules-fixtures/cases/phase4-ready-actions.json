@@ -1,0 +1,6155 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-ready-actions.test.ts",
+  "tests": [
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > owner:593 completes command and choices",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:593"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.good-to-go"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > owner:656 completes command and choices",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:656"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.hour-of-the-wolf"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > owner:1346 completes command and choices",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:1346"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.shal-mayan"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > owner:1299 completes command and choices",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:1299"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "location.sector-90"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > owner:701 completes command and choices",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:701"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.interference"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > owner:593 rejects an already-ready target without changing rotation or funds",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:593"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.good-to-go"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > owner:656 rejects an already-ready target without changing rotation or funds",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:656"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.hour-of-the-wolf"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > owner:1346 rejects an already-ready target without changing rotation or funds",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:1346"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.shal-mayan"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > owner:1299 rejects an already-ready target without changing rotation or funds",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:1299"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "location.sector-90"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > owner:701 rejects an already-ready target without changing rotation or funds",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:701"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.interference"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > owner:593 retains contribution but forbids same-conflict re-entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:593"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.good-to-go"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "p1Ser",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${p1Ser}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${p1Ser}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${p1Ser}",
+          "zone": "support",
+          "as": "p1"
+        },
+        {
+          "op": "serial",
+          "as": "cSer"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cSer}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${p1}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "c",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${target}:${c}"
+        },
+        {
+          "op": "bind",
+          "as": "entry",
+          "path": "state.conflicts[id=${c}].commitments[instanceId=${target}]"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$path": "state.conflicts[id=${c}].commitments[instanceId=${target}]"
+            },
+            {
+              "$ref": "state.conflicts[id=${c}]"
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$path": "state.conflicts[id=${c}].commitments[instanceId=${target}]"
+            },
+            {
+              "$ref": "state.conflicts[id=${c}]"
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${target}:${c}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "p2Ser",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${p2Ser}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${p2Ser}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${p2Ser}",
+          "zone": "support",
+          "as": "p2"
+        },
+        {
+          "op": "serial",
+          "as": "c2Ser"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${c2Ser}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${p2}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "c2",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${target}:${c2}"
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > owner:656 retains contribution but forbids same-conflict re-entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:656"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.hour-of-the-wolf"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "p1Ser",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${p1Ser}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${p1Ser}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${p1Ser}",
+          "zone": "support",
+          "as": "p1"
+        },
+        {
+          "op": "serial",
+          "as": "cSer"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cSer}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${p1}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "c",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${target}:${c}"
+        },
+        {
+          "op": "bind",
+          "as": "entry",
+          "path": "state.conflicts[id=${c}].commitments[instanceId=${target}]"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$path": "state.conflicts[id=${c}].commitments[instanceId=${target}]"
+            },
+            {
+              "$ref": "state.conflicts[id=${c}]"
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$path": "state.conflicts[id=${c}].commitments[instanceId=${target}]"
+            },
+            {
+              "$ref": "state.conflicts[id=${c}]"
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${target}:${c}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "p2Ser",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${p2Ser}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${p2Ser}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${p2Ser}",
+          "zone": "support",
+          "as": "p2"
+        },
+        {
+          "op": "serial",
+          "as": "c2Ser"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${c2Ser}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${p2}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "c2",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${target}:${c2}"
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > owner:1346 retains contribution but forbids same-conflict re-entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:1346"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.shal-mayan"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "p1Ser",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${p1Ser}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${p1Ser}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${p1Ser}",
+          "zone": "support",
+          "as": "p1"
+        },
+        {
+          "op": "serial",
+          "as": "cSer"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cSer}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${p1}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "c",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${target}:${c}"
+        },
+        {
+          "op": "bind",
+          "as": "entry",
+          "path": "state.conflicts[id=${c}].commitments[instanceId=${target}]"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$path": "state.conflicts[id=${c}].commitments[instanceId=${target}]"
+            },
+            {
+              "$ref": "state.conflicts[id=${c}]"
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$path": "state.conflicts[id=${c}].commitments[instanceId=${target}]"
+            },
+            {
+              "$ref": "state.conflicts[id=${c}]"
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${target}:${c}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "p2Ser",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${p2Ser}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${p2Ser}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${p2Ser}",
+          "zone": "support",
+          "as": "p2"
+        },
+        {
+          "op": "serial",
+          "as": "c2Ser"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${c2Ser}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${p2}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "c2",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${target}:${c2}"
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > owner:656 cannot ready a supporting character",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:656"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.hour-of-the-wolf"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.zone",
+          "value": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "readyTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "preserve": true,
+              "innerCircle": true
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > owner:1346 cannot ready a supporting character",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:1346"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.shal-mayan"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.zone",
+          "value": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "readyTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "preserve": true,
+              "innerCircle": true
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > Good to Go pays one influence and rotates a chosen location",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:593"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.good-to-go"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${location}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > Good to Go requires a ready controlled location",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:593"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.good-to-go"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${location}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > Interference pays the highest current ability and cancels only the previous action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:701"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.interference"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.beginCardAction",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "activate:default"
+          ],
+          "as": "act"
+        },
+        {
+          "op": "push",
+          "path": "state.instances.${target}.continuous",
+          "value": {
+            "cardActionId": "${act.id}",
+            "sourceId": "${target}",
+            "ability": "intrigue",
+            "amount": 2,
+            "until": "endOfTurn",
+            "createsPsi": false
+          }
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              7
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "ratingDef",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${ratingDef}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "rating"
+        },
+        {
+          "op": "expect",
+          "path": "$rating",
+          "equals": 5
+        },
+        {
+          "op": "invoke",
+          "method": "actionBanned",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "activate:default"
+          ],
+          "as": "banA"
+        },
+        {
+          "op": "expect",
+          "path": "$banA",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "actionBanned",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "heal"
+          ],
+          "as": "banB"
+        },
+        {
+          "op": "expect",
+          "path": "$banB",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > Interference removes a canceled participant and bans repeating that action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:701"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.interference"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "p1Ser",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${p1Ser}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${p1Ser}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${p1Ser}",
+          "zone": "support",
+          "as": "p1"
+        },
+        {
+          "op": "serial",
+          "as": "cSer"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cSer}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${p1}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "c",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "support:${target}:${c}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${c}].commitments",
+          "none": {
+            "instanceId": "${target}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionBanned",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "support"
+          ],
+          "as": "banS"
+        },
+        {
+          "op": "expect",
+          "path": "$banS",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > Interference cannot target one's own character",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:701"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.interference"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "invoke",
+          "method": "readyTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "preserve": false,
+              "otherController": true
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > Sector 90 pays rounded-up half printed cost and cancels a boost",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:1299"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "location.sector-90"
+        },
+        {
+          "op": "bind",
+          "as": "p1Ser",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${p1Ser}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${p1Ser}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${p1Ser}",
+          "zone": "support",
+          "as": "p1"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.beginCardAction",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "activate:default"
+          ],
+          "as": "act"
+        },
+        {
+          "op": "push",
+          "path": "state.instances.${p1}.continuous",
+          "value": {
+            "cardActionId": "${act.id}",
+            "sourceId": "${target}",
+            "ability": "intrigue",
+            "amount": 3,
+            "until": "endOfTurn",
+            "createsPsi": false
+          }
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "cost",
+          "path": "catalog.owner:985.printedCost"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              {
+                "$ceilDiv": [
+                  "${cost}",
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "prDef",
+          "path": "state.instances.${p1}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${p1}"
+            },
+            {
+              "$card": "${prDef}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "pr"
+        },
+        {
+          "op": "expect",
+          "path": "$pr",
+          "equals": 10
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > owner:656 respects Crisis of Self",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:656"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.hour-of-the-wolf"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:296",
+          "zone": "support",
+          "set": {
+            "attachedTo": "${target}"
+          },
+          "as": "att"
+        },
+        {
+          "op": "invoke",
+          "method": "readyTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "preserve": true,
+              "innerCircle": true
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > owner:1346 respects Crisis of Self",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:1346"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.shal-mayan"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:296",
+          "zone": "support",
+          "set": {
+            "attachedTo": "${target}"
+          },
+          "as": "att"
+        },
+        {
+          "op": "invoke",
+          "method": "readyTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "preserve": true,
+              "innerCircle": true
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > Hunted gives the target's controller a real pay choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:656"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.hour-of-the-wolf"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:664",
+          "zone": "support",
+          "set": {
+            "attachedTo": "${target}"
+          },
+          "as": "att"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "ready-action-cost"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pay"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > Hunted gives the target's controller a real decline choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:656"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.hour-of-the-wolf"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:664",
+          "zone": "support",
+          "set": {
+            "attachedTo": "${target}"
+          },
+          "as": "att"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "ready-action-cost"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > Shal can ready a severely damaged neutralized IC character for healing again",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:1346"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.shal-mayan"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.severeDamage",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "heal:${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.severeDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > owner:656 leaves a readied character leading and allows a second fleet",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:656"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.hour-of-the-wolf"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "f1Ser",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${f1Ser}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${f1Ser}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${f1Ser}",
+          "zone": "support",
+          "as": "f1"
+        },
+        {
+          "op": "bind",
+          "as": "f2Ser",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${f2Ser}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${f2Ser}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${f2Ser}",
+          "zone": "support",
+          "as": "f2"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${target}:${f1}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.ledFleetIds",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "led1"
+        },
+        {
+          "op": "expect",
+          "path": "$led1",
+          "equals": [
+            "${f1}"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${target}:${f2}"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.ledFleetIds",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "led2"
+        },
+        {
+          "op": "expect",
+          "path": "$led2",
+          "equals": [
+            "${f1}",
+            "${f2}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "r1Def",
+          "path": "state.instances.${f1}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${f1}"
+            },
+            {
+              "$card": "${r1Def}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": 15
+        },
+        {
+          "op": "bind",
+          "as": "r2Def",
+          "path": "state.instances.${f2}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${f2}"
+            },
+            {
+              "$card": "${r2Def}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": 15
+        },
+        {
+          "op": "invoke",
+          "method": "neutralizeFleetLeaders",
+          "args": [
+            {
+              "$ref": "state.instances.${f2}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > owner:1346 leaves a readied character leading and allows a second fleet",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:1346"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.shal-mayan"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "f1Ser",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${f1Ser}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${f1Ser}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${f1Ser}",
+          "zone": "support",
+          "as": "f1"
+        },
+        {
+          "op": "bind",
+          "as": "f2Ser",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${f2Ser}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${f2Ser}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${f2Ser}",
+          "zone": "support",
+          "as": "f2"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${target}:${f1}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.ledFleetIds",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "led1"
+        },
+        {
+          "op": "expect",
+          "path": "$led1",
+          "equals": [
+            "${f1}"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${target}:${f2}"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.ledFleetIds",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "led2"
+        },
+        {
+          "op": "expect",
+          "path": "$led2",
+          "equals": [
+            "${f1}",
+            "${f2}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "r1Def",
+          "path": "state.instances.${f1}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${f1}"
+            },
+            {
+              "$card": "${r1Def}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": 15
+        },
+        {
+          "op": "bind",
+          "as": "r2Def",
+          "path": "state.instances.${f2}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${f2}"
+            },
+            {
+              "$card": "${r2Def}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": 15
+        },
+        {
+          "op": "invoke",
+          "method": "neutralizeFleetLeaders",
+          "args": [
+            {
+              "$ref": "state.instances.${f2}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > owner:593 JSON snapshot replays target selection and settled views",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:593"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.good-to-go"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "save",
+          "name": "saved"
+        },
+        {
+          "op": "bind",
+          "as": "expState",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "expView",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapRun",
+          "value": {
+            "state": "${expState}",
+            "view": "${expView}"
+          }
+        },
+        {
+          "op": "restore",
+          "name": "saved"
+        },
+        {
+          "op": "bind",
+          "as": "expStateAgain",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "expViewAgain",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapRunAgain",
+          "value": {
+            "state": "${expStateAgain}",
+            "view": "${expViewAgain}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$snapRunAgain",
+          "equals": "${snapRun}"
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > owner:656 JSON snapshot replays target selection and settled views",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:656"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.hour-of-the-wolf"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "save",
+          "name": "saved"
+        },
+        {
+          "op": "bind",
+          "as": "expState",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "expView",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapRun",
+          "value": {
+            "state": "${expState}",
+            "view": "${expView}"
+          }
+        },
+        {
+          "op": "restore",
+          "name": "saved"
+        },
+        {
+          "op": "bind",
+          "as": "expStateAgain",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "expViewAgain",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapRunAgain",
+          "value": {
+            "state": "${expStateAgain}",
+            "view": "${expViewAgain}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$snapRunAgain",
+          "equals": "${snapRun}"
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > owner:1346 JSON snapshot replays target selection and settled views",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:1346"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.shal-mayan"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "save",
+          "name": "saved"
+        },
+        {
+          "op": "bind",
+          "as": "expState",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "expView",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapRun",
+          "value": {
+            "state": "${expState}",
+            "view": "${expView}"
+          }
+        },
+        {
+          "op": "restore",
+          "name": "saved"
+        },
+        {
+          "op": "bind",
+          "as": "expStateAgain",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "expViewAgain",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapRunAgain",
+          "value": {
+            "state": "${expStateAgain}",
+            "view": "${expViewAgain}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$snapRunAgain",
+          "equals": "${snapRun}"
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > owner:1299 JSON snapshot replays target selection and settled views",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:1299"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "location.sector-90"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "save",
+          "name": "saved"
+        },
+        {
+          "op": "bind",
+          "as": "expState",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "expView",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapRun",
+          "value": {
+            "state": "${expState}",
+            "view": "${expView}"
+          }
+        },
+        {
+          "op": "restore",
+          "name": "saved"
+        },
+        {
+          "op": "bind",
+          "as": "expStateAgain",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "expViewAgain",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapRunAgain",
+          "value": {
+            "state": "${expStateAgain}",
+            "view": "${expViewAgain}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$snapRunAgain",
+          "equals": "${snapRun}"
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > owner:701 JSON snapshot replays target selection and settled views",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:701"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.interference"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "save",
+          "name": "saved"
+        },
+        {
+          "op": "bind",
+          "as": "expState",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "expView",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapRun",
+          "value": {
+            "state": "${expState}",
+            "view": "${expView}"
+          }
+        },
+        {
+          "op": "restore",
+          "name": "saved"
+        },
+        {
+          "op": "bind",
+          "as": "expStateAgain",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "expViewAgain",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapRunAgain",
+          "value": {
+            "state": "${expStateAgain}",
+            "view": "${expViewAgain}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$snapRunAgain",
+          "equals": "${snapRun}"
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > owner:593 ready reversal is scoped and leaves secondary damage intact",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:593"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.good-to-go"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[kind=readyAction]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.participationGuards",
+          "equals": [],
+          "default": []
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > owner:656 ready reversal is scoped and leaves secondary damage intact",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:656"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.hour-of-the-wolf"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[kind=readyAction]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.participationGuards",
+          "equals": [],
+          "default": []
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > owner:701 ready reversal is scoped and leaves secondary damage intact",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:701"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.interference"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[kind=readyAction]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.participationGuards",
+          "equals": [],
+          "default": []
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > owner:593 is reversed through a real Not Meant To Be play",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:593"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.good-to-go"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "record",
+          "path": "state.eventPlays[-1].id"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[id=${record}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > owner:656 is reversed through a real Not Meant To Be play",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:656"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.hour-of-the-wolf"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "record",
+          "path": "state.eventPlays[-1].id"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[id=${record}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > owner:701 is reversed through a real Not Meant To Be play",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:701"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.interference"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "record",
+          "path": "state.eventPlays[-1].id"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[id=${record}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              -5
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > ready reversal leaves a subsequent action's rotation and completed healing intact",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:656"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.hour-of-the-wolf"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "heal:${target}"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[kind=readyAction]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.latestCardAction",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "latest"
+        },
+        {
+          "op": "expect",
+          "path": "$latest.key",
+          "equals": "heal"
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > a readied leader's second fleet cannot join its prior conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:656"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.hour-of-the-wolf"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "f1Ser",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${f1Ser}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${f1Ser}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${f1Ser}",
+          "zone": "support",
+          "as": "f1"
+        },
+        {
+          "op": "bind",
+          "as": "f2Ser",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${f2Ser}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${f2Ser}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${f2Ser}",
+          "zone": "support",
+          "as": "f2"
+        },
+        {
+          "op": "bind",
+          "as": "nfSer",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${nfSer}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${nfSer}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${nfSer}",
+          "zone": "support",
+          "as": "nf"
+        },
+        {
+          "op": "serial",
+          "as": "cSer"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cSer}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${nf}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "c",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${target}:${f1}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${f1}:${c}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${target}:${f2}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${f2}:${c}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > the target's new entry cannot inherit a prior ready restriction or reversal",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:656"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.hour-of-the-wolf"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "innerCircle",
+            "seat-human",
+            "putIntoPlay"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[kind=readyAction]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.participationGuards",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > a returned fleet does not inherit its previous entry's leader",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:656"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.hour-of-the-wolf"
+        },
+        {
+          "op": "bind",
+          "as": "fleetSer",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${fleetSer}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${fleetSer}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${fleetSer}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${target}:${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${fleet}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.ledFleetIds",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "led"
+        },
+        {
+          "op": "expect",
+          "path": "$led",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > Sector 90 does not reverse completed draws or a generated conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:1299"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "location.sector-90"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.beginCardAction",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "activate:default"
+          ],
+          "as": "act"
+        },
+        {
+          "op": "bind",
+          "as": "p1Ser",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${p1Ser}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${p1Ser}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${p1Ser}",
+          "zone": "support",
+          "as": "p1"
+        },
+        {
+          "op": "serial",
+          "as": "cSer"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cSer}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${p1}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "c",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "bind",
+          "as": "h0",
+          "path": "state.instances[*zone=hand]"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${target}"
+            },
+            [
+              {
+                "op": "drawCards",
+                "amount": 1
+              }
+            ],
+            []
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "h1",
+          "path": "state.instances[*zone=hand]"
+        },
+        {
+          "op": "expect",
+          "path": "$h1.length",
+          "equals": {
+            "$add": [
+              "${h0.length}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.sourceActions[id=${act.id}].canceled",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${c}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*zone=hand]",
+          "length": "${h1.length}"
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > Interference cancels ongoing conversion through the shared action dependency",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:701"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.interference"
+        },
+        {
+          "op": "bind",
+          "as": "p1Ser",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${p1Ser}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${p1Ser}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${p1Ser}",
+          "zone": "support",
+          "as": "p1"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.beginCardAction",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "activate:default"
+          ],
+          "as": "act"
+        },
+        {
+          "op": "engineFlag",
+          "name": "currentSourceActionId",
+          "value": "${act.id}"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${target}"
+            },
+            [
+              {
+                "op": "grantAbilityConversion",
+                "conversion": {
+                  "source": "leadership",
+                  "as": "intrigue"
+                }
+              }
+            ],
+            [
+              "${p1}"
+            ]
+          ]
+        },
+        {
+          "op": "engineFlag",
+          "name": "currentSourceActionId",
+          "value": {
+            "$undefined": true
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "conversionSources",
+          "args": [
+            {
+              "$ref": "state.instances.${p1}"
+            },
+            "intrigue"
+          ],
+          "as": "x1"
+        },
+        {
+          "op": "expect",
+          "path": "$x1",
+          "contains": "leadership"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "conversionSources",
+          "args": [
+            {
+              "$ref": "state.instances.${p1}"
+            },
+            "intrigue"
+          ],
+          "as": "x2"
+        },
+        {
+          "op": "expect",
+          "path": "$x2",
+          "notContains": "leadership"
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > Interference cancels ongoing blanking through the shared action dependency",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:701"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.interference"
+        },
+        {
+          "op": "bind",
+          "as": "p1Ser",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${p1Ser}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${p1Ser}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${p1Ser}",
+          "zone": "support",
+          "as": "p1"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.beginCardAction",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "activate:default"
+          ],
+          "as": "act"
+        },
+        {
+          "op": "engineFlag",
+          "name": "currentSourceActionId",
+          "value": "${act.id}"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${target}"
+            },
+            [
+              {
+                "op": "suppressTextUntilEot",
+                "anyCard": true
+              }
+            ],
+            [
+              "${p1}"
+            ]
+          ]
+        },
+        {
+          "op": "engineFlag",
+          "name": "currentSourceActionId",
+          "value": {
+            "$undefined": true
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${p1}"
+            }
+          ],
+          "as": "x1"
+        },
+        {
+          "op": "expect",
+          "path": "$x1",
+          "equals": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${p1}"
+            }
+          ],
+          "as": "x2"
+        },
+        {
+          "op": "expect",
+          "path": "$x2",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > Interference cancels ongoing outgoing through the shared action dependency",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:701"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.interference"
+        },
+        {
+          "op": "bind",
+          "as": "p1Ser",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${p1Ser}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${p1Ser}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${p1Ser}",
+          "zone": "support",
+          "as": "p1"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.beginCardAction",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "activate:default"
+          ],
+          "as": "act"
+        },
+        {
+          "op": "engineFlag",
+          "name": "currentSourceActionId",
+          "value": "${act.id}"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${target}"
+            },
+            [
+              {
+                "op": "grantAttackOutgoingBonus",
+                "amount": 2,
+                "until": "endOfTurn"
+              }
+            ],
+            [
+              "${p1}"
+            ]
+          ]
+        },
+        {
+          "op": "engineFlag",
+          "name": "currentSourceActionId",
+          "value": {
+            "$undefined": true
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "attackOutgoingBonus",
+          "args": [
+            {
+              "$ref": "state.instances.${p1}"
+            }
+          ],
+          "as": "x1"
+        },
+        {
+          "op": "expect",
+          "path": "$x1",
+          "equals": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "attackOutgoingBonus",
+          "args": [
+            {
+              "$ref": "state.instances.${p1}"
+            }
+          ],
+          "as": "x2"
+        },
+        {
+          "op": "expect",
+          "path": "$x2",
+          "notEquals": 2
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > Interference cancels ongoing halfDamage through the shared action dependency",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:701"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.interference"
+        },
+        {
+          "op": "bind",
+          "as": "p1Ser",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${p1Ser}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${p1Ser}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${p1Ser}",
+          "zone": "support",
+          "as": "p1"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.beginCardAction",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "activate:default"
+          ],
+          "as": "act"
+        },
+        {
+          "op": "engineFlag",
+          "name": "currentSourceActionId",
+          "value": "${act.id}"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${target}"
+            },
+            [
+              {
+                "op": "grantHalfDamageWhenAttacked",
+                "until": "endOfTurn"
+              }
+            ],
+            [
+              "${p1}"
+            ]
+          ]
+        },
+        {
+          "op": "engineFlag",
+          "name": "currentSourceActionId",
+          "value": {
+            "$undefined": true
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "resist",
+          "args": [
+            {
+              "$ref": "state.instances.${p1}"
+            },
+            8,
+            "intrigue",
+            false,
+            {
+              "$undefined": true
+            },
+            true
+          ],
+          "as": "x1"
+        },
+        {
+          "op": "expect",
+          "path": "$x1",
+          "equals": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "resist",
+          "args": [
+            {
+              "$ref": "state.instances.${p1}"
+            },
+            8,
+            "intrigue",
+            false,
+            {
+              "$undefined": true
+            },
+            true
+          ],
+          "as": "x2"
+        },
+        {
+          "op": "expect",
+          "path": "$x2",
+          "notEquals": 4
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > Interference cancels ongoing ignoreDamage through the shared action dependency",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:701"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.interference"
+        },
+        {
+          "op": "bind",
+          "as": "p1Ser",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${p1Ser}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${p1Ser}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${p1Ser}",
+          "zone": "support",
+          "as": "p1"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.beginCardAction",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "activate:default"
+          ],
+          "as": "act"
+        },
+        {
+          "op": "engineFlag",
+          "name": "currentSourceActionId",
+          "value": "${act.id}"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${target}"
+            },
+            [
+              {
+                "op": "ignoreNormalDamageUntilEot"
+              }
+            ],
+            [
+              "${p1}"
+            ]
+          ]
+        },
+        {
+          "op": "engineFlag",
+          "name": "currentSourceActionId",
+          "value": {
+            "$undefined": true
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${p1}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "as": "x1Def",
+          "path": "state.instances.${p1}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${p1}"
+            },
+            {
+              "$card": "${x1Def}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "x1"
+        },
+        {
+          "op": "expect",
+          "path": "$x1",
+          "equals": 10
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${p1}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "as": "x2Def",
+          "path": "state.instances.${p1}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${p1}"
+            },
+            {
+              "$card": "${x2Def}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "x2"
+        },
+        {
+          "op": "expect",
+          "path": "$x2",
+          "notEquals": 10
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > Interference cancels ongoing control through the shared action dependency",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:701"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.interference"
+        },
+        {
+          "op": "bind",
+          "as": "p1Ser",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${p1Ser}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${p1Ser}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${p1Ser}",
+          "zone": "support",
+          "as": "p1"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.beginCardAction",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "activate:default"
+          ],
+          "as": "act"
+        },
+        {
+          "op": "engineFlag",
+          "name": "currentSourceActionId",
+          "value": "${act.id}"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${target}"
+            },
+            [
+              {
+                "op": "takeControl",
+                "until": "endOfTurn"
+              }
+            ],
+            [
+              "${p1}"
+            ]
+          ]
+        },
+        {
+          "op": "engineFlag",
+          "name": "currentSourceActionId",
+          "value": {
+            "$undefined": true
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${p1}.controllerSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${p1}.controllerSeat",
+          "notEquals": "seat-narn"
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > Interference cancels ongoing turnRule through the shared action dependency",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:701"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.interference"
+        },
+        {
+          "op": "bind",
+          "as": "p1Ser",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${p1Ser}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${p1Ser}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${p1Ser}",
+          "zone": "support",
+          "as": "p1"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.beginCardAction",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "activate:default"
+          ],
+          "as": "act"
+        },
+        {
+          "op": "engineFlag",
+          "name": "currentSourceActionId",
+          "value": "${act.id}"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${target}"
+            },
+            [
+              {
+                "op": "turnRule",
+                "kind": "block-transfers"
+              }
+            ],
+            [
+              "${p1}"
+            ]
+          ]
+        },
+        {
+          "op": "engineFlag",
+          "name": "currentSourceActionId",
+          "value": {
+            "$undefined": true
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "activeTurnRules",
+          "args": [
+            "block-transfers"
+          ],
+          "as": "x1"
+        },
+        {
+          "op": "expect",
+          "path": "$x1.length",
+          "greaterThan": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "activeTurnRules",
+          "args": [
+            "block-transfers"
+          ],
+          "as": "x2"
+        },
+        {
+          "op": "expect",
+          "path": "$x2.length",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > canceling one combat grant preserves an independent grant of the same protection",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:701"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.interference"
+        },
+        {
+          "op": "bind",
+          "as": "p1Ser",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${p1Ser}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${p1Ser}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${p1Ser}",
+          "zone": "support",
+          "as": "p1"
+        },
+        {
+          "op": "bind",
+          "as": "p2Ser",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${p2Ser}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${p2Ser}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${p2Ser}",
+          "zone": "support",
+          "as": "p2"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.beginCardAction",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "activate:default"
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "engineFlag",
+          "name": "currentSourceActionId",
+          "value": "${a1.id}"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${target}"
+            },
+            [
+              {
+                "op": "grantHalfDamageWhenAttacked",
+                "until": "endOfTurn"
+              }
+            ],
+            [
+              "${p1}"
+            ]
+          ]
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.beginCardAction",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${p2}"
+            },
+            "activate:default"
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "engineFlag",
+          "name": "currentSourceActionId",
+          "value": "${a2.id}"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${p2}"
+            },
+            [
+              {
+                "op": "grantHalfDamageWhenAttacked",
+                "until": "endOfTurn"
+              }
+            ],
+            [
+              "${p1}"
+            ]
+          ]
+        },
+        {
+          "op": "engineFlag",
+          "name": "currentSourceActionId",
+          "value": {
+            "$undefined": true
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "resist",
+          "args": [
+            {
+              "$ref": "state.instances.${p1}"
+            },
+            8,
+            "intrigue",
+            false,
+            {
+              "$undefined": true
+            },
+            true
+          ],
+          "as": "res"
+        },
+        {
+          "op": "expect",
+          "path": "$res",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > Hunted payment continuation survives JSON restart and revalidates the payer",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:656"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.hour-of-the-wolf"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:664",
+          "zone": "support",
+          "set": {
+            "attachedTo": "${target}"
+          },
+          "as": "att"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "save",
+          "name": "saved"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pay",
+          "commandId": "ready-replay-pay"
+        },
+        {
+          "op": "bind",
+          "as": "expState",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "expHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "expNarn",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapRun",
+          "value": {
+            "state": "${expState}",
+            "human": "${expHuman}",
+            "narn": "${expNarn}"
+          }
+        },
+        {
+          "op": "restore",
+          "name": "saved"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pay",
+          "commandId": "ready-replay-pay"
+        },
+        {
+          "op": "bind",
+          "as": "expStateAgain",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "expHumanAgain",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "expNarnAgain",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapRunAgain",
+          "value": {
+            "state": "${expStateAgain}",
+            "human": "${expHumanAgain}",
+            "narn": "${expNarnAgain}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$snapRunAgain",
+          "equals": "${snapRun}"
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > two leadership actions have independent, persisted sustain choices",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:656"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.hour-of-the-wolf"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "f1Ser",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${f1Ser}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${f1Ser}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${f1Ser}",
+          "zone": "support",
+          "as": "f1"
+        },
+        {
+          "op": "bind",
+          "as": "f2Ser",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${f2Ser}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${f2Ser}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${f2Ser}",
+          "zone": "support",
+          "as": "f2"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${target}:${f1}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${target}:${f2}"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[*id^=sustain-action:]",
+          "length": 2
+        },
+        {
+          "op": "bind",
+          "as": "recId",
+          "path": "state.sourceActions[sourceId=${target}&leadingFleetId=${f2}].id"
+        },
+        {
+          "op": "save",
+          "name": "saved"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain-action:${recId}",
+          "commandId": "ready-replay-sustain-action:${recId}"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.ledFleetIds",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "led1"
+        },
+        {
+          "op": "expect",
+          "path": "$led1",
+          "equals": [
+            "${f2}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "expState",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "expView",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapRun",
+          "value": {
+            "state": "${expState}",
+            "view": "${expView}"
+          }
+        },
+        {
+          "op": "restore",
+          "name": "saved"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain-action:${recId}",
+          "commandId": "ready-replay-sustain-action:${recId}"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.ledFleetIds",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "led2"
+        },
+        {
+          "op": "expect",
+          "path": "$led2",
+          "equals": [
+            "${f2}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "expStateAgain",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "expViewAgain",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapRunAgain",
+          "value": {
+            "state": "${expStateAgain}",
+            "view": "${expViewAgain}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$snapRunAgain",
+          "equals": "${snapRun}"
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > Lennan chooses between two led fleets and replays that repair choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:656"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.hour-of-the-wolf"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:791",
+          "zone": "innerCircle",
+          "as": "len"
+        },
+        {
+          "op": "bind",
+          "as": "f1Ser",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${f1Ser}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${f1Ser}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${f1Ser}",
+          "zone": "support",
+          "as": "f1"
+        },
+        {
+          "op": "bind",
+          "as": "f2Ser",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${f2Ser}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${f2Ser}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${f2Ser}",
+          "zone": "support",
+          "as": "f2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${f1}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${f2}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${len}:${f1}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${len}:${f2}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:656",
+          "zone": "hand",
+          "as": "second"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${second}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${len}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "activate-led-fleet"
+        },
+        {
+          "op": "save",
+          "name": "saved"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${f2}",
+          "commandId": "ready-replay-${f2}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${f1}.normalDamage",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${f2}.normalDamage",
+          "lessThan": 3
+        },
+        {
+          "op": "bind",
+          "as": "expState",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "expView",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapRun",
+          "value": {
+            "state": "${expState}",
+            "view": "${expView}"
+          }
+        },
+        {
+          "op": "restore",
+          "name": "saved"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${f2}",
+          "commandId": "ready-replay-${f2}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${f1}.normalDamage",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${f2}.normalDamage",
+          "lessThan": 3
+        },
+        {
+          "op": "bind",
+          "as": "expStateAgain",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "expViewAgain",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapRunAgain",
+          "value": {
+            "state": "${expStateAgain}",
+            "view": "${expViewAgain}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$snapRunAgain",
+          "equals": "${snapRun}"
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > a canceled control action is restored by ready reversal and still expires at EOT",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:701"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.interference"
+        },
+        {
+          "op": "bind",
+          "as": "p1Ser",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${p1Ser}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${p1Ser}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${p1Ser}",
+          "zone": "support",
+          "as": "p1"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.beginCardAction",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "activate:default"
+          ],
+          "as": "act"
+        },
+        {
+          "op": "engineFlag",
+          "name": "currentSourceActionId",
+          "value": "${act.id}"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${target}"
+            },
+            [
+              {
+                "op": "takeControl",
+                "until": "endOfTurn"
+              }
+            ],
+            [
+              "${p1}"
+            ]
+          ]
+        },
+        {
+          "op": "engineFlag",
+          "name": "currentSourceActionId",
+          "value": {
+            "$undefined": true
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${p1}.controllerSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[kind=readyAction]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${p1}.controllerSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${p1}.controllerSeat",
+          "equals": "seat-human"
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > owner:593 cannot spend beyond available influence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:593"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.good-to-go"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > owner:656 cannot spend beyond available influence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:656"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.hour-of-the-wolf"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > owner:1346 cannot spend beyond available influence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:1346"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.shal-mayan"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > owner:1299 cannot spend beyond available influence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:1299"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "location.sector-90"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > owner:701 cannot spend beyond available influence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:701"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.interference"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > Sector 90's Military only opposes a conflict targeting that location",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:1299"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "location.sector-90"
+        },
+        {
+          "op": "bind",
+          "as": "nfSer",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${nfSer}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${nfSer}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${nfSer}",
+          "zone": "support",
+          "as": "nf"
+        },
+        {
+          "op": "serial",
+          "as": "cSer"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cSer}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${nf}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "c",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "invoke",
+          "method": "canParticipate",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.conflicts[id=${c}]"
+            },
+            "support"
+          ],
+          "as": "cp1"
+        },
+        {
+          "op": "expect",
+          "path": "$cp1",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "canParticipate",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.conflicts[id=${c}]"
+            },
+            "oppose"
+          ],
+          "as": "cp2"
+        },
+        {
+          "op": "expect",
+          "path": "$cp2",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${c}].targetLocationId",
+          "value": "${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${c}].targetCardId",
+          "value": "${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "canParticipate",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.conflicts[id=${c}]"
+            },
+            "oppose"
+          ],
+          "as": "cp3"
+        },
+        {
+          "op": "expect",
+          "path": "$cp3",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "ready-action batch / R1 and dated R2 card interactions > Good to Go preserves an actual Support Fleet bonus and linked neutralization",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ready-action-fixtures#readySetup",
+          "args": [
+            "owner:593"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$definition.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.good-to-go"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1427",
+          "zone": "support",
+          "as": "t2"
+        },
+        {
+          "op": "bind",
+          "as": "bSer",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${bSer}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${bSer}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${bSer}",
+          "zone": "support",
+          "as": "b"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${t2}"
+        },
+        {
+          "op": "bind",
+          "as": "r1Def",
+          "path": "state.instances.${b}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${b}"
+            },
+            {
+              "$card": "${r1Def}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": 12
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "r2Def",
+          "path": "state.instances.${b}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${b}"
+            },
+            {
+              "$card": "${r2Def}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": 12
+        },
+        {
+          "op": "invoke",
+          "method": "addNormalDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${b}"
+            },
+            100
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "checkNeutralization",
+          "args": [
+            {
+              "$ref": "state.instances.${b}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t2}.neutralized",
+          "equals": true
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

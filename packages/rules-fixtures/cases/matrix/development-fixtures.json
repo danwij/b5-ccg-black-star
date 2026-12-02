@@ -1,0 +1,1524 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/development-fixtures.ts",
+  "templates": [
+    {
+      "id": "d715dbb382b11dba",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "development-fixtures#developmentSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "aftermathInstance",
+          "path": "$subject"
+        },
+        {
+          "op": "serial",
+          "as": "dev"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "development-${dev}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${aftermathInstance}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${aftermathInstance}"
+        },
+        {
+          "op": "bind",
+          "as": "developmentAbility",
+          "path": "state.pending.options[0].id"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${developmentAbility}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${aftermathInstance}.aftermathDevelopment.amount",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${aftermathInstance}.attachedTo",
+          "equals": "${host}"
+        }
+      ]
+    },
+    {
+      "id": "d715dbb382b11dba-natural-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "development-fixtures#developmentSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "aftermathInstance",
+          "path": "$subject"
+        },
+        {
+          "op": "serial",
+          "as": "dev"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "development-${dev}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${aftermathInstance}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${aftermathInstance}"
+        },
+        {
+          "op": "bind",
+          "as": "developmentAbility",
+          "path": "state.pending.options[0].id"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${developmentAbility}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${aftermathInstance}.aftermathDevelopment.amount",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${aftermathInstance}.attachedTo",
+          "equals": "${host}"
+        }
+      ]
+    },
+    {
+      "id": "d715dbb382b11dba-leader",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "development-fixtures#developmentSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "aftermathInstance",
+          "path": "$subject"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.definitionId",
+          "as": "r_pb_def"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${r_pb_def}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r_pb"
+        },
+        {
+          "op": "serial",
+          "as": "dev"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "development-${dev}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${aftermathInstance}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${aftermathInstance}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${aftermathInstance}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.definitionId",
+          "as": "r_pa_def"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${r_pa_def}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r_pa"
+        },
+        {
+          "op": "expect",
+          "path": "$r_pa",
+          "equals": {
+            "$add": [
+              "${r_pb}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "d715dbb382b11dba-leader-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "development-fixtures#developmentSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "aftermathInstance",
+          "path": "$subject"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.definitionId",
+          "as": "r_pb_def"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${r_pb_def}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r_pb"
+        },
+        {
+          "op": "serial",
+          "as": "dev"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "development-${dev}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${aftermathInstance}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${aftermathInstance}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${aftermathInstance}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.definitionId",
+          "as": "r_pa_def"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${r_pa_def}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r_pa"
+        },
+        {
+          "op": "expect",
+          "path": "$r_pa",
+          "equals": {
+            "$add": [
+              "${r_pb}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "d715dbb382b11dba-leader-illegal",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "development-fixtures#developmentSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "aftermathInstance",
+          "path": "$subject"
+        },
+        {
+          "op": "serial",
+          "as": "dev"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "development-${dev}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${aftermathInstance}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${aftermathInstance}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${aftermathInstance}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "id": "ea87f9af4758e97c",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "development-fixtures#developmentSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "aftermathInstance",
+          "path": "$subject"
+        },
+        {
+          "op": "serial",
+          "as": "dev"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "development-${dev}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${aftermathInstance}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${aftermathInstance}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${aftermathInstance}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "id": "ea87f9af4758e97c-rejected",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "development-fixtures#developmentSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "aftermathInstance",
+          "path": "$subject"
+        },
+        {
+          "op": "serial",
+          "as": "dev"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "development-${dev}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${aftermathInstance}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${aftermathInstance}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${aftermathInstance}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "id": "a80b9f5077cb191a",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "development-fixtures#developmentSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "developmentCard"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.severeDamage",
+          "value": 3
+        },
+        {
+          "op": "serial",
+          "as": "dev"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "development-${dev}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${developmentCard}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${developmentCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${developmentCard}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}",
+          "partial": {
+            "normalDamage": 0,
+            "severeDamage": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "a80b9f5077cb191a-breaking-news-conflict",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "development-fixtures#developmentSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "developmentCard"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.severeDamage",
+          "value": 3
+        },
+        {
+          "op": "serial",
+          "as": "dev"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "development-${dev}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${developmentCard}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${developmentCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${developmentCard}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}",
+          "partial": {
+            "normalDamage": 0,
+            "severeDamage": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "a80b9f5077cb191a-sacrifice",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "development-fixtures#developmentSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "developmentCard"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.definitionId",
+          "as": "r_pb_def"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${r_pb_def}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r_pb"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${conflict.id}].commitments[instanceId=${host}]",
+          "as": "commitment"
+        },
+        {
+          "op": "serial",
+          "as": "dev"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "development-${dev}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${developmentCard}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${developmentCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${developmentCard}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.definitionId",
+          "as": "r_pa_def"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${r_pa_def}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r_pa"
+        },
+        {
+          "op": "expect",
+          "path": "$r_pa",
+          "equals": "${r_pb}"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$path": "$commitment"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ],
+          "as": "r_pc"
+        },
+        {
+          "op": "expect",
+          "path": "$r_pc",
+          "equals": {
+            "$add": [
+              "${r_pb}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "a80b9f5077cb191a-sacrifice-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "development-fixtures#developmentSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "developmentCard"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.definitionId",
+          "as": "r_pb_def"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${r_pb_def}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r_pb"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${conflict.id}].commitments[instanceId=${host}]",
+          "as": "commitment"
+        },
+        {
+          "op": "serial",
+          "as": "dev"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "development-${dev}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${developmentCard}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${developmentCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${developmentCard}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.definitionId",
+          "as": "r_pa_def"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "${r_pa_def}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r_pa"
+        },
+        {
+          "op": "expect",
+          "path": "$r_pa",
+          "equals": "${r_pb}"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$path": "$commitment"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ],
+          "as": "r_pc"
+        },
+        {
+          "op": "expect",
+          "path": "$r_pc",
+          "equals": {
+            "$add": [
+              "${r_pb}",
+              2
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "d715dbb382b11dba",
+      "name": "enabled card: 'Natural Born Leader' ('owner:976') > layer mechanism — behavior:aftermath.natural-born-leader",
+      "args": {
+        "subject": "owner:976"
+      }
+    },
+    {
+      "template": "d715dbb382b11dba-natural-peer",
+      "name": "enabled card: 'Natural Born Leader' ('owner:976') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:976",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "d715dbb382b11dba-natural-peer",
+      "name": "enabled card: 'Natural Born Leader' ('owner:976') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:976",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "d715dbb382b11dba-natural-peer",
+      "name": "enabled card: 'Natural Born Leader' ('owner:976') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:976",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "d715dbb382b11dba-natural-peer",
+      "name": "enabled card: 'Natural Born Leader' ('owner:976') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:976",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "d715dbb382b11dba-natural-peer",
+      "name": "enabled card: 'Natural Born Leader' ('owner:976') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:976",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "d715dbb382b11dba-natural-peer",
+      "name": "enabled card: 'Natural Born Leader' ('owner:976') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:976",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "d715dbb382b11dba-natural-peer",
+      "name": "enabled card: 'Natural Born Leader' ('owner:976') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:976",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "d715dbb382b11dba-natural-peer",
+      "name": "enabled card: 'Natural Born Leader' ('owner:976') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:976",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "d715dbb382b11dba-natural-peer",
+      "name": "enabled card: 'Natural Born Leader' ('owner:976') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:976",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "d715dbb382b11dba-natural-peer",
+      "name": "enabled card: 'Natural Born Leader' ('owner:976') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:976",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "d715dbb382b11dba-leader",
+      "name": "enabled card: 'Battle Tested' ('owner:124') > layer mechanism — behavior:aftermath.battle-tested",
+      "args": {
+        "subject": "owner:124"
+      }
+    },
+    {
+      "template": "d715dbb382b11dba-leader-peer",
+      "name": "enabled card: 'Battle Tested' ('owner:124') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:124",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "d715dbb382b11dba-leader-peer",
+      "name": "enabled card: 'Battle Tested' ('owner:124') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:124",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "d715dbb382b11dba-leader-peer",
+      "name": "enabled card: 'Battle Tested' ('owner:124') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:124",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "d715dbb382b11dba-leader-peer",
+      "name": "enabled card: 'Battle Tested' ('owner:124') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:124",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "d715dbb382b11dba-leader-peer",
+      "name": "enabled card: 'Battle Tested' ('owner:124') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:124",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "d715dbb382b11dba-leader-peer",
+      "name": "enabled card: 'Battle Tested' ('owner:124') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:124",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "d715dbb382b11dba-leader-peer",
+      "name": "enabled card: 'Battle Tested' ('owner:124') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:124",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "d715dbb382b11dba-leader-peer",
+      "name": "enabled card: 'Battle Tested' ('owner:124') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:124",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "d715dbb382b11dba-leader-illegal",
+      "name": "enabled card: 'Battle Tested' ('owner:124') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:124",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "d715dbb382b11dba-leader-illegal",
+      "name": "enabled card: 'Battle Tested' ('owner:124') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:124",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "d715dbb382b11dba-leader-illegal",
+      "name": "enabled card: 'Battle Tested' ('owner:124') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:124",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "d715dbb382b11dba-leader-illegal",
+      "name": "enabled card: 'Battle Tested' ('owner:124') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:124",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "d715dbb382b11dba-leader-illegal",
+      "name": "enabled card: 'Battle Tested' ('owner:124') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:124",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "ea87f9af4758e97c",
+      "name": "enabled card: 'New Team' ('owner:990') > layer mechanism — behavior:aftermath.new-team, op:promoteReversibly",
+      "args": {
+        "subject": "owner:990"
+      }
+    },
+    {
+      "template": "ea87f9af4758e97c-rejected",
+      "name": "enabled card: 'New Team' ('owner:990') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:990",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "ea87f9af4758e97c-rejected",
+      "name": "enabled card: 'New Team' ('owner:990') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:990",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "ea87f9af4758e97c-rejected",
+      "name": "enabled card: 'New Team' ('owner:990') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:990",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "ea87f9af4758e97c-rejected",
+      "name": "enabled card: 'New Team' ('owner:990') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:990",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "ea87f9af4758e97c-rejected",
+      "name": "enabled card: 'New Team' ('owner:990') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:990",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "ea87f9af4758e97c-rejected",
+      "name": "enabled card: 'New Team' ('owner:990') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:990",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "ea87f9af4758e97c-rejected",
+      "name": "enabled card: 'New Team' ('owner:990') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:990",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "ea87f9af4758e97c-rejected",
+      "name": "enabled card: 'New Team' ('owner:990') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:990",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "ea87f9af4758e97c-rejected",
+      "name": "enabled card: 'New Team' ('owner:990') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:990",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "ea87f9af4758e97c-rejected",
+      "name": "enabled card: 'New Team' ('owner:990') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:990",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "ea87f9af4758e97c-rejected",
+      "name": "enabled card: 'Breaking News' ('owner:170') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:170",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "ea87f9af4758e97c-rejected",
+      "name": "enabled card: 'Breaking News' ('owner:170') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:170",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "ea87f9af4758e97c-rejected",
+      "name": "enabled card: 'Breaking News' ('owner:170') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:170",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "ea87f9af4758e97c-rejected",
+      "name": "enabled card: 'Breaking News' ('owner:170') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:170",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "ea87f9af4758e97c-rejected",
+      "name": "enabled card: 'Breaking News' ('owner:170') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:170",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "ea87f9af4758e97c-rejected",
+      "name": "enabled card: 'Breaking News' ('owner:170') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:170",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "ea87f9af4758e97c-rejected",
+      "name": "enabled card: 'Breaking News' ('owner:170') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:170",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "ea87f9af4758e97c-rejected",
+      "name": "enabled card: 'Breaking News' ('owner:170') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:170",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "ea87f9af4758e97c-rejected",
+      "name": "enabled card: 'Breaking News' ('owner:170') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:170",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "ea87f9af4758e97c-rejected",
+      "name": "enabled card: 'Battle Tested' ('owner:124') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:124",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "ea87f9af4758e97c-rejected",
+      "name": "enabled card: 'Battle Tested' ('owner:124') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:124",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "a80b9f5077cb191a",
+      "name": "enabled card: 'Breaking News' ('owner:170') > layer mechanism — behavior:aftermath.breaking-news, op:promoteReversibly, op:removeDamage",
+      "args": {
+        "subject": "owner:170"
+      }
+    },
+    {
+      "template": "a80b9f5077cb191a-breaking-news-conflict",
+      "name": "enabled card: 'Breaking News' ('owner:170') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:170",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "a80b9f5077cb191a-sacrifice",
+      "name": "enabled card: 'Personal Sacrifice' ('owner:1090') > layer mechanism — behavior:aftermath.personal-sacrifice",
+      "args": {
+        "subject": "owner:1090"
+      }
+    },
+    {
+      "template": "a80b9f5077cb191a-sacrifice-peer",
+      "name": "enabled card: 'Personal Sacrifice' ('owner:1090') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1090",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "a80b9f5077cb191a-sacrifice-peer",
+      "name": "enabled card: 'Personal Sacrifice' ('owner:1090') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1090",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "a80b9f5077cb191a-sacrifice-peer",
+      "name": "enabled card: 'Personal Sacrifice' ('owner:1090') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1090",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "a80b9f5077cb191a-sacrifice-peer",
+      "name": "enabled card: 'Personal Sacrifice' ('owner:1090') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1090",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "a80b9f5077cb191a-sacrifice-peer",
+      "name": "enabled card: 'Personal Sacrifice' ('owner:1090') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1090",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "a80b9f5077cb191a-sacrifice-peer",
+      "name": "enabled card: 'Personal Sacrifice' ('owner:1090') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:1090",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "a80b9f5077cb191a-sacrifice-peer",
+      "name": "enabled card: 'Personal Sacrifice' ('owner:1090') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:1090",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "a80b9f5077cb191a-sacrifice-peer",
+      "name": "enabled card: 'Personal Sacrifice' ('owner:1090') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:1090",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "a80b9f5077cb191a-sacrifice-peer",
+      "name": "enabled card: 'Personal Sacrifice' ('owner:1090') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:1090",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "a80b9f5077cb191a-sacrifice-peer",
+      "name": "enabled card: 'Personal Sacrifice' ('owner:1090') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:1090",
+        "peer": "owner:317"
+      }
+    }
+  ]
+}

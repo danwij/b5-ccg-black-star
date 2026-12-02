@@ -1,0 +1,909 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/scoped-query-reuse.test.ts",
+  "tests": [
+    {
+      "name": "scoped query indexes and completed card behaviors > refreshes actual event modes and restored snapshots between read scopes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:354",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "for",
+          "over": {
+            "mode": [
+              "0",
+              "5",
+              "10"
+            ]
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.instances.${card}.eventMode",
+              "value": "${mode}"
+            },
+            {
+              "op": "scope",
+              "function": "stats.withProjectionStatCache",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                }
+              ],
+              "steps": [
+                {
+                  "op": "invoke",
+                  "method": "behavior",
+                  "args": [
+                    {
+                      "$ref": "state.instances.${card}"
+                    }
+                  ],
+                  "as": "actual"
+                },
+                {
+                  "op": "invoke",
+                  "method": "calculateCardBehavior",
+                  "args": [
+                    {
+                      "$ref": "state.instances.${card}"
+                    }
+                  ],
+                  "as": "expected"
+                },
+                {
+                  "op": "expect",
+                  "path": "$actual",
+                  "equals": "${expected}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "behavior",
+              "args": [
+                {
+                  "$ref": "state.instances.${card}"
+                }
+              ],
+              "as": "actual"
+            },
+            {
+              "op": "invoke",
+              "method": "calculateCardBehavior",
+              "args": [
+                {
+                  "$ref": "state.instances.${card}"
+                }
+              ],
+              "as": "expected"
+            },
+            {
+              "op": "expect",
+              "path": "$actual",
+              "equals": "${expected}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "scoped query indexes and completed card behaviors > refreshes candidates after source replacement, rules selection, removal, and catalog changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1424",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "bind",
+          "path": "state.manifest.rulesetId",
+          "as": "rulesetId"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"owner:1424\"]",
+          "defined": true
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.attackResistanceSources",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                },
+                "fleet"
+              ],
+              "as": "srcs1"
+            },
+            {
+              "op": "expect",
+              "path": "$srcs1",
+              "some": {
+                "id": "${source}"
+              }
+            },
+            {
+              "op": "scope",
+              "function": "stats.withoutProjectionStatCache",
+              "args": [
+                {
+                  "$ref": "state"
+                }
+              ],
+              "steps": [
+                {
+                  "op": "bind",
+                  "path": "state.instances.${source}.entryGeneration",
+                  "as": "gen"
+                },
+                {
+                  "op": "set",
+                  "path": "state.instances.${source}.entryGeneration",
+                  "value": {
+                    "$add": [
+                      "${gen}",
+                      1
+                    ]
+                  }
+                },
+                {
+                  "op": "set",
+                  "path": "state.instances.${source}.zone",
+                  "value": "discard"
+                }
+              ]
+            },
+            {
+              "op": "call",
+              "function": "stats.attackResistanceSources",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                },
+                "fleet"
+              ],
+              "as": "srcs2"
+            },
+            {
+              "op": "expect",
+              "path": "$srcs2",
+              "none": {
+                "id": "${source}"
+              }
+            },
+            {
+              "op": "scope",
+              "function": "stats.withoutProjectionStatCache",
+              "args": [
+                {
+                  "$ref": "state"
+                }
+              ],
+              "steps": [
+                {
+                  "op": "set",
+                  "path": "state.instances.${source}.zone",
+                  "value": "support"
+                },
+                {
+                  "op": "set",
+                  "path": "state.manifest.rulesetId",
+                  "value": "absent"
+                }
+              ]
+            },
+            {
+              "op": "call",
+              "function": "stats.attackResistanceSources",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                },
+                "fleet"
+              ],
+              "as": "srcs3"
+            },
+            {
+              "op": "expect",
+              "path": "$srcs3",
+              "none": {
+                "id": "${source}"
+              }
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.manifest.rulesetId",
+          "value": "${rulesetId}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"owner:1424\"].behaviorRefsByRuleset",
+          "as": "origRefs"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1424",
+          "set": {
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.attackResistanceSources",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$catalog": true
+                },
+                "fleet"
+              ],
+              "as": "srcs4"
+            },
+            {
+              "op": "expect",
+              "path": "$srcs4",
+              "none": {
+                "id": "${source}"
+              }
+            }
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1424",
+          "set": {
+            "behaviorRefsByRuleset": "${origRefs}"
+          }
+        },
+        {
+          "op": "delete",
+          "path": "state.instances.${source}"
+        },
+        {
+          "op": "call",
+          "function": "stats.attackResistanceSources",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            },
+            "fleet"
+          ],
+          "as": "srcs5"
+        },
+        {
+          "op": "expect",
+          "path": "$srcs5",
+          "none": {
+            "id": "${source}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "scoped query indexes and completed card behaviors > matches full-scan resistance readouts for every resistance provider and changed lifetime",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "owner:937",
+            "owner:1055",
+            "owner:1269",
+            "owner:1423",
+            "owner:1424"
+          ],
+          "as": "definitionIds"
+        },
+        {
+          "op": "expect",
+          "path": "$definitionIds.length",
+          "greaterThan": 3
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:937",
+          "zone": "support",
+          "as": "p0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1055",
+          "zone": "support",
+          "as": "p1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1269",
+          "zone": "agenda",
+          "as": "p2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1423",
+          "zone": "support",
+          "as": "p3"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1424",
+          "zone": "support",
+          "as": "p4"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "before0"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "indexedA0"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "indexedB0"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "spectator"
+          ],
+          "as": "indexedC0"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${indexedA0}",
+            "${indexedB0}",
+            "${indexedC0}"
+          ],
+          "as": "indexed0"
+        },
+        {
+          "op": "spy",
+          "module": "stats",
+          "method": "attackResistanceSources",
+          "as": "calls0",
+          "returnsWith": {
+            "$ref": "$args.0.instances.$values"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "nowA0"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "nowB0"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "spectator"
+          ],
+          "as": "nowC0"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${nowA0}",
+            "${nowB0}",
+            "${nowC0}"
+          ],
+          "as": "now0"
+        },
+        {
+          "op": "expect",
+          "path": "$now0",
+          "equals": "${indexed0}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "after0"
+        },
+        {
+          "op": "expect",
+          "path": "$after0",
+          "equals": "${before0}"
+        },
+        {
+          "op": "unspy",
+          "module": "stats",
+          "method": "attackResistanceSources"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${p0}.neutralized",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${p0}.suppressed",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${p0}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${p0}.entryGeneration",
+          "as": "gen0"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${p0}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${p1}.neutralized",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${p1}.suppressed",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${p1}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${p1}.entryGeneration",
+          "as": "gen1"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${p1}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen1}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${p2}.neutralized",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${p2}.suppressed",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${p2}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${p2}.entryGeneration",
+          "as": "gen2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${p2}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen2}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${p3}.neutralized",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${p3}.suppressed",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${p3}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${p3}.entryGeneration",
+          "as": "gen3"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${p3}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen3}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${p4}.neutralized",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${p4}.suppressed",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${p4}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${p4}.entryGeneration",
+          "as": "gen4"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${p4}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen4}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "before1"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "indexedA1"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "indexedB1"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "spectator"
+          ],
+          "as": "indexedC1"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${indexedA1}",
+            "${indexedB1}",
+            "${indexedC1}"
+          ],
+          "as": "indexed1"
+        },
+        {
+          "op": "spy",
+          "module": "stats",
+          "method": "attackResistanceSources",
+          "as": "calls1",
+          "returnsWith": {
+            "$ref": "$args.0.instances.$values"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "nowA1"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "nowB1"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "spectator"
+          ],
+          "as": "nowC1"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${nowA1}",
+            "${nowB1}",
+            "${nowC1}"
+          ],
+          "as": "now1"
+        },
+        {
+          "op": "expect",
+          "path": "$now1",
+          "equals": "${indexed1}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before1}"
+        },
+        {
+          "op": "unspy",
+          "module": "stats",
+          "method": "attackResistanceSources"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${p0}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${p1}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${p2}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${p3}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${p4}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "before2"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "indexedA2"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "indexedB2"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "spectator"
+          ],
+          "as": "indexedC2"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${indexedA2}",
+            "${indexedB2}",
+            "${indexedC2}"
+          ],
+          "as": "indexed2"
+        },
+        {
+          "op": "spy",
+          "module": "stats",
+          "method": "attackResistanceSources",
+          "as": "calls2",
+          "returnsWith": {
+            "$ref": "$args.0.instances.$values"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "nowA2"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "nowB2"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "spectator"
+          ],
+          "as": "nowC2"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${nowA2}",
+            "${nowB2}",
+            "${nowC2}"
+          ],
+          "as": "now2"
+        },
+        {
+          "op": "expect",
+          "path": "$now2",
+          "equals": "${indexed2}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "after2"
+        },
+        {
+          "op": "expect",
+          "path": "$after2",
+          "equals": "${before2}"
+        },
+        {
+          "op": "unspy",
+          "module": "stats",
+          "method": "attackResistanceSources"
+        }
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "scoped query indexes and completed card behaviors > keeps ownership order, excludes inherited entries, and returns caller-owned arrays",
+      "reason": "JavaScript implementation detail: builds state.instances with Object.create (an inherited entry) and mutates returned arrays in place (reverse, length = 0) to check caller ownership"
+    },
+    {
+      "name": "scoped query indexes and completed card behaviors > reuses completed behaviors, including absent values, and invalidates after exceptional mutation",
+      "reason": "JavaScript implementation detail: asserts object identity (toBe) of cached scopedCardBehavior results; the read counts alone could be spied with a $fn callback invoking calculateCardBehavior, but the identity expectations cannot be expressed"
+    }
+  ]
+}

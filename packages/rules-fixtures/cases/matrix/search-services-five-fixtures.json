@@ -1,0 +1,4826 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/search-services-five-fixtures.ts",
+  "templates": [
+    {
+      "id": "e51ddd0d51490efd",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "retrievalSource"
+        },
+        {
+          "op": "inject",
+          "definition": "owner:1483",
+          "seat": "seat-human",
+          "zone": "deck",
+          "as": "wantedCard"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${wantedCard}"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "retrievalRating"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${retrievalSource}.entryGeneration",
+          "as": "retrievalGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${retrievalSource}:${retrievalGeneration}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${retrievalSource}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${wantedCard}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${wantedCard}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${wantedCard}.lastEntryMethod",
+          "equals": "putIntoPlay"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${retrievalRating}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "retrievalRestoredView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "retrievalRestoredView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "retrievalRestoredView2"
+        },
+        {
+          "op": "restart",
+          "as": "retrievalRestored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${retrievalRestoredView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${retrievalRestoredView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${retrievalRestoredView2}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "e51ddd0d51490efd-location",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "retrievalSource"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet].id",
+          "as": "searchFleetBase"
+        },
+        {
+          "op": "serial",
+          "as": "searchDefinitionSerial"
+        },
+        {
+          "op": "serial",
+          "as": "searchNameSerial"
+        },
+        {
+          "op": "serial",
+          "as": "searchIdentitySerial"
+        },
+        {
+          "op": "bind",
+          "value": "fixture.search-service-${searchDefinitionSerial}",
+          "as": "searchFleetDefinition"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].race",
+          "as": "searchFleetRace"
+        },
+        {
+          "op": "defineCard",
+          "from": "${searchFleetBase}",
+          "id": "${searchFleetDefinition}",
+          "set": {
+            "name": "Search fleet ${searchNameSerial}",
+            "identityKey": "search-service-${searchIdentitySerial}",
+            "primaryType": "fleet",
+            "printedRace": "${searchFleetRace}",
+            "printedCost": 6,
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.home-defense"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "${searchFleetDefinition}",
+          "seat": "seat-human",
+          "zone": "deck",
+          "as": "wantedCard"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${wantedCard}"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "deck",
+          "as": "sampledLocation"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${sampledLocation}"
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${retrievalSource}"
+            }
+          ],
+          "as": "retrievalBehavior"
+        },
+        {
+          "op": "invoke",
+          "method": "characterRetrievalMatches",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "$retrievalBehavior.character.retrievalAction"
+            }
+          ],
+          "as": "retrievalOptions"
+        },
+        {
+          "op": "expect",
+          "path": "$retrievalOptions",
+          "none": {
+            "id": "${sampledLocation}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${retrievalSource}"
+            }
+          ],
+          "as": "promotionBefore"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${sampledLocation}"
+            },
+            "support"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].printedRace",
+          "as": "sampledRace"
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${sampledLocation}"
+            }
+          ],
+          "as": "sampledBehavior"
+        },
+        {
+          "op": "bind",
+          "path": "$sampledBehavior.location.racialHomeworld",
+          "as": "sampledHomeworld",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].boldTraits[*@~=Homeworld||@~=homeworld].length",
+          "as": "sampledHomeworldTraits"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "$mul": [
+              3,
+              {
+                "$in": [
+                  "${sampledRace}",
+                  [
+                    "Centauri"
+                  ]
+                ]
+              },
+              {
+                "$in": [
+                  false,
+                  [
+                    "${sampledHomeworld}"
+                  ]
+                ]
+              },
+              {
+                "$in": [
+                  0,
+                  [
+                    "${sampledHomeworldTraits}"
+                  ]
+                ]
+              }
+            ]
+          },
+          "as": "expectedDiscount"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${retrievalSource}"
+            }
+          ],
+          "as": "promotionAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$promotionAfter",
+          "equals": {
+            "$add": [
+              "${promotionBefore}",
+              {
+                "$mul": [
+                  -1,
+                  "${expectedDiscount}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "retrievalRating"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${retrievalSource}.entryGeneration",
+          "as": "retrievalGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${retrievalSource}:${retrievalGeneration}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${retrievalSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${wantedCard}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${retrievalSource}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${retrievalRating}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "retrievalRestoredView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "retrievalRestoredView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "retrievalRestoredView2"
+        },
+        {
+          "op": "restart",
+          "as": "retrievalRestored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${retrievalRestoredView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${retrievalRestoredView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${retrievalRestoredView2}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "352f295c238c32f8",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "retrievalSource"
+        },
+        {
+          "op": "inject",
+          "definition": "owner:1483",
+          "seat": "seat-human",
+          "zone": "deck",
+          "as": "wantedCard"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${wantedCard}"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "retrievalRating"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${retrievalSource}.entryGeneration",
+          "as": "retrievalGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${retrievalSource}:${retrievalGeneration}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${retrievalSource}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${wantedCard}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${wantedCard}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${wantedCard}.lastEntryMethod",
+          "equals": "putIntoPlay"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${retrievalRating}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "retrievalRestoredView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "retrievalRestoredView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "retrievalRestoredView2"
+        },
+        {
+          "op": "restart",
+          "as": "retrievalRestored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${retrievalRestoredView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${retrievalRestoredView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${retrievalRestoredView2}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "1b40e88a7c131096",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "retrievalSource"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=contingency].id",
+          "as": "searchCardBase"
+        },
+        {
+          "op": "serial",
+          "as": "searchDefinitionSerial"
+        },
+        {
+          "op": "serial",
+          "as": "searchNameSerial"
+        },
+        {
+          "op": "serial",
+          "as": "searchIdentitySerial"
+        },
+        {
+          "op": "bind",
+          "value": "fixture.search-service-${searchDefinitionSerial}",
+          "as": "searchCardDefinition"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].race",
+          "as": "searchCardRace"
+        },
+        {
+          "op": "defineCard",
+          "from": "${searchCardBase}",
+          "id": "${searchCardDefinition}",
+          "set": {
+            "name": "Search contingency ${searchNameSerial}",
+            "identityKey": "search-service-${searchIdentitySerial}",
+            "primaryType": "contingency",
+            "printedRace": "${searchCardRace}",
+            "printedCost": 6,
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "${searchCardDefinition}",
+          "seat": "seat-human",
+          "zone": "discard",
+          "as": "wantedCard"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "discard",
+          "as": "sampledCard"
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${retrievalSource}"
+            }
+          ],
+          "as": "retrievalBehavior"
+        },
+        {
+          "op": "invoke",
+          "method": "characterRetrievalMatches",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "$retrievalBehavior.character.retrievalAction"
+            }
+          ],
+          "as": "retrievalOptions"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].primaryType",
+          "as": "sampledType"
+        },
+        {
+          "op": "expect",
+          "path": "$retrievalOptions[*id=${sampledCard}].length",
+          "equals": {
+            "$add": [
+              {
+                "$in": [
+                  "${sampledType}",
+                  [
+                    "contingency"
+                  ]
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "retrievalRating"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${retrievalSource}.entryGeneration",
+          "as": "retrievalGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${retrievalSource}:${retrievalGeneration}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${retrievalSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${wantedCard}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${retrievalSource}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${retrievalRating}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "retrievalView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "retrievalView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "retrievalView2"
+        },
+        {
+          "op": "restart",
+          "as": "retrievalRestored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${retrievalView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${retrievalView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${retrievalView2}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "777ba1f50a06940c",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "retrievalSource"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=contingency].id",
+          "as": "searchCardBase"
+        },
+        {
+          "op": "serial",
+          "as": "searchDefinitionSerial"
+        },
+        {
+          "op": "serial",
+          "as": "searchNameSerial"
+        },
+        {
+          "op": "serial",
+          "as": "searchIdentitySerial"
+        },
+        {
+          "op": "bind",
+          "value": "fixture.search-service-${searchDefinitionSerial}",
+          "as": "searchCardDefinition"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].race",
+          "as": "searchCardRace"
+        },
+        {
+          "op": "defineCard",
+          "from": "${searchCardBase}",
+          "id": "${searchCardDefinition}",
+          "set": {
+            "name": "Search contingency ${searchNameSerial}",
+            "identityKey": "search-service-${searchIdentitySerial}",
+            "primaryType": "contingency",
+            "printedRace": "${searchCardRace}",
+            "printedCost": 6,
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "${searchCardDefinition}",
+          "seat": "seat-human",
+          "zone": "discard",
+          "as": "wantedCard"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "discard",
+          "as": "sampledCard"
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${retrievalSource}"
+            }
+          ],
+          "as": "retrievalBehavior"
+        },
+        {
+          "op": "invoke",
+          "method": "characterRetrievalMatches",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "$retrievalBehavior.character.retrievalAction"
+            }
+          ],
+          "as": "retrievalOptions"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].primaryType",
+          "as": "sampledType"
+        },
+        {
+          "op": "expect",
+          "path": "$retrievalOptions[*id=${sampledCard}].length",
+          "equals": {
+            "$add": [
+              {
+                "$in": [
+                  "${sampledType}",
+                  [
+                    "contingency"
+                  ]
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "retrievalRating"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${retrievalSource}.entryGeneration",
+          "as": "retrievalGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${retrievalSource}:${retrievalGeneration}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${wantedCard}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${retrievalSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${wantedCard}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${retrievalSource}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${retrievalRating}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "retrievalView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "retrievalView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "retrievalView2"
+        },
+        {
+          "op": "restart",
+          "as": "retrievalRestored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${retrievalView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${retrievalView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${retrievalView2}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "825e68949dce531e",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "retrievalSource"
+        },
+        {
+          "op": "inject",
+          "definition": "owner:1483",
+          "seat": "seat-human",
+          "zone": "deck",
+          "as": "wantedCard"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${wantedCard}"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "deck",
+          "as": "sampledCard"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${sampledCard}"
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${retrievalSource}"
+            }
+          ],
+          "as": "retrievalBehavior"
+        },
+        {
+          "op": "invoke",
+          "method": "characterRetrievalMatches",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "$retrievalBehavior.character.retrievalAction"
+            }
+          ],
+          "as": "retrievalOptions"
+        },
+        {
+          "op": "expect",
+          "path": "$retrievalOptions[*id=${sampledCard}].length",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "retrievalRating"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${retrievalSource}.entryGeneration",
+          "as": "retrievalGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${retrievalSource}:${retrievalGeneration}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${retrievalSource}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${wantedCard}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${wantedCard}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${wantedCard}.lastEntryMethod",
+          "equals": "putIntoPlay"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${retrievalRating}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "retrievalView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "retrievalView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "retrievalView2"
+        },
+        {
+          "op": "restart",
+          "as": "retrievalRestored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${retrievalView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${retrievalView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${retrievalView2}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "94f3a18217237de9",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "retrievalSource"
+        },
+        {
+          "op": "inject",
+          "definition": "owner:1483",
+          "seat": "seat-human",
+          "zone": "deck",
+          "as": "wantedCard"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${wantedCard}"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "deck",
+          "as": "sampledCard"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${sampledCard}"
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${retrievalSource}"
+            }
+          ],
+          "as": "retrievalBehavior"
+        },
+        {
+          "op": "invoke",
+          "method": "characterRetrievalMatches",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "$retrievalBehavior.character.retrievalAction"
+            }
+          ],
+          "as": "retrievalOptions"
+        },
+        {
+          "op": "expect",
+          "path": "$retrievalOptions[*id=${sampledCard}].length",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "value": "${sampledCard}"
+        },
+        {
+          "op": "invoke",
+          "method": "characterRetrievalMatches",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "$retrievalBehavior.character.retrievalAction"
+            }
+          ],
+          "as": "wrongAmbassadorResults"
+        },
+        {
+          "op": "expect",
+          "path": "$wrongAmbassadorResults",
+          "none": {
+            "id": "${wantedCard}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "value": "${host}"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "retrievalRating"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${retrievalSource}.entryGeneration",
+          "as": "retrievalGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${retrievalSource}:${retrievalGeneration}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${retrievalSource}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${wantedCard}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${wantedCard}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${wantedCard}.lastEntryMethod",
+          "equals": "putIntoPlay"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${retrievalRating}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "retrievalView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "retrievalView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "retrievalView2"
+        },
+        {
+          "op": "restart",
+          "as": "retrievalRestored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${retrievalView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${retrievalView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${retrievalView2}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "b7041d75ca9faa05",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "retrievalSource"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet].id",
+          "as": "searchCardBase"
+        },
+        {
+          "op": "serial",
+          "as": "searchDefinitionSerial"
+        },
+        {
+          "op": "serial",
+          "as": "searchNameSerial"
+        },
+        {
+          "op": "serial",
+          "as": "searchIdentitySerial"
+        },
+        {
+          "op": "bind",
+          "value": "fixture.search-service-${searchDefinitionSerial}",
+          "as": "searchCardDefinition"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].race",
+          "as": "searchCardRace"
+        },
+        {
+          "op": "defineCard",
+          "from": "${searchCardBase}",
+          "id": "${searchCardDefinition}",
+          "set": {
+            "name": "Search fleet ${searchNameSerial}",
+            "identityKey": "search-service-${searchIdentitySerial}",
+            "primaryType": "fleet",
+            "printedRace": "${searchCardRace}",
+            "printedCost": 6,
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.home-defense"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "${searchCardDefinition}",
+          "seat": "seat-human",
+          "zone": "deck",
+          "as": "wantedCard"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${wantedCard}"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "deck",
+          "as": "sampledCard"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${sampledCard}"
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${retrievalSource}"
+            }
+          ],
+          "as": "retrievalBehavior"
+        },
+        {
+          "op": "invoke",
+          "method": "characterRetrievalMatches",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "$retrievalBehavior.character.retrievalAction"
+            }
+          ],
+          "as": "retrievalOptions"
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${sampledCard}"
+            }
+          ],
+          "as": "sampledBehavior"
+        },
+        {
+          "op": "bind",
+          "path": "$sampledBehavior.fleet.homeDefenseOnly",
+          "as": "sampledHomeDefense",
+          "default": false
+        },
+        {
+          "op": "expect",
+          "path": "$retrievalOptions[*id=${sampledCard}].length",
+          "equals": {
+            "$add": [
+              {
+                "$in": [
+                  true,
+                  [
+                    "${sampledHomeDefense}"
+                  ]
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "retrievalRating"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${retrievalSource}.entryGeneration",
+          "as": "retrievalGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${retrievalSource}:${retrievalGeneration}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${retrievalSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${wantedCard}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${retrievalSource}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${retrievalRating}",
+              0
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "retrievalView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "retrievalView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "retrievalView2"
+        },
+        {
+          "op": "restart",
+          "as": "retrievalRestored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${retrievalView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${retrievalView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${retrievalView2}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "f5588429647d572c",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "retrievalSource"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet].id",
+          "as": "costCardBase"
+        },
+        {
+          "op": "serial",
+          "as": "costDefinitionSerial"
+        },
+        {
+          "op": "serial",
+          "as": "costNameSerial"
+        },
+        {
+          "op": "serial",
+          "as": "costIdentitySerial"
+        },
+        {
+          "op": "bind",
+          "value": "fixture.search-service-${costDefinitionSerial}",
+          "as": "costCardDefinition"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].race",
+          "as": "costCardRace"
+        },
+        {
+          "op": "defineCard",
+          "from": "${costCardBase}",
+          "id": "${costCardDefinition}",
+          "set": {
+            "name": "Search fleet ${costNameSerial}",
+            "identityKey": "search-service-${costIdentitySerial}",
+            "primaryType": "fleet",
+            "printedRace": "${costCardRace}",
+            "printedCost": 6,
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "${costCardDefinition}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "handCost"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet].id",
+          "as": "searchCardBase"
+        },
+        {
+          "op": "serial",
+          "as": "searchDefinitionSerial"
+        },
+        {
+          "op": "serial",
+          "as": "searchNameSerial"
+        },
+        {
+          "op": "serial",
+          "as": "searchIdentitySerial"
+        },
+        {
+          "op": "bind",
+          "value": "fixture.search-service-${searchDefinitionSerial}",
+          "as": "searchCardDefinition"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].race",
+          "as": "searchCardRace"
+        },
+        {
+          "op": "defineCard",
+          "from": "${searchCardBase}",
+          "id": "${searchCardDefinition}",
+          "set": {
+            "name": "Search fleet ${searchNameSerial}",
+            "identityKey": "search-service-${searchIdentitySerial}",
+            "primaryType": "fleet",
+            "printedRace": "${searchCardRace}",
+            "printedCost": 6,
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [
+              "Babylon 5"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "${searchCardDefinition}",
+          "seat": "seat-human",
+          "zone": "deck",
+          "as": "wantedCard"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${wantedCard}"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "deck",
+          "as": "sampledCard"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${sampledCard}"
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${retrievalSource}"
+            }
+          ],
+          "as": "retrievalBehavior"
+        },
+        {
+          "op": "invoke",
+          "method": "characterRetrievalMatches",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "$retrievalBehavior.character.retrievalAction"
+            }
+          ],
+          "as": "retrievalOptions"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].printedRace",
+          "as": "sampleRace"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].subtypes",
+          "as": "sampleSubtypes"
+        },
+        {
+          "op": "expect",
+          "path": "$retrievalOptions[*id=${sampledCard}].length",
+          "equals": {
+            "$max": [
+              {
+                "$in": [
+                  "${sampleRace}",
+                  [
+                    "Babylon 5"
+                  ]
+                ]
+              },
+              {
+                "$in": [
+                  "Babylon 5",
+                  "${sampleSubtypes}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "retrievalRating"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${retrievalSource}.entryGeneration",
+          "as": "retrievalGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${retrievalSource}:${retrievalGeneration}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${handCost}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${retrievalSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${wantedCard}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${retrievalSource}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${handCost}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${retrievalRating}",
+              0
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "retrievalView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "retrievalView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "retrievalView2"
+        },
+        {
+          "op": "restart",
+          "as": "retrievalRestored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${retrievalView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${retrievalView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${retrievalView2}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "327fc35db59948e0",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "retrievalSource"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=contingency].id",
+          "as": "searchCardBase"
+        },
+        {
+          "op": "serial",
+          "as": "searchDefinitionSerial"
+        },
+        {
+          "op": "serial",
+          "as": "searchNameSerial"
+        },
+        {
+          "op": "serial",
+          "as": "searchIdentitySerial"
+        },
+        {
+          "op": "bind",
+          "value": "fixture.search-service-${searchDefinitionSerial}",
+          "as": "searchCardDefinition"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].race",
+          "as": "searchCardRace"
+        },
+        {
+          "op": "defineCard",
+          "from": "${searchCardBase}",
+          "id": "${searchCardDefinition}",
+          "set": {
+            "name": "Search contingency ${searchNameSerial}",
+            "identityKey": "search-service-${searchIdentitySerial}",
+            "primaryType": "contingency",
+            "printedRace": "${searchCardRace}",
+            "printedCost": 6,
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "${searchCardDefinition}",
+          "seat": "seat-human",
+          "zone": "discard",
+          "as": "wantedCard"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "retrievalRating"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${retrievalSource}.entryGeneration",
+          "as": "retrievalGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${retrievalSource}:${retrievalGeneration}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${retrievalSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${wantedCard}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${retrievalSource}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${retrievalRating}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "retrievalView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "retrievalView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "retrievalView2"
+        },
+        {
+          "op": "restart",
+          "as": "retrievalRestored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${retrievalView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${retrievalView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${retrievalView2}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "3ab8b4acdffd98c5",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "retrievalSource"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet].id",
+          "as": "costCardBase"
+        },
+        {
+          "op": "serial",
+          "as": "costDefinitionSerial"
+        },
+        {
+          "op": "serial",
+          "as": "costNameSerial"
+        },
+        {
+          "op": "serial",
+          "as": "costIdentitySerial"
+        },
+        {
+          "op": "bind",
+          "value": "fixture.search-service-${costDefinitionSerial}",
+          "as": "costCardDefinition"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].race",
+          "as": "costCardRace"
+        },
+        {
+          "op": "defineCard",
+          "from": "${costCardBase}",
+          "id": "${costCardDefinition}",
+          "set": {
+            "name": "Search fleet ${costNameSerial}",
+            "identityKey": "search-service-${costIdentitySerial}",
+            "primaryType": "fleet",
+            "printedRace": "${costCardRace}",
+            "printedCost": 6,
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "${costCardDefinition}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "handCost"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet].id",
+          "as": "searchCardBase"
+        },
+        {
+          "op": "serial",
+          "as": "searchDefinitionSerial"
+        },
+        {
+          "op": "serial",
+          "as": "searchNameSerial"
+        },
+        {
+          "op": "serial",
+          "as": "searchIdentitySerial"
+        },
+        {
+          "op": "bind",
+          "value": "fixture.search-service-${searchDefinitionSerial}",
+          "as": "searchCardDefinition"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].race",
+          "as": "searchCardRace"
+        },
+        {
+          "op": "defineCard",
+          "from": "${searchCardBase}",
+          "id": "${searchCardDefinition}",
+          "set": {
+            "name": "Search fleet ${searchNameSerial}",
+            "identityKey": "search-service-${searchIdentitySerial}",
+            "primaryType": "fleet",
+            "printedRace": "${searchCardRace}",
+            "printedCost": 6,
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [
+              "Babylon 5"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "${searchCardDefinition}",
+          "seat": "seat-human",
+          "zone": "deck",
+          "as": "wantedCard"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${wantedCard}"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "retrievalRating"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${retrievalSource}.entryGeneration",
+          "as": "retrievalGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${retrievalSource}:${retrievalGeneration}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${handCost}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${retrievalSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${wantedCard}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${retrievalSource}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${handCost}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${retrievalRating}",
+              0
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "retrievalView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "retrievalView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "retrievalView2"
+        },
+        {
+          "op": "restart",
+          "as": "retrievalRestored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${retrievalView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${retrievalView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${retrievalView2}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "be3fa0c6d4316480",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "retrievalSource"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Human"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${retrievalSource}"
+            },
+            [
+              {
+                "op": "adjustUnrest",
+                "who": "target",
+                "amount": 2
+              }
+            ],
+            [
+              "seat:seat-narn"
+            ]
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.changeLog[kind=unrest&unrestSeatId=seat-narn].before",
+          "as": "startingUnrest"
+        },
+        {
+          "op": "invoke",
+          "method": "restoreRaceStatPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "restorationPlans"
+        },
+        {
+          "op": "expect",
+          "path": "$restorationPlans.length",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "path": "$restorationPlans[0].id",
+          "as": "restorationChoice"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${restorationChoice}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "equals": "${startingUnrest}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${retrievalSource}.rotated",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "canPromote",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${retrievalSource}"
+            }
+          ],
+          "as": "canPromoteSantiago"
+        },
+        {
+          "op": "expect",
+          "path": "$canPromoteSantiago",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "retrievalView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "retrievalView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "retrievalView2"
+        },
+        {
+          "op": "restart",
+          "as": "retrievalRestored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${retrievalView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${retrievalView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${retrievalView2}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "ee42fe66b3f5371c",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "retrievalSource"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet].id",
+          "as": "searchCardBase"
+        },
+        {
+          "op": "serial",
+          "as": "searchDefinitionSerial"
+        },
+        {
+          "op": "serial",
+          "as": "searchNameSerial"
+        },
+        {
+          "op": "serial",
+          "as": "searchIdentitySerial"
+        },
+        {
+          "op": "bind",
+          "value": "fixture.search-service-${searchDefinitionSerial}",
+          "as": "searchCardDefinition"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].race",
+          "as": "searchCardRace"
+        },
+        {
+          "op": "defineCard",
+          "from": "${searchCardBase}",
+          "id": "${searchCardDefinition}",
+          "set": {
+            "name": "Search fleet ${searchNameSerial}",
+            "identityKey": "search-service-${searchIdentitySerial}",
+            "primaryType": "fleet",
+            "printedRace": "${searchCardRace}",
+            "printedCost": 6,
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.home-defense"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "${searchCardDefinition}",
+          "seat": "seat-human",
+          "zone": "deck",
+          "as": "wantedCard"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${wantedCard}"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "retrievalRating"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${retrievalSource}.entryGeneration",
+          "as": "retrievalGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${retrievalSource}:${retrievalGeneration}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${retrievalSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${wantedCard}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${retrievalSource}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${retrievalRating}",
+              0
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "retrievalView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "retrievalView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "retrievalView2"
+        },
+        {
+          "op": "restart",
+          "as": "retrievalRestored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${retrievalView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${retrievalView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${retrievalView2}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "45f2f8ae311a2977",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "retrievalSource"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet].id",
+          "as": "searchCardBase"
+        },
+        {
+          "op": "serial",
+          "as": "searchDefinitionSerial"
+        },
+        {
+          "op": "serial",
+          "as": "searchNameSerial"
+        },
+        {
+          "op": "serial",
+          "as": "searchIdentitySerial"
+        },
+        {
+          "op": "bind",
+          "value": "fixture.search-service-${searchDefinitionSerial}",
+          "as": "searchCardDefinition"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].race",
+          "as": "searchCardRace"
+        },
+        {
+          "op": "defineCard",
+          "from": "${searchCardBase}",
+          "id": "${searchCardDefinition}",
+          "set": {
+            "name": "Search fleet ${searchNameSerial}",
+            "identityKey": "search-service-${searchIdentitySerial}",
+            "primaryType": "fleet",
+            "printedRace": "${searchCardRace}",
+            "printedCost": 6,
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.home-defense"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "${searchCardDefinition}",
+          "seat": "seat-human",
+          "zone": "deck",
+          "as": "wantedCard"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${wantedCard}"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "retrievalRating"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${retrievalSource}.entryGeneration",
+          "as": "retrievalGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${retrievalSource}:${retrievalGeneration}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${retrievalSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${wantedCard}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${retrievalSource}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${retrievalRating}",
+              0
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "retrievalView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "retrievalView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "retrievalView2"
+        },
+        {
+          "op": "restart",
+          "as": "retrievalRestored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${retrievalView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${retrievalView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${retrievalView2}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "539d870fe6d62d80",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "retrievalSource"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Human"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${retrievalSource}"
+            },
+            [
+              {
+                "op": "adjustUnrest",
+                "who": "target",
+                "amount": 2
+              }
+            ],
+            [
+              "seat:seat-narn"
+            ]
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.changeLog[kind=unrest&unrestSeatId=seat-narn].before",
+          "as": "startingUnrest"
+        },
+        {
+          "op": "invoke",
+          "method": "restoreRaceStatPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "restorationPlans"
+        },
+        {
+          "op": "expect",
+          "path": "$restorationPlans.length",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "path": "$restorationPlans[0].id",
+          "as": "restorationChoice"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${restorationChoice}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "equals": "${startingUnrest}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${retrievalSource}.rotated",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "canPromote",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${retrievalSource}"
+            }
+          ],
+          "as": "canPromoteSantiago"
+        },
+        {
+          "op": "expect",
+          "path": "$canPromoteSantiago",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "retrievalView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "retrievalView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "retrievalView2"
+        },
+        {
+          "op": "restart",
+          "as": "retrievalRestored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${retrievalView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${retrievalView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${retrievalView2}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "86541fb6723aed27",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "retrievalSource"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=contingency].id",
+          "as": "searchCardBase"
+        },
+        {
+          "op": "serial",
+          "as": "searchDefinitionSerial"
+        },
+        {
+          "op": "serial",
+          "as": "searchNameSerial"
+        },
+        {
+          "op": "serial",
+          "as": "searchIdentitySerial"
+        },
+        {
+          "op": "bind",
+          "value": "fixture.search-service-${searchDefinitionSerial}",
+          "as": "searchCardDefinition"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].race",
+          "as": "searchCardRace"
+        },
+        {
+          "op": "defineCard",
+          "from": "${searchCardBase}",
+          "id": "${searchCardDefinition}",
+          "set": {
+            "name": "Search contingency ${searchNameSerial}",
+            "identityKey": "search-service-${searchIdentitySerial}",
+            "primaryType": "contingency",
+            "printedRace": "${searchCardRace}",
+            "printedCost": 6,
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "${searchCardDefinition}",
+          "seat": "seat-human",
+          "zone": "discard",
+          "as": "wantedCard"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "retrievalRating"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${retrievalSource}.entryGeneration",
+          "as": "retrievalGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${retrievalSource}:${retrievalGeneration}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${retrievalSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${wantedCard}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${retrievalSource}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${retrievalRating}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "retrievalView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "retrievalView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "retrievalView2"
+        },
+        {
+          "op": "restart",
+          "as": "retrievalRestored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${retrievalView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${retrievalView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${retrievalView2}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "id": "92227e66ed5c20ab",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "retrievalSource"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet].id",
+          "as": "costCardBase"
+        },
+        {
+          "op": "serial",
+          "as": "costDefinitionSerial"
+        },
+        {
+          "op": "serial",
+          "as": "costNameSerial"
+        },
+        {
+          "op": "serial",
+          "as": "costIdentitySerial"
+        },
+        {
+          "op": "bind",
+          "value": "fixture.search-service-${costDefinitionSerial}",
+          "as": "costCardDefinition"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].race",
+          "as": "costCardRace"
+        },
+        {
+          "op": "defineCard",
+          "from": "${costCardBase}",
+          "id": "${costCardDefinition}",
+          "set": {
+            "name": "Search fleet ${costNameSerial}",
+            "identityKey": "search-service-${costIdentitySerial}",
+            "primaryType": "fleet",
+            "printedRace": "${costCardRace}",
+            "printedCost": 6,
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "${costCardDefinition}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "handCost"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet].id",
+          "as": "searchCardBase"
+        },
+        {
+          "op": "serial",
+          "as": "searchDefinitionSerial"
+        },
+        {
+          "op": "serial",
+          "as": "searchNameSerial"
+        },
+        {
+          "op": "serial",
+          "as": "searchIdentitySerial"
+        },
+        {
+          "op": "bind",
+          "value": "fixture.search-service-${searchDefinitionSerial}",
+          "as": "searchCardDefinition"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].race",
+          "as": "searchCardRace"
+        },
+        {
+          "op": "defineCard",
+          "from": "${searchCardBase}",
+          "id": "${searchCardDefinition}",
+          "set": {
+            "name": "Search fleet ${searchNameSerial}",
+            "identityKey": "search-service-${searchIdentitySerial}",
+            "primaryType": "fleet",
+            "printedRace": "${searchCardRace}",
+            "printedCost": 6,
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [
+              "Babylon 5"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "${searchCardDefinition}",
+          "seat": "seat-human",
+          "zone": "deck",
+          "as": "wantedCard"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${wantedCard}"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "retrievalRating"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${retrievalSource}.entryGeneration",
+          "as": "retrievalGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${retrievalSource}:${retrievalGeneration}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${handCost}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${retrievalSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${wantedCard}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${retrievalSource}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${handCost}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${retrievalRating}",
+              0
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "retrievalView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "retrievalView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "retrievalView2"
+        },
+        {
+          "op": "restart",
+          "as": "retrievalRestored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${retrievalView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${retrievalView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${retrievalView2}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "e51ddd0d51490efd",
+      "name": "enabled card: 'Lord Kiro' ('owner:824') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:824"
+      }
+    },
+    {
+      "template": "e51ddd0d51490efd",
+      "name": "enabled card: 'Lord Kiro' ('owner:824') > layer mechanism — behavior:character.lord-kiro",
+      "args": {
+        "subject": "owner:824"
+      }
+    },
+    {
+      "template": "e51ddd0d51490efd-location",
+      "name": "enabled card: 'Minister Chorlini' ('owner:919') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:919",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "e51ddd0d51490efd-location",
+      "name": "enabled card: 'Minister Chorlini' ('owner:919') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:919",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "e51ddd0d51490efd-location",
+      "name": "enabled card: 'Minister Chorlini' ('owner:919') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:919",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "e51ddd0d51490efd-location",
+      "name": "enabled card: 'Minister Chorlini' ('owner:919') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:919",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "e51ddd0d51490efd-location",
+      "name": "enabled card: 'Minister Chorlini' ('owner:919') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:919",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "352f295c238c32f8",
+      "name": "enabled card: 'Lord Kiro' ('owner:824') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:824"
+      }
+    },
+    {
+      "template": "1b40e88a7c131096",
+      "name": "enabled card: 'Minister Durano' ('owner:920') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:920",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "1b40e88a7c131096",
+      "name": "enabled card: 'Minister Durano' ('owner:920') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:920",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "1b40e88a7c131096",
+      "name": "enabled card: 'Minister Durano' ('owner:920') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:920",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "1b40e88a7c131096",
+      "name": "enabled card: 'Minister Durano' ('owner:920') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:920",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "1b40e88a7c131096",
+      "name": "enabled card: 'Minister Durano' ('owner:920') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:920",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "777ba1f50a06940c",
+      "name": "enabled card: 'Minister Durano' ('owner:920') > layer type-interaction × contingency (sample≤5; 5/60) > vs No One Returns",
+      "args": {
+        "subject": "owner:920",
+        "peer": "owner:1005"
+      }
+    },
+    {
+      "template": "777ba1f50a06940c",
+      "name": "enabled card: 'Minister Durano' ('owner:920') > layer type-interaction × contingency (sample≤5; 5/60) > vs Shady Dealings",
+      "args": {
+        "subject": "owner:920",
+        "peer": "owner:1343"
+      }
+    },
+    {
+      "template": "777ba1f50a06940c",
+      "name": "enabled card: 'Minister Durano' ('owner:920') > layer type-interaction × contingency (sample≤5; 5/60) > vs Unity",
+      "args": {
+        "subject": "owner:920",
+        "peer": "owner:1595"
+      }
+    },
+    {
+      "template": "777ba1f50a06940c",
+      "name": "enabled card: 'Minister Durano' ('owner:920') > layer type-interaction × contingency (sample≤5; 5/60) > vs Double-cross",
+      "args": {
+        "subject": "owner:920",
+        "peer": "owner:399"
+      }
+    },
+    {
+      "template": "777ba1f50a06940c",
+      "name": "enabled card: 'Minister Durano' ('owner:920') > layer type-interaction × contingency (sample≤5; 5/60) > vs Hard Lessons",
+      "args": {
+        "subject": "owner:920",
+        "peer": "owner:618"
+      }
+    },
+    {
+      "template": "825e68949dce531e",
+      "name": "enabled card: 'Lord Kiro' ('owner:824') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:824",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "825e68949dce531e",
+      "name": "enabled card: 'Lord Kiro' ('owner:824') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:824",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "825e68949dce531e",
+      "name": "enabled card: 'Lord Kiro' ('owner:824') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:824",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "825e68949dce531e",
+      "name": "enabled card: 'Lord Kiro' ('owner:824') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:824",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "825e68949dce531e",
+      "name": "enabled card: 'Lord Kiro' ('owner:824') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:824",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "94f3a18217237de9",
+      "name": "enabled card: 'Lord Kiro' ('owner:824') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:824",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "94f3a18217237de9",
+      "name": "enabled card: 'Lord Kiro' ('owner:824') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:824",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "94f3a18217237de9",
+      "name": "enabled card: 'Lord Kiro' ('owner:824') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:824",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "94f3a18217237de9",
+      "name": "enabled card: 'Lord Kiro' ('owner:824') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:824",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "94f3a18217237de9",
+      "name": "enabled card: 'Lord Kiro' ('owner:824') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:824",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "b7041d75ca9faa05",
+      "name": "enabled card: 'Minister Chorlini' ('owner:919') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:919",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "b7041d75ca9faa05",
+      "name": "enabled card: 'Minister Chorlini' ('owner:919') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:919",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "b7041d75ca9faa05",
+      "name": "enabled card: 'Minister Chorlini' ('owner:919') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:919",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "b7041d75ca9faa05",
+      "name": "enabled card: 'Minister Chorlini' ('owner:919') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:919",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "b7041d75ca9faa05",
+      "name": "enabled card: 'Minister Chorlini' ('owner:919') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:919",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "f5588429647d572c",
+      "name": "enabled card: 'Leonard Anderson' ('owner:793') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:793",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "f5588429647d572c",
+      "name": "enabled card: 'Leonard Anderson' ('owner:793') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:793",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "f5588429647d572c",
+      "name": "enabled card: 'Leonard Anderson' ('owner:793') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:793",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "f5588429647d572c",
+      "name": "enabled card: 'Leonard Anderson' ('owner:793') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:793",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "f5588429647d572c",
+      "name": "enabled card: 'Leonard Anderson' ('owner:793') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:793",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "327fc35db59948e0",
+      "name": "enabled card: 'Minister Durano' ('owner:920') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:920"
+      }
+    },
+    {
+      "template": "327fc35db59948e0",
+      "name": "enabled card: 'Minister Durano' ('owner:920') > layer mechanism — behavior:character.minister-durano",
+      "args": {
+        "subject": "owner:920"
+      }
+    },
+    {
+      "template": "3ab8b4acdffd98c5",
+      "name": "enabled card: 'Leonard Anderson' ('owner:793') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:793"
+      }
+    },
+    {
+      "template": "3ab8b4acdffd98c5",
+      "name": "enabled card: 'Leonard Anderson' ('owner:793') > layer mechanism — behavior:character.leonard-anderson",
+      "args": {
+        "subject": "owner:793"
+      }
+    },
+    {
+      "template": "be3fa0c6d4316480",
+      "name": "enabled card: 'Luis Santiago' ('owner:842') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:842"
+      }
+    },
+    {
+      "template": "be3fa0c6d4316480",
+      "name": "enabled card: 'Luis Santiago' ('owner:842') > layer mechanism — behavior:character.luis-santiago",
+      "args": {
+        "subject": "owner:842"
+      }
+    },
+    {
+      "template": "ee42fe66b3f5371c",
+      "name": "enabled card: 'Minister Chorlini' ('owner:919') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:919"
+      }
+    },
+    {
+      "template": "ee42fe66b3f5371c",
+      "name": "enabled card: 'Minister Chorlini' ('owner:919') > layer mechanism — behavior:character.minister-chorlini, flag:abilityWhile",
+      "args": {
+        "subject": "owner:919"
+      }
+    },
+    {
+      "template": "45f2f8ae311a2977",
+      "name": "enabled card: 'Minister Chorlini' ('owner:919') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:919"
+      }
+    },
+    {
+      "template": "539d870fe6d62d80",
+      "name": "enabled card: 'Luis Santiago' ('owner:842') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:842"
+      }
+    },
+    {
+      "template": "86541fb6723aed27",
+      "name": "enabled card: 'Minister Durano' ('owner:920') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:920"
+      }
+    },
+    {
+      "template": "92227e66ed5c20ab",
+      "name": "enabled card: 'Leonard Anderson' ('owner:793') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:793"
+      }
+    }
+  ]
+}

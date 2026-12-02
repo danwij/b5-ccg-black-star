@@ -1,0 +1,3738 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/tactics-feint-fixtures.ts",
+  "templates": [
+    {
+      "id": "5e390967abdb212a-rejected-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "service/feint"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.feint-original",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "feint-original",
+            "primaryType": "conflict",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.feint-original",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.diplomacy"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.feint-original",
+          "zone": "hand",
+          "as": "original",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "delete",
+          "path": "state.reactionPresidentConflictSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceiptCount"
+        },
+        {
+          "op": "choose",
+          "option": "declare:${original}",
+          "actor": "seat-human",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceiptCount}"
+        },
+        {
+          "op": "expect",
+          "path": "state.phase",
+          "equals": "action"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[-1].id",
+          "as": "declaredConflict"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${declaredConflict}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${declaredConflict}].faceDown",
+          "equals": false
+        },
+        {
+          "op": "inject",
+          "definition": "owner:735",
+          "seat": "seat-human",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "sheridan"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paidBeforeFeint"
+        },
+        {
+          "op": "invoke",
+          "method": "actionChanceOrdinal",
+          "args": [
+            "seat-human"
+          ],
+          "as": "feintOrdinal"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "feintActionOptions"
+        },
+        {
+          "op": "expect",
+          "path": "$feintActionOptions",
+          "some": {
+            "id": "play:${subjectId}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceActionCurrentSerial"
+        },
+        {
+          "op": "bind",
+          "as": "serviceActionCommandSerial",
+          "value": {
+            "$add": [
+              "${serviceActionCurrentSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action",
+          "commandId": "service-action-${serviceActionCommandSerial}-${serviceActionVersion}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceiptCount"
+        },
+        {
+          "op": "choose",
+          "option": "${declaredConflict}",
+          "actor": "seat-human",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceiptCount}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceiptCount"
+        },
+        {
+          "op": "choose",
+          "option": "${original}",
+          "actor": "seat-human",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceiptCount}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paidBeforeFeint}",
+              {
+                "$mul": [
+                  3,
+                  "${feintOrdinal}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${declaredConflict}].status",
+          "equals": "canceled"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${original}\"].zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.feintDuties[-1].cardId",
+          "equals": "${original}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${original}\"].secretKey",
+          "as": "revealedSecretKey"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${original}\"].revealedHandKey",
+          "equals": "${revealedSecretKey}"
+        },
+        {
+          "op": "invoke",
+          "method": "feintSheridans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "forcedSheridans"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceActionCurrentSerial"
+        },
+        {
+          "op": "bind",
+          "as": "serviceActionCommandSerial",
+          "value": {
+            "$add": [
+              "${serviceActionCurrentSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass",
+          "prefix": "service-action",
+          "commandId": "service-action-${serviceActionCommandSerial}-${serviceActionVersion}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "feintActionOptions"
+        },
+        {
+          "op": "expect",
+          "path": "$feintActionOptions",
+          "some": {
+            "id": "activate:${sheridan}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceActionCurrentSerial"
+        },
+        {
+          "op": "bind",
+          "as": "serviceActionCommandSerial",
+          "value": {
+            "$add": [
+              "${serviceActionCurrentSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${sheridan}",
+          "prefix": "service-action",
+          "commandId": "service-action-${serviceActionCommandSerial}-${serviceActionVersion}"
+        },
+        {
+          "op": "bind",
+          "path": "state.feintDuties[-1].conflictId",
+          "as": "dutyConflict"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${dutyConflict}].cardInstanceId",
+          "equals": "${original}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${sheridan}\"].rotated",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "sampledPeer"
+        },
+        {
+          "op": "invoke",
+          "method": "canParticipate",
+          "args": [
+            {
+              "$ref": "state.instances[\"${sampledPeer}\"]"
+            },
+            {
+              "$ref": "state.conflicts[id=${dutyConflict}]"
+            },
+            "support"
+          ],
+          "as": "peerCanSupport"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${sampledPeer}\"]",
+          "as": "peerBeforeRejection"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceActionCurrentSerial"
+        },
+        {
+          "op": "bind",
+          "as": "serviceActionCommandSerial",
+          "value": {
+            "$add": [
+              "${serviceActionCurrentSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${sampledPeer}:${dutyConflict}",
+          "prefix": "service-action",
+          "commandId": "service-action-${serviceActionCommandSerial}-${serviceActionVersion}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "$peerBeforeRejection"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.feint-support-witness",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "feint-support-witness",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.feint-support-witness",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.services.feint-support-witness",
+          "seat": "seat-human",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "participant"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${participant}\"]"
+            },
+            {
+              "$card": "fixture.services.feint-support-witness"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "firstDiplomacyBefore"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "feintActionOptions"
+        },
+        {
+          "op": "expect",
+          "path": "$feintActionOptions",
+          "some": {
+            "id": "support:${participant}:${dutyConflict}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceActionCurrentSerial"
+        },
+        {
+          "op": "bind",
+          "as": "serviceActionCommandSerial",
+          "value": {
+            "$add": [
+              "${serviceActionCurrentSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${participant}:${dutyConflict}",
+          "prefix": "service-action",
+          "commandId": "service-action-${serviceActionCommandSerial}-${serviceActionVersion}"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${dutyConflict}].commitments[instanceId=${participant}].role",
+          "as": "participantRole",
+          "default": null
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${participant}\"]"
+            },
+            {
+              "$card": "fixture.services.feint-support-witness"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "firstDiplomacyAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$firstDiplomacyAfter",
+          "equals": {
+            "$add": [
+              "${firstDiplomacyBefore}",
+              {
+                "$mul": [
+                  5,
+                  {
+                    "$in": [
+                      "${participantRole}",
+                      [
+                        "support"
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.feint-later-supporter",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "feint-later-supporter",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.feint-later-supporter",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.services.feint-later-supporter",
+          "seat": "seat-human",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "laterSupporter"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${laterSupporter}\"]"
+            },
+            {
+              "$card": "fixture.services.feint-later-supporter"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "laterDiplomacyBefore"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "feintActionOptions"
+        },
+        {
+          "op": "expect",
+          "path": "$feintActionOptions",
+          "some": {
+            "id": "support:${laterSupporter}:${dutyConflict}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceActionCurrentSerial"
+        },
+        {
+          "op": "bind",
+          "as": "serviceActionCommandSerial",
+          "value": {
+            "$add": [
+              "${serviceActionCurrentSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${laterSupporter}:${dutyConflict}",
+          "prefix": "service-action",
+          "commandId": "service-action-${serviceActionCommandSerial}-${serviceActionVersion}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${laterSupporter}\"]"
+            },
+            {
+              "$card": "fixture.services.feint-later-supporter"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "laterDiplomacyAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$laterDiplomacyAfter",
+          "equals": "${laterDiplomacyBefore}"
+        }
+      ]
+    },
+    {
+      "id": "14aed157f6499372",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "service/feint"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.feint-original",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "feint-original",
+            "primaryType": "conflict",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.feint-original",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.diplomacy"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.feint-original",
+          "zone": "hand",
+          "as": "original",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "delete",
+          "path": "state.reactionPresidentConflictSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceiptCount"
+        },
+        {
+          "op": "choose",
+          "option": "declare:${original}",
+          "actor": "seat-human",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceiptCount}"
+        },
+        {
+          "op": "expect",
+          "path": "state.phase",
+          "equals": "action"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[-1].id",
+          "as": "declaredConflict"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${declaredConflict}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${declaredConflict}].faceDown",
+          "equals": false
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "feintRevealedCard",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "owner:735",
+          "seat": "seat-human",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "sheridan"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paidBeforeFeint"
+        },
+        {
+          "op": "invoke",
+          "method": "actionChanceOrdinal",
+          "args": [
+            "seat-human"
+          ],
+          "as": "feintOrdinal"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "feintActionOptions"
+        },
+        {
+          "op": "expect",
+          "path": "$feintActionOptions",
+          "some": {
+            "id": "play:${subjectId}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceActionCurrentSerial"
+        },
+        {
+          "op": "bind",
+          "as": "serviceActionCommandSerial",
+          "value": {
+            "$add": [
+              "${serviceActionCurrentSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action",
+          "commandId": "service-action-${serviceActionCommandSerial}-${serviceActionVersion}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceiptCount"
+        },
+        {
+          "op": "choose",
+          "option": "${declaredConflict}",
+          "actor": "seat-human",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceiptCount}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceiptCount"
+        },
+        {
+          "op": "choose",
+          "option": "${feintRevealedCard}",
+          "actor": "seat-human",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceiptCount}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paidBeforeFeint}",
+              {
+                "$mul": [
+                  3,
+                  "${feintOrdinal}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${declaredConflict}].status",
+          "equals": "canceled"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${original}\"].zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.feintDuties[-1].cardId",
+          "equals": "${feintRevealedCard}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${feintRevealedCard}\"].secretKey",
+          "as": "revealedSecretKey"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${feintRevealedCard}\"].revealedHandKey",
+          "equals": "${revealedSecretKey}"
+        },
+        {
+          "op": "invoke",
+          "method": "feintSheridans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "forcedSheridans"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${feintRevealedCard}\"]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${feintRevealedCard}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.feintDuties[-1].conflictId",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "id": "34c1d6ffc95c91fd",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "service/feint"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.feint-original",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "feint-original",
+            "primaryType": "conflict",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.feint-original",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.diplomacy"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.feint-original",
+          "zone": "hand",
+          "as": "original",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "delete",
+          "path": "state.reactionPresidentConflictSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceiptCount"
+        },
+        {
+          "op": "choose",
+          "option": "declare:${original}",
+          "actor": "seat-human",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceiptCount}"
+        },
+        {
+          "op": "expect",
+          "path": "state.phase",
+          "equals": "action"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[-1].id",
+          "as": "declaredConflict"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${declaredConflict}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${declaredConflict}].faceDown",
+          "equals": false
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "feintRevealedCard",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "owner:735",
+          "seat": "seat-human",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "sheridan"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paidBeforeFeint"
+        },
+        {
+          "op": "invoke",
+          "method": "actionChanceOrdinal",
+          "args": [
+            "seat-human"
+          ],
+          "as": "feintOrdinal"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "feintActionOptions"
+        },
+        {
+          "op": "expect",
+          "path": "$feintActionOptions",
+          "some": {
+            "id": "play:${subjectId}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceActionCurrentSerial"
+        },
+        {
+          "op": "bind",
+          "as": "serviceActionCommandSerial",
+          "value": {
+            "$add": [
+              "${serviceActionCurrentSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action",
+          "commandId": "service-action-${serviceActionCommandSerial}-${serviceActionVersion}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceiptCount"
+        },
+        {
+          "op": "choose",
+          "option": "${declaredConflict}",
+          "actor": "seat-human",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceiptCount}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceiptCount"
+        },
+        {
+          "op": "choose",
+          "option": "${feintRevealedCard}",
+          "actor": "seat-human",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceiptCount}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paidBeforeFeint}",
+              {
+                "$mul": [
+                  3,
+                  "${feintOrdinal}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${declaredConflict}].status",
+          "equals": "canceled"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${original}\"].zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.feintDuties[-1].cardId",
+          "equals": "${feintRevealedCard}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${feintRevealedCard}\"].secretKey",
+          "as": "revealedSecretKey"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${feintRevealedCard}\"].revealedHandKey",
+          "equals": "${revealedSecretKey}"
+        },
+        {
+          "op": "invoke",
+          "method": "feintSheridans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "forcedSheridans"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceActionCurrentSerial"
+        },
+        {
+          "op": "bind",
+          "as": "serviceActionCommandSerial",
+          "value": {
+            "$add": [
+              "${serviceActionCurrentSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass",
+          "prefix": "service-action",
+          "commandId": "service-action-${serviceActionCommandSerial}-${serviceActionVersion}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "feintActionOptions"
+        },
+        {
+          "op": "expect",
+          "path": "$feintActionOptions",
+          "some": {
+            "id": "activate:${sheridan}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceActionCurrentSerial"
+        },
+        {
+          "op": "bind",
+          "as": "serviceActionCommandSerial",
+          "value": {
+            "$add": [
+              "${serviceActionCurrentSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${sheridan}",
+          "prefix": "service-action",
+          "commandId": "service-action-${serviceActionCommandSerial}-${serviceActionVersion}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "continuitySerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "continuityDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "continuityReceipts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "faction-target:seat-human",
+          "commandId": "services-${continuitySerial}-${continuityDecision}-${continuityReceipts}"
+        },
+        {
+          "op": "bind",
+          "path": "state.feintDuties[-1].conflictId",
+          "as": "dutyConflict"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${dutyConflict}].cardInstanceId",
+          "equals": "${feintRevealedCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${sheridan}\"].rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "35d5c2eebd8fc48d",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "service/feint"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.feint-original",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "feint-original",
+            "primaryType": "conflict",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.feint-original",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.diplomacy"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.feint-original",
+          "zone": "hand",
+          "as": "original",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "delete",
+          "path": "state.reactionPresidentConflictSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceiptCount"
+        },
+        {
+          "op": "choose",
+          "option": "declare:${original}",
+          "actor": "seat-human",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceiptCount}"
+        },
+        {
+          "op": "expect",
+          "path": "state.phase",
+          "equals": "action"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[-1].id",
+          "as": "declaredConflict"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${declaredConflict}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${declaredConflict}].faceDown",
+          "equals": false
+        },
+        {
+          "op": "inject",
+          "definition": "owner:735",
+          "seat": "seat-human",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "sheridan"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paidBeforeFeint"
+        },
+        {
+          "op": "invoke",
+          "method": "actionChanceOrdinal",
+          "args": [
+            "seat-human"
+          ],
+          "as": "feintOrdinal"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "feintActionOptions"
+        },
+        {
+          "op": "expect",
+          "path": "$feintActionOptions",
+          "some": {
+            "id": "play:${subjectId}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceActionCurrentSerial"
+        },
+        {
+          "op": "bind",
+          "as": "serviceActionCommandSerial",
+          "value": {
+            "$add": [
+              "${serviceActionCurrentSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action",
+          "commandId": "service-action-${serviceActionCommandSerial}-${serviceActionVersion}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceiptCount"
+        },
+        {
+          "op": "choose",
+          "option": "${declaredConflict}",
+          "actor": "seat-human",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceiptCount}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceiptCount"
+        },
+        {
+          "op": "choose",
+          "option": "${original}",
+          "actor": "seat-human",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceiptCount}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paidBeforeFeint}",
+              {
+                "$mul": [
+                  3,
+                  "${feintOrdinal}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${declaredConflict}].status",
+          "equals": "canceled"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${original}\"].zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.feintDuties[-1].cardId",
+          "equals": "${original}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${original}\"].secretKey",
+          "as": "revealedSecretKey"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${original}\"].revealedHandKey",
+          "equals": "${revealedSecretKey}"
+        },
+        {
+          "op": "invoke",
+          "method": "feintSheridans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "forcedSheridans"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceActionCurrentSerial"
+        },
+        {
+          "op": "bind",
+          "as": "serviceActionCommandSerial",
+          "value": {
+            "$add": [
+              "${serviceActionCurrentSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass",
+          "prefix": "service-action",
+          "commandId": "service-action-${serviceActionCommandSerial}-${serviceActionVersion}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "feintActionOptions"
+        },
+        {
+          "op": "expect",
+          "path": "$feintActionOptions",
+          "some": {
+            "id": "activate:${sheridan}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceActionCurrentSerial"
+        },
+        {
+          "op": "bind",
+          "as": "serviceActionCommandSerial",
+          "value": {
+            "$add": [
+              "${serviceActionCurrentSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${sheridan}",
+          "prefix": "service-action",
+          "commandId": "service-action-${serviceActionCommandSerial}-${serviceActionVersion}"
+        },
+        {
+          "op": "bind",
+          "path": "state.feintDuties[-1].conflictId",
+          "as": "dutyConflict"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${dutyConflict}].cardInstanceId",
+          "equals": "${original}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${sheridan}\"].rotated",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "participant",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${participant}\"]"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "firstDiplomacyBefore"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "feintActionOptions"
+        },
+        {
+          "op": "expect",
+          "path": "$feintActionOptions",
+          "some": {
+            "id": "support:${participant}:${dutyConflict}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceActionCurrentSerial"
+        },
+        {
+          "op": "bind",
+          "as": "serviceActionCommandSerial",
+          "value": {
+            "$add": [
+              "${serviceActionCurrentSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${participant}:${dutyConflict}",
+          "prefix": "service-action",
+          "commandId": "service-action-${serviceActionCommandSerial}-${serviceActionVersion}"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${dutyConflict}].commitments[instanceId=${participant}].role",
+          "as": "participantRole",
+          "default": null
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${participant}\"]"
+            },
+            {
+              "$card": "${peer}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "firstDiplomacyAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$firstDiplomacyAfter",
+          "equals": {
+            "$add": [
+              "${firstDiplomacyBefore}",
+              {
+                "$mul": [
+                  5,
+                  {
+                    "$in": [
+                      "${participantRole}",
+                      [
+                        "support"
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.feint-later-supporter",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "feint-later-supporter",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.feint-later-supporter",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.services.feint-later-supporter",
+          "seat": "seat-human",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "laterSupporter"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${laterSupporter}\"]"
+            },
+            {
+              "$card": "fixture.services.feint-later-supporter"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "laterDiplomacyBefore"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "feintActionOptions"
+        },
+        {
+          "op": "expect",
+          "path": "$feintActionOptions",
+          "some": {
+            "id": "support:${laterSupporter}:${dutyConflict}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceActionCurrentSerial"
+        },
+        {
+          "op": "bind",
+          "as": "serviceActionCommandSerial",
+          "value": {
+            "$add": [
+              "${serviceActionCurrentSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${laterSupporter}:${dutyConflict}",
+          "prefix": "service-action",
+          "commandId": "service-action-${serviceActionCommandSerial}-${serviceActionVersion}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${laterSupporter}\"]"
+            },
+            {
+              "$card": "fixture.services.feint-later-supporter"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "laterDiplomacyAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$laterDiplomacyAfter",
+          "equals": "${laterDiplomacyBefore}"
+        }
+      ]
+    },
+    {
+      "id": "d9604500e95677ef",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "service/feint"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.feint-original",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "feint-original",
+            "primaryType": "conflict",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.feint-original",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.diplomacy"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.feint-original",
+          "zone": "hand",
+          "as": "original",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "delete",
+          "path": "state.reactionPresidentConflictSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceiptCount"
+        },
+        {
+          "op": "choose",
+          "option": "declare:${original}",
+          "actor": "seat-human",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceiptCount}"
+        },
+        {
+          "op": "expect",
+          "path": "state.phase",
+          "equals": "action"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[-1].id",
+          "as": "declaredConflict"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${declaredConflict}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${declaredConflict}].faceDown",
+          "equals": false
+        },
+        {
+          "op": "inject",
+          "definition": "owner:735",
+          "seat": "seat-human",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "sheridan"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paidBeforeFeint"
+        },
+        {
+          "op": "invoke",
+          "method": "actionChanceOrdinal",
+          "args": [
+            "seat-human"
+          ],
+          "as": "feintOrdinal"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "feintActionOptions"
+        },
+        {
+          "op": "expect",
+          "path": "$feintActionOptions",
+          "some": {
+            "id": "play:${subjectId}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceActionCurrentSerial"
+        },
+        {
+          "op": "bind",
+          "as": "serviceActionCommandSerial",
+          "value": {
+            "$add": [
+              "${serviceActionCurrentSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action",
+          "commandId": "service-action-${serviceActionCommandSerial}-${serviceActionVersion}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceiptCount"
+        },
+        {
+          "op": "choose",
+          "option": "${declaredConflict}",
+          "actor": "seat-human",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceiptCount}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceChoiceSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "serviceChoiceDecision"
+        },
+        {
+          "op": "bind",
+          "path": "state.receipts.$size",
+          "as": "serviceChoiceReceiptCount"
+        },
+        {
+          "op": "choose",
+          "option": "${original}",
+          "actor": "seat-human",
+          "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceiptCount}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paidBeforeFeint}",
+              {
+                "$mul": [
+                  3,
+                  "${feintOrdinal}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${declaredConflict}].status",
+          "equals": "canceled"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${original}\"].zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.feintDuties[-1].cardId",
+          "equals": "${original}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${original}\"].secretKey",
+          "as": "revealedSecretKey"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${original}\"].revealedHandKey",
+          "equals": "${revealedSecretKey}"
+        },
+        {
+          "op": "invoke",
+          "method": "feintSheridans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "forcedSheridans"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceActionCurrentSerial"
+        },
+        {
+          "op": "bind",
+          "as": "serviceActionCommandSerial",
+          "value": {
+            "$add": [
+              "${serviceActionCurrentSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass",
+          "prefix": "service-action",
+          "commandId": "service-action-${serviceActionCommandSerial}-${serviceActionVersion}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "feintActionOptions"
+        },
+        {
+          "op": "expect",
+          "path": "$feintActionOptions",
+          "some": {
+            "id": "activate:${sheridan}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceActionCurrentSerial"
+        },
+        {
+          "op": "bind",
+          "as": "serviceActionCommandSerial",
+          "value": {
+            "$add": [
+              "${serviceActionCurrentSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${sheridan}",
+          "prefix": "service-action",
+          "commandId": "service-action-${serviceActionCommandSerial}-${serviceActionVersion}"
+        },
+        {
+          "op": "bind",
+          "path": "state.feintDuties[-1].conflictId",
+          "as": "dutyConflict"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${dutyConflict}].cardInstanceId",
+          "equals": "${original}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${sheridan}\"].rotated",
+          "equals": true
+        },
+        {
+          "op": "defineCard",
+          "from": "fixture.human.officer",
+          "id": "fixture.services.feint-supporter",
+          "set": {
+            "name": "feint-supporter",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.feint-supporter",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.services.feint-supporter",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "participant",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${participant}\"]"
+            },
+            {
+              "$card": "fixture.services.feint-supporter"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "firstDiplomacyBefore"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "feintActionOptions"
+        },
+        {
+          "op": "expect",
+          "path": "$feintActionOptions",
+          "some": {
+            "id": "support:${participant}:${dutyConflict}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceActionCurrentSerial"
+        },
+        {
+          "op": "bind",
+          "as": "serviceActionCommandSerial",
+          "value": {
+            "$add": [
+              "${serviceActionCurrentSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${participant}:${dutyConflict}",
+          "prefix": "service-action",
+          "commandId": "service-action-${serviceActionCommandSerial}-${serviceActionVersion}"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${dutyConflict}].commitments[instanceId=${participant}].role",
+          "as": "participantRole",
+          "default": null
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${participant}\"]"
+            },
+            {
+              "$card": "fixture.services.feint-supporter"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "firstDiplomacyAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$firstDiplomacyAfter",
+          "equals": {
+            "$add": [
+              "${firstDiplomacyBefore}",
+              {
+                "$mul": [
+                  5,
+                  {
+                    "$in": [
+                      "${participantRole}",
+                      [
+                        "support"
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${participant}\"]"
+            },
+            {
+              "$card": "fixture.services.feint-supporter"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "feintOtherpsi"
+        },
+        {
+          "op": "expect",
+          "path": "$feintOtherpsi",
+          "equals": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${participant}\"]"
+            },
+            {
+              "$card": "fixture.services.feint-supporter"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "feintOthermilitary"
+        },
+        {
+          "op": "expect",
+          "path": "$feintOthermilitary",
+          "equals": 0
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.feint-later-supporter",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "feint-later-supporter",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.feint-later-supporter",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.services.feint-later-supporter",
+          "seat": "seat-human",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "laterSupporter"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${laterSupporter}\"]"
+            },
+            {
+              "$card": "fixture.services.feint-later-supporter"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "laterDiplomacyBefore"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "feintActionOptions"
+        },
+        {
+          "op": "expect",
+          "path": "$feintActionOptions",
+          "some": {
+            "id": "support:${laterSupporter}:${dutyConflict}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "serviceActionCurrentSerial"
+        },
+        {
+          "op": "bind",
+          "as": "serviceActionCommandSerial",
+          "value": {
+            "$add": [
+              "${serviceActionCurrentSerial}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.version",
+          "as": "serviceActionVersion"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${laterSupporter}:${dutyConflict}",
+          "prefix": "service-action",
+          "commandId": "service-action-${serviceActionCommandSerial}-${serviceActionVersion}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${laterSupporter}\"]"
+            },
+            {
+              "$card": "fixture.services.feint-later-supporter"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "laterDiplomacyAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$laterDiplomacyAfter",
+          "equals": "${laterDiplomacyBefore}"
+        }
+      ]
+    },
+    {
+      "id": "2883d5bbc55a20ab",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "service/feint"
+        },
+        {
+          "op": "save",
+          "name": "monitoredInitial"
+        },
+        {
+          "op": "for",
+          "over": {
+            "pass": [
+              {
+                "save": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "save": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$pass.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "monitoredInitial"
+                }
+              ]
+            },
+            {
+              "op": "defineCard",
+              "id": "fixture.services.feint-original",
+              "from": "fixture.human.officer",
+              "set": {
+                "name": "feint-original",
+                "primaryType": "conflict",
+                "subtypes": [],
+                "printedRace": "Human",
+                "printedAbilities": {},
+                "printedMarks": {},
+                "boldTraits": [],
+                "normalizedTraits": [],
+                "printedCost": 2,
+                "personalityKey": null,
+                "identityKey": "fixture.services.feint-original",
+                "identityClass": "multiple",
+                "raceRestricted": false,
+                "behaviorRefsByRuleset": {
+                  "published-original-v1": "conflict.diplomacy"
+                }
+              }
+            },
+            {
+              "op": "inject",
+              "seat": "seat-human",
+              "definition": "fixture.services.feint-original",
+              "zone": "hand",
+              "as": "original",
+              "set": {
+                "marks": {}
+              }
+            },
+            {
+              "op": "delete",
+              "path": "state.reactionPresidentConflictSeat"
+            },
+            {
+              "op": "set",
+              "path": "state.pending",
+              "value": null
+            },
+            {
+              "op": "set",
+              "path": "state.phase",
+              "value": "conflict"
+            },
+            {
+              "op": "set",
+              "path": "state.substep",
+              "value": "declare"
+            },
+            {
+              "op": "invoke",
+              "method": "turnOrder",
+              "args": [],
+              "as": "order"
+            },
+            {
+              "op": "bind",
+              "path": "$order.$indexOf:seat-human",
+              "as": "cursor"
+            },
+            {
+              "op": "set",
+              "path": "state.cursor",
+              "value": "${cursor}"
+            },
+            {
+              "op": "set",
+              "each": "state.factions.$map:seatId",
+              "path": "state.factions[seatId=${item}].conflictDeclared",
+              "value": false
+            },
+            {
+              "op": "invoke",
+              "method": "promptConflict",
+              "args": []
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "serviceChoiceSerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.pending.decisionId",
+              "as": "serviceChoiceDecision"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "serviceChoiceReceiptCount"
+            },
+            {
+              "op": "choose",
+              "option": "declare:${original}",
+              "actor": "seat-human",
+              "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceiptCount}"
+            },
+            {
+              "op": "expect",
+              "path": "state.phase",
+              "equals": "action"
+            },
+            {
+              "op": "bind",
+              "path": "state.conflicts[-1].id",
+              "as": "declaredConflict"
+            },
+            {
+              "op": "expect",
+              "path": "state.conflicts[id=${declaredConflict}].status",
+              "equals": "initiated"
+            },
+            {
+              "op": "expect",
+              "path": "state.conflicts[id=${declaredConflict}].faceDown",
+              "equals": false
+            },
+            {
+              "op": "inject",
+              "definition": "owner:735",
+              "seat": "seat-human",
+              "zone": "innerCircle",
+              "set": {
+                "marks": {}
+              },
+              "as": "sheridan"
+            },
+            {
+              "op": "bind",
+              "path": "state.factions[seatId=seat-human].appliedInfluence",
+              "as": "paidBeforeFeint"
+            },
+            {
+              "op": "invoke",
+              "method": "actionChanceOrdinal",
+              "args": [
+                "seat-human"
+              ],
+              "as": "feintOrdinal"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptions",
+              "args": [
+                "seat-human",
+                false
+              ],
+              "as": "feintActionOptions"
+            },
+            {
+              "op": "expect",
+              "path": "$feintActionOptions",
+              "some": {
+                "id": "play:${subjectId}"
+              }
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "serviceActionCurrentSerial"
+            },
+            {
+              "op": "bind",
+              "as": "serviceActionCommandSerial",
+              "value": {
+                "$add": [
+                  "${serviceActionCurrentSerial}",
+                  1
+                ]
+              }
+            },
+            {
+              "op": "bind",
+              "path": "state.version",
+              "as": "serviceActionVersion"
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "play:${subjectId}",
+              "prefix": "service-action",
+              "commandId": "service-action-${serviceActionCommandSerial}-${serviceActionVersion}"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "serviceChoiceSerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.pending.decisionId",
+              "as": "serviceChoiceDecision"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "serviceChoiceReceiptCount"
+            },
+            {
+              "op": "choose",
+              "option": "${declaredConflict}",
+              "actor": "seat-human",
+              "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceiptCount}"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "serviceChoiceSerial"
+            },
+            {
+              "op": "bind",
+              "path": "state.pending.decisionId",
+              "as": "serviceChoiceDecision"
+            },
+            {
+              "op": "bind",
+              "path": "state.receipts.$size",
+              "as": "serviceChoiceReceiptCount"
+            },
+            {
+              "op": "choose",
+              "option": "${original}",
+              "actor": "seat-human",
+              "commandId": "services-${serviceChoiceSerial}-${serviceChoiceDecision}-${serviceChoiceReceiptCount}"
+            },
+            {
+              "op": "expect",
+              "path": "state.factions[seatId=seat-human].appliedInfluence",
+              "equals": {
+                "$add": [
+                  "${paidBeforeFeint}",
+                  {
+                    "$mul": [
+                      3,
+                      "${feintOrdinal}"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.conflicts[id=${declaredConflict}].status",
+              "equals": "canceled"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances[\"${original}\"].zone",
+              "equals": "hand"
+            },
+            {
+              "op": "expect",
+              "path": "state.feintDuties[-1].cardId",
+              "equals": "${original}"
+            },
+            {
+              "op": "bind",
+              "path": "state.instances[\"${original}\"].secretKey",
+              "as": "revealedSecretKey"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances[\"${original}\"].revealedHandKey",
+              "equals": "${revealedSecretKey}"
+            },
+            {
+              "op": "invoke",
+              "method": "feintSheridans",
+              "args": [
+                "seat-human"
+              ],
+              "as": "forcedSheridans"
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "serviceActionCurrentSerial"
+            },
+            {
+              "op": "bind",
+              "as": "serviceActionCommandSerial",
+              "value": {
+                "$add": [
+                  "${serviceActionCurrentSerial}",
+                  1
+                ]
+              }
+            },
+            {
+              "op": "bind",
+              "path": "state.version",
+              "as": "serviceActionVersion"
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "pass",
+              "prefix": "service-action",
+              "commandId": "service-action-${serviceActionCommandSerial}-${serviceActionVersion}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": false
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptions",
+              "args": [
+                "seat-human",
+                false
+              ],
+              "as": "feintActionOptions"
+            },
+            {
+              "op": "expect",
+              "path": "$feintActionOptions",
+              "some": {
+                "id": "activate:${sheridan}"
+              }
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "serviceActionCurrentSerial"
+            },
+            {
+              "op": "bind",
+              "as": "serviceActionCommandSerial",
+              "value": {
+                "$add": [
+                  "${serviceActionCurrentSerial}",
+                  1
+                ]
+              }
+            },
+            {
+              "op": "bind",
+              "path": "state.version",
+              "as": "serviceActionVersion"
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "activate:${sheridan}",
+              "prefix": "service-action",
+              "commandId": "service-action-${serviceActionCommandSerial}-${serviceActionVersion}"
+            },
+            {
+              "op": "bind",
+              "path": "state.feintDuties[-1].conflictId",
+              "as": "dutyConflict"
+            },
+            {
+              "op": "expect",
+              "path": "state.conflicts[id=${dutyConflict}].cardInstanceId",
+              "equals": "${original}"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances[\"${sheridan}\"].rotated",
+              "equals": true
+            },
+            {
+              "op": "defineCard",
+              "from": "fixture.human.officer",
+              "id": "fixture.services.feint-supporter",
+              "set": {
+                "name": "feint-supporter",
+                "primaryType": "character",
+                "subtypes": [],
+                "printedRace": "Human",
+                "printedAbilities": {
+                  "diplomacy": 4
+                },
+                "printedMarks": {},
+                "boldTraits": [],
+                "normalizedTraits": [],
+                "printedCost": 2,
+                "personalityKey": null,
+                "identityKey": "fixture.services.feint-supporter",
+                "identityClass": "multiple",
+                "raceRestricted": false,
+                "behaviorRefsByRuleset": {}
+              }
+            },
+            {
+              "op": "inject",
+              "definition": "fixture.services.feint-supporter",
+              "seat": "seat-human",
+              "zone": "support",
+              "as": "participant",
+              "set": {
+                "marks": {}
+              }
+            },
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances[\"${participant}\"]"
+                },
+                {
+                  "$card": "fixture.services.feint-supporter"
+                },
+                "diplomacy",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "firstDiplomacyBefore"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptions",
+              "args": [
+                "seat-human",
+                false
+              ],
+              "as": "feintActionOptions"
+            },
+            {
+              "op": "expect",
+              "path": "$feintActionOptions",
+              "some": {
+                "id": "support:${participant}:${dutyConflict}"
+              }
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "serviceActionCurrentSerial"
+            },
+            {
+              "op": "bind",
+              "as": "serviceActionCommandSerial",
+              "value": {
+                "$add": [
+                  "${serviceActionCurrentSerial}",
+                  1
+                ]
+              }
+            },
+            {
+              "op": "bind",
+              "path": "state.version",
+              "as": "serviceActionVersion"
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "support:${participant}:${dutyConflict}",
+              "prefix": "service-action",
+              "commandId": "service-action-${serviceActionCommandSerial}-${serviceActionVersion}"
+            },
+            {
+              "op": "bind",
+              "path": "state.conflicts[id=${dutyConflict}].commitments[instanceId=${participant}].role",
+              "as": "participantRole",
+              "default": null
+            },
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances[\"${participant}\"]"
+                },
+                {
+                  "$card": "fixture.services.feint-supporter"
+                },
+                "diplomacy",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "firstDiplomacyAfter"
+            },
+            {
+              "op": "expect",
+              "path": "$firstDiplomacyAfter",
+              "equals": {
+                "$add": [
+                  "${firstDiplomacyBefore}",
+                  {
+                    "$mul": [
+                      5,
+                      {
+                        "$in": [
+                          "${participantRole}",
+                          [
+                            "support"
+                          ]
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances[\"${participant}\"]"
+                },
+                {
+                  "$card": "fixture.services.feint-supporter"
+                },
+                "psi",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "feintOtherpsi"
+            },
+            {
+              "op": "expect",
+              "path": "$feintOtherpsi",
+              "equals": 0
+            },
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances[\"${participant}\"]"
+                },
+                {
+                  "$card": "fixture.services.feint-supporter"
+                },
+                "military",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "feintOthermilitary"
+            },
+            {
+              "op": "expect",
+              "path": "$feintOthermilitary",
+              "equals": 0
+            },
+            {
+              "op": "defineCard",
+              "id": "fixture.services.feint-later-supporter",
+              "from": "fixture.human.officer",
+              "set": {
+                "name": "feint-later-supporter",
+                "primaryType": "character",
+                "subtypes": [],
+                "printedRace": "Human",
+                "printedAbilities": {
+                  "diplomacy": 3
+                },
+                "printedMarks": {},
+                "boldTraits": [],
+                "normalizedTraits": [],
+                "printedCost": 2,
+                "personalityKey": null,
+                "identityKey": "fixture.services.feint-later-supporter",
+                "identityClass": "multiple",
+                "raceRestricted": false,
+                "behaviorRefsByRuleset": {}
+              }
+            },
+            {
+              "op": "inject",
+              "definition": "fixture.services.feint-later-supporter",
+              "seat": "seat-human",
+              "zone": "support",
+              "set": {
+                "marks": {}
+              },
+              "as": "laterSupporter"
+            },
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances[\"${laterSupporter}\"]"
+                },
+                {
+                  "$card": "fixture.services.feint-later-supporter"
+                },
+                "diplomacy",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "laterDiplomacyBefore"
+            },
+            {
+              "op": "invoke",
+              "method": "actionOptions",
+              "args": [
+                "seat-human",
+                false
+              ],
+              "as": "feintActionOptions"
+            },
+            {
+              "op": "expect",
+              "path": "$feintActionOptions",
+              "some": {
+                "id": "support:${laterSupporter}:${dutyConflict}"
+              }
+            },
+            {
+              "op": "bind",
+              "path": "state.nextSerial",
+              "as": "serviceActionCurrentSerial"
+            },
+            {
+              "op": "bind",
+              "as": "serviceActionCommandSerial",
+              "value": {
+                "$add": [
+                  "${serviceActionCurrentSerial}",
+                  1
+                ]
+              }
+            },
+            {
+              "op": "bind",
+              "path": "state.version",
+              "as": "serviceActionVersion"
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "support:${laterSupporter}:${dutyConflict}",
+              "prefix": "service-action",
+              "commandId": "service-action-${serviceActionCommandSerial}-${serviceActionVersion}"
+            },
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances[\"${laterSupporter}\"]"
+                },
+                {
+                  "$card": "fixture.services.feint-later-supporter"
+                },
+                "diplomacy",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "laterDiplomacyAfter"
+            },
+            {
+              "op": "expect",
+              "path": "$laterDiplomacyAfter",
+              "equals": "${laterDiplomacyBefore}"
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "args": [],
+              "as": "propertyState"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "propertyHuman"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "propertyNarn"
+            },
+            {
+              "op": "bind",
+              "value": {
+                "state": "${propertyState}",
+                "own": "${propertyHuman}",
+                "other": "${propertyNarn}"
+              },
+              "as": "propertyOutput"
+            },
+            {
+              "op": "for",
+              "over": {
+                "save": "$pass.save"
+              },
+              "steps": [
+                {
+                  "op": "bind",
+                  "path": "$propertyOutput",
+                  "as": "firstMonitoredOutput"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$pass.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$propertyOutput",
+                  "equals": "${firstMonitoredOutput}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "restart",
+          "as": "propertyRestart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${firstMonitoredOutput.own}"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "5e390967abdb212a-rejected-peer",
+      "name": "enabled card: 'Feint' ('owner:504') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:504",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "5e390967abdb212a-rejected-peer",
+      "name": "enabled card: 'Feint' ('owner:504') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:504",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "5e390967abdb212a-rejected-peer",
+      "name": "enabled card: 'Feint' ('owner:504') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:504",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "5e390967abdb212a-rejected-peer",
+      "name": "enabled card: 'Feint' ('owner:504') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:504",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "5e390967abdb212a-rejected-peer",
+      "name": "enabled card: 'Feint' ('owner:504') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:504",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "5e390967abdb212a-rejected-peer",
+      "name": "enabled card: 'Feint' ('owner:504') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:504",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "5e390967abdb212a-rejected-peer",
+      "name": "enabled card: 'Feint' ('owner:504') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:504",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "5e390967abdb212a-rejected-peer",
+      "name": "enabled card: 'Feint' ('owner:504') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:504",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "5e390967abdb212a-rejected-peer",
+      "name": "enabled card: 'Feint' ('owner:504') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:504",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "5e390967abdb212a-rejected-peer",
+      "name": "enabled card: 'Feint' ('owner:504') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:504",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "5e390967abdb212a-rejected-peer",
+      "name": "enabled card: 'Feint' ('owner:504') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:504",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "14aed157f6499372",
+      "name": "enabled card: 'Feint' ('owner:504') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:504",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "14aed157f6499372",
+      "name": "enabled card: 'Feint' ('owner:504') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:504",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "14aed157f6499372",
+      "name": "enabled card: 'Feint' ('owner:504') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:504",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "14aed157f6499372",
+      "name": "enabled card: 'Feint' ('owner:504') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:504",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "34c1d6ffc95c91fd",
+      "name": "enabled card: 'Feint' ('owner:504') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:504",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "35d5c2eebd8fc48d",
+      "name": "enabled card: 'Feint' ('owner:504') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:504",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "35d5c2eebd8fc48d",
+      "name": "enabled card: 'Feint' ('owner:504') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:504",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "35d5c2eebd8fc48d",
+      "name": "enabled card: 'Feint' ('owner:504') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:504",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "35d5c2eebd8fc48d",
+      "name": "enabled card: 'Feint' ('owner:504') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:504",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "d9604500e95677ef",
+      "name": "enabled card: 'Feint' ('owner:504') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:504"
+      }
+    },
+    {
+      "template": "d9604500e95677ef",
+      "name": "enabled card: 'Feint' ('owner:504') > layer mechanism — behavior:event.feint, op:feint",
+      "args": {
+        "subject": "owner:504"
+      }
+    },
+    {
+      "template": "2883d5bbc55a20ab",
+      "name": "enabled card: 'Feint' ('owner:504') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:504"
+      }
+    }
+  ]
+}

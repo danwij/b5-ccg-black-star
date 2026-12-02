@@ -1,0 +1,2170 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/assistant-fixtures.ts",
+  "templates": [
+    {
+      "id": "69038de728c1313d",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "assistant-fixtures#assistantSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "sourceInstance"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "as": "beforeDiscount",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "${peer}"
+            },
+            null,
+            "${sponsor}"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "assist:${sourceInstance}:discount"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "as": "afterDiscount",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "${peer}"
+            },
+            null,
+            "${sponsor}"
+          ]
+        },
+        {
+          "op": "bind",
+          "value": [
+            {
+              "cost": "${beforeDiscount}"
+            }
+          ],
+          "as": "costReading"
+        },
+        {
+          "op": "bind",
+          "value": "illegal",
+          "as": "expectedDiscount"
+        },
+        {
+          "op": "for",
+          "over": {
+            "numeric": "$costReading[*cost>-Infinity]"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "value": {
+                "$max": [
+                  0,
+                  {
+                    "$add": [
+                      "${numeric.cost}",
+                      -1
+                    ]
+                  }
+                ]
+              },
+              "as": "expectedDiscount"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$afterDiscount",
+          "equals": "${expectedDiscount}"
+        }
+      ]
+    },
+    {
+      "id": "e836f3aeadf92856",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "assistant-fixtures#assistantSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "assistantInstance",
+          "path": "$subject"
+        },
+        {
+          "op": "bind",
+          "as": "assistedAmbassador",
+          "path": "$sponsor"
+        },
+        {
+          "op": "bind",
+          "as": "assistedPrinting",
+          "path": "state.instances[\"${assistedAmbassador}\"].definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "assistantBonusByPrinting",
+          "value": {
+            "owner:964": 1,
+            "owner:965": 1,
+            "owner:496": 2,
+            "owner:967": 1
+          }
+        },
+        {
+          "op": "bind",
+          "as": "assistantBonus",
+          "path": "$assistantBonusByPrinting.${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${assistedAmbassador}\"]"
+            },
+            {
+              "$card": "${assistedPrinting}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "diplomacyBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "assist:${assistantInstance}:abilities"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${assistedAmbassador}\"]"
+            },
+            {
+              "$card": "${assistedPrinting}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "diplomacyAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$diplomacyAfter",
+          "equals": {
+            "$add": [
+              "${diplomacyBefore}",
+              "${assistantBonus}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${assistantInstance}\"].rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "e836f3aeadf92856-character",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "assistant-fixtures#assistantSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "assistantInstance",
+          "path": "$subject"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "assistedAmbassador"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "value": "${assistedAmbassador}"
+        },
+        {
+          "op": "bind",
+          "as": "assistedPrinting",
+          "path": "state.instances[\"${assistedAmbassador}\"].definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "assistantBonusByPrinting",
+          "value": {
+            "owner:964": 1,
+            "owner:965": 1,
+            "owner:496": 2,
+            "owner:967": 1
+          }
+        },
+        {
+          "op": "bind",
+          "as": "assistantBonus",
+          "path": "$assistantBonusByPrinting.${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${assistedAmbassador}\"]"
+            },
+            {
+              "$card": "${assistedPrinting}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "diplomacyBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "assist:${assistantInstance}:abilities"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances[\"${assistedAmbassador}\"]"
+            },
+            {
+              "$card": "${assistedPrinting}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "diplomacyAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$diplomacyAfter",
+          "equals": {
+            "$add": [
+              "${diplomacyBefore}",
+              "${assistantBonus}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${assistantInstance}\"].rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "e836f3aeadf92856-fleet",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "assistant-fixtures#assistantSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "assistantInstance",
+          "path": "$subject"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "commandedFleet"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${commandedFleet}\"]"
+            },
+            "strife"
+          ],
+          "as": "fleetStrifeBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${assistantInstance}:${commandedFleet}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${commandedFleet}\"]"
+            },
+            "strife"
+          ],
+          "as": "fleetStrifeWithLeader"
+        },
+        {
+          "op": "expect",
+          "path": "$fleetStrifeWithLeader",
+          "equals": {
+            "$add": [
+              "${fleetStrifeBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${assistantInstance}\"].leaderOf",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances[\"${commandedFleet}\"]"
+            },
+            "strife"
+          ],
+          "as": "fleetStrifeWithoutLeader"
+        },
+        {
+          "op": "expect",
+          "path": "$fleetStrifeWithoutLeader",
+          "equals": "${fleetStrifeBefore}"
+        }
+      ]
+    },
+    {
+      "id": "55d40a46b3347ff0",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "assistant-fixtures#assistantSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "sourceInstance"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "as": "beforeDiscount",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "${peer}"
+            },
+            null,
+            "${sponsor}"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "assist:${sourceInstance}:discount"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "as": "afterDiscount",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "${peer}"
+            },
+            null,
+            "${sponsor}"
+          ]
+        },
+        {
+          "op": "bind",
+          "value": [
+            {
+              "cost": "${beforeDiscount}"
+            }
+          ],
+          "as": "costReading"
+        },
+        {
+          "op": "bind",
+          "value": "illegal",
+          "as": "expectedDiscount"
+        },
+        {
+          "op": "for",
+          "over": {
+            "numeric": "$costReading[*cost>-Infinity]"
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "value": {
+                "$max": [
+                  0,
+                  {
+                    "$add": [
+                      "${numeric.cost}",
+                      -1
+                    ]
+                  }
+                ]
+              },
+              "as": "expectedDiscount"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$afterDiscount",
+          "equals": "${expectedDiscount}"
+        }
+      ]
+    },
+    {
+      "id": "89be2e42cd7831dd",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-stat-fixtures#factionStatSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "ivanova"
+        },
+        {
+          "op": "inject",
+          "definition": "owner:1437",
+          "seat": "seat-human",
+          "zone": "innerCircle",
+          "as": "originalCharacter"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "attachment"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachment}.attachedTo",
+          "value": "${originalCharacter}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${originalCharacter}:${ivanova}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ivanova}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachment}.attachedTo",
+          "equals": "${ivanova}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachment}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "id": "bf9cd86b764349de",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "assistant-fixtures#assistantSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "ivanova"
+        },
+        {
+          "op": "bind",
+          "path": "$sponsor",
+          "as": "ivanovaRecipient"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${ivanovaRecipient}.definitionId",
+          "as": "ivanovaPrinting"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${ivanovaRecipient}"
+            },
+            {
+              "$card": "${ivanovaPrinting}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ivanovaBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "assist:${ivanova}:abilities"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${ivanovaRecipient}"
+            },
+            {
+              "$card": "${ivanovaPrinting}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ivanovaAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$ivanovaAfter",
+          "equals": {
+            "$add": [
+              "${ivanovaBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ivanova}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "bf9cd86b764349de-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "assistant-fixtures#assistantSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "ivanova"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "innerCircle",
+          "as": "ivanovaRecipient",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "value": "${ivanovaRecipient}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${ivanovaRecipient}.definitionId",
+          "as": "ivanovaPrinting"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${ivanovaRecipient}"
+            },
+            {
+              "$card": "${ivanovaPrinting}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ivanovaBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "assist:${ivanova}:abilities"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${ivanovaRecipient}"
+            },
+            {
+              "$card": "${ivanovaPrinting}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ivanovaAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$ivanovaAfter",
+          "equals": {
+            "$add": [
+              "${ivanovaBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ivanova}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "426cfd3eecee8255",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "assistant-fixtures#assistantSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "napar"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "innerCircle",
+          "as": "naparAmbassador",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "value": "${naparAmbassador}"
+        },
+        {
+          "op": "invoke",
+          "method": "canAssist",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${napar}"
+            }
+          ],
+          "as": "naparAssistAllowed"
+        },
+        {
+          "op": "expect",
+          "path": "$naparAssistAllowed",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "201d0dd415e690f7",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-stat-fixtures#factionStatSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "ivanova"
+        },
+        {
+          "op": "inject",
+          "definition": "owner:1437",
+          "seat": "seat-human",
+          "zone": "innerCircle",
+          "as": "originalCharacter"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "attachment"
+        },
+        {
+          "op": "bind",
+          "path": "state.manifest.rulesetId",
+          "as": "attachmentRuleset"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].behaviorRefsByRuleset[\"${attachmentRuleset}\"]",
+          "as": "attachmentBehaviorId"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${attachmentBehaviorId}"
+          ],
+          "as": "attachmentBehavior"
+        },
+        {
+          "op": "expect",
+          "path": "$attachmentBehavior.enhancement.targetFaction",
+          "equals": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${originalCharacter}:${ivanova}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ivanova}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachment}.attachedTo",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachment}.zone",
+          "equals": "hand"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:964') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:964",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:964') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:964",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:964') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:964",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:964') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:964",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:964') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:964",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:964') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:964",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:964') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:964",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:964') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:964",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:964') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:964",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:964') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:964",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:964') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:964",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:964') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:964",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:964') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:964",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:964') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:964",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:964') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:964",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:964') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:964",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:964') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:964",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:964') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:964",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:964') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:964",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:964') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:964",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:965') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:965",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:965') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:965",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:965') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:965",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:965') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:965",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:965') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:965",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:965') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:965",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:965') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:965",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:965') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:965",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:965') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:965",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:965') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:965",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:965') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:965",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:965') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:965",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:965') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:965",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:965') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:965",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:965') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:965",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:965') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:965",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:965') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:965",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:965') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:965",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:965') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:965",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:965') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:965",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:965') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:965",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:965') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:965",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:965') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:965",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:965') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:965",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Na\\'Toth' ('owner:965') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:965",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Fashar' ('owner:496') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:496",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Fashar' ('owner:496') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:496",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Fashar' ('owner:496') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:496",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Fashar' ('owner:496') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:496",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Fashar' ('owner:496') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:496",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Fashar' ('owner:496') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:496",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Fashar' ('owner:496') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:496",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Fashar' ('owner:496') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:496",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Fashar' ('owner:496') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:496",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Fashar' ('owner:496') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:496",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Fashar' ('owner:496') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:496",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Fashar' ('owner:496') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:496",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Fashar' ('owner:496') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:496",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Fashar' ('owner:496') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:496",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Fashar' ('owner:496') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:496",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Fashar' ('owner:496') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:496",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Fashar' ('owner:496') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:496",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Fashar' ('owner:496') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:496",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Fashar' ('owner:496') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:496",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Fashar' ('owner:496') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:496",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Fashar' ('owner:496') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:496",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Fashar' ('owner:496') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:496",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Fashar' ('owner:496') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:496",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Fashar' ('owner:496') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:496",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Fashar' ('owner:496') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:496",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Napar\\'ishu' ('owner:967') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:967",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Napar\\'ishu' ('owner:967') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:967",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Napar\\'ishu' ('owner:967') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:967",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Napar\\'ishu' ('owner:967') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:967",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Napar\\'ishu' ('owner:967') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:967",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Napar\\'ishu' ('owner:967') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:967",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Napar\\'ishu' ('owner:967') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:967",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Napar\\'ishu' ('owner:967') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:967",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Napar\\'ishu' ('owner:967') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:967",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Napar\\'ishu' ('owner:967') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:967",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Napar\\'ishu' ('owner:967') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:967",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Napar\\'ishu' ('owner:967') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:967",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Napar\\'ishu' ('owner:967') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:967",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Napar\\'ishu' ('owner:967') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:967",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Napar\\'ishu' ('owner:967') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:967",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Napar\\'ishu' ('owner:967') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:967",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Napar\\'ishu' ('owner:967') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:967",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Napar\\'ishu' ('owner:967') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:967",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Napar\\'ishu' ('owner:967') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:967",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Napar\\'ishu' ('owner:967') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:967",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Napar\\'ishu' ('owner:967') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:967",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Napar\\'ishu' ('owner:967') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:967",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Napar\\'ishu' ('owner:967') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:967",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Napar\\'ishu' ('owner:967') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:967",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "69038de728c1313d",
+      "name": "enabled card: 'Napar\\'ishu' ('owner:967') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:967",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "e836f3aeadf92856",
+      "name": "enabled card: 'Na\\'Toth' ('owner:964') > layer mechanism — behavior:character.natoth-strife, flag:canReplaceNamed",
+      "args": {
+        "subject": "owner:964"
+      }
+    },
+    {
+      "template": "e836f3aeadf92856",
+      "name": "enabled card: 'Na\\'Toth' ('owner:965') > layer mechanism — behavior:character.natoth, flag:canReplaceNamed",
+      "args": {
+        "subject": "owner:965"
+      }
+    },
+    {
+      "template": "e836f3aeadf92856",
+      "name": "enabled card: 'Fashar' ('owner:496') > layer mechanism — behavior:character.fashar, flag:cannotAttack",
+      "args": {
+        "subject": "owner:496"
+      }
+    },
+    {
+      "template": "e836f3aeadf92856",
+      "name": "enabled card: 'Napar\\'ishu' ('owner:967') > layer mechanism — behavior:character.naparishu, flag:inherentTraits, op:grantChaos",
+      "args": {
+        "subject": "owner:967"
+      }
+    },
+    {
+      "template": "e836f3aeadf92856-character",
+      "name": "enabled card: 'Na\\'Toth' ('owner:964') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:964",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "e836f3aeadf92856-character",
+      "name": "enabled card: 'Na\\'Toth' ('owner:964') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:964",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "e836f3aeadf92856-character",
+      "name": "enabled card: 'Na\\'Toth' ('owner:964') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:964",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "e836f3aeadf92856-character",
+      "name": "enabled card: 'Na\\'Toth' ('owner:964') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:964",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "e836f3aeadf92856-character",
+      "name": "enabled card: 'Na\\'Toth' ('owner:964') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:964",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "e836f3aeadf92856-character",
+      "name": "enabled card: 'Na\\'Toth' ('owner:965') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:965",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "e836f3aeadf92856-character",
+      "name": "enabled card: 'Na\\'Toth' ('owner:965') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:965",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "e836f3aeadf92856-character",
+      "name": "enabled card: 'Na\\'Toth' ('owner:965') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:965",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "e836f3aeadf92856-character",
+      "name": "enabled card: 'Na\\'Toth' ('owner:965') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:965",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "e836f3aeadf92856-character",
+      "name": "enabled card: 'Na\\'Toth' ('owner:965') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:965",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "e836f3aeadf92856-character",
+      "name": "enabled card: 'Fashar' ('owner:496') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:496",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "e836f3aeadf92856-character",
+      "name": "enabled card: 'Fashar' ('owner:496') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:496",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "e836f3aeadf92856-character",
+      "name": "enabled card: 'Fashar' ('owner:496') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:496",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "e836f3aeadf92856-character",
+      "name": "enabled card: 'Fashar' ('owner:496') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:496",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "e836f3aeadf92856-character",
+      "name": "enabled card: 'Fashar' ('owner:496') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:496",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "e836f3aeadf92856-fleet",
+      "name": "enabled card: 'Na\\'Toth' ('owner:964') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:964",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "e836f3aeadf92856-fleet",
+      "name": "enabled card: 'Na\\'Toth' ('owner:964') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:964",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "e836f3aeadf92856-fleet",
+      "name": "enabled card: 'Na\\'Toth' ('owner:964') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:964",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "e836f3aeadf92856-fleet",
+      "name": "enabled card: 'Na\\'Toth' ('owner:964') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:964",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "e836f3aeadf92856-fleet",
+      "name": "enabled card: 'Na\\'Toth' ('owner:964') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:964",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "55d40a46b3347ff0",
+      "name": "enabled card: 'Commander Ivanova' ('owner:251') > layer type-interaction × agenda (sample≤5; 5/84) > vs Nobody Can Stop Us",
+      "args": {
+        "subject": "owner:251",
+        "peer": "owner:1007"
+      }
+    },
+    {
+      "template": "55d40a46b3347ff0",
+      "name": "enabled card: 'Commander Ivanova' ('owner:251') > layer type-interaction × agenda (sample≤5; 5/84) > vs Seeds of Destruction",
+      "args": {
+        "subject": "owner:251",
+        "peer": "owner:1313"
+      }
+    },
+    {
+      "template": "55d40a46b3347ff0",
+      "name": "enabled card: 'Commander Ivanova' ('owner:251') > layer type-interaction × agenda (sample≤5; 5/84) > vs The Secret Masters",
+      "args": {
+        "subject": "owner:251",
+        "peer": "owner:1508"
+      }
+    },
+    {
+      "template": "55d40a46b3347ff0",
+      "name": "enabled card: 'Commander Ivanova' ('owner:251') > layer type-interaction × agenda (sample≤5; 5/84) > vs Disciple of Light",
+      "args": {
+        "subject": "owner:251",
+        "peer": "owner:378"
+      }
+    },
+    {
+      "template": "55d40a46b3347ff0",
+      "name": "enabled card: 'Commander Ivanova' ('owner:251') > layer type-interaction × agenda (sample≤5; 5/84) > vs Alliance of Races",
+      "args": {
+        "subject": "owner:251",
+        "peer": "owner:63"
+      }
+    },
+    {
+      "template": "55d40a46b3347ff0",
+      "name": "enabled card: 'Commander Ivanova' ('owner:251') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:251",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "55d40a46b3347ff0",
+      "name": "enabled card: 'Commander Ivanova' ('owner:251') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:251",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "55d40a46b3347ff0",
+      "name": "enabled card: 'Commander Ivanova' ('owner:251') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:251",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "55d40a46b3347ff0",
+      "name": "enabled card: 'Commander Ivanova' ('owner:251') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:251",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "55d40a46b3347ff0",
+      "name": "enabled card: 'Commander Ivanova' ('owner:251') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:251",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "55d40a46b3347ff0",
+      "name": "enabled card: 'Commander Ivanova' ('owner:251') > layer type-interaction × group (sample≤5; 5/70) > vs Nightwatch Enforcers",
+      "args": {
+        "subject": "owner:251",
+        "peer": "owner:1000"
+      }
+    },
+    {
+      "template": "55d40a46b3347ff0",
+      "name": "enabled card: 'Commander Ivanova' ('owner:251') > layer type-interaction × group (sample≤5; 5/70) > vs Religious Caste",
+      "args": {
+        "subject": "owner:251",
+        "peer": "owner:1224"
+      }
+    },
+    {
+      "template": "55d40a46b3347ff0",
+      "name": "enabled card: 'Commander Ivanova' ('owner:251') > layer type-interaction × group (sample≤5; 5/70) > vs Star Chamber",
+      "args": {
+        "subject": "owner:251",
+        "peer": "owner:1391"
+      }
+    },
+    {
+      "template": "55d40a46b3347ff0",
+      "name": "enabled card: 'Commander Ivanova' ('owner:251') > layer type-interaction × group (sample≤5; 5/70) > vs The Right Contacts",
+      "args": {
+        "subject": "owner:251",
+        "peer": "owner:1507"
+      }
+    },
+    {
+      "template": "55d40a46b3347ff0",
+      "name": "enabled card: 'Commander Ivanova' ('owner:251') > layer type-interaction × group (sample≤5; 5/70) > vs Efficiency Engineers",
+      "args": {
+        "subject": "owner:251",
+        "peer": "owner:428"
+      }
+    },
+    {
+      "template": "55d40a46b3347ff0",
+      "name": "enabled card: 'Commander Ivanova' ('owner:251') > layer type-interaction × location (sample≤5; 5/36) > vs Observation Post",
+      "args": {
+        "subject": "owner:251",
+        "peer": "owner:1030"
+      }
+    },
+    {
+      "template": "55d40a46b3347ff0",
+      "name": "enabled card: 'Commander Ivanova' ('owner:251') > layer type-interaction × location (sample≤5; 5/36) > vs Balus",
+      "args": {
+        "subject": "owner:251",
+        "peer": "owner:120"
+      }
+    },
+    {
+      "template": "55d40a46b3347ff0",
+      "name": "enabled card: 'Commander Ivanova' ('owner:251') > layer type-interaction × location (sample≤5; 5/36) > vs Sleeping Z'ha'dum",
+      "args": {
+        "subject": "owner:251",
+        "peer": "owner:1367"
+      }
+    },
+    {
+      "template": "55d40a46b3347ff0",
+      "name": "enabled card: 'Commander Ivanova' ('owner:251') > layer type-interaction × location (sample≤5; 5/36) > vs Syria Planum",
+      "args": {
+        "subject": "owner:251",
+        "peer": "owner:1440"
+      }
+    },
+    {
+      "template": "55d40a46b3347ff0",
+      "name": "enabled card: 'Commander Ivanova' ('owner:251') > layer type-interaction × location (sample≤5; 5/36) > vs Zhabar",
+      "args": {
+        "subject": "owner:251",
+        "peer": "owner:1731"
+      }
+    },
+    {
+      "template": "89be2e42cd7831dd",
+      "name": "enabled card: 'Commander Ivanova' ('owner:251') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:251",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "89be2e42cd7831dd",
+      "name": "enabled card: 'Commander Ivanova' ('owner:251') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:251",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "89be2e42cd7831dd",
+      "name": "enabled card: 'Commander Ivanova' ('owner:251') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:251",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "89be2e42cd7831dd",
+      "name": "enabled card: 'Commander Ivanova' ('owner:251') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:251",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "89be2e42cd7831dd",
+      "name": "enabled card: 'Commander Ivanova' ('owner:251') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:251",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "89be2e42cd7831dd",
+      "name": "enabled card: 'Commander Ivanova' ('owner:251') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:251",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "89be2e42cd7831dd",
+      "name": "enabled card: 'Commander Ivanova' ('owner:251') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:251",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "89be2e42cd7831dd",
+      "name": "enabled card: 'Commander Ivanova' ('owner:251') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:251",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "bf9cd86b764349de",
+      "name": "enabled card: 'Commander Ivanova' ('owner:251') > layer mechanism — behavior:character.commander-ivanova, flag:canReplaceNamed, op:continuousAbility",
+      "args": {
+        "subject": "owner:251"
+      }
+    },
+    {
+      "template": "bf9cd86b764349de-peer",
+      "name": "enabled card: 'Commander Ivanova' ('owner:251') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:251",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "bf9cd86b764349de-peer",
+      "name": "enabled card: 'Commander Ivanova' ('owner:251') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:251",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "bf9cd86b764349de-peer",
+      "name": "enabled card: 'Commander Ivanova' ('owner:251') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:251",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "bf9cd86b764349de-peer",
+      "name": "enabled card: 'Commander Ivanova' ('owner:251') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:251",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "bf9cd86b764349de-peer",
+      "name": "enabled card: 'Commander Ivanova' ('owner:251') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:251",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "426cfd3eecee8255",
+      "name": "enabled card: 'Napar\\'ishu' ('owner:967') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:967",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "426cfd3eecee8255",
+      "name": "enabled card: 'Napar\\'ishu' ('owner:967') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:967",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "426cfd3eecee8255",
+      "name": "enabled card: 'Napar\\'ishu' ('owner:967') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:967",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "426cfd3eecee8255",
+      "name": "enabled card: 'Napar\\'ishu' ('owner:967') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:967",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "426cfd3eecee8255",
+      "name": "enabled card: 'Napar\\'ishu' ('owner:967') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:967",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "201d0dd415e690f7",
+      "name": "enabled card: 'Commander Ivanova' ('owner:251') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:251",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "201d0dd415e690f7",
+      "name": "enabled card: 'Commander Ivanova' ('owner:251') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:251",
+        "peer": "owner:1024"
+      }
+    }
+  ]
+}

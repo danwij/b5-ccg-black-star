@@ -1,0 +1,3309 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-final-zathras-family.test.ts",
+  "tests": [
+    {
+      "name": "Canonical Zathras family recognizes all nine published characters and preserves typed card domains",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "final-foreign-actions-fixtures#foreignActionSetup",
+          "args": [
+            "owner:402"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasCharacter",
+          "args": [
+            {
+              "$card": "owner:1721"
+            }
+          ],
+          "as": "a1721"
+        },
+        {
+          "op": "expect",
+          "path": "$a1721",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasFamilyCard",
+          "args": [
+            {
+              "$card": "owner:1721"
+            }
+          ],
+          "as": "b1721"
+        },
+        {
+          "op": "expect",
+          "path": "$b1721",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "isZathras",
+          "args": [
+            {
+              "$card": "owner:1721"
+            }
+          ],
+          "as": "c1721"
+        },
+        {
+          "op": "expect",
+          "path": "$c1721",
+          "equals": true
+        },
+        {
+          "op": "defineCard",
+          "id": "probe-name-1721",
+          "from": "owner:1721",
+          "set": {
+            "name": "Zathras Who Was"
+          }
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasCharacter",
+          "args": [
+            {
+              "$card": "probe-name-1721"
+            }
+          ],
+          "as": "d1721"
+        },
+        {
+          "op": "expect",
+          "path": "$d1721",
+          "equals": true
+        },
+        {
+          "op": "defineCard",
+          "id": "probe-group-1721",
+          "from": "owner:1721",
+          "set": {
+            "primaryType": "group"
+          }
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasCharacter",
+          "args": [
+            {
+              "$card": "probe-group-1721"
+            }
+          ],
+          "as": "e1721"
+        },
+        {
+          "op": "expect",
+          "path": "$e1721",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasFamilyCard",
+          "args": [
+            {
+              "$card": "probe-group-1721"
+            }
+          ],
+          "as": "f1721"
+        },
+        {
+          "op": "expect",
+          "path": "$f1721",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasCharacter",
+          "args": [
+            {
+              "$card": "owner:1722"
+            }
+          ],
+          "as": "a1722"
+        },
+        {
+          "op": "expect",
+          "path": "$a1722",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasFamilyCard",
+          "args": [
+            {
+              "$card": "owner:1722"
+            }
+          ],
+          "as": "b1722"
+        },
+        {
+          "op": "expect",
+          "path": "$b1722",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "isZathras",
+          "args": [
+            {
+              "$card": "owner:1722"
+            }
+          ],
+          "as": "c1722"
+        },
+        {
+          "op": "expect",
+          "path": "$c1722",
+          "equals": true
+        },
+        {
+          "op": "defineCard",
+          "id": "probe-name-1722",
+          "from": "owner:1722",
+          "set": {
+            "name": "Zat’hras"
+          }
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasCharacter",
+          "args": [
+            {
+              "$card": "probe-name-1722"
+            }
+          ],
+          "as": "d1722"
+        },
+        {
+          "op": "expect",
+          "path": "$d1722",
+          "equals": true
+        },
+        {
+          "op": "defineCard",
+          "id": "probe-group-1722",
+          "from": "owner:1722",
+          "set": {
+            "primaryType": "group"
+          }
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasCharacter",
+          "args": [
+            {
+              "$card": "probe-group-1722"
+            }
+          ],
+          "as": "e1722"
+        },
+        {
+          "op": "expect",
+          "path": "$e1722",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasFamilyCard",
+          "args": [
+            {
+              "$card": "probe-group-1722"
+            }
+          ],
+          "as": "f1722"
+        },
+        {
+          "op": "expect",
+          "path": "$f1722",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasCharacter",
+          "args": [
+            {
+              "$card": "owner:1723"
+            }
+          ],
+          "as": "a1723"
+        },
+        {
+          "op": "expect",
+          "path": "$a1723",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasFamilyCard",
+          "args": [
+            {
+              "$card": "owner:1723"
+            }
+          ],
+          "as": "b1723"
+        },
+        {
+          "op": "expect",
+          "path": "$b1723",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "isZathras",
+          "args": [
+            {
+              "$card": "owner:1723"
+            }
+          ],
+          "as": "c1723"
+        },
+        {
+          "op": "expect",
+          "path": "$c1723",
+          "equals": true
+        },
+        {
+          "op": "defineCard",
+          "id": "probe-name-1723",
+          "from": "owner:1723",
+          "set": {
+            "name": "Zath’ras"
+          }
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasCharacter",
+          "args": [
+            {
+              "$card": "probe-name-1723"
+            }
+          ],
+          "as": "d1723"
+        },
+        {
+          "op": "expect",
+          "path": "$d1723",
+          "equals": true
+        },
+        {
+          "op": "defineCard",
+          "id": "probe-group-1723",
+          "from": "owner:1723",
+          "set": {
+            "primaryType": "group"
+          }
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasCharacter",
+          "args": [
+            {
+              "$card": "probe-group-1723"
+            }
+          ],
+          "as": "e1723"
+        },
+        {
+          "op": "expect",
+          "path": "$e1723",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasFamilyCard",
+          "args": [
+            {
+              "$card": "probe-group-1723"
+            }
+          ],
+          "as": "f1723"
+        },
+        {
+          "op": "expect",
+          "path": "$f1723",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasCharacter",
+          "args": [
+            {
+              "$card": "owner:1724"
+            }
+          ],
+          "as": "a1724"
+        },
+        {
+          "op": "expect",
+          "path": "$a1724",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasFamilyCard",
+          "args": [
+            {
+              "$card": "owner:1724"
+            }
+          ],
+          "as": "b1724"
+        },
+        {
+          "op": "expect",
+          "path": "$b1724",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "isZathras",
+          "args": [
+            {
+              "$card": "owner:1724"
+            }
+          ],
+          "as": "c1724"
+        },
+        {
+          "op": "expect",
+          "path": "$c1724",
+          "equals": true
+        },
+        {
+          "op": "defineCard",
+          "id": "probe-name-1724",
+          "from": "owner:1724",
+          "set": {
+            "name": "Zathra’s"
+          }
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasCharacter",
+          "args": [
+            {
+              "$card": "probe-name-1724"
+            }
+          ],
+          "as": "d1724"
+        },
+        {
+          "op": "expect",
+          "path": "$d1724",
+          "equals": true
+        },
+        {
+          "op": "defineCard",
+          "id": "probe-group-1724",
+          "from": "owner:1724",
+          "set": {
+            "primaryType": "group"
+          }
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasCharacter",
+          "args": [
+            {
+              "$card": "probe-group-1724"
+            }
+          ],
+          "as": "e1724"
+        },
+        {
+          "op": "expect",
+          "path": "$e1724",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasFamilyCard",
+          "args": [
+            {
+              "$card": "probe-group-1724"
+            }
+          ],
+          "as": "f1724"
+        },
+        {
+          "op": "expect",
+          "path": "$f1724",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasCharacter",
+          "args": [
+            {
+              "$card": "owner:1725"
+            }
+          ],
+          "as": "a1725"
+        },
+        {
+          "op": "expect",
+          "path": "$a1725",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasFamilyCard",
+          "args": [
+            {
+              "$card": "owner:1725"
+            }
+          ],
+          "as": "b1725"
+        },
+        {
+          "op": "expect",
+          "path": "$b1725",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "isZathras",
+          "args": [
+            {
+              "$card": "owner:1725"
+            }
+          ],
+          "as": "c1725"
+        },
+        {
+          "op": "expect",
+          "path": "$c1725",
+          "equals": true
+        },
+        {
+          "op": "defineCard",
+          "id": "probe-name-1725",
+          "from": "owner:1725",
+          "set": {
+            "name": "Z’athras"
+          }
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasCharacter",
+          "args": [
+            {
+              "$card": "probe-name-1725"
+            }
+          ],
+          "as": "d1725"
+        },
+        {
+          "op": "expect",
+          "path": "$d1725",
+          "equals": true
+        },
+        {
+          "op": "defineCard",
+          "id": "probe-group-1725",
+          "from": "owner:1725",
+          "set": {
+            "primaryType": "group"
+          }
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasCharacter",
+          "args": [
+            {
+              "$card": "probe-group-1725"
+            }
+          ],
+          "as": "e1725"
+        },
+        {
+          "op": "expect",
+          "path": "$e1725",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasFamilyCard",
+          "args": [
+            {
+              "$card": "probe-group-1725"
+            }
+          ],
+          "as": "f1725"
+        },
+        {
+          "op": "expect",
+          "path": "$f1725",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasCharacter",
+          "args": [
+            {
+              "$card": "owner:1726"
+            }
+          ],
+          "as": "a1726"
+        },
+        {
+          "op": "expect",
+          "path": "$a1726",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasFamilyCard",
+          "args": [
+            {
+              "$card": "owner:1726"
+            }
+          ],
+          "as": "b1726"
+        },
+        {
+          "op": "expect",
+          "path": "$b1726",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "isZathras",
+          "args": [
+            {
+              "$card": "owner:1726"
+            }
+          ],
+          "as": "c1726"
+        },
+        {
+          "op": "expect",
+          "path": "$c1726",
+          "equals": true
+        },
+        {
+          "op": "defineCard",
+          "id": "probe-name-1726",
+          "from": "owner:1726",
+          "set": {
+            "name": "Za’thras"
+          }
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasCharacter",
+          "args": [
+            {
+              "$card": "probe-name-1726"
+            }
+          ],
+          "as": "d1726"
+        },
+        {
+          "op": "expect",
+          "path": "$d1726",
+          "equals": true
+        },
+        {
+          "op": "defineCard",
+          "id": "probe-group-1726",
+          "from": "owner:1726",
+          "set": {
+            "primaryType": "group"
+          }
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasCharacter",
+          "args": [
+            {
+              "$card": "probe-group-1726"
+            }
+          ],
+          "as": "e1726"
+        },
+        {
+          "op": "expect",
+          "path": "$e1726",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasFamilyCard",
+          "args": [
+            {
+              "$card": "probe-group-1726"
+            }
+          ],
+          "as": "f1726"
+        },
+        {
+          "op": "expect",
+          "path": "$f1726",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasCharacter",
+          "args": [
+            {
+              "$card": "owner:1727"
+            }
+          ],
+          "as": "a1727"
+        },
+        {
+          "op": "expect",
+          "path": "$a1727",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasFamilyCard",
+          "args": [
+            {
+              "$card": "owner:1727"
+            }
+          ],
+          "as": "b1727"
+        },
+        {
+          "op": "expect",
+          "path": "$b1727",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "isZathras",
+          "args": [
+            {
+              "$card": "owner:1727"
+            }
+          ],
+          "as": "c1727"
+        },
+        {
+          "op": "expect",
+          "path": "$c1727",
+          "equals": true
+        },
+        {
+          "op": "defineCard",
+          "id": "probe-name-1727",
+          "from": "owner:1727",
+          "set": {
+            "name": "Zathras"
+          }
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasCharacter",
+          "args": [
+            {
+              "$card": "probe-name-1727"
+            }
+          ],
+          "as": "d1727"
+        },
+        {
+          "op": "expect",
+          "path": "$d1727",
+          "equals": true
+        },
+        {
+          "op": "defineCard",
+          "id": "probe-group-1727",
+          "from": "owner:1727",
+          "set": {
+            "primaryType": "group"
+          }
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasCharacter",
+          "args": [
+            {
+              "$card": "probe-group-1727"
+            }
+          ],
+          "as": "e1727"
+        },
+        {
+          "op": "expect",
+          "path": "$e1727",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasFamilyCard",
+          "args": [
+            {
+              "$card": "probe-group-1727"
+            }
+          ],
+          "as": "f1727"
+        },
+        {
+          "op": "expect",
+          "path": "$f1727",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasCharacter",
+          "args": [
+            {
+              "$card": "owner:1728"
+            }
+          ],
+          "as": "a1728"
+        },
+        {
+          "op": "expect",
+          "path": "$a1728",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasFamilyCard",
+          "args": [
+            {
+              "$card": "owner:1728"
+            }
+          ],
+          "as": "b1728"
+        },
+        {
+          "op": "expect",
+          "path": "$b1728",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "isZathras",
+          "args": [
+            {
+              "$card": "owner:1728"
+            }
+          ],
+          "as": "c1728"
+        },
+        {
+          "op": "expect",
+          "path": "$c1728",
+          "equals": true
+        },
+        {
+          "op": "defineCard",
+          "id": "probe-name-1728",
+          "from": "owner:1728",
+          "set": {
+            "name": "Zathr’as"
+          }
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasCharacter",
+          "args": [
+            {
+              "$card": "probe-name-1728"
+            }
+          ],
+          "as": "d1728"
+        },
+        {
+          "op": "expect",
+          "path": "$d1728",
+          "equals": true
+        },
+        {
+          "op": "defineCard",
+          "id": "probe-group-1728",
+          "from": "owner:1728",
+          "set": {
+            "primaryType": "group"
+          }
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasCharacter",
+          "args": [
+            {
+              "$card": "probe-group-1728"
+            }
+          ],
+          "as": "e1728"
+        },
+        {
+          "op": "expect",
+          "path": "$e1728",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasFamilyCard",
+          "args": [
+            {
+              "$card": "probe-group-1728"
+            }
+          ],
+          "as": "f1728"
+        },
+        {
+          "op": "expect",
+          "path": "$f1728",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasCharacter",
+          "args": [
+            {
+              "$card": "owner:1729"
+            }
+          ],
+          "as": "a1729"
+        },
+        {
+          "op": "expect",
+          "path": "$a1729",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasFamilyCard",
+          "args": [
+            {
+              "$card": "owner:1729"
+            }
+          ],
+          "as": "b1729"
+        },
+        {
+          "op": "expect",
+          "path": "$b1729",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "isZathras",
+          "args": [
+            {
+              "$card": "owner:1729"
+            }
+          ],
+          "as": "c1729"
+        },
+        {
+          "op": "expect",
+          "path": "$c1729",
+          "equals": true
+        },
+        {
+          "op": "defineCard",
+          "id": "probe-name-1729",
+          "from": "owner:1729",
+          "set": {
+            "name": "Zathras’"
+          }
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasCharacter",
+          "args": [
+            {
+              "$card": "probe-name-1729"
+            }
+          ],
+          "as": "d1729"
+        },
+        {
+          "op": "expect",
+          "path": "$d1729",
+          "equals": true
+        },
+        {
+          "op": "defineCard",
+          "id": "probe-group-1729",
+          "from": "owner:1729",
+          "set": {
+            "primaryType": "group"
+          }
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasCharacter",
+          "args": [
+            {
+              "$card": "probe-group-1729"
+            }
+          ],
+          "as": "e1729"
+        },
+        {
+          "op": "expect",
+          "path": "$e1729",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasFamilyCard",
+          "args": [
+            {
+              "$card": "probe-group-1729"
+            }
+          ],
+          "as": "f1729"
+        },
+        {
+          "op": "expect",
+          "path": "$f1729",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasFamilyCard",
+          "args": [
+            {
+              "$card": "owner:1484"
+            }
+          ],
+          "as": "fam1"
+        },
+        {
+          "op": "expect",
+          "path": "$fam1",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasCharacter",
+          "args": [
+            {
+              "$card": "owner:1484"
+            }
+          ],
+          "as": "fam2"
+        },
+        {
+          "op": "expect",
+          "path": "$fam2",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "isZathras",
+          "args": [
+            {
+              "$card": "owner:1484"
+            }
+          ],
+          "as": "fam3"
+        },
+        {
+          "op": "expect",
+          "path": "$fam3",
+          "equals": false
+        },
+        {
+          "op": "defineCard",
+          "id": "probe-family-name-0",
+          "from": "owner:1484",
+          "set": {
+            "name": "Not Zathras"
+          }
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasFamilyCard",
+          "args": [
+            {
+              "$card": "probe-family-name-0"
+            }
+          ],
+          "as": "fn0"
+        },
+        {
+          "op": "expect",
+          "path": "$fn0",
+          "equals": false
+        },
+        {
+          "op": "defineCard",
+          "id": "probe-family-name-1",
+          "from": "owner:1484",
+          "set": {
+            "name": "Zathras II"
+          }
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasFamilyCard",
+          "args": [
+            {
+              "$card": "probe-family-name-1"
+            }
+          ],
+          "as": "fn1"
+        },
+        {
+          "op": "expect",
+          "path": "$fn1",
+          "equals": false
+        },
+        {
+          "op": "defineCard",
+          "id": "probe-family-name-2",
+          "from": "owner:1484",
+          "set": {
+            "name": "Z''athras"
+          }
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasFamilyCard",
+          "args": [
+            {
+              "$card": "probe-family-name-2"
+            }
+          ],
+          "as": "fn2"
+        },
+        {
+          "op": "expect",
+          "path": "$fn2",
+          "equals": false
+        },
+        {
+          "op": "defineCard",
+          "id": "probe-family-name-3",
+          "from": "owner:1484",
+          "set": {
+            "name": "Zathras Fan Club"
+          }
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasFamilyCard",
+          "args": [
+            {
+              "$card": "probe-family-name-3"
+            }
+          ],
+          "as": "fn3"
+        },
+        {
+          "op": "expect",
+          "path": "$fn3",
+          "equals": false
+        },
+        {
+          "op": "defineCard",
+          "id": "probe-family-name-4",
+          "from": "owner:1484",
+          "set": {
+            "name": "The Family Zathras Fan Club"
+          }
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasFamilyCard",
+          "args": [
+            {
+              "$card": "probe-family-name-4"
+            }
+          ],
+          "as": "fn4"
+        },
+        {
+          "op": "expect",
+          "path": "$fn4",
+          "equals": false
+        },
+        {
+          "op": "defineCard",
+          "id": "probe-family-name-5",
+          "from": "owner:1484",
+          "set": {
+            "name": "ZathrasWhoWas"
+          }
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasFamilyCard",
+          "args": [
+            {
+              "$card": "probe-family-name-5"
+            }
+          ],
+          "as": "fn5"
+        },
+        {
+          "op": "expect",
+          "path": "$fn5",
+          "equals": false
+        },
+        {
+          "op": "defineCard",
+          "id": "probe-family-character",
+          "from": "owner:1484",
+          "set": {
+            "primaryType": "character"
+          }
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasFamilyCard",
+          "args": [
+            {
+              "$card": "probe-family-character"
+            }
+          ],
+          "as": "fchar"
+        },
+        {
+          "op": "expect",
+          "path": "$fchar",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Krantz native target selection admits every canonical character and rejects family group and near-names restart=false",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "final-foreign-actions-fixtures#foreignActionSetup",
+          "args": [
+            "owner:402"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:856",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "krantz"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1721",
+          "set": {
+            "marks": {}
+          },
+          "as": "t0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1722",
+          "set": {
+            "marks": {}
+          },
+          "as": "t1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1723",
+          "set": {
+            "marks": {}
+          },
+          "as": "t2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1724",
+          "set": {
+            "marks": {}
+          },
+          "as": "t3"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1725",
+          "set": {
+            "marks": {}
+          },
+          "as": "t4"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1726",
+          "set": {
+            "marks": {}
+          },
+          "as": "t5"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1727",
+          "set": {
+            "marks": {}
+          },
+          "as": "t6"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1728",
+          "set": {
+            "marks": {}
+          },
+          "as": "t7"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1729",
+          "set": {
+            "marks": {}
+          },
+          "as": "t8"
+        },
+        {
+          "op": "invoke",
+          "method": "conditionActionLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${krantz}"
+            },
+            "krantz-return",
+            {
+              "$ref": "state.instances.${t0}"
+            }
+          ],
+          "as": "l0"
+        },
+        {
+          "op": "expect",
+          "path": "$l0",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "conditionActionLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${krantz}"
+            },
+            "krantz-return",
+            {
+              "$ref": "state.instances.${t1}"
+            }
+          ],
+          "as": "l1"
+        },
+        {
+          "op": "expect",
+          "path": "$l1",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "conditionActionLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${krantz}"
+            },
+            "krantz-return",
+            {
+              "$ref": "state.instances.${t2}"
+            }
+          ],
+          "as": "l2"
+        },
+        {
+          "op": "expect",
+          "path": "$l2",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "conditionActionLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${krantz}"
+            },
+            "krantz-return",
+            {
+              "$ref": "state.instances.${t3}"
+            }
+          ],
+          "as": "l3"
+        },
+        {
+          "op": "expect",
+          "path": "$l3",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "conditionActionLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${krantz}"
+            },
+            "krantz-return",
+            {
+              "$ref": "state.instances.${t4}"
+            }
+          ],
+          "as": "l4"
+        },
+        {
+          "op": "expect",
+          "path": "$l4",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "conditionActionLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${krantz}"
+            },
+            "krantz-return",
+            {
+              "$ref": "state.instances.${t5}"
+            }
+          ],
+          "as": "l5"
+        },
+        {
+          "op": "expect",
+          "path": "$l5",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "conditionActionLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${krantz}"
+            },
+            "krantz-return",
+            {
+              "$ref": "state.instances.${t6}"
+            }
+          ],
+          "as": "l6"
+        },
+        {
+          "op": "expect",
+          "path": "$l6",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "conditionActionLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${krantz}"
+            },
+            "krantz-return",
+            {
+              "$ref": "state.instances.${t7}"
+            }
+          ],
+          "as": "l7"
+        },
+        {
+          "op": "expect",
+          "path": "$l7",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "conditionActionLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${krantz}"
+            },
+            "krantz-return",
+            {
+              "$ref": "state.instances.${t8}"
+            }
+          ],
+          "as": "l8"
+        },
+        {
+          "op": "expect",
+          "path": "$l8",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1484",
+          "set": {
+            "marks": {}
+          },
+          "as": "fam"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.Zathras Fan Club",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "Zathras Fan Club",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 12,
+              "intrigue": 12,
+              "psi": 8,
+              "leadership": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.Zathras Fan Club",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.Zathras Fan Club",
+          "set": {
+            "marks": {}
+          },
+          "as": "near"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.Zathras",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "Zathras",
+            "primaryType": "group",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "intrigue": 5
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.Zathras",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.Zathras",
+          "set": {
+            "marks": {}
+          },
+          "as": "wrong"
+        },
+        {
+          "op": "invoke",
+          "method": "conditionActionLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${krantz}"
+            },
+            "krantz-return",
+            {
+              "$ref": "state.instances.${fam}"
+            }
+          ],
+          "as": "x_fam"
+        },
+        {
+          "op": "expect",
+          "path": "$x_fam",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "conditionActionLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${krantz}"
+            },
+            "krantz-return",
+            {
+              "$ref": "state.instances.${near}"
+            }
+          ],
+          "as": "x_near"
+        },
+        {
+          "op": "expect",
+          "path": "$x_near",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "conditionActionLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${krantz}"
+            },
+            "krantz-return",
+            {
+              "$ref": "state.instances.${wrong}"
+            }
+          ],
+          "as": "x_wrong"
+        },
+        {
+          "op": "expect",
+          "path": "$x_wrong",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "actionOpts"
+        },
+        {
+          "op": "expect",
+          "path": "$actionOpts",
+          "some": {
+            "id": "activate:${krantz}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${krantz}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "return"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${t1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t1}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t1}.ownerSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${krantz}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Krantz native target selection admits every canonical character and rejects family group and near-names restart=true",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "final-foreign-actions-fixtures#foreignActionSetup",
+          "args": [
+            "owner:402"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:856",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "krantz"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1721",
+          "set": {
+            "marks": {}
+          },
+          "as": "t0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1722",
+          "set": {
+            "marks": {}
+          },
+          "as": "t1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1723",
+          "set": {
+            "marks": {}
+          },
+          "as": "t2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1724",
+          "set": {
+            "marks": {}
+          },
+          "as": "t3"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1725",
+          "set": {
+            "marks": {}
+          },
+          "as": "t4"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1726",
+          "set": {
+            "marks": {}
+          },
+          "as": "t5"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1727",
+          "set": {
+            "marks": {}
+          },
+          "as": "t6"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1728",
+          "set": {
+            "marks": {}
+          },
+          "as": "t7"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1729",
+          "set": {
+            "marks": {}
+          },
+          "as": "t8"
+        },
+        {
+          "op": "invoke",
+          "method": "conditionActionLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${krantz}"
+            },
+            "krantz-return",
+            {
+              "$ref": "state.instances.${t0}"
+            }
+          ],
+          "as": "l0"
+        },
+        {
+          "op": "expect",
+          "path": "$l0",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "conditionActionLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${krantz}"
+            },
+            "krantz-return",
+            {
+              "$ref": "state.instances.${t1}"
+            }
+          ],
+          "as": "l1"
+        },
+        {
+          "op": "expect",
+          "path": "$l1",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "conditionActionLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${krantz}"
+            },
+            "krantz-return",
+            {
+              "$ref": "state.instances.${t2}"
+            }
+          ],
+          "as": "l2"
+        },
+        {
+          "op": "expect",
+          "path": "$l2",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "conditionActionLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${krantz}"
+            },
+            "krantz-return",
+            {
+              "$ref": "state.instances.${t3}"
+            }
+          ],
+          "as": "l3"
+        },
+        {
+          "op": "expect",
+          "path": "$l3",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "conditionActionLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${krantz}"
+            },
+            "krantz-return",
+            {
+              "$ref": "state.instances.${t4}"
+            }
+          ],
+          "as": "l4"
+        },
+        {
+          "op": "expect",
+          "path": "$l4",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "conditionActionLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${krantz}"
+            },
+            "krantz-return",
+            {
+              "$ref": "state.instances.${t5}"
+            }
+          ],
+          "as": "l5"
+        },
+        {
+          "op": "expect",
+          "path": "$l5",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "conditionActionLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${krantz}"
+            },
+            "krantz-return",
+            {
+              "$ref": "state.instances.${t6}"
+            }
+          ],
+          "as": "l6"
+        },
+        {
+          "op": "expect",
+          "path": "$l6",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "conditionActionLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${krantz}"
+            },
+            "krantz-return",
+            {
+              "$ref": "state.instances.${t7}"
+            }
+          ],
+          "as": "l7"
+        },
+        {
+          "op": "expect",
+          "path": "$l7",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "conditionActionLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${krantz}"
+            },
+            "krantz-return",
+            {
+              "$ref": "state.instances.${t8}"
+            }
+          ],
+          "as": "l8"
+        },
+        {
+          "op": "expect",
+          "path": "$l8",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1484",
+          "set": {
+            "marks": {}
+          },
+          "as": "fam"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.Zathras Fan Club",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "Zathras Fan Club",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 12,
+              "intrigue": 12,
+              "psi": 8,
+              "leadership": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.Zathras Fan Club",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.Zathras Fan Club",
+          "set": {
+            "marks": {}
+          },
+          "as": "near"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.Zathras",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "Zathras",
+            "primaryType": "group",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "intrigue": 5
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.Zathras",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.Zathras",
+          "set": {
+            "marks": {}
+          },
+          "as": "wrong"
+        },
+        {
+          "op": "invoke",
+          "method": "conditionActionLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${krantz}"
+            },
+            "krantz-return",
+            {
+              "$ref": "state.instances.${fam}"
+            }
+          ],
+          "as": "x_fam"
+        },
+        {
+          "op": "expect",
+          "path": "$x_fam",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "conditionActionLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${krantz}"
+            },
+            "krantz-return",
+            {
+              "$ref": "state.instances.${near}"
+            }
+          ],
+          "as": "x_near"
+        },
+        {
+          "op": "expect",
+          "path": "$x_near",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "conditionActionLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${krantz}"
+            },
+            "krantz-return",
+            {
+              "$ref": "state.instances.${wrong}"
+            }
+          ],
+          "as": "x_wrong"
+        },
+        {
+          "op": "expect",
+          "path": "$x_wrong",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "actionOpts"
+        },
+        {
+          "op": "expect",
+          "path": "$actionOpts",
+          "some": {
+            "id": "activate:${krantz}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${krantz}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "return"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${t1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t1}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t1}.ownerSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${krantz}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Krantz native faction discard includes all nine characters and Family but excludes near-names and wrong types restart=false",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "final-foreign-actions-fixtures#foreignActionSetup",
+          "args": [
+            "owner:402"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1721",
+          "set": {
+            "marks": {}
+          },
+          "as": "t0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1722",
+          "set": {
+            "marks": {}
+          },
+          "as": "t1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1723",
+          "set": {
+            "marks": {}
+          },
+          "as": "t2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1724",
+          "set": {
+            "marks": {}
+          },
+          "as": "t3"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1725",
+          "set": {
+            "marks": {}
+          },
+          "as": "t4"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1726",
+          "set": {
+            "marks": {}
+          },
+          "as": "t5"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1727",
+          "set": {
+            "marks": {}
+          },
+          "as": "t6"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1728",
+          "set": {
+            "marks": {}
+          },
+          "as": "t7"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1729",
+          "set": {
+            "marks": {}
+          },
+          "as": "t8"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1484",
+          "set": {
+            "marks": {}
+          },
+          "as": "fam"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.Zathras Fan Club",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "Zathras Fan Club",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 12,
+              "intrigue": 12,
+              "psi": 8,
+              "leadership": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.Zathras Fan Club",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.Zathras Fan Club",
+          "set": {
+            "marks": {}
+          },
+          "as": "near"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.Zathras",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "Zathras",
+            "primaryType": "group",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "intrigue": 5
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.Zathras",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.Zathras",
+          "set": {
+            "marks": {}
+          },
+          "as": "wrong"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:856",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "krantz"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "actionOpts"
+        },
+        {
+          "op": "expect",
+          "path": "$actionOpts",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${t0}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${t1}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${t2}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${t3}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${t4}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${t5}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${t6}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${t7}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${t8}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t0}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t1}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t2}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t3}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t4}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t5}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t6}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t7}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t8}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fam}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${near}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${wrong}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Krantz native faction discard includes all nine characters and Family but excludes near-names and wrong types restart=true",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "final-foreign-actions-fixtures#foreignActionSetup",
+          "args": [
+            "owner:402"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1721",
+          "set": {
+            "marks": {}
+          },
+          "as": "t0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1722",
+          "set": {
+            "marks": {}
+          },
+          "as": "t1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1723",
+          "set": {
+            "marks": {}
+          },
+          "as": "t2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1724",
+          "set": {
+            "marks": {}
+          },
+          "as": "t3"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1725",
+          "set": {
+            "marks": {}
+          },
+          "as": "t4"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1726",
+          "set": {
+            "marks": {}
+          },
+          "as": "t5"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1727",
+          "set": {
+            "marks": {}
+          },
+          "as": "t6"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1728",
+          "set": {
+            "marks": {}
+          },
+          "as": "t7"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1729",
+          "set": {
+            "marks": {}
+          },
+          "as": "t8"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1484",
+          "set": {
+            "marks": {}
+          },
+          "as": "fam"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.Zathras Fan Club",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "Zathras Fan Club",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 12,
+              "intrigue": 12,
+              "psi": 8,
+              "leadership": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.Zathras Fan Club",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.Zathras Fan Club",
+          "set": {
+            "marks": {}
+          },
+          "as": "near"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.Zathras",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "Zathras",
+            "primaryType": "group",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "intrigue": 5
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.Zathras",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.Zathras",
+          "set": {
+            "marks": {}
+          },
+          "as": "wrong"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:856",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "krantz"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "actionOpts"
+        },
+        {
+          "op": "expect",
+          "path": "$actionOpts",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass",
+          "prefix": "service-action"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${t0}"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${t1}"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${t2}"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${t3}"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${t4}"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${t5}"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${t6}"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${t7}"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${t8}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t0}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t1}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t2}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t3}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t4}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t5}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t6}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t7}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t8}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fam}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${near}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${wrong}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Krantz reconciles his faction's Zathras cards only while his text is active",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "final-foreign-actions-fixtures#foreignActionSetup",
+          "args": [
+            "owner:402"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:856",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "krantz"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1721",
+          "set": {
+            "marks": {}
+          },
+          "as": "own"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1722",
+          "set": {
+            "marks": {}
+          },
+          "as": "other"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${krantz}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileMarkBoundCharacters",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${own}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${krantz}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileMarkBoundCharacters",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${own}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${other}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Family ability aura counts and enhances characters, never a group with the same apparent name",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "final-foreign-actions-fixtures#foreignActionSetup",
+          "args": [
+            "owner:402"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1726",
+          "set": {
+            "marks": {}
+          },
+          "as": "first"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"owner:1726\"].printedAbilities.intrigue",
+          "as": "printed",
+          "default": 0
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.Zathras",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "Zathras",
+            "primaryType": "group",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "intrigue": 5
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.Zathras",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.Zathras",
+          "set": {
+            "marks": {}
+          },
+          "as": "wrong"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1484",
+          "set": {
+            "marks": {}
+          },
+          "as": "fam"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${first}"
+            },
+            {
+              "$card": "owner:1726"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v1"
+        },
+        {
+          "op": "expect",
+          "path": "$v1",
+          "equals": "${printed}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${wrong}"
+            },
+            {
+              "$card": "fixture.services.Zathras"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v2"
+        },
+        {
+          "op": "expect",
+          "path": "$v2",
+          "equals": 5
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1722",
+          "set": {
+            "marks": {}
+          },
+          "as": "extra"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${first}"
+            },
+            {
+              "$card": "owner:1726"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v3"
+        },
+        {
+          "op": "expect",
+          "path": "$v3",
+          "equals": {
+            "$add": [
+              "${printed}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${wrong}"
+            },
+            {
+              "$card": "fixture.services.Zathras"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v4"
+        },
+        {
+          "op": "expect",
+          "path": "$v4",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "A converted enhancement retains Zathras printing identity but leaves current-character aura, cost, rotation and replacement domains",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "final-foreign-actions-fixtures#foreignActionSetup",
+          "args": [
+            "owner:402"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1726",
+          "set": {
+            "marks": {}
+          },
+          "as": "first"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1722",
+          "set": {
+            "marks": {}
+          },
+          "as": "converted"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1484",
+          "set": {
+            "marks": {}
+          },
+          "as": "fam"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"owner:1726\"].printedAbilities.intrigue",
+          "as": "printed",
+          "default": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${first}"
+            },
+            {
+              "$card": "owner:1726"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v1"
+        },
+        {
+          "op": "expect",
+          "path": "$v1",
+          "equals": {
+            "$add": [
+              "${printed}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${converted}.convertedCardType",
+          "value": "enhancement"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isZathrasFamilyCard",
+          "args": [
+            {
+              "$card": "owner:1722"
+            }
+          ],
+          "as": "fam_ok"
+        },
+        {
+          "op": "expect",
+          "path": "$fam_ok",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "isZathras",
+          "args": [
+            {
+              "$card": "owner:1722"
+            }
+          ],
+          "as": "zok"
+        },
+        {
+          "op": "expect",
+          "path": "$zok",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "zathras-family.isCurrentZathrasCharacter",
+          "args": [
+            {
+              "$ref": "state.instances.${converted}"
+            },
+            {
+              "$card": "owner:1722"
+            }
+          ],
+          "as": "cur"
+        },
+        {
+          "op": "expect",
+          "path": "$cur",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${first}"
+            },
+            {
+              "$card": "owner:1726"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v2"
+        },
+        {
+          "op": "expect",
+          "path": "$v2",
+          "equals": "${printed}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:856",
+          "zone": "innerCircle",
+          "set": {
+            "marks": {}
+          },
+          "as": "krantz"
+        },
+        {
+          "op": "invoke",
+          "method": "conditionActionLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${krantz}"
+            },
+            "krantz-return",
+            {
+              "$ref": "state.instances.${converted}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1725",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "replacement"
+        },
+        {
+          "op": "invoke",
+          "method": "canNamedReplace",
+          "args": [
+            {
+              "$ref": "state.instances.${converted}"
+            },
+            {
+              "$ref": "state.instances.${replacement}"
+            }
+          ],
+          "as": "repl"
+        },
+        {
+          "op": "expect",
+          "path": "$repl",
+          "equals": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1018",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "event"
+        },
+        {
+          "op": "invoke",
+          "method": "eventInfluenceCostBeforeAid",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${event}"
+            },
+            null
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "$cost",
+          "equals": 2
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "as": "paid"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "actionOpts"
+        },
+        {
+          "op": "expect",
+          "path": "$actionOpts",
+          "some": {
+            "id": "play:${event}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.kind",
+          "equals": "zathras"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "${first}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${converted}"
+          }
+        }
+      ]
+    }
+  ]
+}

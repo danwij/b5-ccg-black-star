@@ -1,0 +1,3339 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-character-growth-five.test.ts",
+ "tests": [
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > owner:193 runs its full native mechanism",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": [
+      "owner:193"
+     ],
+     "as": "first"
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": [
+      "owner:193"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${cid}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptResolutionCharacterOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ],
+     "as": "offer"
+    },
+    {
+     "op": "expect",
+     "path": "$offer",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "accept"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].commitments",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].strengthAdjustments[-1].amount",
+     "equals": 1
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vH"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vN"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vS"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > owner:562 runs its full native mechanism",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": [
+      "owner:562"
+     ],
+     "as": "first"
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": [
+      "owner:562"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "strife"
+     ],
+     "as": "st"
+    },
+    {
+     "op": "expect",
+     "path": "$st",
+     "equals": 0
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vH"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vN"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vS"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > owner:825 runs its full native mechanism",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": [
+      "owner:825"
+     ],
+     "as": "first"
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": [
+      "owner:825"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "c1"
+    },
+    {
+     "op": "expect",
+     "path": "$c1",
+     "equals": 3
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vH"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vN"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vS"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > owner:928 runs its full native mechanism",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": [
+      "owner:928"
+     ],
+     "as": "first"
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": [
+      "owner:928"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "c2"
+    },
+    {
+     "op": "expect",
+     "path": "$c2",
+     "equals": 2
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vH"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vN"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vS"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > owner:728 runs its full native mechanism",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": [
+      "owner:728"
+     ],
+     "as": "first"
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": [
+      "owner:728"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "invoke",
+     "method": "applyReadyEffects",
+     "args": []
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "c3"
+    },
+    {
+     "op": "expect",
+     "path": "$c3",
+     "equals": 12
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vH"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vN"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vS"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > Daniels supplies location-counted diplomacy opposition without participating",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].type",
+     "value": "diplomacy"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${cid}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptResolutionCharacterOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ],
+     "as": "offer"
+    },
+    {
+     "op": "expect",
+     "path": "$offer",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "accept"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].strengthAdjustments[-1].amount",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${seat}].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > Daniels supplies location-counted military opposition without participating",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].type",
+     "value": "military"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${cid}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptResolutionCharacterOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ],
+     "as": "offer"
+    },
+    {
+     "op": "expect",
+     "path": "$offer",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "accept"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].strengthAdjustments[-1].amount",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${seat}].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > Daniels can decline and is offered only once per source entry per conflict",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${cid}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptResolutionCharacterOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ],
+     "as": "offer"
+    },
+    {
+     "op": "expect",
+     "path": "$offer",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].strengthAdjustments",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "invoke",
+     "method": "promptResolutionCharacterOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ],
+     "as": "again"
+    },
+    {
+     "op": "expect",
+     "path": "$again",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > Daniels does not act on an untargeted or foreign-target conflict",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].targetFactionSeat",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "promptResolutionCharacterOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ],
+     "as": "u1"
+    },
+    {
+     "op": "expect",
+     "path": "$u1",
+     "equals": false
+    },
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].targetFactionSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "promptResolutionCharacterOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ],
+     "as": "u2"
+    },
+    {
+     "op": "expect",
+     "path": "$u2",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > Daniels accepts a conflict targeting one of his controller's cards",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.entryGeneration",
+     "as": "hostGen"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].targetFactionSeat",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].targetCardId",
+     "value": "${host}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].targetCardGeneration",
+     "value": "${hostGen}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${cid}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptResolutionCharacterOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ],
+     "as": "offer"
+    },
+    {
+     "op": "expect",
+     "path": "$offer",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "accept"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].strengthAdjustments[-1].amount",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > Daniels counts current controlled locations, not fleets or racial loyalty",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${location}.definitionId",
+     "as": "locDef"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${locDef}",
+     "zone": "support"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${cid}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptResolutionCharacterOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ],
+     "as": "offer"
+    },
+    {
+     "op": "expect",
+     "path": "$offer",
+     "equals": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${locDef}",
+     "zone": "support"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "accept"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].strengthAdjustments[-1].amount",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > Daniels preserves its pending decision across snapshots",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${cid}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptResolutionCharacterOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ],
+     "as": "offer"
+    },
+    {
+     "op": "expect",
+     "path": "$offer",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vH"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vN"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vS"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "accept"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "accept"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "wH"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "wN"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "wS"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${wH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${wN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${wS}"
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > Daniels rejects a departed source before applying opposition",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${cid}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptResolutionCharacterOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ],
+     "as": "offer"
+    },
+    {
+     "op": "expect",
+     "path": "$offer",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "accept",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].strengthAdjustments",
+     "equals": [],
+     "default": []
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > Daniels's accepted strength survives later source departure",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${cid}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptResolutionCharacterOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ],
+     "as": "offer"
+    },
+    {
+     "op": "expect",
+     "path": "$offer",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "accept"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].strengthAdjustments[-1].amount",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > owner:562 rejects ordinary sponsorship and the wrong replacement",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": [
+      "owner:562"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "cs"
+    },
+    {
+     "op": "expect",
+     "path": "$cs",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${host}:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > owner:825 rejects ordinary sponsorship and the wrong replacement",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": [
+      "owner:825"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "cs"
+    },
+    {
+     "op": "expect",
+     "path": "$cs",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${host}:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > owner:928 rejects ordinary sponsorship and the wrong replacement",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": [
+      "owner:928"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "cs"
+    },
+    {
+     "op": "expect",
+     "path": "$cs",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${host}:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > Enlightened requires G'Kar's current positive Psi",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": [
+      "owner:562"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${prior}.normalDamage",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > Enlightened ignores rather than purges Strife, and blanking restores it",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": [
+      "owner:562"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${prior}.marks.strife",
+     "value": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.marks.strife",
+     "equals": 3
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "strife"
+     ],
+     "as": "m1"
+    },
+    {
+     "op": "expect",
+     "path": "$m1",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "strife"
+     ],
+     "as": "m2"
+    },
+    {
+     "op": "expect",
+     "path": "$m2",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > Enlightened ignores ordinary damage reduction but not threshold neutralization",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": [
+      "owner:562"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.normalDamage",
+     "value": 2
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "d1"
+    },
+    {
+     "op": "expect",
+     "path": "$d1",
+     "equals": 7
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.normalDamage",
+     "value": 7
+    },
+    {
+     "op": "invoke",
+     "method": "checkNeutralization",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.neutralized",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > Lord Mollari requires three target Shadow Marks and accepts a non-ambassador Londo",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": [
+      "owner:825"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=${seat}].ambassadorInstanceId",
+     "as": "ambId"
+    },
+    {
+     "op": "expect",
+     "path": "$prior",
+     "notEquals": "${ambId}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": [
+      "owner:825"
+     ],
+     "as": "bad"
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${prior}.marks.shadow",
+     "value": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > Lord Mollari's mark-derived Leadership remains live after purge and blanking",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": [
+      "owner:825"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks.shadow",
+     "value": 5
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "l1"
+    },
+    {
+     "op": "expect",
+     "path": "$l1",
+     "equals": 5
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${host}"
+      },
+      [
+       {
+        "op": "purgeMark",
+        "mark": "shadow",
+        "amount": 1
+       }
+      ],
+      [
+       "${subject}"
+      ]
+     ]
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "l2"
+    },
+    {
+     "op": "expect",
+     "path": "$l2",
+     "equals": 4
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "l3"
+    },
+    {
+     "op": "expect",
+     "path": "$l3",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > Mister Allan counts Human Nightwatch Inner Circle characters, including himself",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": [
+      "owner:928"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "d1"
+    },
+    {
+     "op": "expect",
+     "path": "$d1",
+     "equals": 2
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1098",
+     "zone": "innerCircle",
+     "as": "extra"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "d2"
+    },
+    {
+     "op": "expect",
+     "path": "$d2",
+     "equals": 3
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${extra}"
+      },
+      "support"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "d3"
+    },
+    {
+     "op": "expect",
+     "path": "$d3",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > Mister Allan includes Neutral characters in the non-Human penalty",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": [
+      "owner:928"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:85",
+     "zone": "support",
+     "as": "extra"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "i1"
+    },
+    {
+     "op": "expect",
+     "path": "$i1",
+     "equals": 2
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${extra}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "i2"
+    },
+    {
+     "op": "expect",
+     "path": "$i2",
+     "equals": 5
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > Mister Allan's counters follow loyalty and active trait changes",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": [
+      "owner:928"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.loyaltyRace",
+     "value": "Narn"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "d1"
+    },
+    {
+     "op": "expect",
+     "path": "$d1",
+     "equals": 1
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "i1"
+    },
+    {
+     "op": "expect",
+     "path": "$i1",
+     "equals": 1
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "i2"
+    },
+    {
+     "op": "expect",
+     "path": "$i2",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > Ironheart grows once per Ready round even while rotated",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": [
+      "owner:728"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "invoke",
+     "method": "applyReadyEffects",
+     "args": []
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "p1"
+    },
+    {
+     "op": "expect",
+     "path": "$p1",
+     "equals": 12
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "invoke",
+     "method": "applyReadyEffects",
+     "args": []
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "p2"
+    },
+    {
+     "op": "expect",
+     "path": "$p2",
+     "equals": 14
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > Ironheart's growth is blankable and does not grow while blanked",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": [
+      "owner:728"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "invoke",
+     "method": "applyReadyEffects",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "p1"
+    },
+    {
+     "op": "expect",
+     "path": "$p1",
+     "equals": 10
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "invoke",
+     "method": "applyReadyEffects",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "p2"
+    },
+    {
+     "op": "expect",
+     "path": "$p2",
+     "equals": 12
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > Ironheart departs at resting Psi twenty despite ordinary damage",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": [
+      "owner:728"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "invoke",
+     "method": "applyReadyEffects",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "invoke",
+     "method": "applyReadyEffects",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "invoke",
+     "method": "applyReadyEffects",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "invoke",
+     "method": "applyReadyEffects",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "invoke",
+     "method": "applyReadyEffects",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.normalDamage",
+     "value": 8
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "p1"
+    },
+    {
+     "op": "expect",
+     "path": "$p1",
+     "equals": 12
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileResolutionPsiDeparture",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > Ironheart waits for Resolution and departs even without conflicts",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": [
+      "owner:728"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "invoke",
+     "method": "applyReadyEffects",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "invoke",
+     "method": "applyReadyEffects",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "invoke",
+     "method": "applyReadyEffects",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "invoke",
+     "method": "applyReadyEffects",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "invoke",
+     "method": "applyReadyEffects",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "beginResolution",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > Ironheart's blanked departure waits until text is restored in Resolution",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": [
+      "owner:728"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.effectCounters",
+     "value": {
+      "readyPsi": 10
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileResolutionPsiDeparture",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileResolutionPsiDeparture",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > Ironheart cannot be promoted or put directly in the Inner Circle",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": [
+      "owner:728"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "invoke",
+     "method": "canPromote",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "cp"
+    },
+    {
+     "op": "expect",
+     "path": "$cp",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "innerCircle"
+     ],
+     "throws": "Inner Circle"
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > Ironheart's counters disappear on departure rather than leaking into a later entry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": [
+      "owner:728"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "invoke",
+     "method": "applyReadyEffects",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.effectCounters",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > Enlightened's transferred Forced Impairment defers entry treatment until text is restored",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": [
+      "owner:562"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:543",
+     "zone": "support",
+     "as": "impair"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${impair}.convertedCardType",
+     "value": "enhancement"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${impair}.attachedTo",
+     "value": "${prior}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.neutralized",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.replacementTreatmentPending",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${impair}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileReplacementTreatments",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.replacementTreatmentPending",
+     "absent": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileReplacementTreatments",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.neutralized",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > ignored Strife is absent from both derived character and faction counts",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": [
+      "owner:562"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${prior}.marks.strife",
+     "value": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "factionMarkTotal",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      "strife"
+     ],
+     "as": "f1"
+    },
+    {
+     "op": "expect",
+     "path": "$f1",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "factionMarkTotal",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      "strife"
+     ],
+     "as": "f2"
+    },
+    {
+     "op": "expect",
+     "path": "$f2",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > Lord Mollari transfers native and attached marks once and does not inherit printed-stat mutations",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": [
+      "owner:825"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:258",
+     "zone": "support",
+     "as": "weapon"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${weapon}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${weapon}.attachedTo",
+     "value": "${prior}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${prior}.marks.strife",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${prior}.printedDelta.diplomacy",
+     "value": 20
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${weapon}.attachedTo",
+     "equals": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.printedDelta.diplomacy",
+     "equals": 0,
+     "default": 0
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "strife"
+     ],
+     "as": "m3"
+    },
+    {
+     "op": "expect",
+     "path": "$m3",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > Mister Allan discards aftermaths and contingencies while transferring enhancements",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": [
+      "owner:928"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.enhancement.alexander-combat",
+     "zone": "support",
+     "as": "e1"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.won",
+     "zone": "support",
+     "as": "e2"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.contingency.a",
+     "zone": "support",
+     "as": "e3"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${e1}.attachedTo",
+     "value": "${prior}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${e2}.attachedTo",
+     "value": "${prior}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${e3}.attachedTo",
+     "value": "${prior}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "choose",
+     "option": "${e3}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${e1}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${e2}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${e3}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${e1}.attachedTo",
+     "equals": "${subject}"
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > Daniels rejects a changed target entry during the public offer",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${host}.entryGeneration",
+     "as": "hostGen"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].targetFactionSeat",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].targetCardId",
+     "value": "${host}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].targetCardGeneration",
+     "value": "${hostGen}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${cid}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptResolutionCharacterOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ],
+     "as": "offer"
+    },
+    {
+     "op": "expect",
+     "path": "$offer",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.entryGeneration",
+     "value": 2
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "accept",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > Daniels's text can apply while rotated or neutralized but not while blanked",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${cid}"
+    },
+    {
+     "op": "invoke",
+     "method": "promptResolutionCharacterOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ],
+     "as": "offer"
+    },
+    {
+     "op": "expect",
+     "path": "$offer",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "accept"
+    },
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": [],
+     "as": "blank"
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "promptResolutionCharacterOpposition",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ],
+     "as": "bl"
+    },
+    {
+     "op": "expect",
+     "path": "$bl",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > Ironheart's counter and blanked-entry treatment survive snapshots",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": [
+      "owner:728"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "invoke",
+     "method": "applyReadyEffects",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vH"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vN"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vS"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    },
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": [
+      "owner:562"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vH"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vN"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vS"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > Not Meant to Be restores Lord Mollari's live Leadership after Light Shines purges a Shadow Mark",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": [
+      "owner:825"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.vorlon",
+     "value": 1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:805",
+     "zone": "hand",
+     "as": "light"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${light}"
+    },
+    {
+     "op": "choose",
+     "option": "${subject}"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "lp1"
+    },
+    {
+     "op": "expect",
+     "path": "$lp1",
+     "equals": 2
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reverse"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${reverse}"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "lp2"
+    },
+    {
+     "op": "expect",
+     "path": "$lp2",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${light}].reversed",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > owner:825 does not apply in-play stat text to a hand or departed card",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": [
+      "owner:825"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "post"
+    },
+    {
+     "op": "expect",
+     "path": "$post",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Character growth five / R1 replacement and R2:p57:e8-e9,p65:e12,p74:e8 > owner:928 does not apply in-play stat text to a hand or departed card",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-growth-five-fixtures#growthSetup",
+     "args": [
+      "owner:928"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "$conflict.id",
+     "as": "cid"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "pre"
+    },
+    {
+     "op": "expect",
+     "path": "$pre",
+     "equals": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "post"
+    },
+    {
+     "op": "expect",
+     "path": "$post",
+     "equals": 1
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

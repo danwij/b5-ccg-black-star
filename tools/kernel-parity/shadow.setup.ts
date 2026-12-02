@@ -282,7 +282,7 @@ if (setting) {
   let skipped = 0;
   const casesWritten = new Set<string>();
   const census = emptyCensus();
-  type ProbeTotals = { calls: number; match: number; diverged: number; unsupported: number; rustError: number; tsError: number; nonTrivial: number; rustMs: number; tsMs: number; example?: string; unsupportedPaths?: Record<string, number> };
+  type ProbeTotals = { calls: number; match: number; diverged: number; unsupported: number; rustError: number; tsError: number; nonTrivial: number; rustMs: number; tsMs: number; example?: string; unsupportedPaths?: Record<string, number>; divergedPaths?: Record<string, number> };
   const probeTotals = new Map<string, ProbeTotals>();
 
   const writeCase = (
@@ -446,8 +446,10 @@ if (setting) {
       rustProbeMethods = new Set(listed.ok ? (listed.value as string[]) : []);
     }
     const calls: Array<{ method: string; ts: unknown[]; rust: unknown[]; run?: (engine: Engine, ...args: never[]) => unknown; mutates?: true }> = [];
+    // B5_KERNEL_SHADOW_PROBE_ONLY=a,b probes only those methods (a working run on one translation).
+    const only = process.env.B5_KERNEL_SHADOW_PROBE_ONLY?.split(",").filter(Boolean);
     for (const spec of PROBES) {
-      if (!rustProbeMethods.has(spec.method)) continue;
+      if (!rustProbeMethods.has(spec.method) || only && !only.includes(spec.method)) continue;
       for (const args of spec.calls(engine)) calls.push({ method: spec.method, ts: args.map(arg => arg.ts), rust: args.map(arg => arg.rust), run: spec.run, mutates: spec.mutates });
     }
     if (!calls.length) return;
@@ -521,6 +523,11 @@ if (setting) {
       if (difference) {
         totals.diverged += 1;
         totals.example ??= `${label}: ${difference.detail} at ${difference.path}`;
+        // B5_KERNEL_SHADOW_PROBE_PATHS=1: count each distinct difference (array indexes folded), not only the first.
+        if (process.env.B5_KERNEL_SHADOW_PROBE_PATHS === "1") {
+          const key = `${difference.detail} at ${difference.path}`.replace(/\[\d+\]/g, "[n]").slice(0, 300);
+          (totals.divergedPaths ??= {})[key] = (totals.divergedPaths[key] ?? 0) + 1;
+        }
         outcome = "diverged";
       } else {
         totals.match += 1;

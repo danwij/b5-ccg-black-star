@@ -1,0 +1,639 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-additional-conflict-entry.test.ts",
+ "tests": [
+  {
+   "name": "Additional conflict five: native entry and complete mechanism probes > owner:754 enters through its native command path and executes its source policy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "additional-conflicts-five-fixtures#additionalSetup",
+     "args": [
+      "owner:754"
+     ]
+    },
+    {
+     "op": "base",
+     "fixture": "additional-conflicts-five-fixtures#additionalSetup",
+     "args": [
+      "owner:754"
+     ],
+     "as": "probe"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "prefix": "wave-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare-printed:${subject}:2"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "conflict"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[-1].id",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].commitments",
+     "some": {
+      "instanceId": "${subject}",
+      "role": "support"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "handBefore"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].status",
+     "value": "resolved"
+    },
+    {
+     "op": "invoke",
+     "method": "applyConflictCardRewards",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict}]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "handAfter"
+    },
+    {
+     "op": "expect",
+     "path": "$handAfter",
+     "length": 5
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "viewHuman"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "viewNarn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "viewSpectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${viewHuman}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${viewNarn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${viewSpectator}"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Additional conflict five: native entry and complete mechanism probes > owner:890 enters through its native command path and executes its source policy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "additional-conflicts-five-fixtures#additionalSetup",
+     "args": [
+      "owner:890"
+     ]
+    },
+    {
+     "op": "base",
+     "fixture": "additional-conflicts-five-fixtures#additionalSetup",
+     "args": [
+      "owner:890"
+     ],
+     "as": "probe"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "prefix": "wave-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare-printed:${subject}:2"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "conflict"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[-1].id",
+     "defined": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${host}:${conflict}",
+     "prefix": "wave-action"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].status",
+     "value": "resolved"
+    },
+    {
+     "op": "invoke",
+     "method": "applyConflictCardRewards",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.printedDelta.diplomacy",
+     "equals": 1
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "viewHuman"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "viewNarn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "viewSpectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${viewHuman}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${viewNarn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${viewSpectator}"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Additional conflict five: native entry and complete mechanism probes > owner:1042 enters through its native command path and executes its source policy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "additional-conflicts-five-fixtures#additionalSetup",
+     "args": [
+      "owner:1042"
+     ]
+    },
+    {
+     "op": "base",
+     "fixture": "additional-conflicts-five-fixtures#additionalSetup",
+     "args": [
+      "owner:1042"
+     ],
+     "as": "probe"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "wave-action"
+    },
+    {
+     "op": "invoke",
+     "method": "openConflictDeclarations",
+     "args": [],
+     "as": "openBefore"
+    },
+    {
+     "op": "expect",
+     "path": "$openBefore",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": 2
+    },
+    {
+     "op": "invoke",
+     "method": "openConflictDeclarations",
+     "args": [],
+     "as": "openAfter"
+    },
+    {
+     "op": "expect",
+     "path": "$openAfter",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": {
+       "$includes": ":${target}:"
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "viewHuman"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "viewNarn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "viewSpectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${viewHuman}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${viewNarn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${viewSpectator}"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Additional conflict five: native entry and complete mechanism probes > owner:1285 enters through its native command path and executes its source policy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "additional-conflicts-five-fixtures#additionalSetup",
+     "args": [
+      "owner:1285"
+     ]
+    },
+    {
+     "op": "base",
+     "fixture": "additional-conflicts-five-fixtures#additionalSetup",
+     "args": [
+      "owner:1285"
+     ],
+     "as": "probe"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "prefix": "wave-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare-printed:${subject}:2"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "conflict"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[-1].id",
+     "defined": true
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].status",
+     "value": "resolved"
+    },
+    {
+     "op": "invoke",
+     "method": "applyConflictCardRewards",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict}]"
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "viewHuman"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "viewNarn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "viewSpectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${viewHuman}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${viewNarn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${viewSpectator}"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Additional conflict five: native entry and complete mechanism probes > owner:1295 enters through its native command path and executes its source policy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "additional-conflicts-five-fixtures#additionalSetup",
+     "args": [
+      "owner:1295"
+     ]
+    },
+    {
+     "op": "base",
+     "fixture": "additional-conflicts-five-fixtures#additionalSetup",
+     "args": [
+      "owner:1295"
+     ],
+     "as": "probe"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "hand",
+     "as": "fallback"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "wave-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.immediateDeclaration",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${fallback}].status",
+     "equals": "initiated"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "greaterThan": 4
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "viewHuman"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "viewNarn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "viewSpectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${viewHuman}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${viewNarn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${viewSpectator}"
+    }
+   ],
+   "notes": []
+  }
+ ],
+ "outOfScope": []
+}

@@ -1,0 +1,1300 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/board-query-allocations.test.ts",
+ "tests": [
+  {
+   "name": "board query allocation reductions > preserves hostRotateInfluenceCost scan results after relationships and status change",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "participation-upgrade-fixtures#participationSetup",
+     "args": [
+      "owner:932"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1084",
+     "defined": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1084",
+     "zone": "support",
+     "set": {
+      "attachedTo": "${host}",
+      "leaderOf": "${host}"
+     },
+     "as": "source"
+    },
+    {
+     "op": "invoke",
+     "method": "hostRotateInfluenceCost",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "positive"
+    },
+    {
+     "op": "expect",
+     "path": "$positive",
+     "greaterThan": 0
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "before1"
+    },
+    {
+     "op": "invoke",
+     "method": "hostRotateInfluenceCost",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "cost1"
+    },
+    {
+     "op": "expect",
+     "path": "$cost1",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "ledFleetAttackPermissions",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "perm1"
+    },
+    {
+     "op": "expect",
+     "path": "$perm1",
+     "equals": []
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "after1"
+    },
+    {
+     "op": "expect",
+     "path": "$after1",
+     "equals": "${before1}"
+    },
+    {
+     "op": "scope",
+     "function": "stats.withProjectionStatCache",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "steps": [
+      {
+       "op": "invoke",
+       "method": "snapshot",
+       "args": [],
+       "as": "before2"
+      },
+      {
+       "op": "invoke",
+       "method": "hostRotateInfluenceCost",
+       "args": [
+        {
+         "$ref": "state.instances.${host}"
+        }
+       ],
+       "as": "cost2"
+      },
+      {
+       "op": "expect",
+       "path": "$cost2",
+       "equals": 1
+      },
+      {
+       "op": "invoke",
+       "method": "ledFleetAttackPermissions",
+       "args": [
+        {
+         "$ref": "state.instances.${host}"
+        }
+       ],
+       "as": "perm2"
+      },
+      {
+       "op": "expect",
+       "path": "$perm2",
+       "equals": []
+      },
+      {
+       "op": "invoke",
+       "method": "snapshot",
+       "args": [],
+       "as": "after2"
+      },
+      {
+       "op": "expect",
+       "path": "$after2",
+       "equals": "${before2}"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "before3"
+    },
+    {
+     "op": "invoke",
+     "method": "hostRotateInfluenceCost",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "cost3"
+    },
+    {
+     "op": "expect",
+     "path": "$cost3",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "ledFleetAttackPermissions",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "perm3"
+    },
+    {
+     "op": "expect",
+     "path": "$perm3",
+     "equals": []
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "after3"
+    },
+    {
+     "op": "expect",
+     "path": "$after3",
+     "equals": "${before3}"
+    },
+    {
+     "op": "scope",
+     "function": "stats.withProjectionStatCache",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "steps": [
+      {
+       "op": "invoke",
+       "method": "snapshot",
+       "args": [],
+       "as": "before4"
+      },
+      {
+       "op": "invoke",
+       "method": "hostRotateInfluenceCost",
+       "args": [
+        {
+         "$ref": "state.instances.${host}"
+        }
+       ],
+       "as": "cost4"
+      },
+      {
+       "op": "expect",
+       "path": "$cost4",
+       "equals": 0
+      },
+      {
+       "op": "invoke",
+       "method": "ledFleetAttackPermissions",
+       "args": [
+        {
+         "$ref": "state.instances.${host}"
+        }
+       ],
+       "as": "perm4"
+      },
+      {
+       "op": "expect",
+       "path": "$perm4",
+       "equals": []
+      },
+      {
+       "op": "invoke",
+       "method": "snapshot",
+       "args": [],
+       "as": "after4"
+      },
+      {
+       "op": "expect",
+       "path": "$after4",
+       "equals": "${before4}"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "before5"
+    },
+    {
+     "op": "invoke",
+     "method": "hostRotateInfluenceCost",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "cost5"
+    },
+    {
+     "op": "expect",
+     "path": "$cost5",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "ledFleetAttackPermissions",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "perm5"
+    },
+    {
+     "op": "expect",
+     "path": "$perm5",
+     "equals": []
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "after5"
+    },
+    {
+     "op": "expect",
+     "path": "$after5",
+     "equals": "${before5}"
+    },
+    {
+     "op": "scope",
+     "function": "stats.withProjectionStatCache",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "steps": [
+      {
+       "op": "invoke",
+       "method": "snapshot",
+       "args": [],
+       "as": "before6"
+      },
+      {
+       "op": "invoke",
+       "method": "hostRotateInfluenceCost",
+       "args": [
+        {
+         "$ref": "state.instances.${host}"
+        }
+       ],
+       "as": "cost6"
+      },
+      {
+       "op": "expect",
+       "path": "$cost6",
+       "equals": 1
+      },
+      {
+       "op": "invoke",
+       "method": "ledFleetAttackPermissions",
+       "args": [
+        {
+         "$ref": "state.instances.${host}"
+        }
+       ],
+       "as": "perm6"
+      },
+      {
+       "op": "expect",
+       "path": "$perm6",
+       "equals": []
+      },
+      {
+       "op": "invoke",
+       "method": "snapshot",
+       "args": [],
+       "as": "after6"
+      },
+      {
+       "op": "expect",
+       "path": "$after6",
+       "equals": "${before6}"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.attachedTo",
+     "value": "${target}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.leaderOf",
+     "value": "${target}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "before7"
+    },
+    {
+     "op": "invoke",
+     "method": "hostRotateInfluenceCost",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "cost7"
+    },
+    {
+     "op": "expect",
+     "path": "$cost7",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "ledFleetAttackPermissions",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "perm7"
+    },
+    {
+     "op": "expect",
+     "path": "$perm7",
+     "equals": []
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "after7"
+    },
+    {
+     "op": "expect",
+     "path": "$after7",
+     "equals": "${before7}"
+    },
+    {
+     "op": "scope",
+     "function": "stats.withProjectionStatCache",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "steps": [
+      {
+       "op": "invoke",
+       "method": "snapshot",
+       "args": [],
+       "as": "before8"
+      },
+      {
+       "op": "invoke",
+       "method": "hostRotateInfluenceCost",
+       "args": [
+        {
+         "$ref": "state.instances.${host}"
+        }
+       ],
+       "as": "cost8"
+      },
+      {
+       "op": "expect",
+       "path": "$cost8",
+       "equals": 0
+      },
+      {
+       "op": "invoke",
+       "method": "ledFleetAttackPermissions",
+       "args": [
+        {
+         "$ref": "state.instances.${host}"
+        }
+       ],
+       "as": "perm8"
+      },
+      {
+       "op": "expect",
+       "path": "$perm8",
+       "equals": []
+      },
+      {
+       "op": "invoke",
+       "method": "snapshot",
+       "args": [],
+       "as": "after8"
+      },
+      {
+       "op": "expect",
+       "path": "$after8",
+       "equals": "${before8}"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.attachedTo",
+     "value": "${host}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.leaderOf",
+     "value": "${host}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "before9"
+    },
+    {
+     "op": "invoke",
+     "method": "hostRotateInfluenceCost",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "cost9"
+    },
+    {
+     "op": "expect",
+     "path": "$cost9",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "ledFleetAttackPermissions",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "perm9"
+    },
+    {
+     "op": "expect",
+     "path": "$perm9",
+     "equals": []
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "after9"
+    },
+    {
+     "op": "expect",
+     "path": "$after9",
+     "equals": "${before9}"
+    },
+    {
+     "op": "scope",
+     "function": "stats.withProjectionStatCache",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "steps": [
+      {
+       "op": "invoke",
+       "method": "snapshot",
+       "args": [],
+       "as": "before10"
+      },
+      {
+       "op": "invoke",
+       "method": "hostRotateInfluenceCost",
+       "args": [
+        {
+         "$ref": "state.instances.${host}"
+        }
+       ],
+       "as": "cost10"
+      },
+      {
+       "op": "expect",
+       "path": "$cost10",
+       "equals": 0
+      },
+      {
+       "op": "invoke",
+       "method": "ledFleetAttackPermissions",
+       "args": [
+        {
+         "$ref": "state.instances.${host}"
+        }
+       ],
+       "as": "perm10"
+      },
+      {
+       "op": "expect",
+       "path": "$perm10",
+       "equals": []
+      },
+      {
+       "op": "invoke",
+       "method": "snapshot",
+       "args": [],
+       "as": "after10"
+      },
+      {
+       "op": "expect",
+       "path": "$after10",
+       "equals": "${before10}"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "board query allocation reductions > preserves ledFleetReciprocalAttack scan results after relationships and status change",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "participation-upgrade-fixtures#participationSetup",
+     "args": [
+      "owner:932"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:745",
+     "defined": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:745",
+     "zone": "support",
+     "set": {
+      "attachedTo": "${host}",
+      "leaderOf": "${host}"
+     },
+     "as": "source"
+    },
+    {
+     "op": "invoke",
+     "method": "ledFleetAttackPermissions",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "positivePerms"
+    },
+    {
+     "op": "expect",
+     "path": "$positivePerms.length",
+     "greaterThan": 0
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "before11"
+    },
+    {
+     "op": "invoke",
+     "method": "hostRotateInfluenceCost",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "cost11"
+    },
+    {
+     "op": "expect",
+     "path": "$cost11",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "ledFleetAttackPermissions",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "perm11"
+    },
+    {
+     "op": "expect",
+     "path": "$perm11",
+     "equals": [
+      {
+       "race": "Human",
+       "tensionRaces": [
+        "Human",
+        "Minbari"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "after11"
+    },
+    {
+     "op": "expect",
+     "path": "$after11",
+     "equals": "${before11}"
+    },
+    {
+     "op": "scope",
+     "function": "stats.withProjectionStatCache",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "steps": [
+      {
+       "op": "invoke",
+       "method": "snapshot",
+       "args": [],
+       "as": "before12"
+      },
+      {
+       "op": "invoke",
+       "method": "hostRotateInfluenceCost",
+       "args": [
+        {
+         "$ref": "state.instances.${host}"
+        }
+       ],
+       "as": "cost12"
+      },
+      {
+       "op": "expect",
+       "path": "$cost12",
+       "equals": 0
+      },
+      {
+       "op": "invoke",
+       "method": "ledFleetAttackPermissions",
+       "args": [
+        {
+         "$ref": "state.instances.${host}"
+        }
+       ],
+       "as": "perm12"
+      },
+      {
+       "op": "expect",
+       "path": "$perm12",
+       "equals": [
+        {
+         "race": "Human",
+         "tensionRaces": [
+          "Human",
+          "Minbari"
+         ]
+        }
+       ]
+      },
+      {
+       "op": "invoke",
+       "method": "snapshot",
+       "args": [],
+       "as": "after12"
+      },
+      {
+       "op": "expect",
+       "path": "$after12",
+       "equals": "${before12}"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "before13"
+    },
+    {
+     "op": "invoke",
+     "method": "hostRotateInfluenceCost",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "cost13"
+    },
+    {
+     "op": "expect",
+     "path": "$cost13",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "ledFleetAttackPermissions",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "perm13"
+    },
+    {
+     "op": "expect",
+     "path": "$perm13",
+     "equals": [
+      {
+       "race": "Human",
+       "tensionRaces": [
+        "Human",
+        "Minbari"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "after13"
+    },
+    {
+     "op": "expect",
+     "path": "$after13",
+     "equals": "${before13}"
+    },
+    {
+     "op": "scope",
+     "function": "stats.withProjectionStatCache",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "steps": [
+      {
+       "op": "invoke",
+       "method": "snapshot",
+       "args": [],
+       "as": "before14"
+      },
+      {
+       "op": "invoke",
+       "method": "hostRotateInfluenceCost",
+       "args": [
+        {
+         "$ref": "state.instances.${host}"
+        }
+       ],
+       "as": "cost14"
+      },
+      {
+       "op": "expect",
+       "path": "$cost14",
+       "equals": 0
+      },
+      {
+       "op": "invoke",
+       "method": "ledFleetAttackPermissions",
+       "args": [
+        {
+         "$ref": "state.instances.${host}"
+        }
+       ],
+       "as": "perm14"
+      },
+      {
+       "op": "expect",
+       "path": "$perm14",
+       "equals": [
+        {
+         "race": "Human",
+         "tensionRaces": [
+          "Human",
+          "Minbari"
+         ]
+        }
+       ]
+      },
+      {
+       "op": "invoke",
+       "method": "snapshot",
+       "args": [],
+       "as": "after14"
+      },
+      {
+       "op": "expect",
+       "path": "$after14",
+       "equals": "${before14}"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "before15"
+    },
+    {
+     "op": "invoke",
+     "method": "hostRotateInfluenceCost",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "cost15"
+    },
+    {
+     "op": "expect",
+     "path": "$cost15",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "ledFleetAttackPermissions",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "perm15"
+    },
+    {
+     "op": "expect",
+     "path": "$perm15",
+     "equals": []
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "after15"
+    },
+    {
+     "op": "expect",
+     "path": "$after15",
+     "equals": "${before15}"
+    },
+    {
+     "op": "scope",
+     "function": "stats.withProjectionStatCache",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "steps": [
+      {
+       "op": "invoke",
+       "method": "snapshot",
+       "args": [],
+       "as": "before16"
+      },
+      {
+       "op": "invoke",
+       "method": "hostRotateInfluenceCost",
+       "args": [
+        {
+         "$ref": "state.instances.${host}"
+        }
+       ],
+       "as": "cost16"
+      },
+      {
+       "op": "expect",
+       "path": "$cost16",
+       "equals": 0
+      },
+      {
+       "op": "invoke",
+       "method": "ledFleetAttackPermissions",
+       "args": [
+        {
+         "$ref": "state.instances.${host}"
+        }
+       ],
+       "as": "perm16"
+      },
+      {
+       "op": "expect",
+       "path": "$perm16",
+       "equals": []
+      },
+      {
+       "op": "invoke",
+       "method": "snapshot",
+       "args": [],
+       "as": "after16"
+      },
+      {
+       "op": "expect",
+       "path": "$after16",
+       "equals": "${before16}"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.attachedTo",
+     "value": "${target}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.leaderOf",
+     "value": "${target}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "before17"
+    },
+    {
+     "op": "invoke",
+     "method": "hostRotateInfluenceCost",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "cost17"
+    },
+    {
+     "op": "expect",
+     "path": "$cost17",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "ledFleetAttackPermissions",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "perm17"
+    },
+    {
+     "op": "expect",
+     "path": "$perm17",
+     "equals": []
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "after17"
+    },
+    {
+     "op": "expect",
+     "path": "$after17",
+     "equals": "${before17}"
+    },
+    {
+     "op": "scope",
+     "function": "stats.withProjectionStatCache",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "steps": [
+      {
+       "op": "invoke",
+       "method": "snapshot",
+       "args": [],
+       "as": "before18"
+      },
+      {
+       "op": "invoke",
+       "method": "hostRotateInfluenceCost",
+       "args": [
+        {
+         "$ref": "state.instances.${host}"
+        }
+       ],
+       "as": "cost18"
+      },
+      {
+       "op": "expect",
+       "path": "$cost18",
+       "equals": 0
+      },
+      {
+       "op": "invoke",
+       "method": "ledFleetAttackPermissions",
+       "args": [
+        {
+         "$ref": "state.instances.${host}"
+        }
+       ],
+       "as": "perm18"
+      },
+      {
+       "op": "expect",
+       "path": "$perm18",
+       "equals": []
+      },
+      {
+       "op": "invoke",
+       "method": "snapshot",
+       "args": [],
+       "as": "after18"
+      },
+      {
+       "op": "expect",
+       "path": "$after18",
+       "equals": "${before18}"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.attachedTo",
+     "value": "${host}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.leaderOf",
+     "value": "${host}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "before19"
+    },
+    {
+     "op": "invoke",
+     "method": "hostRotateInfluenceCost",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "cost19"
+    },
+    {
+     "op": "expect",
+     "path": "$cost19",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "ledFleetAttackPermissions",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "perm19"
+    },
+    {
+     "op": "expect",
+     "path": "$perm19",
+     "equals": []
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "after19"
+    },
+    {
+     "op": "expect",
+     "path": "$after19",
+     "equals": "${before19}"
+    },
+    {
+     "op": "scope",
+     "function": "stats.withProjectionStatCache",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "steps": [
+      {
+       "op": "invoke",
+       "method": "snapshot",
+       "args": [],
+       "as": "before20"
+      },
+      {
+       "op": "invoke",
+       "method": "hostRotateInfluenceCost",
+       "args": [
+        {
+         "$ref": "state.instances.${host}"
+        }
+       ],
+       "as": "cost20"
+      },
+      {
+       "op": "expect",
+       "path": "$cost20",
+       "equals": 0
+      },
+      {
+       "op": "invoke",
+       "method": "ledFleetAttackPermissions",
+       "args": [
+        {
+         "$ref": "state.instances.${host}"
+        }
+       ],
+       "as": "perm20"
+      },
+      {
+       "op": "expect",
+       "path": "$perm20",
+       "equals": []
+      },
+      {
+       "op": "invoke",
+       "method": "snapshot",
+       "args": [],
+       "as": "after20"
+      },
+      {
+       "op": "expect",
+       "path": "$after20",
+       "equals": "${before20}"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "outOfScope": [
+  {
+   "name": "board query allocation reductions > preserves owned/controlled order and fresh result arrays across zone and control changes",
+   "reason": "Tests JavaScript implementation details of returned arrays and objects: it builds a prototype-inherited instance bag and mutates a returned array in place (owned.reverse().pop()) to check that the next call is unaffected, so the assertions are about copy-on-read, not game behaviour."
+  }
+ ]
+}

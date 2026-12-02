@@ -1,0 +1,3571 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-event-interventions-five.test.ts",
+ "tests": [
+  {
+   "name": "Event interventions five > owner:674 whole printed path",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "event-interventions-five-fixtures#interventionSetup",
+     "args": [
+      "owner:674"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "targetA"
+    },
+    {
+     "op": "serial",
+     "as": "targetB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.corporate-${targetA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.corporate-${targetB}",
+      "personalityKey": null,
+      "primaryType": "character",
+      "printedRace": "Human",
+      "printedCost": 5,
+      "printedMarks": {},
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 5,
+       "psi": 4,
+       "leadership": 3
+      },
+      "boldTraits": [],
+      "subtypes": [],
+      "species": [],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.corporate-${targetA}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.corporate-${targetA}",
+     "set": {
+      "printedRace": "Neutral",
+      "printedAbilities": {
+       "psi": 5,
+       "intrigue": 4
+      }
+     }
+    },
+    {
+     "op": "serial",
+     "as": "psiA"
+    },
+    {
+     "op": "serial",
+     "as": "psiB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.corporate-${psiA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.corporate-${psiB}",
+      "personalityKey": null,
+      "primaryType": "character",
+      "printedRace": "Human",
+      "printedCost": 5,
+      "printedMarks": {},
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 5,
+       "psi": 4,
+       "leadership": 3
+      },
+      "boldTraits": [
+       "Psi Cop"
+      ],
+      "subtypes": [],
+      "species": [],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.corporate-${psiA}",
+     "zone": "support",
+     "as": "psi"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "recruit"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.controllerSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "h11"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "h12"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "h13"
+    },
+    {
+     "op": "restart",
+     "as": "snap1"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${h11}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${h12}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${h13}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    }
+   ]
+  },
+  {
+   "name": "Event interventions five > owner:703 whole printed path",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "event-interventions-five-fixtures#interventionSetup",
+     "args": [
+      "owner:703"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "targetA"
+    },
+    {
+     "op": "serial",
+     "as": "targetB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.corporate-${targetA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.corporate-${targetB}",
+      "personalityKey": null,
+      "primaryType": "enhancement",
+      "printedRace": "Human",
+      "printedCost": 5,
+      "printedMarks": {},
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 5,
+       "psi": 4,
+       "leadership": 3
+      },
+      "boldTraits": [],
+      "subtypes": [],
+      "species": [],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.corporate-${targetA}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "h11"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "h12"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "h13"
+    },
+    {
+     "op": "restart",
+     "as": "snap1"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${h11}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${h12}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${h13}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    }
+   ]
+  },
+  {
+   "name": "Event interventions five > owner:939 whole printed path",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "event-interventions-five-fixtures#interventionSetup",
+     "args": [
+      "owner:939"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "targetA"
+    },
+    {
+     "op": "serial",
+     "as": "targetB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.corporate-${targetA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.corporate-${targetB}",
+      "personalityKey": null,
+      "primaryType": "character",
+      "printedRace": "Human",
+      "printedCost": 5,
+      "printedMarks": {},
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 5,
+       "psi": 4,
+       "leadership": 3
+      },
+      "boldTraits": [],
+      "subtypes": [],
+      "species": [],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.corporate-${targetA}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "h11"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "h12"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "h13"
+    },
+    {
+     "op": "restart",
+     "as": "snap1"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${h11}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${h12}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${h13}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.rotated",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "h21"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "h22"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "h23"
+    },
+    {
+     "op": "restart",
+     "as": "snap2"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${h21}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${h22}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${h23}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    }
+   ]
+  },
+  {
+   "name": "Event interventions five > owner:1504 whole printed path",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "event-interventions-five-fixtures#interventionSetup",
+     "args": [
+      "owner:1504"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${narnAmb}"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "as": "before"
+    },
+    {
+     "op": "serial",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${c}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${host}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "engineFlag",
+     "name": "resolvingConflictId",
+     "value": "wave-conflict-${c}"
+    },
+    {
+     "op": "call",
+     "function": "stats.gainInfluence",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.factions[seatId=seat-narn]"
+      },
+      2,
+      {
+       "conflictId": "wave-conflict-${c}"
+      }
+     ],
+     "as": "gained"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": "${before}"
+    },
+    {
+     "op": "delete",
+     "path": "state.resolvingConflictId"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "ambN"
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${ambN}"
+      },
+      [
+       {
+        "op": "gainInfluence",
+        "amount": 2
+       }
+      ],
+      [
+       "seat:seat-narn"
+      ]
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": {
+      "$add": [
+       "${before}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "h11"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "h12"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "h13"
+    },
+    {
+     "op": "restart",
+     "as": "snap1"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${h11}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${h12}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${h13}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    }
+   ]
+  },
+  {
+   "name": "Event interventions five > owner:1564 whole printed path",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "event-interventions-five-fixtures#interventionSetup",
+     "args": [
+      "owner:1564"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "ambN"
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${ambN}"
+      },
+      [
+       {
+        "op": "gainInfluence",
+        "amount": 2
+       }
+      ],
+      [
+       "seat:seat-narn"
+      ]
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": {
+      "$add": [
+       "${before}",
+       -2
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 6
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "h11"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "h12"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "h13"
+    },
+    {
+     "op": "restart",
+     "as": "snap1"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${h11}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${h12}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${h13}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    }
+   ]
+  },
+  {
+   "name": "Event interventions five > 674 Psi Corps actor cannot play either mode",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "event-interventions-five-fixtures#interventionSetup",
+     "args": [
+      "owner:674"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].psiCorps",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Event interventions five > 674 draws a real top card at printed cost",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "event-interventions-five-fixtures#interventionSetup",
+     "args": [
+      "owner:674"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-human[0]",
+     "as": "top"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Event interventions five > 674 requires both Neutral and Psi and a same-faction Psi Cop",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "event-interventions-five-fixtures#interventionSetup",
+     "args": [
+      "owner:674"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "targetA"
+    },
+    {
+     "op": "serial",
+     "as": "targetB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.corporate-${targetA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.corporate-${targetB}",
+      "personalityKey": null,
+      "primaryType": "character",
+      "printedRace": "Human",
+      "printedCost": 5,
+      "printedMarks": {},
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 5,
+       "psi": 4,
+       "leadership": 3
+      },
+      "boldTraits": [],
+      "subtypes": [],
+      "species": [],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.corporate-${targetA}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.corporate-${targetA}",
+     "set": {
+      "printedRace": "Neutral",
+      "printedAbilities": {
+       "psi": 5,
+       "intrigue": 4
+      }
+     }
+    },
+    {
+     "op": "serial",
+     "as": "psiHA"
+    },
+    {
+     "op": "serial",
+     "as": "psiHB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.corporate-${psiHA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.corporate-${psiHB}",
+      "personalityKey": null,
+      "primaryType": "character",
+      "printedRace": "Human",
+      "printedCost": 5,
+      "printedMarks": {},
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 5,
+       "psi": 4,
+       "leadership": 3
+      },
+      "boldTraits": [
+       "Psi Cop"
+      ],
+      "subtypes": [],
+      "species": [],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.corporate-${psiHA}",
+     "zone": "support",
+     "as": "psiH"
+    },
+    {
+     "op": "invoke",
+     "method": "eventModes",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "modesA"
+    },
+    {
+     "op": "expect",
+     "path": "$modesA.$map:id",
+     "equals": [
+      "draw"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "psiNA"
+    },
+    {
+     "op": "serial",
+     "as": "psiNB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.corporate-${psiNA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.corporate-${psiNB}",
+      "personalityKey": null,
+      "primaryType": "character",
+      "printedRace": "Human",
+      "printedCost": 5,
+      "printedMarks": {},
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 5,
+       "psi": 4,
+       "leadership": 3
+      },
+      "boldTraits": [
+       "Psi Cop"
+      ],
+      "subtypes": [],
+      "species": [],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.corporate-${psiNA}",
+     "zone": "support",
+     "as": "psiN"
+    },
+    {
+     "op": "invoke",
+     "method": "eventModes",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "modesB"
+    },
+    {
+     "op": "expect",
+     "path": "$modesB.$map:id",
+     "contains": "recruit"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.corporate-${targetA}",
+     "set": {
+      "printedRace": "Narn"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "eventAdditionalTargetLegal",
+     "args": [
+      "seat-human",
+      {
+       "influenceCost": 2,
+       "target": "character",
+       "targetNeutralTeepWithFactionTrait": "Psi Cop",
+       "ops": []
+      },
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Event interventions five > 674 an Inner Circle teep becomes supporting permanently; reversal restores control and row",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "event-interventions-five-fixtures#interventionSetup",
+     "args": [
+      "owner:674"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "targetA"
+    },
+    {
+     "op": "serial",
+     "as": "targetB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.corporate-${targetA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.corporate-${targetB}",
+      "personalityKey": null,
+      "primaryType": "character",
+      "printedRace": "Human",
+      "printedCost": 5,
+      "printedMarks": {},
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 5,
+       "psi": 4,
+       "leadership": 3
+      },
+      "boldTraits": [],
+      "subtypes": [],
+      "species": [],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.corporate-${targetA}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.corporate-${targetA}",
+     "set": {
+      "printedRace": "Neutral",
+      "printedAbilities": {
+       "psi": 5,
+       "intrigue": 4
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "serial",
+     "as": "psiA"
+    },
+    {
+     "op": "serial",
+     "as": "psiB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.corporate-${psiA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.corporate-${psiB}",
+      "personalityKey": null,
+      "primaryType": "character",
+      "printedRace": "Human",
+      "printedCost": 5,
+      "printedMarks": {},
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 5,
+       "psi": 4,
+       "leadership": 3
+      },
+      "boldTraits": [
+       "Psi Cop"
+      ],
+      "subtypes": [],
+      "species": [],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.corporate-${psiA}",
+     "zone": "support",
+     "as": "psi"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "recruit"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.controllerSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "h11"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "h12"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "h13"
+    },
+    {
+     "op": "restart",
+     "as": "snap1"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${h11}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${h12}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${h13}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "counter"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${counter}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.controllerSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Event interventions five > 703 any player can prevent, paying three times target unrest",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "event-interventions-five-fixtures#interventionSetup",
+     "args": [
+      "owner:703"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "wA"
+    },
+    {
+     "op": "serial",
+     "as": "wB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.corporate-${wA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.corporate-${wB}",
+      "personalityKey": null,
+      "primaryType": "enhancement",
+      "printedRace": "Human",
+      "printedCost": 5,
+      "printedMarks": {},
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 5,
+       "psi": 4,
+       "leadership": 3
+      },
+      "boldTraits": [],
+      "subtypes": [],
+      "species": [],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.corporate-${wA}",
+     "zone": "support",
+     "as": "w"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 4
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.cost",
+     "equals": 12
+    },
+    {
+     "op": "bind",
+     "path": "state.pending.chooserSeat",
+     "as": "payer"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=${payer}].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "choose",
+     "actor": "${payer}",
+     "option": "pay"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${w}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${payer}].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       12
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}]",
+     "partial": {
+      "prevented": true,
+      "reversed": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "Event interventions five > 703 an unaffordable prevention rejects without spending",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "event-interventions-five-fixtures#interventionSetup",
+     "args": [
+      "owner:703"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "eA"
+    },
+    {
+     "op": "serial",
+     "as": "eB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.corporate-${eA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.corporate-${eB}",
+      "personalityKey": null,
+      "primaryType": "enhancement",
+      "printedRace": "Human",
+      "printedCost": 5,
+      "printedMarks": {},
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 5,
+       "psi": 4,
+       "leadership": 3
+      },
+      "boldTraits": [],
+      "subtypes": [],
+      "species": [],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.corporate-${eA}",
+     "zone": "support",
+     "as": "e"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.pending.chooserSeat",
+     "as": "payer"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=${payer}].appliedInfluence",
+     "as": "spent"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=${payer}].influenceRating",
+     "value": "${spent}"
+    },
+    {
+     "op": "choose",
+     "actor": "${payer}",
+     "option": "pay",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Event interventions five > 703 global enhancements are not owned faction choices (R2:p54:e12)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "event-interventions-five-fixtures#interventionSetup",
+     "args": [
+      "owner:703"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "wA"
+    },
+    {
+     "op": "serial",
+     "as": "wB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.corporate-${wA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.corporate-${wB}",
+      "personalityKey": null,
+      "primaryType": "enhancement",
+      "printedRace": "Human",
+      "printedCost": 5,
+      "printedMarks": {},
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 5,
+       "psi": 4,
+       "leadership": 3
+      },
+      "boldTraits": [],
+      "subtypes": [],
+      "species": [],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.corporate-${wA}",
+     "zone": "support",
+     "as": "w"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${w}.uncontrolledGlobal",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "playerEnhancements",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "pe"
+    },
+    {
+     "op": "expect",
+     "path": "$pe",
+     "equals": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Event interventions five > 703 indirect discard bypasses enhancement event-target protection; reversal restores it",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "event-interventions-five-fixtures#interventionSetup",
+     "args": [
+      "owner:703"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "wA"
+    },
+    {
+     "op": "serial",
+     "as": "wB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.corporate-${wA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.corporate-${wB}",
+      "personalityKey": null,
+      "primaryType": "enhancement",
+      "printedRace": "Human",
+      "printedCost": 5,
+      "printedMarks": {},
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 5,
+       "psi": 4,
+       "leadership": 3
+      },
+      "boldTraits": [],
+      "subtypes": [],
+      "species": [],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.corporate-${wA}",
+     "zone": "support",
+     "as": "w"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:431",
+     "zone": "support",
+     "as": "god",
+     "set": {
+      "attachedTo": "${w}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${w}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${w}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${w}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "counter"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${counter}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${w}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "Event interventions five > 939 only the original owner may pay even under foreign control",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "event-interventions-five-fixtures#interventionSetup",
+     "args": [
+      "owner:939"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "targetA"
+    },
+    {
+     "op": "serial",
+     "as": "targetB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.corporate-${targetA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.corporate-${targetB}",
+      "personalityKey": null,
+      "primaryType": "character",
+      "printedRace": "Human",
+      "printedCost": 5,
+      "printedMarks": {},
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 5,
+       "psi": 4,
+       "leadership": 3
+      },
+      "boldTraits": [],
+      "subtypes": [],
+      "species": [],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.corporate-${targetA}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.controllerSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.chooserSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "pay"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Event interventions five > 939 zero printed cost permits free prevention; undefined does not",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "event-interventions-five-fixtures#interventionSetup",
+     "args": [
+      "owner:939"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "targetA"
+    },
+    {
+     "op": "serial",
+     "as": "targetB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.corporate-${targetA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.corporate-${targetB}",
+      "personalityKey": null,
+      "primaryType": "character",
+      "printedRace": "Human",
+      "printedCost": 5,
+      "printedMarks": {},
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 5,
+       "psi": 4,
+       "leadership": 3
+      },
+      "boldTraits": [],
+      "subtypes": [],
+      "species": [],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.corporate-${targetA}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.corporate-${targetA}",
+     "set": {
+      "printedCost": 0
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "pay"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.rotated",
+     "equals": true
+    },
+    {
+     "op": "base",
+     "fixture": "event-interventions-five-fixtures#interventionSetup",
+     "args": [
+      "owner:939"
+     ],
+     "as": "free-null"
+    },
+    {
+     "op": "serial",
+     "as": "target2A"
+    },
+    {
+     "op": "serial",
+     "as": "target2B"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.corporate-${target2A}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.corporate-${target2B}",
+      "personalityKey": null,
+      "primaryType": "character",
+      "printedRace": "Human",
+      "printedCost": 5,
+      "printedMarks": {},
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 5,
+       "psi": 4,
+       "leadership": 3
+      },
+      "boldTraits": [],
+      "subtypes": [],
+      "species": [],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.corporate-${target2A}",
+     "zone": "support",
+     "as": "target2"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.corporate-${target2A}",
+     "set": {
+      "printedCost": null
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target2}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "pay"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target2}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Event interventions five > 939 does not cancel an existing participant's action",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "event-interventions-five-fixtures#interventionSetup",
+     "args": [
+      "owner:939"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "targetA"
+    },
+    {
+     "op": "serial",
+     "as": "targetB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.corporate-${targetA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.corporate-${targetB}",
+      "personalityKey": null,
+      "primaryType": "character",
+      "printedRace": "Human",
+      "printedCost": 5,
+      "printedMarks": {},
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 5,
+       "psi": 4,
+       "leadership": 3
+      },
+      "boldTraits": [],
+      "subtypes": [],
+      "species": [],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.corporate-${targetA}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "serial",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${c}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=wave-conflict-${c}].commitments",
+     "some": {
+      "instanceId": "${target}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Event interventions five > 939 real event reversal reverses a forced rotation, not its printed cost",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "event-interventions-five-fixtures#interventionSetup",
+     "args": [
+      "owner:939"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "targetA"
+    },
+    {
+     "op": "serial",
+     "as": "targetB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.corporate-${targetA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.corporate-${targetB}",
+      "personalityKey": null,
+      "primaryType": "character",
+      "printedRace": "Human",
+      "printedCost": 5,
+      "printedMarks": {},
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 5,
+       "psi": 4,
+       "leadership": 3
+      },
+      "boldTraits": [],
+      "subtypes": [],
+      "species": [],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.corporate-${targetA}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.rotated",
+     "equals": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "counter"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${counter}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Event interventions five > 1504 target chooses a controlled character instead of losing income",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "event-interventions-five-fixtures#interventionSetup",
+     "args": [
+      "owner:1504"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "targetA"
+    },
+    {
+     "op": "serial",
+     "as": "targetB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.corporate-${targetA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.corporate-${targetB}",
+      "personalityKey": null,
+      "primaryType": "character",
+      "printedRace": "Human",
+      "printedCost": 5,
+      "printedMarks": {},
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 5,
+       "psi": 4,
+       "leadership": 3
+      },
+      "boldTraits": [],
+      "subtypes": [],
+      "species": [],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.corporate-${targetA}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${narnAmb}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.chooserSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.turnRules",
+     "none": {
+      "kind": "no-conflict-income"
+     },
+     "default": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "counter"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${counter}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "Event interventions five > 1504 no-income restriction ends after this turn and can be reversed",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "event-interventions-five-fixtures#interventionSetup",
+     "args": [
+      "owner:1504"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${narnAmb}"
+    },
+    {
+     "op": "expect",
+     "path": "state.turnRules",
+     "some": {
+      "kind": "no-conflict-income"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "counter"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${counter}"
+    },
+    {
+     "op": "expect",
+     "path": "state.turnRules",
+     "none": {
+      "kind": "no-conflict-income"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Event interventions five > 1564 requires actual current-turn gains and pays triple the gained amount",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "event-interventions-five-fixtures#interventionSetup",
+     "args": [
+      "owner:1564"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "ambN"
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${ambN}"
+      },
+      [
+       {
+        "op": "gainInfluence",
+        "amount": 3
+       }
+      ],
+      [
+       "seat:seat-narn"
+      ]
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 9
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 80
+    }
+   ]
+  },
+  {
+   "name": "Event interventions five > 1564 old and reversed gains are excluded; temporary influence is not a rating gain",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "event-interventions-five-fixtures#interventionSetup",
+     "args": [
+      "owner:1564"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "ambN"
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${ambN}"
+      },
+      [
+       {
+        "op": "gainInfluence",
+        "amount": 2
+       }
+      ],
+      [
+       "seat:seat-narn"
+      ]
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "t0"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${t0}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "turnInfluenceGains",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "g1"
+    },
+    {
+     "op": "expect",
+     "path": "$g1",
+     "equals": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "ambN"
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${ambN}"
+      },
+      [
+       {
+        "op": "gainInfluence",
+        "amount": 2
+       }
+      ],
+      [
+       "seat:seat-narn"
+      ]
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.operations[-1].reversed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "turnInfluenceGains",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "g2"
+    },
+    {
+     "op": "expect",
+     "path": "$g2",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].temporaryInfluence",
+     "value": 10
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Event interventions five > 1564 loss and effect-text application reverse together",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "event-interventions-five-fixtures#interventionSetup",
+     "args": [
+      "owner:1564"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "ambN"
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${ambN}"
+      },
+      [
+       {
+        "op": "gainInfluence",
+        "amount": 2
+       }
+      ],
+      [
+       "seat:seat-narn"
+      ]
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "counter"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${counter}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 82
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "turnInfluenceGains",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "g3"
+    },
+    {
+     "op": "expect",
+     "path": "$g3",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Event interventions five > 674 cannot demote or capture a protected ambassador (R1 pp14-15)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "event-interventions-five-fixtures#interventionSetup",
+     "args": [
+      "owner:674"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "targetA"
+    },
+    {
+     "op": "serial",
+     "as": "targetB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.corporate-${targetA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.corporate-${targetB}",
+      "personalityKey": null,
+      "primaryType": "character",
+      "printedRace": "Human",
+      "printedCost": 5,
+      "printedMarks": {},
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 5,
+       "psi": 4,
+       "leadership": 3
+      },
+      "boldTraits": [],
+      "subtypes": [],
+      "species": [],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.corporate-${targetA}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.corporate-${targetA}",
+     "set": {
+      "printedRace": "Neutral",
+      "printedAbilities": {
+       "psi": 5,
+       "intrigue": 4
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "value": "${target}"
+    },
+    {
+     "op": "serial",
+     "as": "psiA"
+    },
+    {
+     "op": "serial",
+     "as": "psiB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.corporate-${psiA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.corporate-${psiB}",
+      "personalityKey": null,
+      "primaryType": "character",
+      "printedRace": "Human",
+      "printedCost": 5,
+      "printedMarks": {},
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 5,
+       "psi": 4,
+       "leadership": 3
+      },
+      "boldTraits": [
+       "Psi Cop"
+      ],
+      "subtypes": [],
+      "species": [],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.corporate-${psiA}",
+     "zone": "support",
+     "as": "psi"
+    },
+    {
+     "op": "invoke",
+     "method": "eventAdditionalTargetLegal",
+     "args": [
+      "seat-human",
+      {
+       "influenceCost": 2,
+       "target": "character",
+       "targetNeutralTeepWithFactionTrait": "Psi Cop",
+       "ops": []
+      },
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Event interventions five > 674 another player's Psi Corps designation does not prohibit either mode",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "event-interventions-five-fixtures#interventionSetup",
+     "args": [
+      "owner:674"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].psiCorps",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Event interventions five > 1504 protected ambassadors cannot be chosen for discard",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "event-interventions-five-fixtures#interventionSetup",
+     "args": [
+      "owner:1504"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${narnAmb}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "${narnAmb}"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${narnAmb}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Event interventions five > 1504 expired restriction does not suppress a later turn's conflict reward",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "event-interventions-five-fixtures#interventionSetup",
+     "args": [
+      "owner:1504"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${narnAmb}"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "t0"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${t0}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "serial",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${c}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${host}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "as": "before"
+    },
+    {
+     "op": "engineFlag",
+     "name": "conflictRewardContextId",
+     "value": "wave-conflict-${c}"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "ambN"
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${ambN}"
+      },
+      [
+       {
+        "op": "gainInfluence",
+        "amount": 2
+       }
+      ],
+      [
+       "seat:seat-narn"
+      ]
+     ]
+    },
+    {
+     "op": "engineFlag",
+     "name": "conflictRewardContextId",
+     "value": null
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": {
+      "$add": [
+       "${before}",
+       2
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Event interventions five > 939 restart at another player's prevention choice is deterministic",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "event-interventions-five-fixtures#interventionSetup",
+     "args": [
+      "owner:939"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "targetA"
+    },
+    {
+     "op": "serial",
+     "as": "targetB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.corporate-${targetA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.corporate-${targetB}",
+      "personalityKey": null,
+      "primaryType": "character",
+      "printedRace": "Human",
+      "printedCost": 5,
+      "printedMarks": {},
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 5,
+       "psi": 4,
+       "leadership": 3
+      },
+      "boldTraits": [],
+      "subtypes": [],
+      "species": [],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.corporate-${targetA}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "h1"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "h2"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "h3"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${h1}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${h2}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${h3}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "pay"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "p1"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "p2"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "p3"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "pay"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${p1}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${p2}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${p3}"
+    }
+   ]
+  },
+  {
+   "name": "Event interventions five > 1504 restart at discard-or-income choice retains effect provenance",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "event-interventions-five-fixtures#interventionSetup",
+     "args": [
+      "owner:1504"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "targetA"
+    },
+    {
+     "op": "serial",
+     "as": "targetB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.corporate-${targetA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.corporate-${targetB}",
+      "personalityKey": null,
+      "primaryType": "character",
+      "printedRace": "Human",
+      "printedCost": 5,
+      "printedMarks": {},
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 5,
+       "psi": 4,
+       "leadership": 3
+      },
+      "boldTraits": [],
+      "subtypes": [],
+      "species": [],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.corporate-${targetA}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${narnAmb}"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "h1"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "h2"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "h3"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${h1}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${h2}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${h3}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "p1"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "p2"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "p3"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${p1}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${p2}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${p3}"
+    }
+   ]
+  },
+  {
+   "name": "Event interventions five > 703 stale replacement enhancement is rejected without discarding it",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "event-interventions-five-fixtures#interventionSetup",
+     "args": [
+      "owner:703"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "aA"
+    },
+    {
+     "op": "serial",
+     "as": "aB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.corporate-${aA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.corporate-${aB}",
+      "personalityKey": null,
+      "primaryType": "enhancement",
+      "printedRace": "Human",
+      "printedCost": 5,
+      "printedMarks": {},
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 5,
+       "psi": 4,
+       "leadership": 3
+      },
+      "boldTraits": [],
+      "subtypes": [],
+      "species": [],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.corporate-${aA}",
+     "zone": "support",
+     "as": "a"
+    },
+    {
+     "op": "serial",
+     "as": "bA"
+    },
+    {
+     "op": "serial",
+     "as": "bB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.corporate-${bA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.corporate-${bB}",
+      "personalityKey": null,
+      "primaryType": "enhancement",
+      "printedRace": "Human",
+      "printedCost": 5,
+      "printedMarks": {},
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 5,
+       "psi": 4,
+       "leadership": 3
+      },
+      "boldTraits": [],
+      "subtypes": [],
+      "species": [],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.corporate-${bA}",
+     "zone": "support",
+     "as": "b"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${a}.entryGeneration",
+     "as": "eg"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${a}.entryGeneration",
+     "value": {
+      "$add": [
+       "${eg}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "spent"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${a}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${a}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${spent}"
+    }
+   ]
+  },
+  {
+   "name": "Event interventions five > 1564 affordability uses triple all gains in the actual legal menu",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "event-interventions-five-fixtures#interventionSetup",
+     "args": [
+      "owner:1564"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "ambN"
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${ambN}"
+      },
+      [
+       {
+        "op": "gainInfluence",
+        "amount": 3
+       }
+      ],
+      [
+       "seat:seat-narn"
+      ]
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 8
+    },
+    {
+     "op": "invoke",
+     "method": "eventPlayLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Event interventions five > 674 replacing a captured entry prevents reversal from taking the new entry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "event-interventions-five-fixtures#interventionSetup",
+     "args": [
+      "owner:674"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "targetA"
+    },
+    {
+     "op": "serial",
+     "as": "targetB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.corporate-${targetA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.corporate-${targetB}",
+      "personalityKey": null,
+      "primaryType": "character",
+      "printedRace": "Human",
+      "printedCost": 5,
+      "printedMarks": {},
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 5,
+       "psi": 4,
+       "leadership": 3
+      },
+      "boldTraits": [],
+      "subtypes": [],
+      "species": [],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.corporate-${targetA}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.corporate-${targetA}",
+     "set": {
+      "printedRace": "Neutral",
+      "printedAbilities": {
+       "psi": 5,
+       "intrigue": 4
+      }
+     }
+    },
+    {
+     "op": "serial",
+     "as": "psiA"
+    },
+    {
+     "op": "serial",
+     "as": "psiB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.corporate-${psiA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.corporate-${psiB}",
+      "personalityKey": null,
+      "primaryType": "character",
+      "printedRace": "Human",
+      "printedCost": 5,
+      "printedMarks": {},
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 5,
+       "psi": 4,
+       "leadership": 3
+      },
+      "boldTraits": [
+       "Psi Cop"
+      ],
+      "subtypes": [],
+      "species": [],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.corporate-${psiA}",
+     "zone": "support",
+     "as": "psi"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "recruit"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.entryGeneration",
+     "as": "eg"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.entryGeneration",
+     "value": {
+      "$add": [
+       "${eg}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "counter"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${counter}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.controllerSeat",
+     "equals": "seat-human"
+    }
+   ]
+  },
+  {
+   "name": "Event interventions five > 1504 reversal restores a captured character to its previous controller",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "event-interventions-five-fixtures#interventionSetup",
+     "args": [
+      "owner:1504"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "targetA"
+    },
+    {
+     "op": "serial",
+     "as": "targetB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.corporate-${targetA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.corporate-${targetB}",
+      "personalityKey": null,
+      "primaryType": "character",
+      "printedRace": "Human",
+      "printedCost": 5,
+      "printedMarks": {},
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 5,
+       "psi": 4,
+       "leadership": 3
+      },
+      "boldTraits": [],
+      "subtypes": [],
+      "species": [],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.corporate-${targetA}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "narnAmb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${narnAmb}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.controllerSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "counter"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${counter}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.controllerSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "Event interventions five > 1504 R2:p128:e5 permits explicit discard of neutralized Ulkesh",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "event-interventions-five-fixtures#interventionSetup",
+     "args": [
+      "owner:1504"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1573",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "interventionDiscardCharacters",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "dc"
+    },
+    {
+     "op": "expect",
+     "path": "$dc",
+     "some": {
+      "id": "${target}"
+     }
+    }
+   ]
+  }
+ ]
+}

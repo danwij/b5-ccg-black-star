@@ -19,7 +19,7 @@ use crate::model::{
     MonitoredPenaltyReceipt, MonitoredProgressStatus, MonitoredPublicCondition, MonitoredTerms,
     js,
 };
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 
 /// `MONITORED_POLICY_VERSION`.
@@ -85,7 +85,7 @@ fn to_value<T: Serialize>(value: &T) -> EngineResult<Value> {
 
 // ---- Facts -----------------------------------------------------------------------------------------
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct EntryFact {
     pub(crate) id: String,
@@ -96,7 +96,7 @@ pub(crate) struct EntryFact {
     pub(crate) public: bool,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct ConflictFact {
     pub(crate) id: String,
@@ -110,7 +110,7 @@ pub(crate) struct ConflictFact {
 
 /// `MonitoredFacts`, without the ballots: an open vote round is refused by the callers that
 /// would read them, and a closed one has none.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Facts {
     pub(crate) clock: MonitoredClock,
@@ -312,7 +312,7 @@ pub(crate) struct Event {
 }
 
 /// The effects `monitoredApply` acts on; a closed context's effect changes nothing there.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", rename_all_fields = "camelCase", tag = "kind")]
 pub(crate) enum Effect {
     InfluenceLoss {

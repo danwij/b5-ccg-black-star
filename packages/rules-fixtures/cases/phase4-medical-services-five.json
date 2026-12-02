@@ -1,0 +1,4104 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-medical-services-five.test.ts",
+  "tests": [
+    {
+      "name": "Medical services five > owner:152 resolves every printed medical clause",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:152"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.bloodied-but-unbowed"
+        },
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:152"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.bloodied-but-unbowed"
+        },
+        {
+          "op": "bind",
+          "as": "donor0",
+          "path": "$donors[0].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.faceDown",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.severeDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 7
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "probs"
+        },
+        {
+          "op": "expect",
+          "path": "$probs",
+          "equals": []
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "bind",
+          "as": "rh",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "rn",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "rs",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${rh}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${rn}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${rs}"
+        }
+      ]
+    },
+    {
+      "name": "Medical services five > owner:524 resolves every printed medical clause",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:524"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "enhancement.fleet-support-base"
+        },
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:524"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "enhancement.fleet-support-base"
+        },
+        {
+          "op": "bind",
+          "as": "donor0",
+          "path": "$donors[0].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${fleet}#1",
+            "${fleet}#2",
+            "${fleet2}#1",
+            "${fleet2}#2"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "parts0",
+          "path": "state.instances.${fleet}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "parts1",
+          "path": "state.instances.${fleet2}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "parts",
+          "value": [
+            {
+              "amount": "${parts0}"
+            },
+            {
+              "amount": "${parts1}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$parts.$sum:amount",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet2}.normalDamage",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "probs"
+        },
+        {
+          "op": "expect",
+          "path": "$probs",
+          "equals": []
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "bind",
+          "as": "rh",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "rn",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "rs",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${rh}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${rn}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${rs}"
+        }
+      ]
+    },
+    {
+      "name": "Medical services five > owner:624 resolves every printed medical clause",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:624"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "enhancement.healing-artifact"
+        },
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:624"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "enhancement.healing-artifact"
+        },
+        {
+          "op": "bind",
+          "as": "donor0",
+          "path": "$donors[0].id"
+        },
+        {
+          "op": "bind",
+          "as": "bsev",
+          "path": "state.instances.${target}.severeDamage"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${target}#1",
+            "${target}#2"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.severeDamage",
+          "equals": {
+            "$add": [
+              "${bsev}",
+              -2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.severeDamage",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "probs"
+        },
+        {
+          "op": "expect",
+          "path": "$probs",
+          "equals": []
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "bind",
+          "as": "rh",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "rn",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "rs",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${rh}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${rn}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${rs}"
+        }
+      ]
+    },
+    {
+      "name": "Medical services five > owner:781 resolves every printed medical clause",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:781"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.lazarenn"
+        },
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:781"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.lazarenn"
+        },
+        {
+          "op": "bind",
+          "as": "donor0",
+          "path": "$donors[0].id"
+        },
+        {
+          "op": "bind",
+          "as": "bsev",
+          "path": "state.instances.${target}.severeDamage"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${target}|severe2"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.severeDamage",
+          "equals": {
+            "$add": [
+              "${bsev}",
+              -2
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "probs"
+        },
+        {
+          "op": "expect",
+          "path": "$probs",
+          "equals": []
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "bind",
+          "as": "rh",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "rn",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "rs",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${rh}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${rn}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${rs}"
+        }
+      ]
+    },
+    {
+      "name": "Medical services five > owner:995 resolves every printed medical clause",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:995"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.nhuk-vrek"
+        },
+        {
+          "op": "bind",
+          "as": "donor0",
+          "path": "$donors[0].id"
+        },
+        {
+          "op": "bind",
+          "as": "donor1",
+          "path": "$donors[1].id"
+        },
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:995"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.nhuk-vrek"
+        },
+        {
+          "op": "bind",
+          "as": "donor0",
+          "path": "$donors[0].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${target}"
+          ]
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${donor0}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${donor0}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "tot0",
+          "path": "state.instances.${target}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "tot1",
+          "path": "state.instances.${target}.severeDamage"
+        },
+        {
+          "op": "bind",
+          "as": "tot",
+          "value": [
+            {
+              "amount": "${tot0}"
+            },
+            {
+              "amount": "${tot1}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$tot.$sum:amount",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "probs"
+        },
+        {
+          "op": "expect",
+          "path": "$probs",
+          "equals": []
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "bind",
+          "as": "rh",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "rn",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "rs",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${rh}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${rn}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${rs}"
+        }
+      ]
+    },
+    {
+      "name": "Medical services five > Bloodied pays base Military plus severe damage as printed text",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:152"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.bloodied-but-unbowed"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[0].appliedInfluence",
+          "equals": 10
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.severeDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Medical services five > Bloodied rejects an unneutralized fleet",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:152"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.bloodied-but-unbowed"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.neutralized",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Medical services five > Bloodied refuses insufficient influence before payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:152"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.bloodied-but-unbowed"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${seat}].influenceRating",
+          "value": 9
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Medical services five > Bloodied native NMB restores damage, face-down state and the text-applied payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:152"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.bloodied-but-unbowed"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "evId",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "cnt"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${cnt}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[id=${evId}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.severeDamage",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[0].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Medical services five > Fleet Support Base has a shared budget of four, not four per fleet",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:524"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "enhancement.fleet-support-base"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "dec",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${dec}",
+            "optionIds": [
+              "${fleet}#1",
+              "${fleet}#2",
+              "${fleet}#3",
+              "${fleet2}#1",
+              "${fleet2}#2"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Medical services five > Healing Artifact may choose no severe tokens after neutralizing its chosen character",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:624"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "enhancement.healing-artifact"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.severeDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.severeDamage",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Medical services five > Healing Artifact never offers the ambassador as the neutralization payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:624"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "enhancement.healing-artifact"
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=${seat}].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${amb}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Medical services five > Lazarenn limits non-Non-Aligned recipients to one severe damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:781"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.lazarenn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.loyaltyRace",
+          "value": "Human"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${target}|severe2"
+          }
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${target}|severe1"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.severeDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Medical services five > Lazarenn offers normal damage separately from severe healing",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:781"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.lazarenn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${target}|normal"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.severeDamage",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Medical services five > Nhuk/Vrek rejects a card discarded from hand rather than play",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:995"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.nhuk-vrek"
+        },
+        {
+          "op": "bind",
+          "as": "donor0",
+          "path": "$donors[0].id"
+        },
+        {
+          "op": "bind",
+          "as": "donor1",
+          "path": "$donors[1].id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.medical-donor-0",
+          "zone": "hand",
+          "as": "d"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${d}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "medicalDonors",
+          "args": [
+            "seat-human"
+          ],
+          "as": "md"
+        },
+        {
+          "op": "expect",
+          "path": "$md.$map:id",
+          "notContains": "${d}"
+        }
+      ]
+    },
+    {
+      "name": "Medical services five > Nhuk/Vrek rejects an identity currently in play",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:995"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.nhuk-vrek"
+        },
+        {
+          "op": "bind",
+          "as": "donor0",
+          "path": "$donors[0].id"
+        },
+        {
+          "op": "bind",
+          "as": "donor1",
+          "path": "$donors[1].id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.medical-donor-0",
+          "zone": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "medicalDonors",
+          "args": [
+            "seat-human"
+          ],
+          "as": "md"
+        },
+        {
+          "op": "expect",
+          "path": "$md.$map:id",
+          "notContains": "${donors[0].id}"
+        }
+      ]
+    },
+    {
+      "name": "Medical services five > owner:524 serializes and resumes its medical decision",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:524"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "enhancement.fleet-support-base"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "dec",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "for",
+          "over": {
+            "e": [
+              "main",
+              "restored"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "${e}"
+            },
+            {
+              "op": "command",
+              "actor": "seat-human",
+              "kind": "submitChoice",
+              "args": {
+                "decisionId": "${dec}",
+                "optionIds": []
+              },
+              "commandId": "medical-resume"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snapR"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snapM"
+        },
+        {
+          "op": "expect",
+          "path": "$snapR",
+          "equals": "${snapM}"
+        }
+      ]
+    },
+    {
+      "name": "Medical services five > owner:624 serializes and resumes its medical decision",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:624"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "enhancement.healing-artifact"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "dec",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "for",
+          "over": {
+            "e": [
+              "main",
+              "restored"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "${e}"
+            },
+            {
+              "op": "command",
+              "actor": "seat-human",
+              "kind": "submitChoice",
+              "args": {
+                "decisionId": "${dec}",
+                "optionIds": []
+              },
+              "commandId": "medical-resume"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snapR"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snapM"
+        },
+        {
+          "op": "expect",
+          "path": "$snapR",
+          "equals": "${snapM}"
+        }
+      ]
+    },
+    {
+      "name": "Medical services five > owner:781 serializes and resumes its medical decision",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:781"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.lazarenn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "dec",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "for",
+          "over": {
+            "e": [
+              "main",
+              "restored"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "${e}"
+            },
+            {
+              "op": "command",
+              "actor": "seat-human",
+              "kind": "submitChoice",
+              "args": {
+                "decisionId": "${dec}",
+                "optionIds": [
+                  "${target}|normal"
+                ]
+              },
+              "commandId": "medical-resume"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snapR"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snapM"
+        },
+        {
+          "op": "expect",
+          "path": "$snapR",
+          "equals": "${snapM}"
+        }
+      ]
+    },
+    {
+      "name": "Medical services five > owner:995 serializes and resumes its medical decision",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:995"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.nhuk-vrek"
+        },
+        {
+          "op": "bind",
+          "as": "donor0",
+          "path": "$donors[0].id"
+        },
+        {
+          "op": "bind",
+          "as": "donor1",
+          "path": "$donors[1].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "dec",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "for",
+          "over": {
+            "e": [
+              "main",
+              "restored"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "${e}"
+            },
+            {
+              "op": "command",
+              "actor": "seat-human",
+              "kind": "submitChoice",
+              "args": {
+                "decisionId": "${dec}",
+                "optionIds": [
+                  "${target}"
+                ]
+              },
+              "commandId": "medical-resume"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snapR"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snapM"
+        },
+        {
+          "op": "expect",
+          "path": "$snapR",
+          "equals": "${snapM}"
+        }
+      ]
+    },
+    {
+      "name": "Medical quantity, history and entry counterexamples > Bloodied uses fully healed/readied base Military rather than zero neutralized Military",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:152"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.bloodied-but-unbowed"
+        },
+        {
+          "op": "push",
+          "path": "state.instances.${fleet}.continuous",
+          "value": {
+            "ability": "military",
+            "amount": 4,
+            "until": "endOfTurn",
+            "sourceId": "${subject}",
+            "createsPsi": false
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 14
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 11
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.severeDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Medical quantity, history and entry counterexamples > Bloodied may recover another faction's neutralized fleet",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:152"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.bloodied-but-unbowed"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.controllerSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 10
+        }
+      ]
+    },
+    {
+      "name": "Medical quantity, history and entry counterexamples > Bloodied preserves the historical same-turn neutralization action ban",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:152"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.bloodied-but-unbowed"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.neutralizedAtTurn",
+          "value": "${turn}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralizedAtTurn",
+          "equals": "${turn}"
+        }
+      ]
+    },
+    {
+      "name": "Medical quantity, history and entry counterexamples > Bloodied reversal leaves a later fleet entry untouched",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:152"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "event.bloodied-but-unbowed"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "fg",
+          "path": "state.instances.${fleet}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.entryGeneration",
+          "value": {
+            "$add": [
+              "${fg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "as": "evId",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "cnt"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${cnt}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[id=${evId}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Medical quantity, history and entry counterexamples > Fleet Support Base is an enhancement attached to its location, not a fleet",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:524"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "enhancement.fleet-support-base"
+        },
+        {
+          "op": "expect",
+          "path": "$def.primaryType",
+          "equals": "enhancement"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${location}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${fleet}#1",
+            "${fleet}#2",
+            "${fleet2}#1",
+            "${fleet2}#2"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${location}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Medical quantity, history and entry counterexamples > Fleet Support Base repairs normal damage without removing severe tokens",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:524"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "enhancement.fleet-support-base"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.severeDamage",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${fleet}#1",
+            "${fleet}#2",
+            "${fleet2}#1",
+            "${fleet2}#2"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.severeDamage",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Medical quantity, history and entry counterexamples > repair does not erase No Escape damage history / R2:p80:e6",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:524"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "enhancement.fleet-support-base"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "addNormalDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            5
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "fg",
+          "path": "state.instances.${fleet}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${fleet}",
+                  "entryGeneration": "${fg}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${fleet}#1",
+            "${fleet}#2",
+            "${fleet2}#1",
+            "${fleet2}#2"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 3
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamageTaken",
+          "equals": {
+            "turn": "${turn}",
+            "amount": 5
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1003",
+          "zone": "hand",
+          "as": "ne"
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${ne}"
+            }
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathTargets",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+            },
+            "participant-fleet",
+            null,
+            {
+              "$path": "$beh.aftermath"
+            }
+          ],
+          "as": "tg"
+        },
+        {
+          "op": "expect",
+          "path": "$tg",
+          "contains": "${fleet}"
+        }
+      ]
+    },
+    {
+      "name": "Medical quantity, history and entry counterexamples > Fleet Support Base may allocate zero damage tokens",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:524"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "enhancement.fleet-support-base"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet2}.normalDamage",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "Medical quantity, history and entry counterexamples > Fleet Support Base does not offer another player's fleet",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:524"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "enhancement.fleet-support-base"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[*id^=${fleet}#]",
+          "length": 0
+        }
+      ]
+    },
+    {
+      "name": "Medical quantity, history and entry counterexamples > a stale repair recipient rejects the whole allocation before rotation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:524"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "enhancement.fleet-support-base"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "fg",
+          "path": "state.instances.${fleet}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.entryGeneration",
+          "value": {
+            "$add": [
+              "${fg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "dec",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${dec}",
+            "optionIds": [
+              "${fleet}#1"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Medical quantity, history and entry counterexamples > Healing Artifact transfers exact existing severe tokens, conserving the total",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:624"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "enhancement.healing-artifact"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.severeDamage",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${target}#1",
+            "${fleet}#1",
+            "${fleet}#2"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.severeDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.severeDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.severeDamage",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Medical quantity, history and entry counterexamples > Healing Artifact rejects a stale selected Inner Circle recipient",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:624"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "enhancement.healing-artifact"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "rg",
+          "path": "state.instances.${receiver}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${receiver}.entryGeneration",
+          "value": {
+            "$add": [
+              "${rg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "dec",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${dec}",
+            "optionIds": [
+              "${target}#1"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralized",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Medical quantity, history and entry counterexamples > Healing Artifact rejects a changed donor token before neutralizing its payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:624"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "enhancement.healing-artifact"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.severeDamage",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "dec",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${dec}",
+            "optionIds": [
+              "${target}#1"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${receiver}.neutralized",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Medical quantity, history and entry counterexamples > Lazarenn is free for its controller but costs five to another player",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:781"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.lazarenn"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedInfluenceCost",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${subject}"
+                  }
+                ],
+                "path": "character.activated"
+              }
+            }
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "$cost",
+          "equals": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${target}|severe2"
+          ],
+          "actor": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${other}].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.severeDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Medical quantity, history and entry counterexamples > a foreign Lazarenn user cannot act without the five influence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:781"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.lazarenn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${other}].influenceRating",
+          "value": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Medical quantity, history and entry counterexamples > Lazarenn keeps a neutralized recipient neutralized when removing severe damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:781"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.lazarenn"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralizedAtTurn",
+          "value": {
+            "$add": [
+              "${turn}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${target}|severe2"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.severeDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Medical quantity, history and entry counterexamples > Lazarenn cannot heal from a rotated source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:781"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.lazarenn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Medical quantity, history and entry counterexamples > Lazarenn honors Permanent Wound's normal-damage floor",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:781"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.lazarenn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1081",
+          "zone": "support",
+          "as": "w"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${w}.attachedTo",
+          "value": "${target}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${target}|normal"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Medical quantity, history and entry counterexamples > Nhuk/Vrek may act repeatedly without rotating / R2:p79:e7/e8",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:995"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.nhuk-vrek"
+        },
+        {
+          "op": "bind",
+          "as": "donor0",
+          "path": "$donors[0].id"
+        },
+        {
+          "op": "bind",
+          "as": "donor1",
+          "path": "$donors[1].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${target}"
+          ]
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${donor0}"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.medical-body",
+          "zone": "innerCircle",
+          "as": "second"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${second}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${donors[1].id}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Medical quantity, history and entry counterexamples > Nhuk/Vrek may act while already rotated because rotation is not a cost",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:995"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.nhuk-vrek"
+        },
+        {
+          "op": "bind",
+          "as": "donor0",
+          "path": "$donors[0].id"
+        },
+        {
+          "op": "bind",
+          "as": "donor1",
+          "path": "$donors[1].id"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${target}"
+          ]
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${donor0}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "tot0",
+          "path": "state.instances.${target}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "tot1",
+          "path": "state.instances.${target}.severeDamage"
+        },
+        {
+          "op": "bind",
+          "as": "tot",
+          "value": [
+            {
+              "amount": "${tot0}"
+            },
+            {
+              "amount": "${tot1}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$tot.$sum:amount",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Medical quantity, history and entry counterexamples > Nhuk/Vrek leaves the recovered character's same-turn action ban intact",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:995"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.nhuk-vrek"
+        },
+        {
+          "op": "bind",
+          "as": "donor0",
+          "path": "$donors[0].id"
+        },
+        {
+          "op": "bind",
+          "as": "donor1",
+          "path": "$donors[1].id"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralizedAtTurn",
+          "value": "${turn}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${target}"
+          ]
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${donor0}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralizedAtTurn",
+          "equals": "${turn}"
+        }
+      ]
+    },
+    {
+      "name": "Medical quantity, history and entry counterexamples > from-play discard provenance is reset by returning to hand and discarding again",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:995"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.nhuk-vrek"
+        },
+        {
+          "op": "bind",
+          "as": "donor0",
+          "path": "$donors[0].id"
+        },
+        {
+          "op": "bind",
+          "as": "donor1",
+          "path": "$donors[1].id"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${donor0}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${donor0}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "medicalDonors",
+          "args": [
+            "seat-human"
+          ],
+          "as": "md"
+        },
+        {
+          "op": "expect",
+          "path": "$md.$map:id",
+          "notContains": "${donor0}"
+        }
+      ]
+    },
+    {
+      "name": "Medical quantity, history and entry counterexamples > a reentered discard payer cannot pay for a pending Nhuk/Vrek heal",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:995"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.nhuk-vrek"
+        },
+        {
+          "op": "bind",
+          "as": "donor0",
+          "path": "$donors[0].id"
+        },
+        {
+          "op": "bind",
+          "as": "donor1",
+          "path": "$donors[1].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${target}"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "dg",
+          "path": "state.instances.${donor0}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${donor0}.entryGeneration",
+          "value": {
+            "$add": [
+              "${dg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "dec",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${dec}",
+            "optionIds": [
+              "${donor0}"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Medical quantity, history and entry counterexamples > owner:524 rejects another player's response to its pending decision",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:524"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "enhancement.fleet-support-base"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "dec",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "bind",
+          "as": "opt0",
+          "path": "state.pending.options[0].id"
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${dec}",
+            "optionIds": [
+              "${opt0}"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Medical quantity, history and entry counterexamples > owner:624 rejects another player's response to its pending decision",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:624"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "enhancement.healing-artifact"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "dec",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "bind",
+          "as": "opt0",
+          "path": "state.pending.options[0].id"
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${dec}",
+            "optionIds": [
+              "${opt0}"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Medical quantity, history and entry counterexamples > owner:781 rejects another player's response to its pending decision",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:781"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.lazarenn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "dec",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "bind",
+          "as": "opt0",
+          "path": "state.pending.options[0].id"
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${dec}",
+            "optionIds": [
+              "${opt0}"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Medical quantity, history and entry counterexamples > owner:995 rejects another player's response to its pending decision",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:995"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.nhuk-vrek"
+        },
+        {
+          "op": "bind",
+          "as": "donor0",
+          "path": "$donors[0].id"
+        },
+        {
+          "op": "bind",
+          "as": "donor1",
+          "path": "$donors[1].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "dec",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "bind",
+          "as": "opt0",
+          "path": "state.pending.options[0].id"
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${dec}",
+            "optionIds": [
+              "${opt0}"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Medical history and cost lifecycle > No Escape rejects damage from a previous turn even if the fleet remains damaged",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:524"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "enhancement.fleet-support-base"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "addNormalDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            5
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "fg",
+          "path": "state.instances.${fleet}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${fleet}",
+                  "entryGeneration": "${fg}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1003",
+          "zone": "hand",
+          "as": "ne"
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${ne}"
+            }
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathTargets",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+            },
+            "participant-fleet",
+            null,
+            {
+              "$path": "$beh.aftermath"
+            }
+          ],
+          "as": "tg"
+        },
+        {
+          "op": "expect",
+          "path": "$tg",
+          "notContains": "${fleet}"
+        }
+      ]
+    },
+    {
+      "name": "Medical history and cost lifecycle > No Escape compares against modified base Military rather than printed Military",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:524"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "enhancement.fleet-support-base"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.printedDelta.military",
+          "value": 4
+        },
+        {
+          "op": "invoke",
+          "method": "addNormalDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            5
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "fg",
+          "path": "state.instances.${fleet}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${fleet}",
+                  "entryGeneration": "${fg}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1003",
+          "zone": "hand",
+          "as": "ne"
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${ne}"
+            }
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathTargets",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+            },
+            "participant-fleet",
+            null,
+            {
+              "$path": "$beh.aftermath"
+            }
+          ],
+          "as": "tg"
+        },
+        {
+          "op": "expect",
+          "path": "$tg",
+          "notContains": "${fleet}"
+        }
+      ]
+    },
+    {
+      "name": "Medical history and cost lifecycle > Nhuk/Vrek's removed payment cannot reenter the discard menu",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:995"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.nhuk-vrek"
+        },
+        {
+          "op": "bind",
+          "as": "donor0",
+          "path": "$donors[0].id"
+        },
+        {
+          "op": "bind",
+          "as": "donor1",
+          "path": "$donors[1].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${target}"
+          ]
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${donor0}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "medicalDonors",
+          "args": [
+            "seat-human"
+          ],
+          "as": "md"
+        },
+        {
+          "op": "expect",
+          "path": "$md.$map:id",
+          "notContains": "${donor0}"
+        }
+      ]
+    },
+    {
+      "name": "Medical history and cost lifecycle > Lazarenn's public payer choice resumes with the same actor cost",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:781"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.lazarenn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "restart",
+          "as": "saved"
+        },
+        {
+          "op": "bind",
+          "as": "dec",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "for",
+          "over": {
+            "e": [
+              "main",
+              "saved"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "${e}"
+            },
+            {
+              "op": "command",
+              "actor": "seat-narn",
+              "kind": "submitChoice",
+              "args": {
+                "decisionId": "${dec}",
+                "optionIds": [
+                  "${target}|severe2"
+                ]
+              },
+              "commandId": "lazarenn-public-resume"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snapS"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snapM"
+        },
+        {
+          "op": "expect",
+          "path": "$snapS",
+          "equals": "${snapM}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Printed zero-quantity and healthy-recipient permissions > Fleet Support Base may rotate to repair zero when no fleet is damaged",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:524"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "enhancement.fleet-support-base"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet2}.normalDamage",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Printed zero-quantity and healthy-recipient permissions > Lazarenn may choose zero severe damage from a Non-Aligned recipient",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:781"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.lazarenn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${target}|severe0"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.severeDamage",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Printed zero-quantity and healthy-recipient permissions > Lazarenn's zero choice does not apply to a Human recipient",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:781"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.lazarenn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.loyaltyRace",
+          "value": "Human"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${target}|severe0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Printed zero-quantity and healthy-recipient permissions > Nhuk/Vrek can fully heal an already healthy Pak'ma'ra as printed",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:995"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.nhuk-vrek"
+        },
+        {
+          "op": "bind",
+          "as": "donor0",
+          "path": "$donors[0].id"
+        },
+        {
+          "op": "bind",
+          "as": "donor1",
+          "path": "$donors[1].id"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.severeDamage",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${target}"
+          ]
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${donor0}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${donor0}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "bind",
+          "as": "tot0",
+          "path": "state.instances.${target}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "tot1",
+          "path": "state.instances.${target}.severeDamage"
+        },
+        {
+          "op": "bind",
+          "as": "tot",
+          "value": [
+            {
+              "amount": "${tot0}"
+            },
+            {
+              "amount": "${tot1}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$tot.$sum:amount",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Medical source identity boundaries > owner:524 rejects a new source entry at a saved decision",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:524"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "enhancement.fleet-support-base"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "sg",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.entryGeneration",
+          "value": {
+            "$add": [
+              "${sg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "dec",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "bind",
+          "as": "opt0",
+          "path": "state.pending.options[0].id"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${dec}",
+            "optionIds": [
+              "${opt0}"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Medical source identity boundaries > owner:624 rejects a new source entry at a saved decision",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:624"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "enhancement.healing-artifact"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "sg",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.entryGeneration",
+          "value": {
+            "$add": [
+              "${sg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "dec",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "bind",
+          "as": "opt0",
+          "path": "state.pending.options[0].id"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${dec}",
+            "optionIds": [
+              "${opt0}"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Medical source identity boundaries > owner:781 rejects a new source entry at a saved decision",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:781"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.lazarenn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "sg",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.entryGeneration",
+          "value": {
+            "$add": [
+              "${sg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "dec",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "bind",
+          "as": "opt0",
+          "path": "state.pending.options[0].id"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${dec}",
+            "optionIds": [
+              "${opt0}"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Medical source identity boundaries > owner:995 rejects a new source entry at a saved decision",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:995"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.nhuk-vrek"
+        },
+        {
+          "op": "bind",
+          "as": "donor0",
+          "path": "$donors[0].id"
+        },
+        {
+          "op": "bind",
+          "as": "donor1",
+          "path": "$donors[1].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "sg",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.entryGeneration",
+          "value": {
+            "$add": [
+              "${sg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "dec",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "bind",
+          "as": "opt0",
+          "path": "state.pending.options[0].id"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${dec}",
+            "optionIds": [
+              "${opt0}"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Medical source identity boundaries > leaving play clears a partially selected medical plan",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "medical-services-five-fixtures#setup",
+          "args": [
+            "owner:995"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$def.behaviorRefsByRuleset.published-original-v1",
+          "equals": "character.nhuk-vrek"
+        },
+        {
+          "op": "bind",
+          "as": "donor0",
+          "path": "$donors[0].id"
+        },
+        {
+          "op": "bind",
+          "as": "donor1",
+          "path": "$donors[1].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${target}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.medicalSelection.target.id",
+          "equals": "${target}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.medicalSelection",
+          "absent": true
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

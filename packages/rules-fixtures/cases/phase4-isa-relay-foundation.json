@@ -1,0 +1,1417 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-isa-relay-foundation.test.ts",
+ "tests": [
+  {
+   "name": "ISA shared faction-enhancement targeting foundation > fans out to current active members, not just the physical sponsor",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1670",
+     "zone": "support",
+     "as": "relayHost"
+    },
+    {
+     "op": "set",
+     "path": "state.isa",
+     "value": {
+      "exists": true,
+      "founderSeat": "seat-human",
+      "members": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.enhancedFactionSeat",
+     "value": {
+      "$undefined": true
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${relayHost}"
+    },
+    {
+     "op": "bind",
+     "as": "relayGen",
+     "path": "state.instances.${relayHost}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.isaEnhancementRelay",
+     "value": {
+      "hostId": "${relayHost}",
+      "hostGeneration": "${relayGen}"
+     }
+    },
+    {
+     "op": "call",
+     "function": "faction-enhancement-targets.factionEnhancementSeats",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "textActive": {
+        "$fn": {
+         "$not": "${card.suppressed}"
+        },
+        "param": "card"
+       },
+       "identity": {
+        "$fn": {
+         "$path": "catalog.${card.definitionId}.identityKey"
+        },
+        "param": "card"
+       }
+      }
+     ],
+     "as": "seats"
+    },
+    {
+     "op": "expect",
+     "path": "$seats",
+     "equals": [
+      "seat-human",
+      "seat-narn"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ISA shared faction-enhancement targeting foundation > tracks membership changes without phantom card instances",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1670",
+     "zone": "support",
+     "as": "relayHost"
+    },
+    {
+     "op": "set",
+     "path": "state.isa",
+     "value": {
+      "exists": true,
+      "founderSeat": "seat-human",
+      "members": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.enhancedFactionSeat",
+     "value": {
+      "$undefined": true
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${relayHost}"
+    },
+    {
+     "op": "bind",
+     "as": "relayGen",
+     "path": "state.instances.${relayHost}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.isaEnhancementRelay",
+     "value": {
+      "hostId": "${relayHost}",
+      "hostGeneration": "${relayGen}"
+     }
+    },
+    {
+     "op": "bind",
+     "as": "count",
+     "path": "state.instances.$size"
+    },
+    {
+     "op": "set",
+     "path": "state.isa.members",
+     "value": [
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "faction-enhancement-targets.factionEnhancementSeats",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "textActive": {
+        "$fn": {
+         "$not": "${card.suppressed}"
+        },
+        "param": "card"
+       },
+       "identity": {
+        "$fn": {
+         "$path": "catalog.${card.definitionId}.identityKey"
+        },
+        "param": "card"
+       }
+      }
+     ],
+     "as": "seats1"
+    },
+    {
+     "op": "expect",
+     "path": "$seats1",
+     "equals": [
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "push",
+     "path": "state.isa.members",
+     "value": "seat-human"
+    },
+    {
+     "op": "call",
+     "function": "faction-enhancement-targets.factionEnhancementSeats",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "textActive": {
+        "$fn": {
+         "$not": "${card.suppressed}"
+        },
+        "param": "card"
+       },
+       "identity": {
+        "$fn": {
+         "$path": "catalog.${card.definitionId}.identityKey"
+        },
+        "param": "card"
+       }
+      }
+     ],
+     "as": "seats2"
+    },
+    {
+     "op": "expect",
+     "path": "$seats2",
+     "equals": [
+      "seat-narn",
+      "seat-human"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.$keys",
+     "length": "${count}"
+    }
+   ]
+  },
+  {
+   "name": "ISA shared faction-enhancement targeting foundation > does not double-count duplicate roster entries or eliminated factions",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1670",
+     "zone": "support",
+     "as": "relayHost"
+    },
+    {
+     "op": "set",
+     "path": "state.isa",
+     "value": {
+      "exists": true,
+      "founderSeat": "seat-human",
+      "members": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.enhancedFactionSeat",
+     "value": {
+      "$undefined": true
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${relayHost}"
+    },
+    {
+     "op": "bind",
+     "as": "relayGen",
+     "path": "state.instances.${relayHost}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.isaEnhancementRelay",
+     "value": {
+      "hostId": "${relayHost}",
+      "hostGeneration": "${relayGen}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.isa.members",
+     "value": [
+      "seat-human",
+      "seat-human",
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=${other}].eliminated",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "faction-enhancement-targets.factionEnhancementSeats",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "textActive": {
+        "$fn": {
+         "$not": "${card.suppressed}"
+        },
+        "param": "card"
+       },
+       "identity": {
+        "$fn": {
+         "$path": "catalog.${card.definitionId}.identityKey"
+        },
+        "param": "card"
+       }
+      }
+     ],
+     "as": "seats"
+    },
+    {
+     "op": "expect",
+     "path": "$seats",
+     "equals": [
+      "seat-human"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ISA shared faction-enhancement targeting foundation > fails closed after host generation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1670",
+     "zone": "support",
+     "as": "relayHost"
+    },
+    {
+     "op": "set",
+     "path": "state.isa",
+     "value": {
+      "exists": true,
+      "founderSeat": "seat-human",
+      "members": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.enhancedFactionSeat",
+     "value": {
+      "$undefined": true
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${relayHost}"
+    },
+    {
+     "op": "bind",
+     "as": "relayGen",
+     "path": "state.instances.${relayHost}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.isaEnhancementRelay",
+     "value": {
+      "hostId": "${relayHost}",
+      "hostGeneration": "${relayGen}"
+     }
+    },
+    {
+     "op": "bind",
+     "as": "gen0",
+     "path": "state.instances.${relayHost}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${relayHost}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen0}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "call",
+     "function": "faction-enhancement-targets.factionEnhancementSeats",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "textActive": {
+        "$fn": {
+         "$not": "${card.suppressed}"
+        },
+        "param": "card"
+       },
+       "identity": {
+        "$fn": {
+         "$path": "catalog.${card.definitionId}.identityKey"
+        },
+        "param": "card"
+       }
+      }
+     ],
+     "as": "seats"
+    },
+    {
+     "op": "expect",
+     "path": "$seats",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "ISA shared faction-enhancement targeting foundation > fails closed after host attachment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1670",
+     "zone": "support",
+     "as": "relayHost"
+    },
+    {
+     "op": "set",
+     "path": "state.isa",
+     "value": {
+      "exists": true,
+      "founderSeat": "seat-human",
+      "members": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.enhancedFactionSeat",
+     "value": {
+      "$undefined": true
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${relayHost}"
+    },
+    {
+     "op": "bind",
+     "as": "relayGen",
+     "path": "state.instances.${relayHost}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.isaEnhancementRelay",
+     "value": {
+      "hostId": "${relayHost}",
+      "hostGeneration": "${relayGen}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": null
+    },
+    {
+     "op": "call",
+     "function": "faction-enhancement-targets.factionEnhancementSeats",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "textActive": {
+        "$fn": {
+         "$not": "${card.suppressed}"
+        },
+        "param": "card"
+       },
+       "identity": {
+        "$fn": {
+         "$path": "catalog.${card.definitionId}.identityKey"
+        },
+        "param": "card"
+       }
+      }
+     ],
+     "as": "seats"
+    },
+    {
+     "op": "expect",
+     "path": "$seats",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "ISA shared faction-enhancement targeting foundation > fails closed after host departure",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1670",
+     "zone": "support",
+     "as": "relayHost"
+    },
+    {
+     "op": "set",
+     "path": "state.isa",
+     "value": {
+      "exists": true,
+      "founderSeat": "seat-human",
+      "members": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.enhancedFactionSeat",
+     "value": {
+      "$undefined": true
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${relayHost}"
+    },
+    {
+     "op": "bind",
+     "as": "relayGen",
+     "path": "state.instances.${relayHost}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.isaEnhancementRelay",
+     "value": {
+      "hostId": "${relayHost}",
+      "hostGeneration": "${relayGen}"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${relayHost}"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "faction-enhancement-targets.factionEnhancementSeats",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "textActive": {
+        "$fn": {
+         "$not": "${card.suppressed}"
+        },
+        "param": "card"
+       },
+       "identity": {
+        "$fn": {
+         "$path": "catalog.${card.definitionId}.identityKey"
+        },
+        "param": "card"
+       }
+      }
+     ],
+     "as": "seats"
+    },
+    {
+     "op": "expect",
+     "path": "$seats",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "ISA shared faction-enhancement targeting foundation > fails closed after host blank",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1670",
+     "zone": "support",
+     "as": "relayHost"
+    },
+    {
+     "op": "set",
+     "path": "state.isa",
+     "value": {
+      "exists": true,
+      "founderSeat": "seat-human",
+      "members": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.enhancedFactionSeat",
+     "value": {
+      "$undefined": true
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${relayHost}"
+    },
+    {
+     "op": "bind",
+     "as": "relayGen",
+     "path": "state.instances.${relayHost}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.isaEnhancementRelay",
+     "value": {
+      "hostId": "${relayHost}",
+      "hostGeneration": "${relayGen}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${relayHost}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "faction-enhancement-targets.factionEnhancementSeats",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "textActive": {
+        "$fn": {
+         "$not": "${card.suppressed}"
+        },
+        "param": "card"
+       },
+       "identity": {
+        "$fn": {
+         "$path": "catalog.${card.definitionId}.identityKey"
+        },
+        "param": "card"
+       }
+      }
+     ],
+     "as": "seats"
+    },
+    {
+     "op": "expect",
+     "path": "$seats",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "ISA shared faction-enhancement targeting foundation > fails closed after host dissolved",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1670",
+     "zone": "support",
+     "as": "relayHost"
+    },
+    {
+     "op": "set",
+     "path": "state.isa",
+     "value": {
+      "exists": true,
+      "founderSeat": "seat-human",
+      "members": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.enhancedFactionSeat",
+     "value": {
+      "$undefined": true
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${relayHost}"
+    },
+    {
+     "op": "bind",
+     "as": "relayGen",
+     "path": "state.instances.${relayHost}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.isaEnhancementRelay",
+     "value": {
+      "hostId": "${relayHost}",
+      "hostGeneration": "${relayGen}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.isa.exists",
+     "value": false
+    },
+    {
+     "op": "call",
+     "function": "faction-enhancement-targets.factionEnhancementSeats",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "textActive": {
+        "$fn": {
+         "$not": "${card.suppressed}"
+        },
+        "param": "card"
+       },
+       "identity": {
+        "$fn": {
+         "$path": "catalog.${card.definitionId}.identityKey"
+        },
+        "param": "card"
+       }
+      }
+     ],
+     "as": "seats"
+    },
+    {
+     "op": "expect",
+     "path": "$seats",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "ISA shared faction-enhancement targeting foundation > ignores the normal copy only for a member targeted by the shared copy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1670",
+     "zone": "support",
+     "as": "relayHost"
+    },
+    {
+     "op": "set",
+     "path": "state.isa",
+     "value": {
+      "exists": true,
+      "founderSeat": "seat-human",
+      "members": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.enhancedFactionSeat",
+     "value": {
+      "$undefined": true
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${relayHost}"
+    },
+    {
+     "op": "bind",
+     "as": "relayGen",
+     "path": "state.instances.${relayHost}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.isaEnhancementRelay",
+     "value": {
+      "hostId": "${relayHost}",
+      "hostGeneration": "${relayGen}"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1543",
+     "zone": "support",
+     "as": "normal"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${normal}.enhancedFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "call",
+     "function": "faction-enhancement-targets.factionEnhancementSeats",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${normal}"
+      },
+      {
+       "textActive": {
+        "$fn": {
+         "$not": "${card.suppressed}"
+        },
+        "param": "card"
+       },
+       "identity": {
+        "$fn": {
+         "$path": "catalog.${card.definitionId}.identityKey"
+        },
+        "param": "card"
+       }
+      }
+     ],
+     "as": "seatsA"
+    },
+    {
+     "op": "expect",
+     "path": "$seatsA",
+     "equals": []
+    },
+    {
+     "op": "set",
+     "path": "state.isa.members",
+     "value": [
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "faction-enhancement-targets.factionEnhancementSeats",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${normal}"
+      },
+      {
+       "textActive": {
+        "$fn": {
+         "$not": "${card.suppressed}"
+        },
+        "param": "card"
+       },
+       "identity": {
+        "$fn": {
+         "$path": "catalog.${card.definitionId}.identityKey"
+        },
+        "param": "card"
+       }
+      }
+     ],
+     "as": "seatsB"
+    },
+    {
+     "op": "expect",
+     "path": "$seatsB",
+     "equals": [
+      "seat-human"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ISA shared faction-enhancement targeting foundation > normal targeting resumes when the relay host is blanked",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1670",
+     "zone": "support",
+     "as": "relayHost"
+    },
+    {
+     "op": "set",
+     "path": "state.isa",
+     "value": {
+      "exists": true,
+      "founderSeat": "seat-human",
+      "members": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.enhancedFactionSeat",
+     "value": {
+      "$undefined": true
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${relayHost}"
+    },
+    {
+     "op": "bind",
+     "as": "relayGen",
+     "path": "state.instances.${relayHost}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.isaEnhancementRelay",
+     "value": {
+      "hostId": "${relayHost}",
+      "hostGeneration": "${relayGen}"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1543",
+     "zone": "support",
+     "as": "normal"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${normal}.enhancedFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${relayHost}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "faction-enhancement-targets.factionEnhancementSeats",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${normal}"
+      },
+      {
+       "textActive": {
+        "$fn": {
+         "$not": "${card.suppressed}"
+        },
+        "param": "card"
+       },
+       "identity": {
+        "$fn": {
+         "$path": "catalog.${card.definitionId}.identityKey"
+        },
+        "param": "card"
+       }
+      }
+     ],
+     "as": "seats"
+    },
+    {
+     "op": "expect",
+     "path": "$seats",
+     "equals": [
+      "seat-human"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ISA shared faction-enhancement targeting foundation > R2:p137:e6: each member uses their own unrest to remove one physical shared To Stand Alone",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1670",
+     "zone": "support",
+     "as": "relayHost"
+    },
+    {
+     "op": "set",
+     "path": "state.isa",
+     "value": {
+      "exists": true,
+      "founderSeat": "seat-human",
+      "members": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.enhancedFactionSeat",
+     "value": {
+      "$undefined": true
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${relayHost}"
+    },
+    {
+     "op": "bind",
+     "as": "relayGen",
+     "path": "state.instances.${relayHost}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.isaEnhancementRelay",
+     "value": {
+      "hostId": "${relayHost}",
+      "hostGeneration": "${relayGen}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=${seat}].unrest",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=${other}].unrest",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=${other}].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=${seat}].powerBonus",
+     "value": 7
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=${other}].powerBonus",
+     "value": 8
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=${seat}]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "powerSeat1"
+    },
+    {
+     "op": "expect",
+     "path": "$powerSeat1",
+     "equals": 30
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=${other}]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "powerOther1"
+    },
+    {
+     "op": "expect",
+     "path": "$powerOther1",
+     "equals": 20
+    },
+    {
+     "op": "bind",
+     "as": "generation",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "command",
+     "actor": "seat-narn",
+     "kind": "discardPowerRestriction",
+     "args": {
+      "sourceId": "${subject}",
+      "generation": "${generation}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${other}].appliedInfluence",
+     "equals": 10
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${seat}].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=${seat}]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "powerSeat2"
+    },
+    {
+     "op": "expect",
+     "path": "$powerSeat2",
+     "equals": 37
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=${other}]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "powerOther2"
+    },
+    {
+     "op": "expect",
+     "path": "$powerOther2",
+     "equals": 28
+    }
+   ]
+  },
+  {
+   "name": "ISA shared faction-enhancement targeting foundation > a departed member has no shared removal authority",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1670",
+     "zone": "support",
+     "as": "relayHost"
+    },
+    {
+     "op": "set",
+     "path": "state.isa",
+     "value": {
+      "exists": true,
+      "founderSeat": "seat-human",
+      "members": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.enhancedFactionSeat",
+     "value": {
+      "$undefined": true
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${relayHost}"
+    },
+    {
+     "op": "bind",
+     "as": "relayGen",
+     "path": "state.instances.${relayHost}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.isaEnhancementRelay",
+     "value": {
+      "hostId": "${relayHost}",
+      "hostGeneration": "${relayGen}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.isa.members",
+     "value": [
+      "seat-human"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "generation",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "command",
+     "actor": "seat-narn",
+     "kind": "discardPowerRestriction",
+     "args": {
+      "sourceId": "${subject}",
+      "generation": "${generation}"
+     },
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${other}]",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${other}].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "ISA shared faction-enhancement targeting foundation > retains the recipient and payer policy after serialization",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1670",
+     "zone": "support",
+     "as": "relayHost"
+    },
+    {
+     "op": "set",
+     "path": "state.isa",
+     "value": {
+      "exists": true,
+      "founderSeat": "seat-human",
+      "members": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.enhancedFactionSeat",
+     "value": {
+      "$undefined": true
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${relayHost}"
+    },
+    {
+     "op": "bind",
+     "as": "relayGen",
+     "path": "state.instances.${relayHost}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.isaEnhancementRelay",
+     "value": {
+      "hostId": "${relayHost}",
+      "hostGeneration": "${relayGen}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=${other}].unrest",
+     "value": 1
+    },
+    {
+     "op": "bind",
+     "as": "generation",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.legalActions",
+     "some": {
+      "id": {
+       "$matches": "^anytime-discard:"
+      }
+     }
+    },
+    {
+     "op": "command",
+     "actor": "seat-narn",
+     "kind": "discardPowerRestriction",
+     "args": {
+      "sourceId": "${subject}",
+      "generation": "${generation}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  }
+ ]
+}

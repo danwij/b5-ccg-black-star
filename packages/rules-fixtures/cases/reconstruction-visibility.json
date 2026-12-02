@@ -1,0 +1,1459 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/reconstruction-visibility.test.ts",
+  "tests": [
+    {
+      "name": "quiet reconstruction authorization summaries > retains independent mutable worlds and the public packet's deep isolation",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "e"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "state.manifest.cardSemanticsHash",
+          "as": "h0"
+        },
+        {
+          "op": "call",
+          "function": "public-state-reconstruction.replacementPlanningState",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a"
+        },
+        {
+          "op": "call",
+          "function": "public-state-reconstruction.replacementPlanningState",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "b"
+        },
+        {
+          "op": "bind",
+          "path": "$a.factions[0].ambassadorInstanceId",
+          "as": "aid"
+        },
+        {
+          "op": "bind",
+          "path": "$a.instances.${aid}.normalDamage",
+          "as": "nd"
+        },
+        {
+          "op": "set",
+          "path": "$a.instances.${aid}.normalDamage",
+          "value": {
+            "$add": [
+              "${nd}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "$a.manifest.cardSemanticsHash",
+          "value": "branch"
+        },
+        {
+          "op": "bind",
+          "path": "$a.factions[0].influenceRating",
+          "as": "ir"
+        },
+        {
+          "op": "set",
+          "path": "$a.factions[0].influenceRating",
+          "value": {
+            "$add": [
+              "${ir}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "qs"
+        },
+        {
+          "op": "set",
+          "path": "$qs.pending",
+          "value": null
+        },
+        {
+          "op": "bind",
+          "path": "state.observedMarkedPlays",
+          "as": "omp",
+          "default": []
+        },
+        {
+          "op": "set",
+          "path": "$qs.observedMarkedPlays",
+          "value": "${omp}"
+        },
+        {
+          "op": "restart",
+          "as": "q",
+          "state": "${qs}"
+        },
+        {
+          "op": "call",
+          "function": "public-state-reconstruction.capturePublicState",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "refPacket"
+        },
+        {
+          "op": "call",
+          "function": "public-state-reconstruction.reconstructPublicState",
+          "args": [
+            {
+              "$ref": "$refPacket"
+            },
+            {
+              "$path": "$refPacket.binding"
+            },
+            {
+              "$catalogValues": true
+            }
+          ],
+          "as": "rec"
+        },
+        {
+          "op": "use",
+          "engine": "e"
+        },
+        {
+          "op": "expect",
+          "path": "$b",
+          "equals": "${rec.engine.state}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "observation"
+        },
+        {
+          "op": "call",
+          "function": "public-state-reconstruction.capturePublicState",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            },
+            {
+              "$ref": "$observation"
+            }
+          ],
+          "as": "packet"
+        },
+        {
+          "op": "set",
+          "path": "$packet.manifest.cardSemanticsHash",
+          "value": "packet"
+        },
+        {
+          "op": "expect",
+          "path": "state.manifest.cardSemanticsHash",
+          "equals": "${h0}"
+        },
+        {
+          "op": "expect",
+          "path": "$observation.manifest.cardSemanticsHash",
+          "equals": "${h0}"
+        }
+      ]
+    },
+    {
+      "name": "quiet reconstruction authorization summaries > preserves hidden-state noninterference and rejects unreviewed authoritative fields",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "e"
+        },
+        {
+          "op": "call",
+          "function": "public-state-reconstruction.replacementPlanningState",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "for",
+          "over": {
+            "c": "state.instances[*zone=deck||zone=hand&ownerSeat=seat-narn].$map:id"
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "$before.instances.${c}",
+              "absent": true
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${c}.definitionId",
+              "value": "fixture.event.power"
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${c}.secretKey",
+              "value": "different-secret"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder.seat-narn.$reversed",
+          "as": "rev"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-narn",
+          "value": "${rev}"
+        },
+        {
+          "op": "bind",
+          "path": "state.randomState",
+          "as": "rs"
+        },
+        {
+          "op": "set",
+          "path": "state.randomState",
+          "value": {
+            "$add": [
+              "${rs}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "public-state-reconstruction.replacementPlanningState",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "invoke",
+          "method": "hand",
+          "args": [
+            "seat-human"
+          ],
+          "live": true,
+          "as": "handList"
+        },
+        {
+          "op": "set",
+          "path": "$handList[0].unreviewed",
+          "value": "not-approved"
+        },
+        {
+          "op": "call",
+          "function": "public-state-reconstruction.replacementPlanningState",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "throws": "Unreviewed public field"
+        }
+      ]
+    },
+    {
+      "name": "quiet reconstruction authorization summaries > never uses a quiet summary for a live decision or spectator reconstruction",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "e"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending",
+          "notEquals": null
+        },
+        {
+          "op": "invoke",
+          "method": "projectReconstructionVisibility",
+          "args": [
+            "seat-human"
+          ],
+          "throws": "quiet state"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "qs"
+        },
+        {
+          "op": "set",
+          "path": "$qs.pending",
+          "value": null
+        },
+        {
+          "op": "bind",
+          "path": "state.observedMarkedPlays",
+          "as": "omp",
+          "default": []
+        },
+        {
+          "op": "set",
+          "path": "$qs.observedMarkedPlays",
+          "value": "${omp}"
+        },
+        {
+          "op": "restart",
+          "as": "q",
+          "state": "${qs}"
+        },
+        {
+          "op": "invoke",
+          "method": "projectReconstructionVisibility",
+          "args": [
+            "spectator"
+          ],
+          "throws": "Unknown reconstruction recipient"
+        },
+        {
+          "op": "use",
+          "engine": "e"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "view"
+        },
+        {
+          "op": "bind",
+          "path": "$view",
+          "as": "vc"
+        },
+        {
+          "op": "set",
+          "path": "$vc.version",
+          "value": {
+            "$add": [
+              "${view.version}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "public-state-reconstruction.capturePublicState",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            },
+            "${vc}"
+          ],
+          "throws": "Stale"
+        }
+      ]
+    },
+    {
+      "name": "quiet reconstruction authorization summaries > uses exactly the full native projection's authorization facts across zones and concealment",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "restart",
+          "as": "q"
+        },
+        {
+          "op": "bind",
+          "path": "state.observedMarkedPlays",
+          "default": [],
+          "as": "omp"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.observedMarkedPlays",
+          "value": "${omp}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[zone=innerCircle].id",
+          "as": "host"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "card"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${card}.secretKey",
+          "as": "key"
+        },
+        {
+          "op": "for",
+          "over": {
+            "zone": [
+              "support",
+              "innerCircle",
+              "agenda",
+              "discard",
+              "removed",
+              "deck",
+              "hand",
+              "submitted"
+            ]
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.instances.${card}.zone",
+              "value": "${zone}"
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.faceDown",
+              "value": false
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.attachedTo",
+              "value": null
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.neutralized",
+              "value": false
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.controllerSeat",
+              "value": "seat-narn"
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.revealedHandKey",
+              "value": {
+                "$undefined": true
+              }
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.publicDeclarationKey",
+              "value": {
+                "$undefined": true
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "recipient": [
+                  "seat-human",
+                  "seat-narn"
+                ]
+              },
+              "steps": [
+                {
+                  "op": "invoke",
+                  "method": "project",
+                  "args": [
+                    "${recipient}",
+                    false
+                  ],
+                  "as": "pv"
+                },
+                {
+                  "op": "invoke",
+                  "method": "projectReconstructionVisibility",
+                  "args": [
+                    "${recipient}"
+                  ],
+                  "as": "vis"
+                },
+                {
+                  "op": "bind",
+                  "path": "$pv.cards.$pick:viewRef,definitionId,hidden",
+                  "as": "cards"
+                },
+                {
+                  "op": "bind",
+                  "path": "$pv.hand.$pick:viewRef,definitionId,hidden",
+                  "as": "hand"
+                },
+                {
+                  "op": "bind",
+                  "value": {
+                    "recipient": "${pv.recipient}",
+                    "version": "${pv.version}",
+                    "manifest": "${pv.manifest}",
+                    "pending": "${pv.pending}",
+                    "cards": "${cards}",
+                    "hand": "${hand}",
+                    "opponentHandCounts": "${pv.opponentHandCounts}",
+                    "deckCounts": "${pv.deckCounts}"
+                  },
+                  "as": "ref"
+                },
+                {
+                  "op": "expect",
+                  "path": "$vis",
+                  "equals": "${ref}"
+                }
+              ]
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.faceDown",
+              "value": true
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.attachedTo",
+              "value": null
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.neutralized",
+              "value": false
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.controllerSeat",
+              "value": "seat-narn"
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.revealedHandKey",
+              "value": {
+                "$undefined": true
+              }
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.publicDeclarationKey",
+              "value": {
+                "$undefined": true
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "recipient": [
+                  "seat-human",
+                  "seat-narn"
+                ]
+              },
+              "steps": [
+                {
+                  "op": "invoke",
+                  "method": "project",
+                  "args": [
+                    "${recipient}",
+                    false
+                  ],
+                  "as": "pv"
+                },
+                {
+                  "op": "invoke",
+                  "method": "projectReconstructionVisibility",
+                  "args": [
+                    "${recipient}"
+                  ],
+                  "as": "vis"
+                },
+                {
+                  "op": "bind",
+                  "path": "$pv.cards.$pick:viewRef,definitionId,hidden",
+                  "as": "cards"
+                },
+                {
+                  "op": "bind",
+                  "path": "$pv.hand.$pick:viewRef,definitionId,hidden",
+                  "as": "hand"
+                },
+                {
+                  "op": "bind",
+                  "value": {
+                    "recipient": "${pv.recipient}",
+                    "version": "${pv.version}",
+                    "manifest": "${pv.manifest}",
+                    "pending": "${pv.pending}",
+                    "cards": "${cards}",
+                    "hand": "${hand}",
+                    "opponentHandCounts": "${pv.opponentHandCounts}",
+                    "deckCounts": "${pv.deckCounts}"
+                  },
+                  "as": "ref"
+                },
+                {
+                  "op": "expect",
+                  "path": "$vis",
+                  "equals": "${ref}"
+                }
+              ]
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.faceDown",
+              "value": true
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.attachedTo",
+              "value": "${host}"
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.neutralized",
+              "value": false
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.controllerSeat",
+              "value": "seat-narn"
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.revealedHandKey",
+              "value": {
+                "$undefined": true
+              }
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.publicDeclarationKey",
+              "value": {
+                "$undefined": true
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "recipient": [
+                  "seat-human",
+                  "seat-narn"
+                ]
+              },
+              "steps": [
+                {
+                  "op": "invoke",
+                  "method": "project",
+                  "args": [
+                    "${recipient}",
+                    false
+                  ],
+                  "as": "pv"
+                },
+                {
+                  "op": "invoke",
+                  "method": "projectReconstructionVisibility",
+                  "args": [
+                    "${recipient}"
+                  ],
+                  "as": "vis"
+                },
+                {
+                  "op": "bind",
+                  "path": "$pv.cards.$pick:viewRef,definitionId,hidden",
+                  "as": "cards"
+                },
+                {
+                  "op": "bind",
+                  "path": "$pv.hand.$pick:viewRef,definitionId,hidden",
+                  "as": "hand"
+                },
+                {
+                  "op": "bind",
+                  "value": {
+                    "recipient": "${pv.recipient}",
+                    "version": "${pv.version}",
+                    "manifest": "${pv.manifest}",
+                    "pending": "${pv.pending}",
+                    "cards": "${cards}",
+                    "hand": "${hand}",
+                    "opponentHandCounts": "${pv.opponentHandCounts}",
+                    "deckCounts": "${pv.deckCounts}"
+                  },
+                  "as": "ref"
+                },
+                {
+                  "op": "expect",
+                  "path": "$vis",
+                  "equals": "${ref}"
+                }
+              ]
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.faceDown",
+              "value": true
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.attachedTo",
+              "value": null
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.neutralized",
+              "value": false
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.controllerSeat",
+              "value": "seat-narn"
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.revealedHandKey",
+              "value": "${key}"
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.publicDeclarationKey",
+              "value": {
+                "$undefined": true
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "recipient": [
+                  "seat-human",
+                  "seat-narn"
+                ]
+              },
+              "steps": [
+                {
+                  "op": "invoke",
+                  "method": "project",
+                  "args": [
+                    "${recipient}",
+                    false
+                  ],
+                  "as": "pv"
+                },
+                {
+                  "op": "invoke",
+                  "method": "projectReconstructionVisibility",
+                  "args": [
+                    "${recipient}"
+                  ],
+                  "as": "vis"
+                },
+                {
+                  "op": "bind",
+                  "path": "$pv.cards.$pick:viewRef,definitionId,hidden",
+                  "as": "cards"
+                },
+                {
+                  "op": "bind",
+                  "path": "$pv.hand.$pick:viewRef,definitionId,hidden",
+                  "as": "hand"
+                },
+                {
+                  "op": "bind",
+                  "value": {
+                    "recipient": "${pv.recipient}",
+                    "version": "${pv.version}",
+                    "manifest": "${pv.manifest}",
+                    "pending": "${pv.pending}",
+                    "cards": "${cards}",
+                    "hand": "${hand}",
+                    "opponentHandCounts": "${pv.opponentHandCounts}",
+                    "deckCounts": "${pv.deckCounts}"
+                  },
+                  "as": "ref"
+                },
+                {
+                  "op": "expect",
+                  "path": "$vis",
+                  "equals": "${ref}"
+                }
+              ]
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.faceDown",
+              "value": true
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.attachedTo",
+              "value": null
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.neutralized",
+              "value": false
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.controllerSeat",
+              "value": "seat-narn"
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.revealedHandKey",
+              "value": {
+                "$undefined": true
+              }
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.publicDeclarationKey",
+              "value": "${key}"
+            },
+            {
+              "op": "for",
+              "over": {
+                "recipient": [
+                  "seat-human",
+                  "seat-narn"
+                ]
+              },
+              "steps": [
+                {
+                  "op": "invoke",
+                  "method": "project",
+                  "args": [
+                    "${recipient}",
+                    false
+                  ],
+                  "as": "pv"
+                },
+                {
+                  "op": "invoke",
+                  "method": "projectReconstructionVisibility",
+                  "args": [
+                    "${recipient}"
+                  ],
+                  "as": "vis"
+                },
+                {
+                  "op": "bind",
+                  "path": "$pv.cards.$pick:viewRef,definitionId,hidden",
+                  "as": "cards"
+                },
+                {
+                  "op": "bind",
+                  "path": "$pv.hand.$pick:viewRef,definitionId,hidden",
+                  "as": "hand"
+                },
+                {
+                  "op": "bind",
+                  "value": {
+                    "recipient": "${pv.recipient}",
+                    "version": "${pv.version}",
+                    "manifest": "${pv.manifest}",
+                    "pending": "${pv.pending}",
+                    "cards": "${cards}",
+                    "hand": "${hand}",
+                    "opponentHandCounts": "${pv.opponentHandCounts}",
+                    "deckCounts": "${pv.deckCounts}"
+                  },
+                  "as": "ref"
+                },
+                {
+                  "op": "expect",
+                  "path": "$vis",
+                  "equals": "${ref}"
+                }
+              ]
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.faceDown",
+              "value": true
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.attachedTo",
+              "value": null
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.neutralized",
+              "value": true
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.controllerSeat",
+              "value": "seat-narn"
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.revealedHandKey",
+              "value": {
+                "$undefined": true
+              }
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.publicDeclarationKey",
+              "value": {
+                "$undefined": true
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "recipient": [
+                  "seat-human",
+                  "seat-narn"
+                ]
+              },
+              "steps": [
+                {
+                  "op": "invoke",
+                  "method": "project",
+                  "args": [
+                    "${recipient}",
+                    false
+                  ],
+                  "as": "pv"
+                },
+                {
+                  "op": "invoke",
+                  "method": "projectReconstructionVisibility",
+                  "args": [
+                    "${recipient}"
+                  ],
+                  "as": "vis"
+                },
+                {
+                  "op": "bind",
+                  "path": "$pv.cards.$pick:viewRef,definitionId,hidden",
+                  "as": "cards"
+                },
+                {
+                  "op": "bind",
+                  "path": "$pv.hand.$pick:viewRef,definitionId,hidden",
+                  "as": "hand"
+                },
+                {
+                  "op": "bind",
+                  "value": {
+                    "recipient": "${pv.recipient}",
+                    "version": "${pv.version}",
+                    "manifest": "${pv.manifest}",
+                    "pending": "${pv.pending}",
+                    "cards": "${cards}",
+                    "hand": "${hand}",
+                    "opponentHandCounts": "${pv.opponentHandCounts}",
+                    "deckCounts": "${pv.deckCounts}"
+                  },
+                  "as": "ref"
+                },
+                {
+                  "op": "expect",
+                  "path": "$vis",
+                  "equals": "${ref}"
+                }
+              ]
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.faceDown",
+              "value": true
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.attachedTo",
+              "value": null
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.neutralized",
+              "value": false
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.controllerSeat",
+              "value": "seat-human"
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.revealedHandKey",
+              "value": {
+                "$undefined": true
+              }
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${card}.publicDeclarationKey",
+              "value": {
+                "$undefined": true
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "recipient": [
+                  "seat-human",
+                  "seat-narn"
+                ]
+              },
+              "steps": [
+                {
+                  "op": "invoke",
+                  "method": "project",
+                  "args": [
+                    "${recipient}",
+                    false
+                  ],
+                  "as": "pv"
+                },
+                {
+                  "op": "invoke",
+                  "method": "projectReconstructionVisibility",
+                  "args": [
+                    "${recipient}"
+                  ],
+                  "as": "vis"
+                },
+                {
+                  "op": "bind",
+                  "path": "$pv.cards.$pick:viewRef,definitionId,hidden",
+                  "as": "cards"
+                },
+                {
+                  "op": "bind",
+                  "path": "$pv.hand.$pick:viewRef,definitionId,hidden",
+                  "as": "hand"
+                },
+                {
+                  "op": "bind",
+                  "value": {
+                    "recipient": "${pv.recipient}",
+                    "version": "${pv.version}",
+                    "manifest": "${pv.manifest}",
+                    "pending": "${pv.pending}",
+                    "cards": "${cards}",
+                    "hand": "${hand}",
+                    "opponentHandCounts": "${pv.opponentHandCounts}",
+                    "deckCounts": "${pv.deckCounts}"
+                  },
+                  "as": "ref"
+                },
+                {
+                  "op": "expect",
+                  "path": "$vis",
+                  "equals": "${ref}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances",
+          "as": "finalInstances"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "set",
+          "path": "state.instances",
+          "value": "${finalInstances}"
+        }
+      ]
+    },
+    {
+      "name": "quiet reconstruction authorization summaries > keeps submitted-event ownership and committed visibility identical",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "restart",
+          "as": "q"
+        },
+        {
+          "op": "bind",
+          "path": "state.observedMarkedPlays",
+          "default": [],
+          "as": "omp"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.observedMarkedPlays",
+          "value": "${omp}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.event.gain-one",
+          "zone": "submitted",
+          "as": "card"
+        },
+        {
+          "op": "for",
+          "over": {
+            "committed": [
+              false,
+              true
+            ]
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.discardEventPlay",
+              "value": {
+                "eventId": "${card}",
+                "committed": "${committed}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "recipient": [
+                  "seat-human",
+                  "seat-narn"
+                ]
+              },
+              "steps": [
+                {
+                  "op": "invoke",
+                  "method": "project",
+                  "args": [
+                    "${recipient}",
+                    false
+                  ],
+                  "as": "pv"
+                },
+                {
+                  "op": "invoke",
+                  "method": "projectReconstructionVisibility",
+                  "args": [
+                    "${recipient}"
+                  ],
+                  "as": "vis"
+                },
+                {
+                  "op": "bind",
+                  "path": "$pv.cards.$pick:viewRef,definitionId,hidden",
+                  "as": "cards"
+                },
+                {
+                  "op": "bind",
+                  "path": "$pv.hand.$pick:viewRef,definitionId,hidden",
+                  "as": "hand"
+                },
+                {
+                  "op": "bind",
+                  "value": {
+                    "recipient": "${pv.recipient}",
+                    "version": "${pv.version}",
+                    "manifest": "${pv.manifest}",
+                    "pending": "${pv.pending}",
+                    "cards": "${cards}",
+                    "hand": "${hand}",
+                    "opponentHandCounts": "${pv.opponentHandCounts}",
+                    "deckCounts": "${pv.deckCounts}"
+                  },
+                  "as": "ref"
+                },
+                {
+                  "op": "expect",
+                  "path": "$vis",
+                  "equals": "${ref}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances",
+          "as": "finalInstances"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "set",
+          "path": "state.instances",
+          "value": "${finalInstances}"
+        }
+      ]
+    },
+    {
+      "name": "quiet reconstruction authorization summaries > reconstructs the exact old public round trip without computing presentation statistics",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "e"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "qs"
+        },
+        {
+          "op": "set",
+          "path": "$qs.pending",
+          "value": null
+        },
+        {
+          "op": "bind",
+          "path": "state.observedMarkedPlays",
+          "as": "omp",
+          "default": []
+        },
+        {
+          "op": "set",
+          "path": "$qs.observedMarkedPlays",
+          "value": "${omp}"
+        },
+        {
+          "op": "restart",
+          "as": "q",
+          "state": "${qs}"
+        },
+        {
+          "op": "call",
+          "function": "public-state-reconstruction.capturePublicState",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "qPacket"
+        },
+        {
+          "op": "call",
+          "function": "public-state-reconstruction.reconstructPublicState",
+          "args": [
+            {
+              "$ref": "$qPacket"
+            },
+            {
+              "$path": "$qPacket.binding"
+            },
+            {
+              "$catalogValues": true
+            }
+          ],
+          "as": "qRec"
+        },
+        {
+          "op": "bind",
+          "path": "$qRec.engine.state",
+          "as": "qExpected"
+        },
+        {
+          "op": "use",
+          "engine": "e"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "spy",
+          "object": "prototype",
+          "method": "project",
+          "as": "projects"
+        },
+        {
+          "op": "call",
+          "function": "public-state-reconstruction.replacementPlanningState",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "world"
+        },
+        {
+          "op": "expect",
+          "path": "$world",
+          "equals": "${qExpected}"
+        },
+        {
+          "op": "expect",
+          "path": "$projects",
+          "length": 0
+        },
+        {
+          "op": "unspy",
+          "object": "prototype",
+          "method": "project"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "restart",
+          "as": "r",
+          "state": "${qs}"
+        },
+        {
+          "op": "call",
+          "function": "public-state-reconstruction.capturePublicState",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-narn",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "rPacket"
+        },
+        {
+          "op": "call",
+          "function": "public-state-reconstruction.reconstructPublicState",
+          "args": [
+            {
+              "$ref": "$rPacket"
+            },
+            {
+              "$path": "$rPacket.binding"
+            },
+            {
+              "$catalogValues": true
+            }
+          ],
+          "as": "rRec"
+        },
+        {
+          "op": "bind",
+          "path": "$rRec.engine.state",
+          "as": "rExpected"
+        },
+        {
+          "op": "use",
+          "engine": "e"
+        },
+        {
+          "op": "call",
+          "function": "public-state-reconstruction.replacementPlanningState",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-narn",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "worldNarn"
+        },
+        {
+          "op": "expect",
+          "path": "$worldNarn",
+          "equals": "${rExpected}"
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

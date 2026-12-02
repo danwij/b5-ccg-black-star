@@ -3,6 +3,8 @@
 //! victories and upkeeps that are not translated are guarded: each is refused whenever a card or
 //! record that could make TypeScript act is present.
 
+use serde_json::{Value, json};
+
 use super::{
     Engine,
     blanking::Reader,
@@ -11,7 +13,8 @@ use super::{
     sponsor_costs::tension_key,
 };
 use crate::model::{
-    AbilityName, AgendaBehaviorAgendaRoundPolicy, AgendaBehaviorElderPower, CardDefinition,
+    AbilityName, AgendaBehaviorAgendaRoundPolicy, AgendaBehaviorElderPower,
+    ContingencyBehaviorVoteResponse, OperationKind, CardDefinition,
     CardInstance, CardType, ConflictBehaviorLateConflictKind, ConflictStateStatus,
     ContinuityCardPolicy, EnhancementBehaviorAttachmentPolicy, EnhancementOrContingencyOrAftermath,
     FactionState, MarkName, OngoingCardPolicy, OngoingVictoryCheckpoint, PhaseName,
@@ -55,6 +58,34 @@ fn positive_or_negative(value: f64) -> bool {
     value != 0.0 && !value.is_nan()
 }
 
+/// Appends one `powerOf` breakdown entry when a sink was given.
+fn push_breakdown(
+    breakdown: &mut Option<&mut Vec<Value>>,
+    label: String,
+    amount: f64,
+    source_id: Option<&str>,
+) -> EngineResult<()> {
+    let Some(out) = breakdown else {
+        return Ok(());
+    };
+    let mut entry = serde_json::Map::new();
+    entry.insert("label".into(), json!(label));
+    entry.insert("amount".into(), super::participation::number(amount)?);
+    if let Some(id) = source_id {
+        entry.insert("sourceId".into(), json!(id));
+    }
+    out.push(Value::Object(entry));
+    Ok(())
+}
+
+/// The mark's TypeScript name, as a template literal prints it.
+fn mark_label(mark: MarkName) -> EngineResult<String> {
+    match serde_json::to_value(mark) {
+        Ok(Value::String(text)) => Ok(text),
+        _ => Err(EngineError::Unrepresentable("a mark name".to_owned())),
+    }
+}
+
 impl<'a> Reader<'a> {
     // ts: factionTension (stats.ts)
     pub(crate) fn faction_tension(&self, from: &FactionState, to: &FactionState) -> f64 {
@@ -88,6 +119,18 @@ impl<'a> Reader<'a> {
             }
         }
         races.len() as f64
+    }
+
+    /// `sourceName` in `powerOf`: a face-down card reads as an effect, otherwise its printed name.
+    fn source_name(&self, source: Option<&CardInstance>) -> String {
+        match source {
+            Some(card) if card.face_down => "Face-down card effect".to_owned(),
+            Some(card) => self
+                .content
+                .definition(&card.definition_id)
+                .map_or_else(|| "Card effect".to_owned(), |d| d.name.clone()),
+            None => "Card effect".to_owned(),
+        }
     }
 
     // ts: agendaPowerAllowed (stats.ts)
@@ -140,9 +183,25 @@ impl<'a> Reader<'a> {
         entry: &'a FactionState,
         omit_leader_match: bool,
     ) -> EngineResult<f64> {
+        self.power_of_with(entry, omit_leader_match, None)
+    }
+
+    /// `powerOf` with its `breakdown` sink: each contribution is pushed as `{label, amount, sourceId?}`.
+    pub(crate) fn power_of_with(
+        &self,
+        entry: &'a FactionState,
+        omit_leader_match: bool,
+        mut breakdown: Option<&mut Vec<Value>>,
+    ) -> EngineResult<f64> {
         let state = self.state;
         let seat_id = entry.seat_id.as_str();
         let rating = self.effective_influence_rating(entry)?;
+        push_breakdown(
+            &mut breakdown,
+            "Influence rating (spent influence still counts)".to_owned(),
+            rating,
+            None,
+        )?;
         let mut bound = false;
         for binding in state.influence_only_agenda_bindings.iter().flatten() {
             if binding.seat_id == entry.seat_id
@@ -180,6 +239,13 @@ impl<'a> Reader<'a> {
                 .iter()
                 .any(|agenda| agenda.ignore_influence_only_power == Some(true))
         {
+            push_breakdown(
+                &mut breakdown,
+                "Power restricted to influence only; other bonuses and penalties do not count"
+                    .to_owned(),
+                0.0,
+                None,
+            )?;
             return Ok(rating);
         }
 
@@ -197,6 +263,19 @@ impl<'a> Reader<'a> {
                 .is_some_and(|e| e.global_power_penalty_unrest_minus_one == Some(true))
             {
                 penalty += entry.unrest as f64 - 1.0;
+                if entry.unrest != 1 {
+                    let label = format!(
+                        "{}: unrest {} minus 1",
+                        self.source_name(Some(source)),
+                        entry.unrest
+                    );
+                    push_breakdown(
+                        &mut breakdown,
+                        label,
+                        -(entry.unrest as f64 - 1.0),
+                        None,
+                    )?;
+                }
             }
             let Some(effect) = behavior
                 .character
@@ -211,9 +290,19 @@ impl<'a> Reader<'a> {
                 .map(|card| card.marks.get(effect.mark).unwrap_or(0) as f64)
                 .sum();
             penalty += (count / effect.per.0).floor();
+            if count >= effect.per.0 {
+                let label = format!(
+                    "{}: {} {} marks / {} (rounded down)",
+                    self.source_name(Some(source)),
+                    js::number_to_string(count),
+                    mark_label(effect.mark)?,
+                    js::number_to_string(effect.per.0)
+                );
+                push_breakdown(&mut breakdown, label, -(count / effect.per.0).floor(), None)?;
+            }
         }
 
-        let agenda_power = self.agenda_power(entry, rating, omit_leader_match)?;
+        let agenda_power = self.agenda_power(entry, rating, omit_leader_match, &mut breakdown)?;
 
         for source in state.instances.values() {
             if source.zone == ZoneName::Agenda
@@ -308,6 +397,152 @@ impl<'a> Reader<'a> {
         }
         let character_power = mutual * self.tension_race_count(entry, true);
 
+        if breakdown.is_some() {
+            let mut recorded = 0.0;
+            for operation in &state.operations {
+                if !matches!(operation.kind, OperationKind::PowerBonus)
+                    || operation.seat_id != entry.seat_id
+                    || operation.reversed
+                    || operation.amount == 0
+                {
+                    continue;
+                }
+                let event = state
+                    .event_plays
+                    .iter()
+                    .find(|play| play.operation_ids.contains(&operation.id));
+                let aftermath = state
+                    .aftermath_plays
+                    .iter()
+                    .find(|play| Some(&play.id) == operation.aftermath_play_id.as_ref());
+                let conflict = state
+                    .conflicts
+                    .iter()
+                    .find(|c| Some(&c.id) == operation.conflict_id.as_ref());
+                let source = state
+                    .instances
+                    .get(operation.source_instance_id.as_deref().unwrap_or(""));
+                let definition_id = event
+                    .map(|play| play.definition_id.as_str())
+                    .or(aftermath.map(|play| play.definition_id.as_str()));
+                let label: Option<String> = if source.is_some() {
+                    Some(self.source_name(source))
+                } else if let Some(id) = definition_id.filter(|id| !id.is_empty()) {
+                    self.content.definition(id).map(|d| d.name.clone())
+                } else {
+                    conflict
+                        .and_then(|c| c.card_instance_id.as_deref())
+                        .filter(|id| !id.is_empty())
+                        .map(|card| self.source_name(state.instances.get(card)))
+                };
+                let label = label.filter(|text| !text.is_empty());
+                let payoff = match source {
+                    Some(source) if !source.face_down => {
+                        self.card_behavior(source)?.is_some_and(|behavior| {
+                            behavior.contingency.as_ref().is_some_and(|c| {
+                                matches!(
+                                    c.vote_response,
+                                    Some(ContingencyBehaviorVoteResponse::CancelPayoff)
+                                )
+                            })
+                        })
+                    }
+                    _ => false,
+                };
+                let kind = if event.is_some() {
+                    "event"
+                } else if aftermath.is_some() {
+                    "aftermath"
+                } else if conflict.is_some() {
+                    "conflict reward"
+                } else {
+                    "action"
+                };
+                let text = if payoff {
+                    format!(
+                        "{}: power cost to cancel a council vote",
+                        label.as_deref().unwrap_or("undefined")
+                    )
+                } else if let Some(label) = label.as_deref() {
+                    format!("{label}: previous {kind}")
+                } else {
+                    "Previous power effect".to_owned()
+                };
+                let amount = operation.amount as f64;
+                push_breakdown(&mut breakdown, text, amount, None)?;
+                recorded += amount;
+            }
+
+            let mut gains: Vec<(String, f64)> = Vec::new();
+            for gain in entry.permanent_agenda_power.iter().flatten() {
+                let name = self
+                    .content
+                    .definition(&gain.definition_id)
+                    .map(|d| d.name.clone())
+                    .filter(|name| !name.is_empty());
+                let Some(name) = name else {
+                    continue;
+                };
+                if !positive_or_negative(gain.amount.0) {
+                    continue;
+                }
+                match gains.iter_mut().find(|(existing, _)| *existing == name) {
+                    Some((_, total)) => *total += gain.amount.0,
+                    None => gains.push((name, gain.amount.0)),
+                }
+                recorded += gain.amount.0;
+            }
+            for (name, amount) in gains {
+                push_breakdown(
+                    &mut breakdown,
+                    format!("{name} permanent power"),
+                    amount,
+                    None,
+                )?;
+            }
+
+            if entry.power_bonus as f64 != recorded {
+                push_breakdown(
+                    &mut breakdown,
+                    "Other permanent power gains / losses from previous effects".to_owned(),
+                    entry.power_bonus as f64 - recorded,
+                    None,
+                )?;
+            }
+            if positive_or_negative(excluded) {
+                push_breakdown(
+                    &mut breakdown,
+                    "Permanent agenda power excluded by current effects".to_owned(),
+                    -excluded,
+                    None,
+                )?;
+            }
+            if positive_or_negative(enhancement_power) {
+                push_breakdown(
+                    &mut breakdown,
+                    "Power from enhancements in play".to_owned(),
+                    enhancement_power,
+                    None,
+                )?;
+            }
+            if positive_or_negative(tyranny) {
+                push_breakdown(
+                    &mut breakdown,
+                    "Tyranny Enthroned: ISA membership power".to_owned(),
+                    tyranny,
+                    None,
+                )?;
+            }
+            if positive_or_negative(character_power) {
+                push_breakdown(
+                    &mut breakdown,
+                    "Character power from mutual tensions of 1".to_owned(),
+                    character_power,
+                    None,
+                )?;
+            }
+        }
+
         // `composePower`; "Heavy Fleet" caps apply only inside `withContinuityVictory`.
         let banked =
             entry.power_bonus as f64 - excluded + enhancement_power + character_power + tyranny;
@@ -320,6 +555,7 @@ impl<'a> Reader<'a> {
         entry: &'a FactionState,
         rating: f64,
         omit_leader_match: bool,
+        breakdown: &mut Option<&mut Vec<Value>>,
     ) -> EngineResult<f64> {
         let state = self.state;
         let seat_id = entry.seat_id.as_str();
@@ -717,7 +953,20 @@ impl<'a> Reader<'a> {
             }
             let halves = i32::try_from(halves)
                 .map_err(|_| EngineError::Invariant("too many halving effects"))?;
-            total += (power / 2f64.powi(halves)).ceil();
+            let amount = (power / 2f64.powi(halves)).ceil();
+            total += amount;
+            if positive_or_negative(power) {
+                let label = format!(
+                    "{}: agenda power{}",
+                    self.source_name(Some(source)),
+                    if halves != 0 {
+                        " (reduced by attached effects, rounded up)"
+                    } else {
+                        ""
+                    }
+                );
+                push_breakdown(breakdown, label, amount, Some(source.id.as_str()))?;
+            }
         }
         Ok(total)
     }
@@ -769,6 +1018,13 @@ impl<'a> Reader<'a> {
 impl Engine {
     pub(crate) fn power_of(&self, seat: &FactionState) -> EngineResult<f64> {
         self.reader().power_of(seat, false)
+    }
+
+    /// `powerOf` for one seat together with its breakdown entries.
+    pub(crate) fn power_breakdown(&self, seat: &FactionState) -> EngineResult<(f64, Vec<Value>)> {
+        let mut entries = Vec::new();
+        let power = self.reader().power_of_with(seat, false, Some(&mut entries))?;
+        Ok((power, entries))
     }
 
     // ts: Engine.victoryCheckBlockedUncached

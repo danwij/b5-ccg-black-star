@@ -1,0 +1,5550 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-specialist-characters-five.test.ts",
+ "tests": [
+  {
+   "name": "owner:66 native action and exact printed quantity",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:66"
+     ],
+     "as": "outer"
+    },
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:66"
+     ]
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "option": "diplomacy"
+    },
+    {
+     "op": "choose",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.neutralized",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.severeDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.severeDamage",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "owner:66 same-engine snapshot replay and both projections",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:66"
+     ],
+     "as": "outer"
+    },
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:66"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "start"
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "commandId": "run-1"
+    },
+    {
+     "op": "choose",
+     "option": "diplomacy",
+     "commandId": "run-2"
+    },
+    {
+     "op": "choose",
+     "option": "${target}",
+     "commandId": "run-3"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "firstState"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-human"
+     ],
+     "as": "firstHuman"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "firstNarn"
+    },
+    {
+     "op": "expect",
+     "path": "$firstState",
+     "notEquals": "${start}"
+    },
+    {
+     "op": "invoke",
+     "method": "restore",
+     "args": [
+      {
+       "$jsonCopy": "$start"
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "commandId": "run-1"
+    },
+    {
+     "op": "choose",
+     "option": "diplomacy",
+     "commandId": "run-2"
+    },
+    {
+     "op": "choose",
+     "option": "${target}",
+     "commandId": "run-3"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "second"
+    },
+    {
+     "op": "expect",
+     "path": "$second",
+     "equals": "${firstState}"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-human"
+     ],
+     "as": "secondHuman"
+    },
+    {
+     "op": "expect",
+     "path": "$secondHuman",
+     "equals": "${firstHuman}"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "secondNarn"
+    },
+    {
+     "op": "expect",
+     "path": "$secondNarn",
+     "equals": "${firstNarn}"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "owner:66 a blanked source has no ordinary action",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:66"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "paid",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "owner:744 native action and exact printed quantity",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:744"
+     ],
+     "as": "outer"
+    },
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:744"
+     ]
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "option": "${host}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.sponsoredBySeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.lastEntryMethod",
+     "equals": "sponsor"
+    },
+    {
+     "op": "bind",
+     "as": "paid",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "shadow"
+     ],
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "shadow"
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": {
+      "$mul": [
+       2,
+       "${before}"
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${paid}",
+       {
+        "$mul": [
+         5,
+         "${before}"
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "owner:744 same-engine snapshot replay and both projections",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:744"
+     ],
+     "as": "outer"
+    },
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:744"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "start"
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "commandId": "run-1"
+    },
+    {
+     "op": "choose",
+     "option": "${host}",
+     "commandId": "run-2"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.sponsoredBySeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.lastEntryMethod",
+     "equals": "sponsor"
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "commandId": "run-3"
+    },
+    {
+     "op": "choose",
+     "option": "${target}",
+     "commandId": "run-4"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "firstState"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-human"
+     ],
+     "as": "firstHuman"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "firstNarn"
+    },
+    {
+     "op": "expect",
+     "path": "$firstState",
+     "notEquals": "${start}"
+    },
+    {
+     "op": "invoke",
+     "method": "restore",
+     "args": [
+      {
+       "$jsonCopy": "$start"
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "commandId": "run-1"
+    },
+    {
+     "op": "choose",
+     "option": "${host}",
+     "commandId": "run-2"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.sponsoredBySeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.lastEntryMethod",
+     "equals": "sponsor"
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "commandId": "run-3"
+    },
+    {
+     "op": "choose",
+     "option": "${target}",
+     "commandId": "run-4"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "second"
+    },
+    {
+     "op": "expect",
+     "path": "$second",
+     "equals": "${firstState}"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-human"
+     ],
+     "as": "secondHuman"
+    },
+    {
+     "op": "expect",
+     "path": "$secondHuman",
+     "equals": "${firstHuman}"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "secondNarn"
+    },
+    {
+     "op": "expect",
+     "path": "$secondNarn",
+     "equals": "${firstNarn}"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "owner:744 a blanked source has no ordinary action",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:744"
+     ]
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "option": "${host}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.sponsoredBySeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.lastEntryMethod",
+     "equals": "sponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "paid",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "owner:880 native action and exact printed quantity",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:880"
+     ],
+     "as": "outer"
+    },
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:880"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "shadow"
+     ],
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "shadow"
+     ],
+     "as": "own"
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "shadow"
+     ],
+     "as": "after1"
+    },
+    {
+     "op": "expect",
+     "path": "$after1",
+     "equals": {
+      "$add": [
+       "${own}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "shadow"
+     ],
+     "as": "after2"
+    },
+    {
+     "op": "expect",
+     "path": "$after2",
+     "equals": {
+      "$add": [
+       "${before}",
+       -1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "owner:880 same-engine snapshot replay and both projections",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:880"
+     ],
+     "as": "outer"
+    },
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:880"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "start"
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "commandId": "run-1"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "firstState"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-human"
+     ],
+     "as": "firstHuman"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "firstNarn"
+    },
+    {
+     "op": "expect",
+     "path": "$firstState",
+     "notEquals": "${start}"
+    },
+    {
+     "op": "invoke",
+     "method": "restore",
+     "args": [
+      {
+       "$jsonCopy": "$start"
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "commandId": "run-1"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "second"
+    },
+    {
+     "op": "expect",
+     "path": "$second",
+     "equals": "${firstState}"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-human"
+     ],
+     "as": "secondHuman"
+    },
+    {
+     "op": "expect",
+     "path": "$secondHuman",
+     "equals": "${firstHuman}"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "secondNarn"
+    },
+    {
+     "op": "expect",
+     "path": "$secondNarn",
+     "equals": "${firstNarn}"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "owner:880 a blanked source has no ordinary action",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:880"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "paid",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "owner:1026 native action and exact printed quantity",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:1026"
+     ],
+     "as": "outer"
+    },
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:1026"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.deckOrder.seat-human.length"
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "retrieve-card:${subject}:${gen}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fallback}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human.length",
+     "equals": {
+      "$add": [
+       "${before}",
+       -1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "owner:1026 same-engine snapshot replay and both projections",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:1026"
+     ],
+     "as": "outer"
+    },
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:1026"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "start"
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "retrieve-card:${subject}:${gen}",
+     "commandId": "run-1"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "firstState"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-human"
+     ],
+     "as": "firstHuman"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "firstNarn"
+    },
+    {
+     "op": "expect",
+     "path": "$firstState",
+     "notEquals": "${start}"
+    },
+    {
+     "op": "invoke",
+     "method": "restore",
+     "args": [
+      {
+       "$jsonCopy": "$start"
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "retrieve-card:${subject}:${gen}",
+     "commandId": "run-1"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "second"
+    },
+    {
+     "op": "expect",
+     "path": "$second",
+     "equals": "${firstState}"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-human"
+     ],
+     "as": "secondHuman"
+    },
+    {
+     "op": "expect",
+     "path": "$secondHuman",
+     "equals": "${firstHuman}"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "secondNarn"
+    },
+    {
+     "op": "expect",
+     "path": "$secondNarn",
+     "equals": "${firstNarn}"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "owner:1026 a blanked source has no ordinary action",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:1026"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "paid",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "retrieve-card:${subject}:${gen}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "owner:1416 native action and exact printed quantity",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:1416"
+     ],
+     "as": "outer"
+    },
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:1416"
+     ]
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.rotated",
+     "equals": true
+    },
+    {
+     "op": "call",
+     "function": "stats.cardTextBlanked",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "blank"
+    },
+    {
+     "op": "expect",
+     "path": "$blank",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "invoke",
+     "method": "hostReadyInfluenceCost",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "cost"
+    },
+    {
+     "op": "expect",
+     "path": "$cost",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "owner:1416 same-engine snapshot replay and both projections",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:1416"
+     ],
+     "as": "outer"
+    },
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:1416"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "start"
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "commandId": "run-1"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "firstState"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-human"
+     ],
+     "as": "firstHuman"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "firstNarn"
+    },
+    {
+     "op": "expect",
+     "path": "$firstState",
+     "notEquals": "${start}"
+    },
+    {
+     "op": "invoke",
+     "method": "restore",
+     "args": [
+      {
+       "$jsonCopy": "$start"
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "commandId": "run-1"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "second"
+    },
+    {
+     "op": "expect",
+     "path": "$second",
+     "equals": "${firstState}"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-human"
+     ],
+     "as": "secondHuman"
+    },
+    {
+     "op": "expect",
+     "path": "$secondHuman",
+     "equals": "${firstHuman}"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "secondNarn"
+    },
+    {
+     "op": "expect",
+     "path": "$secondNarn",
+     "equals": "${firstNarn}"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "owner:1416 a blanked source has no ordinary action",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:1416"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "paid",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Alwyn is immediately demoted when unrest exceeds one, keeping his entry and attachments",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:66"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 2
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.entryGeneration",
+     "equals": "${gen}"
+    }
+   ]
+  },
+  {
+   "name": "Alwyn's printed demotion stops while his text is blank and resumes when restored",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:66"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 2
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "Alwyn snapshots return Military before his damage and ignores attack-only resistance and Strife",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:66"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks.strife",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks.strife",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 6
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "option": "diplomacy"
+    },
+    {
+     "op": "choose",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.normalDamage",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.neutralized",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Alwyn can choose a zero ability, causing no fleet damage while still suffering the return",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:66"
+     ]
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "option": "psi"
+    },
+    {
+     "op": "choose",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Alwyn's ability selection survives JSON restart",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:66"
+     ]
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "alwyn-ability"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "snap"
+    },
+    {
+     "op": "choose",
+     "option": "intrigue",
+     "commandId": "alwyn-intrigue"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "after"
+    },
+    {
+     "op": "invoke",
+     "method": "restore",
+     "args": [
+      {
+       "$jsonCopy": "$snap"
+      }
+     ]
+    },
+    {
+     "op": "choose",
+     "option": "intrigue",
+     "commandId": "alwyn-intrigue"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "now"
+    },
+    {
+     "op": "expect",
+     "path": "$now",
+     "equals": "${after}"
+    }
+   ]
+  },
+  {
+   "name": "Alwyn rejects a character as his fleet target without paying rotation",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:66"
+     ]
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "option": "diplomacy"
+    },
+    {
+     "op": "choose",
+     "option": "${friend}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Justin requires eight faction Shadow Marks before sponsoring, excluding his hand marks",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:744"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.shadow",
+     "value": 7
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks.shadow",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "as": "paid",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    }
+   ]
+  },
+  {
+   "name": "R2:p58:e7 Justin's current controller cannot use another faction's sponsored entry",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:744"
+     ]
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "option": "${host}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.sponsoredBySeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.lastEntryMethod",
+     "equals": "sponsor"
+    },
+    {
+     "op": "invoke",
+     "method": "transferControl",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "seat-narn",
+      {}
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-narn",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Justin rejects an unpayable target before rotation or mark gain",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:744"
+     ]
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "option": "${host}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.sponsoredBySeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.lastEntryMethod",
+     "equals": "sponsor"
+    },
+    {
+     "op": "bind",
+     "as": "rating",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": {
+      "$add": [
+       "${rating}",
+       -9
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "as": "paid",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "defineCard",
+     "id": "second-zero-mark",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "second-zero-mark",
+      "primaryType": "character",
+      "printedRace": "Neutral",
+      "printedCost": 4,
+      "personalityKey": null,
+      "identityKey": "second-zero-mark",
+      "identityClass": "multiple",
+      "printedAbilities": {
+       "diplomacy": 8,
+       "intrigue": 3,
+       "psi": 2,
+       "leadership": 2
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedText": "Fixture card.",
+      "effectiveTextByRuleset": {
+       "published-original-v1": "Fixture card."
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "second-zero-mark",
+     "zone": "support",
+     "as": "second"
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "option": "${target}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.marks.shadow",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    }
+   ]
+  },
+  {
+   "name": "Justin may target himself and pays for the three original marks, not six resulting marks",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:744"
+     ]
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "option": "${host}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.sponsoredBySeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.lastEntryMethod",
+     "equals": "sponsor"
+    },
+    {
+     "op": "bind",
+     "as": "paid",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "option": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "shadow"
+     ],
+     "as": "mt"
+    },
+    {
+     "op": "expect",
+     "path": "$mt",
+     "equals": 6
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${paid}",
+       15
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Justin's zero-mark target costs zero and gains zero, with the rotation still paid",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:744"
+     ]
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "option": "${host}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.sponsoredBySeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.lastEntryMethod",
+     "equals": "sponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks.shadow",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "as": "paid",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.marks.shadow",
+     "equals": 0,
+     "default": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "R2:p78:e6 neutralized Justin still blocks an otherwise legal Lost aftermath",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:744"
+     ]
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "option": "${host}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.sponsoredBySeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.lastEntryMethod",
+     "equals": "sponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:831",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": false,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+      }
+     ],
+     "as": "legal1"
+    },
+    {
+     "op": "expect",
+     "path": "$legal1",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+      }
+     ],
+     "as": "legal2"
+    },
+    {
+     "op": "expect",
+     "path": "$legal2",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Justin's ward follows his current faction, not his original sponsor, and expires on departure",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:744"
+     ]
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "option": "${host}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.sponsoredBySeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.lastEntryMethod",
+     "equals": "sponsor"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:831",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-narn",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": false,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+      }
+     ],
+     "as": "a"
+    },
+    {
+     "op": "expect",
+     "path": "$a",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "transferControl",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "seat-narn",
+      {}
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+      }
+     ],
+     "as": "b"
+    },
+    {
+     "op": "expect",
+     "path": "$b",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+      }
+     ],
+     "as": "c"
+    },
+    {
+     "op": "expect",
+     "path": "$c",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Master of Darkness cannot take a foreign faction's final Shadow Mark",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:880"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks.shadow",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.marks.shadow",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Master can transfer the only Shadow Mark within his own faction without removing its last mark",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:880"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.controllerSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks.shadow",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.marks.shadow",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.marks.shadow",
+     "equals": 0,
+     "default": 0
+    },
+    {
+     "op": "invoke",
+     "method": "factionMarkTotal",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      "shadow"
+     ],
+     "as": "fmt"
+    },
+    {
+     "op": "expect",
+     "path": "$fmt",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Master's printed Multiple class remains, but a second controlled copy cannot be sponsored",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:880"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:880",
+     "zone": "hand",
+     "as": "second"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:880.identityClass",
+     "equals": "multiple"
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "sponsor:${second}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${second}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Master rejects a Drakh character and a character with no Shadow Marks",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:880"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "specialist-target",
+     "set": {
+      "printedRace": "Drakh"
+     }
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:880"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks.shadow",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Nug/Ulg searches effect text, not the name or card type, and takes only the first matching card",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:1026"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "Babylon 4 named decoy",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "Babylon 4 named decoy",
+      "primaryType": "conflict",
+      "printedRace": "Neutral",
+      "printedCost": 4,
+      "personalityKey": null,
+      "identityKey": "Babylon 4 named decoy",
+      "identityClass": "multiple",
+      "printedAbilities": {},
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedText": "No matching phrase here.",
+      "effectiveTextByRuleset": {
+       "published-original-v1": "No matching phrase here."
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "Babylon 4 named decoy",
+     "zone": "deck",
+     "as": "decoy"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${decoy}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:192",
+     "zone": "deck",
+     "as": "later"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${later}"
+    },
+    {
+     "op": "delete",
+     "path": "state.deckOrder.seat-human[@=${decoy}]"
+    },
+    {
+     "op": "delete",
+     "path": "state.deckOrder.seat-human[@=${fallback}]"
+    },
+    {
+     "op": "delete",
+     "path": "state.deckOrder.seat-human[@=${later}]"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": [
+      "${decoy}",
+      "${fallback}",
+      "${later}"
+     ],
+     "at": 0
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "retrieve-card:${subject}:${gen}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fallback}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${decoy}.zone",
+     "equals": "deck"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${later}.zone",
+     "equals": "deck"
+    }
+   ]
+  },
+  {
+   "name": "Nug's Babylon 4 win gives an unmarked participant Inner Circle character one Destiny Mark",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:1026"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "specialist-babylon4",
+     "from": "fixture.conflict.diplomacy",
+     "set": {
+      "name": "Specialist Babylon 4 fixture",
+      "identityKey": "specialist-babylon4",
+      "boldTraits": [
+       "Babylon 4"
+      ],
+      "subtypes": [
+       "Diplomacy",
+       "Babylon 4"
+      ],
+      "printedText": "Babylon 4 Conflict.",
+      "effectiveTextByRuleset": {
+       "published-original-v1": "Babylon 4 Conflict."
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "specialist-babylon4",
+     "zone": "hand",
+     "as": "nugCard"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "as": "cursor",
+     "path": "$order.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${nugCard}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${nugCard}]",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "conflictId",
+     "path": "state.conflicts[cardInstanceId=${nugCard}].id"
+    },
+    {
+     "op": "action",
+     "prefix": "resolution-action",
+     "actor": "seat-human",
+     "option": "support:${target}:${conflictId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${nugCard}].commitments",
+     "some": {
+      "instanceId": "${target}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "nug-destiny"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "${friend}"
+     }
+    },
+    {
+     "op": "choose",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.marks.destiny",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${nugCard}].specialistMarkOffers",
+     "length": 1
+    }
+   ]
+  },
+  {
+   "name": "Nug's optional mark choice survives JSON restart and may be declined",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:1026"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "specialist-babylon4",
+     "from": "fixture.conflict.diplomacy",
+     "set": {
+      "name": "Specialist Babylon 4 fixture",
+      "identityKey": "specialist-babylon4",
+      "boldTraits": [
+       "Babylon 4"
+      ],
+      "subtypes": [
+       "Diplomacy",
+       "Babylon 4"
+      ],
+      "printedText": "Babylon 4 Conflict.",
+      "effectiveTextByRuleset": {
+       "published-original-v1": "Babylon 4 Conflict."
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "specialist-babylon4",
+     "zone": "hand",
+     "as": "nugCard"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "as": "cursor",
+     "path": "$order.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${nugCard}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${nugCard}]",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "conflictId",
+     "path": "state.conflicts[cardInstanceId=${nugCard}].id"
+    },
+    {
+     "op": "action",
+     "prefix": "resolution-action",
+     "actor": "seat-human",
+     "option": "support:${target}:${conflictId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${nugCard}].commitments",
+     "some": {
+      "instanceId": "${target}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "snap"
+    },
+    {
+     "op": "choose",
+     "option": "${target}",
+     "commandId": "nug-choice"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "after"
+    },
+    {
+     "op": "invoke",
+     "method": "restore",
+     "args": [
+      {
+       "$jsonCopy": "$snap"
+      }
+     ]
+    },
+    {
+     "op": "choose",
+     "option": "${target}",
+     "commandId": "nug-choice"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "now"
+    },
+    {
+     "op": "expect",
+     "path": "$now",
+     "equals": "${after}"
+    },
+    {
+     "op": "invoke",
+     "method": "restore",
+     "args": [
+      {
+       "$jsonCopy": "$snap"
+      }
+     ]
+    },
+    {
+     "op": "choose",
+     "option": "decline",
+     "commandId": "nug-choice"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.marks.destiny",
+     "equals": 0,
+     "default": 0
+    }
+   ]
+  },
+  {
+   "name": "Nug's mark requires the participant to be in the Inner Circle and have no Destiny Mark",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:1026"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks.destiny",
+     "value": 1
+    },
+    {
+     "op": "defineCard",
+     "id": "specialist-babylon4",
+     "from": "fixture.conflict.diplomacy",
+     "set": {
+      "name": "Specialist Babylon 4 fixture",
+      "identityKey": "specialist-babylon4",
+      "boldTraits": [
+       "Babylon 4"
+      ],
+      "subtypes": [
+       "Diplomacy",
+       "Babylon 4"
+      ],
+      "printedText": "Babylon 4 Conflict.",
+      "effectiveTextByRuleset": {
+       "published-original-v1": "Babylon 4 Conflict."
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "specialist-babylon4",
+     "zone": "hand",
+     "as": "nugCard"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "as": "cursor",
+     "path": "$order.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${nugCard}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${nugCard}]",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "conflictId",
+     "path": "state.conflicts[cardInstanceId=${nugCard}].id"
+    },
+    {
+     "op": "action",
+     "prefix": "resolution-action",
+     "actor": "seat-human",
+     "option": "support:${target}:${conflictId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${nugCard}].commitments",
+     "some": {
+      "instanceId": "${target}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "nug-destiny"
+    }
+   ]
+  },
+  {
+   "name": "Nug's passive trigger still works while he is neutralized, but not blanked",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:1026"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "defineCard",
+     "id": "specialist-babylon4",
+     "from": "fixture.conflict.diplomacy",
+     "set": {
+      "name": "Specialist Babylon 4 fixture",
+      "identityKey": "specialist-babylon4",
+      "boldTraits": [
+       "Babylon 4"
+      ],
+      "subtypes": [
+       "Diplomacy",
+       "Babylon 4"
+      ],
+      "printedText": "Babylon 4 Conflict.",
+      "effectiveTextByRuleset": {
+       "published-original-v1": "Babylon 4 Conflict."
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "specialist-babylon4",
+     "zone": "hand",
+     "as": "nugCard"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "as": "cursor",
+     "path": "$order.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${nugCard}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${nugCard}]",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "conflictId",
+     "path": "state.conflicts[cardInstanceId=${nugCard}].id"
+    },
+    {
+     "op": "action",
+     "prefix": "resolution-action",
+     "actor": "seat-human",
+     "option": "support:${target}:${conflictId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${nugCard}].commitments",
+     "some": {
+      "instanceId": "${target}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "nug-destiny"
+    }
+   ]
+  },
+  {
+   "name": "Suarez must be in the Inner Circle to use her ability",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:1416"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "support"
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "R2:p115:e8 Suarez may blank an already-rotated group",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:1416"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "call",
+     "function": "stats.cardTextBlanked",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "blank"
+    },
+    {
+     "op": "expect",
+     "path": "$blank",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Suarez's resolved group suppression persists when she leaves or readies",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:1416"
+     ]
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": false
+    },
+    {
+     "op": "call",
+     "function": "stats.cardTextBlanked",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "expect",
+     "path": "$b1",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.cardTextBlanked",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b2"
+    },
+    {
+     "op": "expect",
+     "path": "$b2",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Suarez's target clears the blank when readied and an old effect cannot affect a new rotation",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:1416"
+     ]
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.rotated",
+     "value": false
+    },
+    {
+     "op": "call",
+     "function": "stats.cardTextBlanked",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "expect",
+     "path": "$b1",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "markRotated",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.cardTextBlanked",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b2"
+    },
+    {
+     "op": "expect",
+     "path": "$b2",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Suarez cancellation and reversal restore only the same target rotation",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:1416"
+     ]
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "call",
+     "function": "action-lifetime.setActionDisposition",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      false
+     ],
+     "as": "disposition",
+     "live": true
+    },
+    {
+     "op": "call",
+     "function": "stats.cardTextBlanked",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "expect",
+     "path": "$b1",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": false
+    },
+    {
+     "op": "call",
+     "function": "action-lifetime.reverseActionDisposition",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "$disposition"
+      }
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.cardTextBlanked",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b2"
+    },
+    {
+     "op": "expect",
+     "path": "$b2",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Suarez's Ready fee may be declined without spending, leaving the group blank and rotated",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:1416"
+     ]
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "as": "turn0",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn0}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "ready-round-fee"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.chooserSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "call",
+     "function": "stats.cardTextBlanked",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "blank"
+    },
+    {
+     "op": "expect",
+     "path": "$blank",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Suarez's Ready fee survives JSON restart, pays three once, and restores the group's text",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:1416"
+     ]
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "as": "turn0",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn0}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "snap"
+    },
+    {
+     "op": "choose",
+     "option": "pay",
+     "commandId": "ready-pay"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 3
+    },
+    {
+     "op": "call",
+     "function": "stats.cardTextBlanked",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "blank"
+    },
+    {
+     "op": "expect",
+     "path": "$blank",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "after"
+    },
+    {
+     "op": "invoke",
+     "method": "restore",
+     "args": [
+      {
+       "$jsonCopy": "$snap"
+      }
+     ]
+    },
+    {
+     "op": "choose",
+     "option": "pay",
+     "commandId": "ready-pay"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "now"
+    },
+    {
+     "op": "expect",
+     "path": "$now",
+     "equals": "${after}"
+    }
+   ]
+  },
+  {
+   "name": "Suarez's group state and Alwyn's selected ability have explicit public reconstruction fields",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:1416"
+     ]
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "exportPublicReconstruction",
+     "args": [
+      "seat-human"
+     ],
+     "as": "packet"
+    },
+    {
+     "op": "call",
+     "function": "public-state-reconstruction.reconstructPublicState",
+     "args": [
+      {
+       "$jsonCopy": "$packet"
+      },
+      {
+       "$path": "$packet.binding"
+      },
+      {
+       "$catalogValues": true
+      }
+     ],
+     "as": "rebuilt",
+     "live": true
+    },
+    {
+     "op": "bind",
+     "as": "suppress",
+     "path": "state.instances.${target}.groupSuppressions"
+    },
+    {
+     "op": "expect",
+     "path": "$rebuilt.engine.state.instances.${target}.groupSuppressions",
+     "equals": "${suppress}"
+    }
+   ]
+  },
+  {
+   "name": "Justin cannot double marks without sponsorship, or on another faction's character",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:744"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "support"
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "option": "${host}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.sponsoredBySeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.lastEntryMethod",
+     "equals": "sponsor"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "option": "${target}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Justin rechecks the current target mark count and exact payment when the choice resumes",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:744"
+     ]
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "option": "${host}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.sponsoredBySeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.lastEntryMethod",
+     "equals": "sponsor"
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks.shadow",
+     "value": 3
+    },
+    {
+     "op": "bind",
+     "as": "paid",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "choose",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.marks.shadow",
+     "equals": 6
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${paid}",
+       15
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Justin rejects a replacement target entry without spending or rotation",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:744"
+     ]
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "option": "${host}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.sponsoredBySeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.lastEntryMethod",
+     "equals": "sponsor"
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${target}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "as": "paid",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "choose",
+     "option": "${target}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Nug offers no mark when his text is blank or the eligible participant is in support",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:1026"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "defineCard",
+     "id": "specialist-babylon4",
+     "from": "fixture.conflict.diplomacy",
+     "set": {
+      "name": "Specialist Babylon 4 fixture",
+      "identityKey": "specialist-babylon4",
+      "boldTraits": [
+       "Babylon 4"
+      ],
+      "subtypes": [
+       "Diplomacy",
+       "Babylon 4"
+      ],
+      "printedText": "Babylon 4 Conflict.",
+      "effectiveTextByRuleset": {
+       "published-original-v1": "Babylon 4 Conflict."
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "specialist-babylon4",
+     "zone": "hand",
+     "as": "nugCard"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "as": "cursor",
+     "path": "$order.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${nugCard}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${nugCard}]",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "conflictId",
+     "path": "state.conflicts[cardInstanceId=${nugCard}].id"
+    },
+    {
+     "op": "action",
+     "prefix": "resolution-action",
+     "actor": "seat-human",
+     "option": "support:${target}:${conflictId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${nugCard}].commitments",
+     "some": {
+      "instanceId": "${target}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "nug-destiny"
+    },
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:1026"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.zone",
+     "value": "support"
+    },
+    {
+     "op": "defineCard",
+     "id": "specialist-babylon4",
+     "from": "fixture.conflict.diplomacy",
+     "set": {
+      "name": "Specialist Babylon 4 fixture",
+      "identityKey": "specialist-babylon4",
+      "boldTraits": [
+       "Babylon 4"
+      ],
+      "subtypes": [
+       "Diplomacy",
+       "Babylon 4"
+      ],
+      "printedText": "Babylon 4 Conflict.",
+      "effectiveTextByRuleset": {
+       "published-original-v1": "Babylon 4 Conflict."
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "specialist-babylon4",
+     "zone": "hand",
+     "as": "nugCard"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "as": "cursor",
+     "path": "$order.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${nugCard}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${nugCard}]",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "conflictId",
+     "path": "state.conflicts[cardInstanceId=${nugCard}].id"
+    },
+    {
+     "op": "action",
+     "prefix": "resolution-action",
+     "actor": "seat-human",
+     "option": "support:${target}:${conflictId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${nugCard}].commitments",
+     "some": {
+      "instanceId": "${target}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "nug-destiny"
+    }
+   ]
+  },
+  {
+   "name": "Nug cannot reward a replacement participant entry while his choice is pending",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:1026"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "specialist-babylon4",
+     "from": "fixture.conflict.diplomacy",
+     "set": {
+      "name": "Specialist Babylon 4 fixture",
+      "identityKey": "specialist-babylon4",
+      "boldTraits": [
+       "Babylon 4"
+      ],
+      "subtypes": [
+       "Diplomacy",
+       "Babylon 4"
+      ],
+      "printedText": "Babylon 4 Conflict.",
+      "effectiveTextByRuleset": {
+       "published-original-v1": "Babylon 4 Conflict."
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "specialist-babylon4",
+     "zone": "hand",
+     "as": "nugCard"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "invoke",
+     "method": "turnOrder",
+     "args": [],
+     "as": "order"
+    },
+    {
+     "op": "bind",
+     "as": "cursor",
+     "path": "$order.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursor}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${nugCard}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${nugCard}]",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "conflictId",
+     "path": "state.conflicts[cardInstanceId=${nugCard}].id"
+    },
+    {
+     "op": "action",
+     "prefix": "resolution-action",
+     "actor": "seat-human",
+     "option": "support:${target}:${conflictId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${nugCard}].commitments",
+     "some": {
+      "instanceId": "${target}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${target}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "option": "${target}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.marks.destiny",
+     "equals": 0,
+     "default": 0
+    }
+   ]
+  },
+  {
+   "name": "Suarez cannot sustain her action (R2:p115:e11)",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:1416"
+     ]
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.sustainedAbility",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "state.sourceActions[*sourceId=${subject}]",
+     "none": {
+      "boost": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "Suarez's group effect does not cancel a conflict already generated by the group (R2:p115:e9)",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:1416"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "group",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": "${target}",
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${friend}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=wave-conflict-${cs}].status",
+     "equals": "initiated"
+    },
+    {
+     "op": "call",
+     "function": "stats.cardTextBlanked",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "blank"
+    },
+    {
+     "op": "expect",
+     "path": "$blank",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Suarez's target replacement entry is independent of the prior blank and Ready fee",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:1416"
+     ]
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${target}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.cardTextBlanked",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "blank"
+    },
+    {
+     "op": "expect",
+     "path": "$blank",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "invoke",
+     "method": "hostReadyInfluenceCost",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "cost"
+    },
+    {
+     "op": "expect",
+     "path": "$cost",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Justin's printed Lost ward blocks native aftermath submission, and blanking permits Loss of Face",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:744"
+     ]
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "option": "${host}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.sponsoredBySeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.lastEntryMethod",
+     "equals": "sponsor"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:831",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": false,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "wave-conflict-${cs}"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "promptAftermath",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "aftermath:${card}"
+     }
+    },
+    {
+     "op": "choose",
+     "option": "aftermath:${card}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "promptAftermath",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "aftermath:${card}"
+     }
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "choose",
+     "option": "aftermath:${card}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": {
+      "$add": [
+       "${before}",
+       -1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Alwyn's interrupted ability choice does not survive a new entry",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:66"
+     ]
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "option": "psi"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.alwynAbility",
+     "equals": "psi"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support",
+      "seat-human",
+      "putIntoPlay"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.alwynAbility",
+     "absent": true
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "alwyn-ability"
+    }
+   ]
+  },
+  {
+   "name": "Interference cancels Suarez's blank, bans repetition, and reversal restores it",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:1416"
+     ]
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:701",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-narn",
+     "option": "play:${event}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "call",
+     "function": "stats.cardTextBlanked",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "expect",
+     "path": "$b1",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.operations[kind=readyAction]",
+     "defined": true
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[kind=readyAction]"
+      }
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.cardTextBlanked",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b2"
+    },
+    {
+     "op": "expect",
+     "path": "$b2",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "In Chaos Uncertainty preserves Justin's printed Lost prohibition (R2:p53:e4)",
+   "notes": [],
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "specialist-characters-five-fixtures#specialistSetup",
+     "args": [
+      "owner:744"
+     ]
+    },
+    {
+     "op": "action",
+     "prefix": "specialist-action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "option": "${host}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.sponsoredBySeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.lastEntryMethod",
+     "equals": "sponsor"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:831",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "turnRule",
+        "kind": "ignore-aftermath-outcome"
+       }
+      ],
+      []
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+      }
+     ],
+     "as": "a"
+    },
+    {
+     "op": "expect",
+     "path": "$a",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${card}"
+      },
+      {
+       "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+      }
+     ],
+     "as": "b"
+    },
+    {
+     "op": "expect",
+     "path": "$b",
+     "equals": true
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

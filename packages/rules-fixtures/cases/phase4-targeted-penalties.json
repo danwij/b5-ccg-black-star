@@ -1,0 +1,3147 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-targeted-penalties.test.ts",
+ "tests": [
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > owner:308 paid legal play and printed outcome",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:308"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > owner:1607 paid legal play and printed outcome",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:1607"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.normalDamage",
+     "as": "oldDamage"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "doom"
+     ],
+     "as": "targetMarks"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": {
+      "$add": [
+       {
+        "$add": [
+         "${oldDamage}",
+         "${targetMarks}"
+        ]
+       },
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > owner:333 paid legal play and printed outcome",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:333"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.narn.diplomat"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before_diplomacy"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.narn.diplomat"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before_intrigue"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.narn.diplomat"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before_psi"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.narn.diplomat"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before_leadership"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.narn.diplomat"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before_military"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.narn.diplomat"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after_diplomacy"
+    },
+    {
+     "op": "expect",
+     "path": "$after_diplomacy",
+     "equals": {
+      "$ceilDiv": [
+       "${before_diplomacy}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.narn.diplomat"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after_intrigue"
+    },
+    {
+     "op": "expect",
+     "path": "$after_intrigue",
+     "equals": {
+      "$ceilDiv": [
+       "${before_intrigue}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.narn.diplomat"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after_psi"
+    },
+    {
+     "op": "expect",
+     "path": "$after_psi",
+     "equals": {
+      "$ceilDiv": [
+       "${before_psi}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.narn.diplomat"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after_leadership"
+    },
+    {
+     "op": "expect",
+     "path": "$after_leadership",
+     "equals": {
+      "$ceilDiv": [
+       "${before_leadership}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.narn.diplomat"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after_military"
+    },
+    {
+     "op": "expect",
+     "path": "$after_military",
+     "equals": {
+      "$ceilDiv": [
+       "${before_military}",
+       2
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > owner:1565 paid legal play and printed outcome",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:1565"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.narn.diplomat"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before_diplomacy"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.narn.diplomat"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before_intrigue"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.narn.diplomat"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before_psi"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.narn.diplomat"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before_leadership"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.narn.diplomat"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before_military"
+    },
+    {
+     "op": "invoke",
+     "method": "factionMarkTotal",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-narn]"
+      },
+      "doom"
+     ],
+     "as": "factionMarks"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.narn.diplomat"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after_diplomacy"
+    },
+    {
+     "op": "expect",
+     "path": "$after_diplomacy",
+     "equals": {
+      "$max": [
+       0,
+       {
+        "$add": [
+         "${before_diplomacy}",
+         {
+          "$mul": [
+           "${factionMarks}",
+           -1
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.narn.diplomat"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after_intrigue"
+    },
+    {
+     "op": "expect",
+     "path": "$after_intrigue",
+     "equals": {
+      "$max": [
+       0,
+       {
+        "$add": [
+         "${before_intrigue}",
+         {
+          "$mul": [
+           "${factionMarks}",
+           -1
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.narn.diplomat"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after_psi"
+    },
+    {
+     "op": "expect",
+     "path": "$after_psi",
+     "equals": {
+      "$max": [
+       0,
+       {
+        "$add": [
+         "${before_psi}",
+         {
+          "$mul": [
+           "${factionMarks}",
+           -1
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.narn.diplomat"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after_leadership"
+    },
+    {
+     "op": "expect",
+     "path": "$after_leadership",
+     "equals": {
+      "$max": [
+       0,
+       {
+        "$add": [
+         "${before_leadership}",
+         {
+          "$mul": [
+           "${factionMarks}",
+           -1
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.narn.diplomat"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after_military"
+    },
+    {
+     "op": "expect",
+     "path": "$after_military",
+     "equals": {
+      "$max": [
+       0,
+       {
+        "$add": [
+         "${before_military}",
+         {
+          "$mul": [
+           "${factionMarks}",
+           -1
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > owner:1493 paid legal play and printed outcome",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:1493"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.normalDamage",
+     "as": "oldDamage"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": {
+      "$add": [
+       "${oldDamage}",
+       3
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > owner:308 serializable deterministic replay",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:308"
+     ]
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "first"
+    },
+    {
+     "op": "delete",
+     "path": "$first.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "second"
+    },
+    {
+     "op": "delete",
+     "path": "$second.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$second",
+     "equals": "${first}"
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > owner:1607 serializable deterministic replay",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:1607"
+     ]
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "first"
+    },
+    {
+     "op": "delete",
+     "path": "$first.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "second"
+    },
+    {
+     "op": "delete",
+     "path": "$second.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$second",
+     "equals": "${first}"
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > owner:333 serializable deterministic replay",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:333"
+     ]
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "first"
+    },
+    {
+     "op": "delete",
+     "path": "$first.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "second"
+    },
+    {
+     "op": "delete",
+     "path": "$second.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$second",
+     "equals": "${first}"
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > owner:1565 serializable deterministic replay",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:1565"
+     ]
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "first"
+    },
+    {
+     "op": "delete",
+     "path": "$first.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "second"
+    },
+    {
+     "op": "delete",
+     "path": "$second.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$second",
+     "equals": "${first}"
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > owner:1493 serializable deterministic replay",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:1493"
+     ]
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "first"
+    },
+    {
+     "op": "delete",
+     "path": "$first.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "second"
+    },
+    {
+     "op": "delete",
+     "path": "$second.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$second",
+     "equals": "${first}"
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > owner:308 rejects unavailable source",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:308"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:308"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:308"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:308"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > owner:1607 rejects unavailable source",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:1607"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:1607"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:1607"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:1607"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > owner:308 rejects insufficient payment without effects",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:308"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 40
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > owner:333 rejects insufficient payment without effects",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:333"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 40
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > owner:1565 rejects insufficient payment without effects",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:1565"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 40
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > owner:1493 rejects insufficient payment without effects",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:1493"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 40
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > Dan applies influence without reducing rating and caps at available allowance",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:308"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 39
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 40
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 40
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays",
+     "length": 0
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > Dan applies available temporary allowance when ordinary allowance is exhausted",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:308"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 39
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].temporaryInfluence",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].temporaryInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 40
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > Ur'nammu counts attached Lost aftermaths and possessed Doom, ignoring armor and other faction Doom",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:1607"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.attackDamageResistUntilEot",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${markSource}.marks.doom",
+     "value": 9
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays",
+     "length": 0
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > Ur'nammu cannot intentionally damage his own faction",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:1607"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.controllerSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "${target}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > Defame targets the current ambassador, including one's own, and adds later bonuses normally",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:333"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.diplomacy",
+     "value": 6
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.narn.diplomat"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.narn.diplomat"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": {
+      "$ceilDiv": [
+       "${before}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.instances.${target}.continuous",
+     "value": {
+      "sourceId": "${target}",
+      "ability": "diplomacy",
+      "amount": 2,
+      "until": "endOfTurn",
+      "createsPsi": false
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.narn.diplomat"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after2"
+    },
+    {
+     "op": "expect",
+     "path": "$after2",
+     "equals": {
+      "$add": [
+       {
+        "$ceilDiv": [
+         "${before}",
+         2
+        ]
+       },
+       2
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > Defame excludes non-ambassadors and rechecks a saved target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:333"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "${markSource}"
+     }
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "value": "${markSource}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > Troubles snapshots all faction Doom, not just target Doom",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:1565"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.narn.diplomat"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${markSource}.marks.doom",
+     "value": 8
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.narn.diplomat"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": {
+      "$add": [
+       "${before}",
+       -2
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > The Just Suffer rejects target doom but permits the mark elsewhere in its faction",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:1493"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks.doom",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "${target}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > The Just Suffer rejects target shadow but permits the mark elsewhere in its faction",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:1493"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks.shadow",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "${target}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > The Just Suffer rejects own faction and no marked faction",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:1493"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.controllerSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${markSource}.marks",
+     "value": {}
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > owner:333 reverses only its grants, retains payment, and expires after source departure",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:333"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.narn.diplomat"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-narn",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reversal"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${reversal}"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.narn.diplomat"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "afterReverse"
+    },
+    {
+     "op": "expect",
+     "path": "$afterReverse",
+     "equals": "${before}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    },
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:333"
+     ],
+     "as": "next"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "removed"
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.narn.diplomat"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "afterExpire"
+    },
+    {
+     "op": "expect",
+     "path": "$afterExpire",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > owner:1565 reverses only its grants, retains payment, and expires after source departure",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:1565"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.narn.diplomat"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-narn",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reversal"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${reversal}"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.narn.diplomat"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "afterReverse"
+    },
+    {
+     "op": "expect",
+     "path": "$afterReverse",
+     "equals": "${before}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    },
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:1565"
+     ],
+     "as": "next"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "removed"
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.narn.diplomat"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "afterExpire"
+    },
+    {
+     "op": "expect",
+     "path": "$afterExpire",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > The Just Suffer damage can be reversed without refunding payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:1493"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 3
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-narn",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reversal"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${reversal}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > owner:1607 rechecks departed target before payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:1607"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > owner:333 rechecks departed target before payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:333"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > owner:1565 rechecks departed target before payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:1565"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > owner:1493 rechecks departed target before payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:1493"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > owner:333 resumes its target decision from JSON",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:333"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > owner:1565 resumes its target decision from JSON",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:1565"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > owner:1493 resumes its target decision from JSON",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:1493"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > owner:1607 resumes its target decision from JSON",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:1607"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > Defame halves the current damaged ability, rounding up, and stacks sequentially",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:333"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.diplomacy",
+     "value": 7
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 2
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.narn.diplomat"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.narn.diplomat"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after1"
+    },
+    {
+     "op": "expect",
+     "path": "$after1",
+     "equals": {
+      "$ceilDiv": [
+       "${before}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:333",
+     "zone": "hand",
+     "as": "second"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${second}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "fixture.narn.diplomat"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after2"
+    },
+    {
+     "op": "expect",
+     "path": "$after2",
+     "equals": {
+      "$ceilDiv": [
+       {
+        "$ceilDiv": [
+         "${before}",
+         2
+        ]
+       },
+       2
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > Defame may target your own ambassador",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:333"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "ambassador"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "${ambassador}"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${ambassador}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > The Just Suffer final validation rechecks newly gained marks without payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:1493"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks.shadow",
+     "value": 1
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > The Just Suffer final validation rechecks a now-unmarked faction",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:1493"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${markSource}.marks",
+     "value": {}
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > owner:333 reversal protects a recipient's new entry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:333"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.entryGeneration",
+     "as": "gen"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.continuous",
+     "value": [
+      {
+       "sourceId": "${subject}",
+       "ability": "leadership",
+       "amount": -3,
+       "until": "endOfTurn",
+       "createsPsi": false
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-narn",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reversal"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${reversal}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.continuous",
+     "length": 1
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > owner:1565 reversal protects a recipient's new entry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:1565"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.entryGeneration",
+     "as": "gen"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.continuous",
+     "value": [
+      {
+       "sourceId": "${subject}",
+       "ability": "leadership",
+       "amount": -3,
+       "until": "endOfTurn",
+       "createsPsi": false
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-narn",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reversal"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${reversal}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.continuous",
+     "length": 1
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > Ur'nammu ignores a detached Lost aftermath and deals no damage to neutralized targets",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:1607"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${aftermath}.attachedTo",
+     "value": null
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 1
+    },
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:1607"
+     ],
+     "as": "next"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > The Just Suffer reversal retains secondary neutralization",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:1493"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.leadership",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.severeDamage",
+     "as": "severe"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.severeDamage",
+     "greaterThan": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-narn",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reversal"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${reversal}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.severeDamage",
+     "equals": "${severe}"
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > Dan's faction target validation excludes his own faction",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:308"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "activatedTargetLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "rotate": true,
+       "target": "faction",
+       "ops": []
+      },
+      {
+       "$undefined": true
+      },
+      "seat-human"
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Targeted penalties / R1 sequential effects, R2 own-faction damage > Ur'nammu retains the actual damage after its source leaves and cannot target fleets",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "targeted-penalty-fixtures#penaltySetup",
+     "args": [
+      "owner:1607"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.cruiser",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "${fleet}"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 2
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

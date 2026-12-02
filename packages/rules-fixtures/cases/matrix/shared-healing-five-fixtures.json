@@ -1,0 +1,5499 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/shared-healing-five-fixtures.ts",
+  "templates": [
+    {
+      "id": "9f5c4007640babfa",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "shared-healing-five-fixtures#healingSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "healingSource"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "healingPatient"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${healingSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${healingSource}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${healingPatient}\"].normalDamage",
+          "value": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${healingSource}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "normal"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${healingPatient}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${healingPatient}\"].normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "healingView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "healingView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "healingView2"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${healingView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${healingView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${healingView2}"
+        }
+      ]
+    },
+    {
+      "id": "9f5c4007640babfa-character",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "shared-healing-five-fixtures#healingSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "healingSource"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "healingPatient"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${healingSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${healingSource}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${healingPatient}\"].normalDamage",
+          "value": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${healingSource}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "normal"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${healingPatient}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${healingPatient}\"].normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "healingView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "healingView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "healingView2"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${healingView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${healingView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${healingView2}"
+        }
+      ]
+    },
+    {
+      "id": "9f5c4007640babfa-attached",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "shared-healing-five-fixtures#healingSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "healingSource"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "healingPatient"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "patientAttachment"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${patientAttachment}\"].attachedTo",
+          "value": "${healingPatient}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${healingSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${healingSource}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${healingPatient}\"].normalDamage",
+          "value": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${healingSource}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "normal"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${healingPatient}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${healingPatient}\"].normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "healingView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "healingView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "healingView2"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${healingView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${healingView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${healingView2}"
+        }
+      ]
+    },
+    {
+      "id": "54a4ab97204072e3",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "shared-healing-five-fixtures#healingSetup",
+          "args": [
+            "${subject}"
+          ],
+          "as": "healingMain"
+        },
+        {
+          "op": "bind",
+          "as": "healingSource",
+          "path": "$subject"
+        },
+        {
+          "op": "bind",
+          "as": "healingPatient",
+          "path": "$target"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${healingSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${healingSource}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${healingPatient}\"].normalDamage",
+          "value": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${healingSource}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "normal"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${healingPatient}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${healingPatient}\"].normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "base",
+          "fixture": "shared-healing-five-fixtures#healingSetup",
+          "args": [
+            "${subject}"
+          ],
+          "as": "healingProtection"
+        },
+        {
+          "op": "bind",
+          "as": "healingSource",
+          "path": "$subject"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${healingSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${healingSource}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "protectedFleet"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "healingAttacker"
+        },
+        {
+          "op": "serial",
+          "as": "healingConflictSerial"
+        },
+        {
+          "op": "bind",
+          "as": "healingConflict",
+          "value": "wave-conflict-${healingConflictSerial}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "${healingConflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${protectedFleet}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.attackContext",
+          "value": {
+            "attackerId": "${healingAttacker}",
+            "targetId": "${protectedFleet}",
+            "conflictId": "${healingConflict}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "resist",
+          "args": [
+            {
+              "$ref": "state.instances[\"${protectedFleet}\"]"
+            },
+            7,
+            "military",
+            false,
+            {
+              "$ref": "state.instances[\"${healingAttacker}\"]"
+            },
+            true
+          ],
+          "as": "fleetDamageBeforeProtection"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${healingSource}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "protect"
+        },
+        {
+          "op": "invoke",
+          "method": "resist",
+          "args": [
+            {
+              "$ref": "state.instances[\"${protectedFleet}\"]"
+            },
+            7,
+            "military",
+            false,
+            {
+              "$ref": "state.instances[\"${healingAttacker}\"]"
+            },
+            true
+          ],
+          "as": "fleetDamageAfterProtection"
+        },
+        {
+          "op": "expect",
+          "path": "$fleetDamageAfterProtection",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${fleetDamageBeforeProtection}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "use",
+          "engine": "healingMain"
+        },
+        {
+          "op": "bind",
+          "as": "healingView0",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "healingView1",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "healingView2",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "healingSnapshot"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${healingView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${healingView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${healingView2}"
+        },
+        {
+          "op": "use",
+          "engine": "healingMain"
+        }
+      ]
+    },
+    {
+      "id": "54a4ab97204072e3-conflict",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "shared-healing-five-fixtures#healingSetup",
+          "args": [
+            "${subject}"
+          ],
+          "as": "healingMain"
+        },
+        {
+          "op": "bind",
+          "as": "healingSource",
+          "path": "$subject"
+        },
+        {
+          "op": "bind",
+          "as": "healingPatient",
+          "path": "$target"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${healingSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${healingSource}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${healingPatient}\"].normalDamage",
+          "value": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${healingSource}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "normal"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${healingPatient}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${healingPatient}\"].normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "base",
+          "fixture": "shared-healing-five-fixtures#healingSetup",
+          "args": [
+            "${subject}"
+          ],
+          "as": "healingProtection"
+        },
+        {
+          "op": "bind",
+          "as": "healingSource",
+          "path": "$subject"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${healingSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${healingSource}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "healingAmbassador",
+          "path": "$host"
+        },
+        {
+          "op": "serial",
+          "as": "healingConflictSerial"
+        },
+        {
+          "op": "bind",
+          "as": "healingConflict",
+          "value": "wave-conflict-${healingConflictSerial}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "${healingConflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${healingAmbassador}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "healingPeerConflict"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${healingConflict}].cardInstanceId",
+          "value": "${healingPeerConflict}"
+        },
+        {
+          "op": "bind",
+          "as": "healingPeerBehavior",
+          "path": "catalog[\"${peer}\"].behaviorRefsByRuleset.published-original-v1",
+          "default": "conflict.intrigue"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${healingConflict}].behaviorId",
+          "value": "${healingPeerBehavior}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${healingSource}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "protect"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${healingConflict}].attackedReductions[0].seatId",
+          "equals": "seat-human"
+        },
+        {
+          "op": "use",
+          "engine": "healingMain"
+        },
+        {
+          "op": "bind",
+          "as": "healingView0",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "healingView1",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "healingView2",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "healingSnapshot"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${healingView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${healingView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${healingView2}"
+        },
+        {
+          "op": "use",
+          "engine": "healingMain"
+        }
+      ]
+    },
+    {
+      "id": "cd502b4a92777557",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "shared-healing-five-fixtures#healingSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "franklinHealer"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${franklinHealer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${franklinHealer}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${target}\"].normalDamage",
+          "value": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${franklinHealer}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${target}\"].normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "franklinOriginalProjection0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "franklinOriginalProjection1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "franklinOriginalProjection2"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${franklinOriginalProjection0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${franklinOriginalProjection1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${franklinOriginalProjection2}"
+        }
+      ]
+    },
+    {
+      "id": "cd502b4a92777557-character-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "shared-healing-five-fixtures#healingSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "franklinHealer"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${franklinHealer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${franklinHealer}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${target}\"].normalDamage",
+          "value": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${franklinHealer}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${target}\"].normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "franklinOriginalProjection0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "franklinOriginalProjection1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "franklinOriginalProjection2"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${franklinOriginalProjection0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${franklinOriginalProjection1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${franklinOriginalProjection2}"
+        }
+      ]
+    },
+    {
+      "id": "cd502b4a92777557-attachment-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "shared-healing-five-fixtures#healingSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "franklinHealer"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "franklinPeerAttachment"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${franklinPeerAttachment}\"].attachedTo",
+          "value": "${target}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${franklinHealer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${franklinHealer}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${target}\"].normalDamage",
+          "value": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${franklinHealer}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${target}\"].normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "franklinOriginalProjection0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "franklinOriginalProjection1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "franklinOriginalProjection2"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${franklinOriginalProjection0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${franklinOriginalProjection1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${franklinOriginalProjection2}"
+        }
+      ]
+    },
+    {
+      "id": "d0fcc11ab05c0504",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "shared-healing-five-fixtures#healingSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "touched"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "patient"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${patient}.printedDelta.psi",
+          "value": 13
+        },
+        {
+          "op": "serial",
+          "as": "attemptSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${attemptSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${patient}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${touched}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "legalFirstAttempt"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${patient}"
+            },
+            "vorlon"
+          ],
+          "as": "marksBefore"
+        },
+        {
+          "op": "invoke",
+          "method": "markGainAllowed",
+          "args": [
+            {
+              "$ref": "state.instances.${patient}"
+            },
+            "vorlon"
+          ],
+          "as": "allowed"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${patient}.controllerSeat",
+          "as": "patientController"
+        },
+        {
+          "op": "invoke",
+          "method": "markCompatible",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=${patientController}]"
+            },
+            "vorlon"
+          ],
+          "as": "compatible"
+        },
+        {
+          "op": "bind",
+          "value": [
+            {
+              "allowed": "${allowed}",
+              "compatible": "${compatible}"
+            }
+          ],
+          "as": "compatibility"
+        },
+        {
+          "op": "bind",
+          "path": "$compatibility[*allowed=true&compatible=true].length",
+          "as": "markGain"
+        },
+        {
+          "op": "serial",
+          "as": "liveConflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${liveConflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${patient}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 10,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${liveConflictSerial}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "touched-play",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${touched}",
+                "label": "Play Touched By Vorlons"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${touched}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${touched}.attachedTo",
+          "equals": "${patient}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${patient}"
+            },
+            "vorlon"
+          ],
+          "as": "marksAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$marksAfter",
+          "equals": {
+            "$add": [
+              "${marksBefore}",
+              "${markGain}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${patient}.normalDamage",
+          "value": 6
+        },
+        {
+          "op": "bind",
+          "path": "state.readyRounds",
+          "as": "priorReadyRounds"
+        },
+        {
+          "op": "set",
+          "path": "state.readyRounds",
+          "value": {
+            "$add": [
+              "${priorReadyRounds}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "ready"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "sustain"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "finishReady",
+          "args": [
+            {
+              "$set": []
+            }
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "normal:5"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${patient}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "priorView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "priorView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "priorView2"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${priorView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${priorView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${priorView2}"
+        }
+      ]
+    },
+    {
+      "id": "d0fcc11ab05c0504-character",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "shared-healing-five-fixtures#healingSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "touched"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "patient"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${patient}.printedDelta.psi",
+          "value": 13
+        },
+        {
+          "op": "serial",
+          "as": "attemptSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${attemptSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${patient}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${touched}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "legalFirstAttempt"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${patient}"
+            },
+            "vorlon"
+          ],
+          "as": "marksBefore"
+        },
+        {
+          "op": "invoke",
+          "method": "markGainAllowed",
+          "args": [
+            {
+              "$ref": "state.instances.${patient}"
+            },
+            "vorlon"
+          ],
+          "as": "allowed"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${patient}.controllerSeat",
+          "as": "patientController"
+        },
+        {
+          "op": "invoke",
+          "method": "markCompatible",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=${patientController}]"
+            },
+            "vorlon"
+          ],
+          "as": "compatible"
+        },
+        {
+          "op": "bind",
+          "value": [
+            {
+              "allowed": "${allowed}",
+              "compatible": "${compatible}"
+            }
+          ],
+          "as": "compatibility"
+        },
+        {
+          "op": "bind",
+          "path": "$compatibility[*allowed=true&compatible=true].length",
+          "as": "markGain"
+        },
+        {
+          "op": "serial",
+          "as": "liveConflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${liveConflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${patient}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 10,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${liveConflictSerial}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "touched-play",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${touched}",
+                "label": "Play Touched By Vorlons"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${touched}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${touched}.attachedTo",
+          "equals": "${patient}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${patient}"
+            },
+            "vorlon"
+          ],
+          "as": "marksAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$marksAfter",
+          "equals": {
+            "$add": [
+              "${marksBefore}",
+              "${markGain}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${patient}.normalDamage",
+          "value": 6
+        },
+        {
+          "op": "bind",
+          "path": "state.readyRounds",
+          "as": "priorReadyRounds"
+        },
+        {
+          "op": "set",
+          "path": "state.readyRounds",
+          "value": {
+            "$add": [
+              "${priorReadyRounds}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "ready"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "sustain"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "finishReady",
+          "args": [
+            {
+              "$set": []
+            }
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "normal:5"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${patient}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "priorView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "priorView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "priorView2"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${priorView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${priorView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${priorView2}"
+        }
+      ]
+    },
+    {
+      "id": "d0fcc11ab05c0504-attachment",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "shared-healing-five-fixtures#healingSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "touched"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "patient"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "sampleAttachment"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sampleAttachment}.attachedTo",
+          "value": "${patient}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${patient}.printedDelta.psi",
+          "value": 13
+        },
+        {
+          "op": "serial",
+          "as": "attemptSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${attemptSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${patient}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${touched}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "legalFirstAttempt"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${patient}"
+            },
+            "vorlon"
+          ],
+          "as": "marksBefore"
+        },
+        {
+          "op": "invoke",
+          "method": "markGainAllowed",
+          "args": [
+            {
+              "$ref": "state.instances.${patient}"
+            },
+            "vorlon"
+          ],
+          "as": "allowed"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${patient}.controllerSeat",
+          "as": "patientController"
+        },
+        {
+          "op": "invoke",
+          "method": "markCompatible",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=${patientController}]"
+            },
+            "vorlon"
+          ],
+          "as": "compatible"
+        },
+        {
+          "op": "bind",
+          "value": [
+            {
+              "allowed": "${allowed}",
+              "compatible": "${compatible}"
+            }
+          ],
+          "as": "compatibility"
+        },
+        {
+          "op": "bind",
+          "path": "$compatibility[*allowed=true&compatible=true].length",
+          "as": "markGain"
+        },
+        {
+          "op": "serial",
+          "as": "liveConflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${liveConflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${patient}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 10,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${liveConflictSerial}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "touched-play",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${touched}",
+                "label": "Play Touched By Vorlons"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${touched}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${touched}.attachedTo",
+          "equals": "${patient}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${patient}"
+            },
+            "vorlon"
+          ],
+          "as": "marksAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$marksAfter",
+          "equals": {
+            "$add": [
+              "${marksBefore}",
+              "${markGain}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${patient}.normalDamage",
+          "value": 6
+        },
+        {
+          "op": "bind",
+          "path": "state.readyRounds",
+          "as": "priorReadyRounds"
+        },
+        {
+          "op": "set",
+          "path": "state.readyRounds",
+          "value": {
+            "$add": [
+              "${priorReadyRounds}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "ready"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "sustain"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "finishReady",
+          "args": [
+            {
+              "$set": []
+            }
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "normal:5"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${patient}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "priorView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "priorView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "priorView2"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${priorView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${priorView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${priorView2}"
+        }
+      ]
+    },
+    {
+      "id": "a5330ec3414b77b7",
+      "params": [],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "sponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${sponsor}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:887",
+          "zone": "hand",
+          "as": "medLab",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${sponsor}\"].printedDelta.intrigue",
+          "value": 20
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "patient"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${patient}\"].printedDelta.intrigue",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${patient}\"].marks",
+          "value": {}
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${medLab}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${medLab}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${patient}\"].normalDamage",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${patient}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "as": "beforePayment"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "activate:${medLab}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "normal"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${beforePayment}",
+              6
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${patient}\"].normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "healingProjection0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "healingProjection1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "healingProjection2"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${healingProjection0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${healingProjection1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${healingProjection2}"
+        }
+      ]
+    },
+    {
+      "id": "a5330ec3414b77b7-attachment",
+      "params": [
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "sponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${sponsor}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:887",
+          "zone": "hand",
+          "as": "medLab",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${sponsor}\"].printedDelta.intrigue",
+          "value": 20
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "patient"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${patient}\"].printedDelta.intrigue",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${patient}\"].marks",
+          "value": {}
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "peerAttachment",
+          "set": {
+            "attachedTo": "${patient}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${medLab}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${medLab}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${patient}\"].normalDamage",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${patient}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "as": "beforePayment"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "activate:${medLab}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "normal"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${beforePayment}",
+              6
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${patient}\"].normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "healingProjection0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "healingProjection1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "healingProjection2"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${healingProjection0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${healingProjection1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${healingProjection2}"
+        }
+      ]
+    },
+    {
+      "id": "2072c9fed5aaeb6b",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "shared-healing-five-fixtures#healingSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "healingSource"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "healingPatient"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${healingSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${healingSource}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${healingPatient}\"].normalDamage",
+          "value": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${healingSource}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "normal"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${healingPatient}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${healingPatient}\"].normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "healingView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "healingView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "healingView2"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${healingView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${healingView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${healingView2}"
+        }
+      ]
+    },
+    {
+      "id": "4f9e1652ad37fdad",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "shared-healing-five-fixtures#healingSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "touched"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "patient"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${patient}.printedDelta.psi",
+          "value": 13
+        },
+        {
+          "op": "serial",
+          "as": "attemptSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${attemptSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${patient}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${touched}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "legalFirstAttempt"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${patient}"
+            },
+            "vorlon"
+          ],
+          "as": "marksBefore"
+        },
+        {
+          "op": "invoke",
+          "method": "markGainAllowed",
+          "args": [
+            {
+              "$ref": "state.instances.${patient}"
+            },
+            "vorlon"
+          ],
+          "as": "allowed"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${patient}.controllerSeat",
+          "as": "patientController"
+        },
+        {
+          "op": "invoke",
+          "method": "markCompatible",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=${patientController}]"
+            },
+            "vorlon"
+          ],
+          "as": "compatible"
+        },
+        {
+          "op": "bind",
+          "value": [
+            {
+              "allowed": "${allowed}",
+              "compatible": "${compatible}"
+            }
+          ],
+          "as": "compatibility"
+        },
+        {
+          "op": "bind",
+          "path": "$compatibility[*allowed=true&compatible=true].length",
+          "as": "markGain"
+        },
+        {
+          "op": "serial",
+          "as": "liveConflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${liveConflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${patient}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 10,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${liveConflictSerial}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "touched-play",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${touched}",
+                "label": "Play Touched By Vorlons"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${touched}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${touched}.attachedTo",
+          "equals": "${patient}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${patient}"
+            },
+            "vorlon"
+          ],
+          "as": "marksAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$marksAfter",
+          "equals": {
+            "$add": [
+              "${marksBefore}",
+              "${markGain}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${patient}.normalDamage",
+          "value": 6
+        },
+        {
+          "op": "bind",
+          "path": "state.readyRounds",
+          "as": "priorReadyRounds"
+        },
+        {
+          "op": "set",
+          "path": "state.readyRounds",
+          "value": {
+            "$add": [
+              "${priorReadyRounds}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "ready"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "sustain"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "finishReady",
+          "args": [
+            {
+              "$set": []
+            }
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "normal:5"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${patient}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "priorView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "priorView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "priorView2"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${priorView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${priorView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${priorView2}"
+        }
+      ]
+    },
+    {
+      "id": "8009ab62183a0f33",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "sponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${sponsor}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:887",
+          "zone": "hand",
+          "as": "medLab",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${sponsor}\"].printedDelta.intrigue",
+          "value": 20
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "patient"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${patient}\"].printedDelta.intrigue",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${patient}\"].marks",
+          "value": {}
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${medLab}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${medLab}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${patient}\"].normalDamage",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${patient}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "as": "beforePayment"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "activate:${medLab}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "normal"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${beforePayment}",
+              6
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${patient}\"].normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "healingProjection0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "healingProjection1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "healingProjection2"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${healingProjection0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${healingProjection1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${healingProjection2}"
+        }
+      ]
+    },
+    {
+      "id": "9a695a7757ab2e35",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "replay"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "replayedCard"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "beforeReplay"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "prePassSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.decisionId",
+          "as": "prePassDecision"
+        },
+        {
+          "op": "bind",
+          "as": "auditId",
+          "value": "audit-${beforeReplay.version}-${prePassSerial}-${prePassDecision}-pass"
+        },
+        {
+          "op": "for",
+          "over": {
+            "attempt": [
+              {
+                "first": [
+                  0
+                ],
+                "repeat": []
+              },
+              {
+                "first": [],
+                "repeat": [
+                  0
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "restore",
+                  "name": "before"
+                },
+                {
+                  "op": "invoke",
+                  "method": "snapshot",
+                  "as": "restored"
+                },
+                {
+                  "op": "expect",
+                  "path": "$restored",
+                  "equals": "${beforeReplay}"
+                }
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.options.$map:id",
+              "contains": "pass"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "pass",
+              "commandId": "${auditId}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": true
+            },
+            {
+              "op": "expect",
+              "path": "state.version",
+              "greaterThan": "${beforeReplay.version}"
+            },
+            {
+              "op": "expect",
+              "path": "state.pending.chooserSeat",
+              "equals": "seat-narn"
+            },
+            {
+              "op": "expect",
+              "path": "state.passMarks",
+              "contains": "seat-human"
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${replayedCard}.zone",
+              "equals": "hand"
+            },
+            {
+              "op": "for",
+              "over": {
+                "seat": "state.factions.$map:seatId"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].influenceRating",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "state.factions[seatId=${seat}].appliedInfluence",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "instance": "state.instances.$values"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "state.factions.$map:seatId",
+                  "contains": "${instance.ownerSeat}"
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.normalDamage",
+                  "atLeast": 0
+                },
+                {
+                  "op": "expect",
+                  "path": "$instance.severeDamage",
+                  "atLeast": 0
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "snapshot",
+              "as": "settled"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-human",
+              "as": "humanView"
+            },
+            {
+              "op": "bind",
+              "path": "view.seat-narn",
+              "as": "narnView"
+            },
+            {
+              "op": "bind",
+              "as": "output",
+              "value": {
+                "state": "${settled}",
+                "human": "${humanView}",
+                "other": "${narnView}"
+              }
+            },
+            {
+              "op": "for",
+              "over": {
+                "first": "$attempt.first"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output.state",
+                  "notEquals": "${beforeReplay}"
+                },
+                {
+                  "op": "bind",
+                  "as": "firstReplay",
+                  "value": "${output}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "repeat": "$attempt.repeat"
+              },
+              "steps": [
+                {
+                  "op": "expect",
+                  "path": "$output",
+                  "equals": "${firstReplay}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "shared-healing-five-fixtures#healingSetup",
+          "args": [
+            "${subject}"
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "franklinHealer"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${franklinHealer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${franklinHealer}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${target}\"].normalDamage",
+          "value": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${franklinHealer}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${target}\"].normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "franklinOriginalProjection0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "franklinOriginalProjection1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "franklinOriginalProjection2"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${franklinOriginalProjection0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${franklinOriginalProjection1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${franklinOriginalProjection2}"
+        }
+      ]
+    },
+    {
+      "id": "1c1d33500ae3e346",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "shared-healing-five-fixtures#healingSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "healingSource"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "healingPatient"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${healingSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${healingSource}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${healingPatient}.normalDamage",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${healingPatient}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "as": "healingPaidBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "activate:${healingSource}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "normal"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${healingPatient}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${healingPaidBefore}",
+              6
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${healingPatient}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "healingProjection0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "healingProjection1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "healingProjection2"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${healingProjection0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${healingProjection1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${healingProjection2}"
+        }
+      ]
+    },
+    {
+      "id": "907f8aca5f20d4ee",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "shared-healing-five-fixtures#healingSetup",
+          "args": [
+            "${subject}",
+            {
+              "$card": "${peer}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "touched"
+        },
+        {
+          "op": "bind",
+          "path": "$target",
+          "as": "patient"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "sampleAttachment"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sampleAttachment}.attachedTo",
+          "value": "${patient}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${patient}.printedDelta.psi",
+          "value": 13
+        },
+        {
+          "op": "serial",
+          "as": "attemptSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${attemptSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${patient}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${touched}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "legalFirstAttempt"
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${touched}"
+            }
+          ],
+          "as": "touchedBehavior"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathTargets",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[0]"
+            },
+            "any-participant",
+            {
+              "$ref": "state.instances.__noTarget"
+            },
+            {
+              "$ref": "$touchedBehavior.aftermath"
+            }
+          ],
+          "as": "touchedBlockedTargets"
+        },
+        {
+          "op": "expect",
+          "path": "$touchedBlockedTargets",
+          "notContains": "${patient}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${sampleAttachment}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$host",
+          "as": "patient"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${patient}"
+            },
+            "vorlon"
+          ],
+          "as": "marksBefore"
+        },
+        {
+          "op": "invoke",
+          "method": "markGainAllowed",
+          "args": [
+            {
+              "$ref": "state.instances.${patient}"
+            },
+            "vorlon"
+          ],
+          "as": "allowed"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${patient}.controllerSeat",
+          "as": "patientController"
+        },
+        {
+          "op": "invoke",
+          "method": "markCompatible",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=${patientController}]"
+            },
+            "vorlon"
+          ],
+          "as": "compatible"
+        },
+        {
+          "op": "bind",
+          "value": [
+            {
+              "allowed": "${allowed}",
+              "compatible": "${compatible}"
+            }
+          ],
+          "as": "compatibility"
+        },
+        {
+          "op": "bind",
+          "path": "$compatibility[*allowed=true&compatible=true].length",
+          "as": "markGain"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${patient}.printedDelta.psi",
+          "value": 13
+        },
+        {
+          "op": "serial",
+          "as": "liveConflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${liveConflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${patient}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 10,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "wave-conflict-${liveConflictSerial}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "touched-play",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${touched}",
+                "label": "Play Touched By Vorlons"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${touched}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${touched}.attachedTo",
+          "equals": "${patient}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${patient}"
+            },
+            "vorlon"
+          ],
+          "as": "marksAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$marksAfter",
+          "equals": {
+            "$add": [
+              "${marksBefore}",
+              "${markGain}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${patient}.normalDamage",
+          "value": 6
+        },
+        {
+          "op": "bind",
+          "path": "state.readyRounds",
+          "as": "priorReadyRounds"
+        },
+        {
+          "op": "set",
+          "path": "state.readyRounds",
+          "value": {
+            "$add": [
+              "${priorReadyRounds}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "ready"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "sustain"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "finishReady",
+          "args": [
+            {
+              "$set": []
+            }
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "normal:5"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${patient}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "priorView0"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "priorView1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "priorView2"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${priorView0}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${priorView1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${priorView2}"
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "9f5c4007640babfa",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:400') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:400"
+      }
+    },
+    {
+      "template": "9f5c4007640babfa",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:400') > layer mechanism — behavior:character.dr-sarah-chambers",
+      "args": {
+        "subject": "owner:400"
+      }
+    },
+    {
+      "template": "9f5c4007640babfa",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:401') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:401"
+      }
+    },
+    {
+      "template": "9f5c4007640babfa",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:401') > layer mechanism — behavior:character.dr-sarah-chambers",
+      "args": {
+        "subject": "owner:401"
+      }
+    },
+    {
+      "template": "9f5c4007640babfa-character",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:400') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:400",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "9f5c4007640babfa-character",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:400') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:400",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "9f5c4007640babfa-character",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:400') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:400",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "9f5c4007640babfa-character",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:400') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:400",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "9f5c4007640babfa-character",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:400') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:400",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "9f5c4007640babfa-character",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:401') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:401",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "9f5c4007640babfa-character",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:401') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:401",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "9f5c4007640babfa-character",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:401') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:401",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "9f5c4007640babfa-character",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:401') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:401",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "9f5c4007640babfa-character",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:401') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:401",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "9f5c4007640babfa-attached",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:400') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:400",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "9f5c4007640babfa-attached",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:400') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:400",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "9f5c4007640babfa-attached",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:400') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:400",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "9f5c4007640babfa-attached",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:400') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:400",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "9f5c4007640babfa-attached",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:400') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:400",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "9f5c4007640babfa-attached",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:400') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:400",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "9f5c4007640babfa-attached",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:400') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:400",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "9f5c4007640babfa-attached",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:400') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:400",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "9f5c4007640babfa-attached",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:400') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:400",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "9f5c4007640babfa-attached",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:400') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:400",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "9f5c4007640babfa-attached",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:401') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:401",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "9f5c4007640babfa-attached",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:401') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:401",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "9f5c4007640babfa-attached",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:401') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:401",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "9f5c4007640babfa-attached",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:401') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:401",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "9f5c4007640babfa-attached",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:401') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:401",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "9f5c4007640babfa-attached",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:401') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:401",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "9f5c4007640babfa-attached",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:401') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:401",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "9f5c4007640babfa-attached",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:401') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:401",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "9f5c4007640babfa-attached",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:401') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:401",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "9f5c4007640babfa-attached",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:401') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:401",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "54a4ab97204072e3",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:400') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:400",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "54a4ab97204072e3",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:400') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:400",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "54a4ab97204072e3",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:400') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:400",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "54a4ab97204072e3",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:400') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:400",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "54a4ab97204072e3",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:400') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:400",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "54a4ab97204072e3",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:401') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:401",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "54a4ab97204072e3",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:401') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:401",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "54a4ab97204072e3",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:401') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:401",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "54a4ab97204072e3",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:401') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:401",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "54a4ab97204072e3",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:401') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:401",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "54a4ab97204072e3-conflict",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:400') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:400",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "54a4ab97204072e3-conflict",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:400') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:400",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "54a4ab97204072e3-conflict",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:400') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:400",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "54a4ab97204072e3-conflict",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:400') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:400",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "54a4ab97204072e3-conflict",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:400') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:400",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "54a4ab97204072e3-conflict",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:401') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:401",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "54a4ab97204072e3-conflict",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:401') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:401",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "54a4ab97204072e3-conflict",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:401') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:401",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "54a4ab97204072e3-conflict",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:401') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:401",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "54a4ab97204072e3-conflict",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:401') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:401",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "cd502b4a92777557",
+      "name": "enabled card: 'Stephen Franklin' ('owner:1401') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:1401"
+      }
+    },
+    {
+      "template": "cd502b4a92777557",
+      "name": "enabled card: 'Stephen Franklin' ('owner:1401') > layer mechanism — behavior:character.stephen-franklin",
+      "args": {
+        "subject": "owner:1401"
+      }
+    },
+    {
+      "template": "cd502b4a92777557-character-peer",
+      "name": "enabled card: 'Stephen Franklin' ('owner:1401') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1401",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "cd502b4a92777557-character-peer",
+      "name": "enabled card: 'Stephen Franklin' ('owner:1401') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1401",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "cd502b4a92777557-character-peer",
+      "name": "enabled card: 'Stephen Franklin' ('owner:1401') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1401",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "cd502b4a92777557-character-peer",
+      "name": "enabled card: 'Stephen Franklin' ('owner:1401') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1401",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "cd502b4a92777557-character-peer",
+      "name": "enabled card: 'Stephen Franklin' ('owner:1401') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1401",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "cd502b4a92777557-attachment-peer",
+      "name": "enabled card: 'Stephen Franklin' ('owner:1401') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:1401",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "cd502b4a92777557-attachment-peer",
+      "name": "enabled card: 'Stephen Franklin' ('owner:1401') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:1401",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "cd502b4a92777557-attachment-peer",
+      "name": "enabled card: 'Stephen Franklin' ('owner:1401') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:1401",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "cd502b4a92777557-attachment-peer",
+      "name": "enabled card: 'Stephen Franklin' ('owner:1401') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:1401",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "cd502b4a92777557-attachment-peer",
+      "name": "enabled card: 'Stephen Franklin' ('owner:1401') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:1401",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "cd502b4a92777557-attachment-peer",
+      "name": "enabled card: 'Stephen Franklin' ('owner:1401') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:1401",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "cd502b4a92777557-attachment-peer",
+      "name": "enabled card: 'Stephen Franklin' ('owner:1401') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:1401",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "cd502b4a92777557-attachment-peer",
+      "name": "enabled card: 'Stephen Franklin' ('owner:1401') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:1401",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "cd502b4a92777557-attachment-peer",
+      "name": "enabled card: 'Stephen Franklin' ('owner:1401') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:1401",
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "cd502b4a92777557-attachment-peer",
+      "name": "enabled card: 'Stephen Franklin' ('owner:1401') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:1401",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "d0fcc11ab05c0504",
+      "name": "enabled card: 'Touched By Vorlons' ('owner:1551') > layer core — type-appropriate core pipeline",
+      "args": {
+        "subject": "owner:1551"
+      }
+    },
+    {
+      "template": "d0fcc11ab05c0504",
+      "name": "enabled card: 'Touched By Vorlons' ('owner:1551') > layer mechanism — behavior:aftermath.touched-by-vorlons, op:addMark",
+      "args": {
+        "subject": "owner:1551"
+      }
+    },
+    {
+      "template": "d0fcc11ab05c0504-character",
+      "name": "enabled card: 'Touched By Vorlons' ('owner:1551') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1551",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "d0fcc11ab05c0504-character",
+      "name": "enabled card: 'Touched By Vorlons' ('owner:1551') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1551",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "d0fcc11ab05c0504-character",
+      "name": "enabled card: 'Touched By Vorlons' ('owner:1551') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1551",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "d0fcc11ab05c0504-character",
+      "name": "enabled card: 'Touched By Vorlons' ('owner:1551') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1551",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "d0fcc11ab05c0504-character",
+      "name": "enabled card: 'Touched By Vorlons' ('owner:1551') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1551",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "d0fcc11ab05c0504-attachment",
+      "name": "enabled card: 'Touched By Vorlons' ('owner:1551') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "subject": "owner:1551",
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "d0fcc11ab05c0504-attachment",
+      "name": "enabled card: 'Touched By Vorlons' ('owner:1551') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "subject": "owner:1551",
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "d0fcc11ab05c0504-attachment",
+      "name": "enabled card: 'Touched By Vorlons' ('owner:1551') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "subject": "owner:1551",
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "d0fcc11ab05c0504-attachment",
+      "name": "enabled card: 'Touched By Vorlons' ('owner:1551') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "subject": "owner:1551",
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "d0fcc11ab05c0504-attachment",
+      "name": "enabled card: 'Touched By Vorlons' ('owner:1551') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "subject": "owner:1551",
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "d0fcc11ab05c0504-attachment",
+      "name": "enabled card: 'Touched By Vorlons' ('owner:1551') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "subject": "owner:1551",
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "d0fcc11ab05c0504-attachment",
+      "name": "enabled card: 'Touched By Vorlons' ('owner:1551') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "subject": "owner:1551",
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "d0fcc11ab05c0504-attachment",
+      "name": "enabled card: 'Touched By Vorlons' ('owner:1551') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "subject": "owner:1551",
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "d0fcc11ab05c0504-attachment",
+      "name": "enabled card: 'Touched By Vorlons' ('owner:1551') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "subject": "owner:1551",
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "a5330ec3414b77b7",
+      "name": "enabled card: 'Med Lab' ('owner:887') > layer core — type-appropriate core pipeline",
+      "args": {}
+    },
+    {
+      "template": "a5330ec3414b77b7",
+      "name": "enabled card: 'Med Lab' ('owner:887') > layer mechanism — behavior:enhancement.med-lab",
+      "args": {}
+    },
+    {
+      "template": "a5330ec3414b77b7-attachment",
+      "name": "enabled card: 'Med Lab' ('owner:887') > layer type-interaction × enhancement (sample≤5; 5/240) > vs No Alternatives",
+      "args": {
+        "peer": "owner:1001"
+      }
+    },
+    {
+      "template": "a5330ec3414b77b7-attachment",
+      "name": "enabled card: 'Med Lab' ('owner:887') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Nowhere to Hide",
+      "args": {
+        "peer": "owner:1024"
+      }
+    },
+    {
+      "template": "a5330ec3414b77b7-attachment",
+      "name": "enabled card: 'Med Lab' ('owner:887') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Repeating Lasers",
+      "args": {
+        "peer": "owner:1232"
+      }
+    },
+    {
+      "template": "a5330ec3414b77b7-attachment",
+      "name": "enabled card: 'Med Lab' ('owner:887') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Ties to the Mighty",
+      "args": {
+        "peer": "owner:1536"
+      }
+    },
+    {
+      "template": "a5330ec3414b77b7-attachment",
+      "name": "enabled card: 'Med Lab' ('owner:887') > layer type-interaction × enhancement (sample≤5; 5/240) > vs Death Incarnate",
+      "args": {
+        "peer": "owner:315"
+      }
+    },
+    {
+      "template": "a5330ec3414b77b7-attachment",
+      "name": "enabled card: 'Med Lab' ('owner:887') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Escape",
+      "args": {
+        "peer": "owner:1003"
+      }
+    },
+    {
+      "template": "a5330ec3414b77b7-attachment",
+      "name": "enabled card: 'Med Lab' ('owner:887') > layer type-interaction × aftermath (sample≤5; 5/183) > vs No Mercy",
+      "args": {
+        "peer": "owner:1004"
+      }
+    },
+    {
+      "template": "a5330ec3414b77b7-attachment",
+      "name": "enabled card: 'Med Lab' ('owner:887') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Renowned Victory",
+      "args": {
+        "peer": "owner:1229"
+      }
+    },
+    {
+      "template": "a5330ec3414b77b7-attachment",
+      "name": "enabled card: 'Med Lab' ('owner:887') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "peer": "owner:1551"
+      }
+    },
+    {
+      "template": "a5330ec3414b77b7-attachment",
+      "name": "enabled card: 'Med Lab' ('owner:887') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Combat Experience",
+      "args": {
+        "peer": "owner:247"
+      }
+    },
+    {
+      "template": "2072c9fed5aaeb6b",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:400') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:400"
+      }
+    },
+    {
+      "template": "2072c9fed5aaeb6b",
+      "name": "enabled card: 'Dr. Sarah Chambers' ('owner:401') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:401"
+      }
+    },
+    {
+      "template": "4f9e1652ad37fdad",
+      "name": "enabled card: 'Touched By Vorlons' ('owner:1551') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:1551"
+      }
+    },
+    {
+      "template": "8009ab62183a0f33",
+      "name": "enabled card: 'Med Lab' ('owner:887') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:887"
+      }
+    },
+    {
+      "template": "9a695a7757ab2e35",
+      "name": "enabled card: 'Stephen Franklin' ('owner:1401') > layer property — zone / influence / uniqueness invariants",
+      "args": {
+        "subject": "owner:1401"
+      }
+    },
+    {
+      "template": "1c1d33500ae3e346",
+      "name": "enabled card: 'Med Lab' ('owner:887') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:887",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "1c1d33500ae3e346",
+      "name": "enabled card: 'Med Lab' ('owner:887') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:887",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "1c1d33500ae3e346",
+      "name": "enabled card: 'Med Lab' ('owner:887') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:887",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "1c1d33500ae3e346",
+      "name": "enabled card: 'Med Lab' ('owner:887') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:887",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "1c1d33500ae3e346",
+      "name": "enabled card: 'Med Lab' ('owner:887') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:887",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "907f8aca5f20d4ee",
+      "name": "enabled card: 'Touched By Vorlons' ('owner:1551') > layer type-interaction × aftermath (sample≤5; 5/183) > vs Touched By Vorlons",
+      "args": {
+        "subject": "owner:1551",
+        "peer": "owner:1551"
+      }
+    }
+  ]
+}

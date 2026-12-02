@@ -1,0 +1,4711 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-faction-services-five.test.ts",
+  "tests": [
+    {
+      "name": "Faction services five / R1 actions, healing, search; R2 p65 e1-e2, p75 e5 > owner:389 whole printing and native entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:389"
+          ],
+          "as": "first"
+        },
+        {
+          "op": "bind",
+          "path": "$definition.printedCost",
+          "as": "cost"
+        },
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:389"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "serial",
+          "as": "pa1"
+        },
+        {
+          "op": "serial",
+          "as": "pb2"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.factionService-${pa1}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.factionService-${pb2}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedCost": 5,
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.factionService-${pa1}",
+          "zone": "support",
+          "as": "nTarget"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${nTarget}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "activationChoices",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "choices"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$path": "$choices[0]"
+            },
+            {
+              "$ref": "state.instances.${nTarget}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${nTarget}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${nTarget}.rotated",
+          "equals": false
+        },
+        {
+          "op": "use",
+          "engine": "first"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${cost}"
+        }
+      ]
+    },
+    {
+      "name": "Faction services five / R1 actions, healing, search; R2 p65 e1-e2, p75 e5 > owner:808 whole printing and native entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:808"
+          ],
+          "as": "first"
+        },
+        {
+          "op": "bind",
+          "path": "$definition.printedCost",
+          "as": "cost"
+        },
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:808"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1160",
+          "zone": "deck",
+          "as": "tgt"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${tgt}"
+        },
+        {
+          "op": "invoke",
+          "method": "characterRetrievalMatches",
+          "args": [
+            "seat-human",
+            {
+              "from": "deck",
+              "filter": "psi-bonus-event",
+              "selection": "first"
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "expect",
+          "path": "$before",
+          "some": {
+            "id": "${tgt}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${subject}:${gen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${tgt}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "use",
+          "engine": "first"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${cost}"
+        }
+      ]
+    },
+    {
+      "name": "Faction services five / R1 actions, healing, search; R2 p65 e1-e2, p75 e5 > owner:812 whole printing and native entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:812"
+          ],
+          "as": "first"
+        },
+        {
+          "op": "bind",
+          "path": "$definition.printedCost",
+          "as": "cost"
+        },
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:812"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "otherAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.marks.conspiracy",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "targetedMarkRequirementMet",
+          "args": [
+            "seat-narn",
+            {
+              "mark": "conspiracy",
+              "amount": 1
+            },
+            "seat-human"
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "targetedMarkRequirementMet",
+          "args": [
+            "seat-narn",
+            {
+              "mark": "conspiracy",
+              "amount": 1
+            },
+            "seat-human"
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "outsideAttackTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "equals": []
+        },
+        {
+          "op": "use",
+          "engine": "first"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${cost}"
+        }
+      ]
+    },
+    {
+      "name": "Faction services five / R1 actions, healing, search; R2 p65 e1-e2, p75 e5 > owner:944 whole printing and native entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:944"
+          ],
+          "as": "first"
+        },
+        {
+          "op": "bind",
+          "path": "$definition.printedCost",
+          "as": "cost"
+        },
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:944"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "serial",
+          "as": "pa3"
+        },
+        {
+          "op": "serial",
+          "as": "pb4"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.factionService-${pa3}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.factionService-${pb4}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedCost": 5,
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.factionService-${pa3}",
+          "zone": "support",
+          "as": "nTarget"
+        },
+        {
+          "op": "serial",
+          "as": "nCid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${nCid}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": true,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-narn",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${nTarget}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "def",
+          "args": [
+            {
+              "$ref": "state.instances.${nTarget}"
+            }
+          ],
+          "as": "tdef"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${nTarget}"
+            },
+            {
+              "$path": "$tdef"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "diplomacy"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${nTarget}"
+            },
+            {
+              "$path": "$tdef"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "use",
+          "engine": "first"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${cost}"
+        }
+      ]
+    },
+    {
+      "name": "Faction services five / R1 actions, healing, search; R2 p65 e1-e2, p75 e5 > owner:945 whole printing and native entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:945"
+          ],
+          "as": "first"
+        },
+        {
+          "op": "bind",
+          "path": "$definition.printedCost",
+          "as": "cost"
+        },
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:945"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "serial",
+          "as": "pa5"
+        },
+        {
+          "op": "serial",
+          "as": "pb6"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.factionService-${pa5}",
+          "from": "owner:94",
+          "set": {
+            "identityKey": "fixture.factionService-${pb6}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedCost": 5,
+            "boldTraits": [
+              "Weapon",
+              "Armor"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.factionService-${pa5}",
+          "zone": "hand",
+          "as": "nTarget"
+        },
+        {
+          "op": "invoke",
+          "method": "def",
+          "args": [
+            {
+              "$ref": "state.instances.${nTarget}"
+            }
+          ],
+          "as": "tdef"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$path": "$tdef"
+            },
+            null,
+            "${host}"
+          ],
+          "as": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$path": "$tdef"
+            },
+            null,
+            "${host}"
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${before}",
+                  -2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "use",
+          "engine": "first"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${cost}"
+        }
+      ]
+    },
+    {
+      "name": "Faction services five / R1 actions, healing, search; R2 p65 e1-e2, p75 e5 > Doctor can be rotated by another player to heal a foreign rotated character without readying it",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:389"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "pa7"
+        },
+        {
+          "op": "serial",
+          "as": "pb8"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.factionService-${pa7}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.factionService-${pb8}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedCost": 5,
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.factionService-${pa7}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Faction services five / R1 actions, healing, search; R2 p65 e1-e2, p75 e5 > Doctor removes only one severe token and does not automatically unneutralize",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:389"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "pa9"
+        },
+        {
+          "op": "serial",
+          "as": "pb10"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.factionService-${pa9}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.factionService-${pb10}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedCost": 5,
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.factionService-${pa9}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.severeDamage",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.severeDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Faction services five / R1 actions, healing, search; R2 p65 e1-e2, p75 e5 > Doctor unneutralizes without rotating the target when severe damage is zero",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:389"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "pa11"
+        },
+        {
+          "op": "serial",
+          "as": "pb12"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.factionService-${pa11}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.factionService-${pb12}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedCost": 5,
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.factionService-${pa11}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Faction services five / R1 actions, healing, search; R2 p65 e1-e2, p75 e5 > Doctor cannot heal a prohibited, undamaged or non-character target",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:389"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "pa13"
+        },
+        {
+          "op": "serial",
+          "as": "pb14"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.factionService-${pa13}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.factionService-${pb14}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedCost": 5,
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.factionService-${pa13}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "invoke",
+          "method": "activationChoices",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "choices"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$path": "$choices[0]"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "l1"
+        },
+        {
+          "op": "expect",
+          "path": "$l1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.cannotHealUntilTurn",
+          "value": "${turn}"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$path": "$choices[0]"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "l2"
+        },
+        {
+          "op": "expect",
+          "path": "$l2",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Faction services five / R1 actions, healing, search; R2 p65 e1-e2, p75 e5 > Doctor target choice survives restart and rejects a changed entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:389"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "pa15"
+        },
+        {
+          "op": "serial",
+          "as": "pb16"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.factionService-${pa15}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.factionService-${pb16}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedCost": 5,
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.factionService-${pa15}",
+          "zone": "support",
+          "as": "a"
+        },
+        {
+          "op": "serial",
+          "as": "pa17"
+        },
+        {
+          "op": "serial",
+          "as": "pb18"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.factionService-${pa17}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.factionService-${pb18}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedCost": 5,
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.factionService-${pa17}",
+          "zone": "support",
+          "as": "b"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${a}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${b}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${a}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${a}"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "pr"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "pm"
+        },
+        {
+          "op": "expect",
+          "path": "$pr",
+          "equals": "${pm}"
+        }
+      ]
+    },
+    {
+      "name": "Faction services five / R1 actions, healing, search; R2 p65 e1-e2, p75 e5 > Stephen in any faction discards Doctor even when Stephen is blanked",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:389"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1401",
+          "zone": "support",
+          "as": "stephen"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${stephen}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Faction services five / R1 actions, healing, search; R2 p65 e1-e2, p75 e5 > Doctor blanking suppresses his coexistence restriction until restored",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:389"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1401",
+          "zone": "support",
+          "as": "stephen"
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Faction services five / R1 actions, healing, search; R2 p65 e1-e2, p75 e5 > Doctor rejects a stale target or source before committing rotation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:389"
+          ],
+          "as": "e1"
+        },
+        {
+          "op": "serial",
+          "as": "pa19"
+        },
+        {
+          "op": "serial",
+          "as": "pb20"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.factionService-${pa19}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.factionService-${pb20}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedCost": 5,
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.factionService-${pa19}",
+          "zone": "support",
+          "as": "a"
+        },
+        {
+          "op": "serial",
+          "as": "pa21"
+        },
+        {
+          "op": "serial",
+          "as": "pb22"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.factionService-${pa21}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.factionService-${pb22}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedCost": 5,
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.factionService-${pa21}",
+          "zone": "support",
+          "as": "b"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${a}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${b}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "g"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.entryGeneration",
+          "value": {
+            "$add": [
+              "${g}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${a}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${a}.normalDamage",
+          "equals": 2
+        },
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:389"
+          ],
+          "as": "e2"
+        },
+        {
+          "op": "serial",
+          "as": "pa23"
+        },
+        {
+          "op": "serial",
+          "as": "pb24"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.factionService-${pa23}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.factionService-${pb24}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedCost": 5,
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.factionService-${pa23}",
+          "zone": "support",
+          "as": "a"
+        },
+        {
+          "op": "serial",
+          "as": "pa25"
+        },
+        {
+          "op": "serial",
+          "as": "pb26"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.factionService-${pa25}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.factionService-${pb26}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedCost": 5,
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.factionService-${pa25}",
+          "zone": "support",
+          "as": "b"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${a}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${b}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${a}.entryGeneration",
+          "as": "g"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${a}.entryGeneration",
+          "value": {
+            "$add": [
+              "${g}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${a}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${a}.normalDamage",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Faction services five / R1 actions, healing, search; R2 p65 e1-e2, p75 e5 > Doctor cannot heal a newly neutralized character or a neutralized supporting character",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:389"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "pa27"
+        },
+        {
+          "op": "serial",
+          "as": "pb28"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.factionService-${pa27}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.factionService-${pb28}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedCost": 5,
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.factionService-${pa27}",
+          "zone": "support",
+          "as": "a"
+        },
+        {
+          "op": "invoke",
+          "method": "activationChoices",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "choices"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${a}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$path": "$choices[0]"
+            },
+            {
+              "$ref": "state.instances.${a}"
+            }
+          ],
+          "as": "l1"
+        },
+        {
+          "op": "expect",
+          "path": "$l1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${a}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${a}.neutralizedAtTurn",
+          "value": "${turn}"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$path": "$choices[0]"
+            },
+            {
+              "$ref": "state.instances.${a}"
+            }
+          ],
+          "as": "l2"
+        },
+        {
+          "op": "expect",
+          "path": "$l2",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Faction services five / R1 actions, healing, search; R2 p65 e1-e2, p75 e5 > Chase discounts either Weapon or Armor once, with source lifecycle",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:945"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "pa29"
+        },
+        {
+          "op": "serial",
+          "as": "pb30"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.factionService-${pa29}",
+          "from": "owner:94",
+          "set": {
+            "identityKey": "fixture.factionService-${pb30}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedCost": 5,
+            "boldTraits": [
+              "Weapon"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.factionService-${pa29}",
+          "zone": "hand",
+          "as": "c0"
+        },
+        {
+          "op": "invoke",
+          "method": "def",
+          "args": [
+            {
+              "$ref": "state.instances.${c0}"
+            }
+          ],
+          "as": "d0"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$path": "$d0"
+            },
+            null,
+            "${host}"
+          ],
+          "as": "b0"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$path": "$d0"
+            },
+            null,
+            "${host}"
+          ],
+          "as": "a0"
+        },
+        {
+          "op": "expect",
+          "path": "$a0",
+          "equals": {
+            "$add": [
+              "${b0}",
+              -2
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "pa31"
+        },
+        {
+          "op": "serial",
+          "as": "pb32"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.factionService-${pa31}",
+          "from": "owner:94",
+          "set": {
+            "identityKey": "fixture.factionService-${pb32}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedCost": 5,
+            "boldTraits": [
+              "Armor"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.factionService-${pa31}",
+          "zone": "hand",
+          "as": "c1"
+        },
+        {
+          "op": "invoke",
+          "method": "def",
+          "args": [
+            {
+              "$ref": "state.instances.${c1}"
+            }
+          ],
+          "as": "d1"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$path": "$d1"
+            },
+            null,
+            "${host}"
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$path": "$d1"
+            },
+            null,
+            "${host}"
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "equals": {
+            "$add": [
+              "${b1}",
+              -2
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "pa33"
+        },
+        {
+          "op": "serial",
+          "as": "pb34"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.factionService-${pa33}",
+          "from": "owner:94",
+          "set": {
+            "identityKey": "fixture.factionService-${pb34}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedCost": 5,
+            "boldTraits": [
+              "Weapon",
+              "Armor"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.factionService-${pa33}",
+          "zone": "hand",
+          "as": "c2"
+        },
+        {
+          "op": "invoke",
+          "method": "def",
+          "args": [
+            {
+              "$ref": "state.instances.${c2}"
+            }
+          ],
+          "as": "d2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$path": "$d2"
+            },
+            null,
+            "${host}"
+          ],
+          "as": "b2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$path": "$d2"
+            },
+            null,
+            "${host}"
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "equals": {
+            "$add": [
+              "${b2}",
+              -2
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "pa35"
+        },
+        {
+          "op": "serial",
+          "as": "pb36"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.factionService-${pa35}",
+          "from": "owner:94",
+          "set": {
+            "identityKey": "fixture.factionService-${pb36}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedCost": 5,
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.factionService-${pa35}",
+          "zone": "hand",
+          "as": "c3"
+        },
+        {
+          "op": "invoke",
+          "method": "def",
+          "args": [
+            {
+              "$ref": "state.instances.${c3}"
+            }
+          ],
+          "as": "d3"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$path": "$d3"
+            },
+            null,
+            "${host}"
+          ],
+          "as": "b3"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$path": "$d3"
+            },
+            null,
+            "${host}"
+          ],
+          "as": "a3"
+        },
+        {
+          "op": "expect",
+          "path": "$a3",
+          "equals": {
+            "$add": [
+              "${b3}",
+              0
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "serial",
+          "as": "pa37"
+        },
+        {
+          "op": "serial",
+          "as": "pb38"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.factionService-${pa37}",
+          "from": "owner:94",
+          "set": {
+            "identityKey": "fixture.factionService-${pb38}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedCost": 5,
+            "boldTraits": [
+              "Weapon"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.factionService-${pa37}",
+          "zone": "hand",
+          "as": "cLast"
+        },
+        {
+          "op": "invoke",
+          "method": "def",
+          "args": [
+            {
+              "$ref": "state.instances.${cLast}"
+            }
+          ],
+          "as": "dLast"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$path": "$dLast"
+            },
+            null,
+            "${host}"
+          ],
+          "as": "last"
+        },
+        {
+          "op": "expect",
+          "path": "$last",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Faction services five / R1 actions, healing, search; R2 p65 e1-e2, p75 e5 > Chase counts unordered racial war pairs once and cannot gain allowance for his own war",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:945"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "serial",
+          "as": "w"
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "war-${w}",
+            "kind": "war",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileSourceAllowances",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.relations[0].parties",
+          "value": [
+            "seat-narn",
+            "seat-league"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "warPairAllowance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "wp"
+        },
+        {
+          "op": "expect",
+          "path": "$wp",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileSourceAllowances",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": 1
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "duplicate",
+            "kind": "war",
+            "parties": [
+              "seat-narn",
+              "seat-league"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileSourceAllowances",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Faction services five / R1 actions, healing, search; R2 p65 e1-e2, p75 e5 > Chase allowance preserves spent debt through blanking and repeated reconciliation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:945"
+          ]
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "foreign-war",
+            "kind": "war",
+            "parties": [
+              "seat-narn",
+              "seat-league"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileSourceAllowances",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.applyInfluence",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            1,
+            {
+              "ordinary": 0,
+              "temporary": 1
+            }
+          ],
+          "as": "ai"
+        },
+        {
+          "op": "expect",
+          "path": "$ai",
+          "equals": null
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileSourceAllowances",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileSourceAllowances",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": 0
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileSourceAllowances",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "pr"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "pm"
+        },
+        {
+          "op": "expect",
+          "path": "$pr",
+          "equals": "${pm}"
+        }
+      ]
+    },
+    {
+      "name": "Faction services five / R1 actions, healing, search; R2 p65 e1-e2, p75 e5 > Chase's allowance does not become rating or power and survives neutralization",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:945"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "rating"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "serial",
+          "as": "w"
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "war-${w}",
+            "kind": "war",
+            "parties": [
+              "seat-narn",
+              "seat-league"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileSourceAllowances",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${rating}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileSourceAllowances",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Faction services five / R1 actions, healing, search; R2 p65 e1-e2, p75 e5 > Lise's requirement is targeted, live, includes friendly plays and persists while neutralized",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:812"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.conspiracy",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "targetedMarkRequirementMet",
+          "args": [
+            "seat-human",
+            {
+              "mark": "conspiracy",
+              "amount": 1
+            },
+            "seat-human"
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.conspiracy",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "targetedMarkRequirementMet",
+          "args": [
+            "seat-human",
+            {
+              "mark": "conspiracy",
+              "amount": 1
+            },
+            "seat-human"
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.conspiracy",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "targetedMarkRequirementMet",
+          "args": [
+            "seat-human",
+            {
+              "mark": "conspiracy",
+              "amount": 1
+            },
+            "seat-human"
+          ],
+          "as": "r3"
+        },
+        {
+          "op": "expect",
+          "path": "$r3",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "targetedMarkRequirementMet",
+          "args": [
+            "seat-human",
+            null,
+            "seat-human"
+          ],
+          "as": "r4"
+        },
+        {
+          "op": "expect",
+          "path": "$r4",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Faction services five / R1 actions, healing, search; R2 p65 e1-e2, p75 e5 > Lise native event commit rejects insufficient extra marks without spending",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:812"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.factionService-conspiracy-event",
+          "from": "fixture.unique.event",
+          "set": {
+            "identityKey": "fixture.factionService-conspiracy-event",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.event.targeted-conspiracy"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.factionService-conspiracy-event",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "otherAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.marks.conspiracy",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "finishPlay",
+          "args": [
+            "seat-narn",
+            "${event}",
+            "${host}"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${otherAmb}.marks.conspiracy",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.operations",
+          "some": {
+            "kind": "damage",
+            "targetInstanceId": "${host}",
+            "amount": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Faction services five / R1 actions, healing, search; R2 p65 e1-e2, p75 e5 > Lise moves her targeted protection with control and loses it on departure",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:812"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.conspiracy",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "targetedMarkRequirementMet",
+          "args": [
+            "seat-human",
+            {
+              "mark": "conspiracy",
+              "amount": 1
+            },
+            "seat-human"
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "targetedMarkRequirementMet",
+          "args": [
+            "seat-human",
+            {
+              "mark": "conspiracy",
+              "amount": 1
+            },
+            "seat-human"
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "targetedMarkRequirementMet",
+          "args": [
+            "seat-human",
+            {
+              "mark": "conspiracy",
+              "amount": 1
+            },
+            "seat-narn"
+          ],
+          "as": "r3"
+        },
+        {
+          "op": "expect",
+          "path": "$r3",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "targetedMarkRequirementMet",
+          "args": [
+            "seat-human",
+            {
+              "mark": "conspiracy",
+              "amount": 1
+            },
+            "seat-narn"
+          ],
+          "as": "r4"
+        },
+        {
+          "op": "expect",
+          "path": "$r4",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Faction services five / R1 actions, healing, search; R2 p65 e1-e2, p75 e5 > Adams may improve diplomacy even when the participant used another ability [R2:p75:e5]",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:944"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "pa39"
+        },
+        {
+          "op": "serial",
+          "as": "pb40"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.factionService-${pa39}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.factionService-${pb40}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedCost": 5,
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.factionService-${pa39}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "serial",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cid}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": true,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-narn",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "def",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "tdef"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$path": "$tdef"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "diplomacy"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$path": "$tdef"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Faction services five / R1 actions, healing, search; R2 p65 e1-e2, p75 e5 > Adams may improve intrigue even when the participant used another ability [R2:p75:e5]",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:944"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "pa41"
+        },
+        {
+          "op": "serial",
+          "as": "pb42"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.factionService-${pa41}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.factionService-${pb42}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedCost": 5,
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.factionService-${pa41}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "serial",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cid}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": true,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-narn",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "def",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "tdef"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$path": "$tdef"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$path": "$tdef"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Faction services five / R1 actions, healing, search; R2 p65 e1-e2, p75 e5 > Adams may improve psi even when the participant used another ability [R2:p75:e5]",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:944"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "pa43"
+        },
+        {
+          "op": "serial",
+          "as": "pb44"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.factionService-${pa43}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.factionService-${pb44}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedCost": 5,
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.factionService-${pa43}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "serial",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cid}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": true,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-narn",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "def",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "tdef"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$path": "$tdef"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "psi"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$path": "$tdef"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Faction services five / R1 actions, healing, search; R2 p65 e1-e2, p75 e5 > Adams may improve leadership even when the participant used another ability [R2:p75:e5]",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:944"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "pa45"
+        },
+        {
+          "op": "serial",
+          "as": "pb46"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.factionService-${pa45}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.factionService-${pb46}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedCost": 5,
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.factionService-${pa45}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "serial",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cid}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": true,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-narn",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "def",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "tdef"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$path": "$tdef"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "leadership"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$path": "$tdef"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Faction services five / R1 actions, healing, search; R2 p65 e1-e2, p75 e5 > Adams rejects a nonparticipant, foreign participant and conflict without a distinct influence loser",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:944"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "pa47"
+        },
+        {
+          "op": "serial",
+          "as": "pb48"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.factionService-${pa47}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.factionService-${pb48}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedCost": 5,
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.factionService-${pa47}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "invoke",
+          "method": "activationChoices",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "choices"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$path": "$choices[0]"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "l1"
+        },
+        {
+          "op": "expect",
+          "path": "$l1",
+          "equals": false
+        },
+        {
+          "op": "serial",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cid}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-narn",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$path": "$choices[0]"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "l2"
+        },
+        {
+          "op": "expect",
+          "path": "$l2",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].war",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$path": "$choices[0]"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "l3"
+        },
+        {
+          "op": "expect",
+          "path": "$l3",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Faction services five / R1 actions, healing, search; R2 p65 e1-e2, p75 e5 > Adams boost is committed once after a restored ability-and-target choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:944"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "pa49"
+        },
+        {
+          "op": "serial",
+          "as": "pb50"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.factionService-${pa49}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.factionService-${pb50}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedCost": 5,
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.factionService-${pa49}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "serial",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cid}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": true,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-narn",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "pr"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "pm"
+        },
+        {
+          "op": "expect",
+          "path": "$pr",
+          "equals": "${pm}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.continuous",
+          "some": {
+            "ability": "intrigue",
+            "amount": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "Faction services five / R1 actions, healing, search; R2 p65 e1-e2, p75 e5 > Lindstrom takes the first Psi-specific modifier including a negative one [R2:p65:e1-e2]",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:808"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1160",
+          "zone": "deck",
+          "as": "first"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:430",
+          "zone": "deck",
+          "as": "second"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${second}",
+          "at": 0
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${first}",
+          "at": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${subject}:${gen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Faction services five / R1 actions, healing, search; R2 p65 e1-e2, p75 e5 > Lindstrom does not retrieve generic all-ability bonuses or conversion-only events",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:808"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1475",
+          "zone": "deck",
+          "as": "g0"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${g0}"
+        },
+        {
+          "op": "invoke",
+          "method": "characterRetrievalMatches",
+          "args": [
+            "seat-human",
+            {
+              "from": "deck",
+              "filter": "psi-bonus-event",
+              "selection": "first"
+            }
+          ],
+          "as": "m0"
+        },
+        {
+          "op": "expect",
+          "path": "$m0",
+          "none": {
+            "id": "${g0}"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:13",
+          "zone": "deck",
+          "as": "g1"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${g1}"
+        },
+        {
+          "op": "invoke",
+          "method": "characterRetrievalMatches",
+          "args": [
+            "seat-human",
+            {
+              "from": "deck",
+              "filter": "psi-bonus-event",
+              "selection": "first"
+            }
+          ],
+          "as": "m1"
+        },
+        {
+          "op": "expect",
+          "path": "$m1",
+          "none": {
+            "id": "${g1}"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:635",
+          "zone": "deck",
+          "as": "g2"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${g2}"
+        },
+        {
+          "op": "invoke",
+          "method": "characterRetrievalMatches",
+          "args": [
+            "seat-human",
+            {
+              "from": "deck",
+              "filter": "psi-bonus-event",
+              "selection": "first"
+            }
+          ],
+          "as": "m2"
+        },
+        {
+          "op": "expect",
+          "path": "$m2",
+          "none": {
+            "id": "${g2}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Faction services five / R1 actions, healing, search; R2 p65 e1-e2, p75 e5 > Lindstrom pays rotation and source discard even when the search fails, and shuffles",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:808"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.randomState",
+          "as": "rs0"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${subject}:${gen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.randomState",
+          "notEquals": "${rs0}"
+        }
+      ]
+    },
+    {
+      "name": "Faction services five / R1 actions, healing, search; R2 p65 e1-e2, p75 e5 > Lindstrom rejects a rotated or blanked source without discarding it",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:808"
+          ],
+          "as": "e1"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${subject}:${gen}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:808"
+          ],
+          "as": "e2"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${subject}:${gen}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Faction services five / R1 actions, healing, search; R2 p65 e1-e2, p75 e5 > Lindstrom's first-match search and shuffle replay identically from a snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:808"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:430",
+          "zone": "deck",
+          "as": "card"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${card}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${subject}:${gen}"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${subject}:${gen}"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "rH"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "rN"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "mH"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "mN"
+        },
+        {
+          "op": "expect",
+          "path": "$rH",
+          "equals": "${mH}"
+        },
+        {
+          "op": "expect",
+          "path": "$rN",
+          "equals": "${mN}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Faction services five / R1 actions, healing, search; R2 p65 e1-e2, p75 e5 > owner:389 rejects unaffordable entry without rotation or payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:389",
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Faction services five / R1 actions, healing, search; R2 p65 e1-e2, p75 e5 > owner:808 rejects unaffordable entry without rotation or payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:808",
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Faction services five / R1 actions, healing, search; R2 p65 e1-e2, p75 e5 > owner:812 rejects unaffordable entry without rotation or payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:812",
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Faction services five / R1 actions, healing, search; R2 p65 e1-e2, p75 e5 > owner:944 rejects unaffordable entry without rotation or payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:944",
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Faction services five / R1 actions, healing, search; R2 p65 e1-e2, p75 e5 > owner:945 rejects unaffordable entry without rotation or payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:945",
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Faction services five / R1 actions, healing, search; R2 p65 e1-e2, p75 e5 > Adams cancellation and scoped reversal preserve unrelated later damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:944"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "pa51"
+        },
+        {
+          "op": "serial",
+          "as": "pb52"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.factionService-${pa51}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.factionService-${pb52}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedCost": 5,
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.factionService-${pa51}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "serial",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cid}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": true,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-narn",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "def",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "tdef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$path": "$tdef"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v0"
+        },
+        {
+          "op": "expect",
+          "path": "$v0",
+          "equals": 7
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.setActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            false
+          ],
+          "as": "receipt"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$path": "$tdef"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v1"
+        },
+        {
+          "op": "expect",
+          "path": "$v1",
+          "equals": 5
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.reverseActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$path": "$receipt"
+            }
+          ],
+          "as": "rev"
+        },
+        {
+          "op": "expect",
+          "path": "$rev",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$path": "$tdef"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v2"
+        },
+        {
+          "op": "expect",
+          "path": "$v2",
+          "equals": 6
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Faction services five / R1 actions, healing, search; R2 p65 e1-e2, p75 e5 > Native event reversal preserves Adams' prior chosen bonus and source rotation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-services-five-fixtures#factionServiceSetup",
+          "args": [
+            "owner:944"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "pa53"
+        },
+        {
+          "op": "serial",
+          "as": "pb54"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.factionService-${pa53}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.factionService-${pb54}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedCost": 5,
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.factionService-${pa53}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "serial",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cid}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": true,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-narn",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "def",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "tdef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "leadership"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:26",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${target}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${event}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$path": "$tdef"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "lead"
+        },
+        {
+          "op": "expect",
+          "path": "$lead",
+          "equals": 5
+        }
+      ]
+    }
+  ]
+}

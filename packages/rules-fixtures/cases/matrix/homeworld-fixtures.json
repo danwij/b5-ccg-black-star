@@ -1,0 +1,2574 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/homeworld-fixtures.ts",
+  "templates": [
+    {
+      "id": "3442b2abd3ff5f43",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "homeworldMain"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedRace",
+          "as": "homeworldFactionRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${homeworldFactionRace}"
+        },
+        {
+          "op": "inject",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "homeworldSource"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "homeworldSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${homeworldSponsor}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${homeworldSource}"
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${homeworldSource}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 10
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "homeworldRatingBefore"
+        },
+        {
+          "op": "inject",
+          "definition": "owner:384",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "homeworldConflictCard"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"owner:384\"].behaviorRefsByRuleset.published-original-v1",
+          "as": "homeworldConflictBehaviorId"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${homeworldConflictBehaviorId}"
+          ],
+          "as": "homeworldConflictBehavior"
+        },
+        {
+          "op": "bind",
+          "path": "$homeworldConflictBehavior.conflict.conflictType",
+          "as": "homeworldConflict_conflictType"
+        },
+        {
+          "op": "bind",
+          "path": "$homeworldConflictBehavior.conflict.multiSide",
+          "as": "homeworldConflict_multiSide"
+        },
+        {
+          "op": "bind",
+          "path": "$homeworldConflictBehavior.conflict.rewardMargin",
+          "as": "homeworldConflict_rewardMargin"
+        },
+        {
+          "op": "bind",
+          "path": "$homeworldConflictBehavior.conflict.war",
+          "as": "homeworldConflict_war"
+        },
+        {
+          "op": "serial",
+          "as": "homeworldConflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${homeworldConflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "${homeworldConflict_conflictType}",
+              "cardInstanceId": "${homeworldConflictCard}",
+              "revealedCardId": null,
+              "behaviorId": "${homeworldConflictBehaviorId}",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": "${homeworldConflict_rewardMargin}",
+              "multiSide": "${homeworldConflict_multiSide}",
+              "war": "${homeworldConflict_war}",
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "initiationAutomaticSupport": 20
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.resumeStack",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "homeworld-bonus"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${homeworldRatingBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${homeworldSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${homeworldSource}\"].rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${homeworldRatingBefore}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "homeworldPeer"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedRace",
+          "as": "homeworldFactionRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${homeworldFactionRace}"
+        },
+        {
+          "op": "inject",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "homeworldSource"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "homeworldSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${homeworldSponsor}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${homeworldSource}"
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "homeworldConflictCard"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].behaviorRefsByRuleset.published-original-v1",
+          "as": "homeworldConflictBehaviorId"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${homeworldConflictBehaviorId}"
+          ],
+          "as": "homeworldConflictBehavior"
+        },
+        {
+          "op": "bind",
+          "path": "$homeworldConflictBehavior.conflict.conflictType",
+          "as": "homeworldConflict_conflictType"
+        },
+        {
+          "op": "bind",
+          "path": "$homeworldConflictBehavior.conflict.multiSide",
+          "as": "homeworldConflict_multiSide"
+        },
+        {
+          "op": "bind",
+          "path": "$homeworldConflictBehavior.conflict.rewardMargin",
+          "as": "homeworldConflict_rewardMargin"
+        },
+        {
+          "op": "bind",
+          "path": "$homeworldConflictBehavior.conflict.war",
+          "as": "homeworldConflict_war"
+        },
+        {
+          "op": "serial",
+          "as": "homeworldConflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${homeworldConflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "${homeworldConflict_conflictType}",
+              "cardInstanceId": "${homeworldConflictCard}",
+              "revealedCardId": null,
+              "behaviorId": "${homeworldConflictBehaviorId}",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": "${homeworldConflict_rewardMargin}",
+              "multiSide": "${homeworldConflict_multiSide}",
+              "war": "${homeworldConflict_war}",
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "initiationAutomaticSupport": 20
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.resumeStack",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "path": "state.operations[*kind=gainInfluence&conflictId=wave-conflict-${homeworldConflictSerial}&seatId=seat-human&amount>0].length",
+          "as": "homeworldPeerPositiveGainCount"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.resume.flow",
+          "as": "homeworldPeerPendingFlow"
+        },
+        {
+          "op": "bind",
+          "as": "homeworldPeerBonusOffered",
+          "value": {
+            "$in": [
+              "${homeworldPeerPendingFlow}",
+              [
+                "homeworld-bonus"
+              ]
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${homeworldSource}\"].rotated",
+          "as": "homeworldPeerRotated"
+        },
+        {
+          "op": "bind",
+          "as": "homeworldPeerOutcome",
+          "value": [
+            "${homeworldPeerBonusOffered}",
+            "${homeworldPeerPositiveGainCount}",
+            "${homeworldPeerRotated}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$homeworldPeerOutcome",
+          "equals": [
+            false,
+            0,
+            false
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "homeworldMain"
+        }
+      ]
+    },
+    {
+      "id": "3442b2abd3ff5f43-no-surprises",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "homeworldMain"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedRace",
+          "as": "homeworldFactionRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${homeworldFactionRace}"
+        },
+        {
+          "op": "inject",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "homeworldSource"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "homeworldSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${homeworldSponsor}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${homeworldSource}"
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${homeworldSource}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 10
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "homeworldRatingBefore"
+        },
+        {
+          "op": "inject",
+          "definition": "owner:384",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "homeworldConflictCard"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"owner:384\"].behaviorRefsByRuleset.published-original-v1",
+          "as": "homeworldConflictBehaviorId"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${homeworldConflictBehaviorId}"
+          ],
+          "as": "homeworldConflictBehavior"
+        },
+        {
+          "op": "bind",
+          "path": "$homeworldConflictBehavior.conflict.conflictType",
+          "as": "homeworldConflict_conflictType"
+        },
+        {
+          "op": "bind",
+          "path": "$homeworldConflictBehavior.conflict.multiSide",
+          "as": "homeworldConflict_multiSide"
+        },
+        {
+          "op": "bind",
+          "path": "$homeworldConflictBehavior.conflict.rewardMargin",
+          "as": "homeworldConflict_rewardMargin"
+        },
+        {
+          "op": "bind",
+          "path": "$homeworldConflictBehavior.conflict.war",
+          "as": "homeworldConflict_war"
+        },
+        {
+          "op": "serial",
+          "as": "homeworldConflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${homeworldConflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "${homeworldConflict_conflictType}",
+              "cardInstanceId": "${homeworldConflictCard}",
+              "revealedCardId": null,
+              "behaviorId": "${homeworldConflictBehaviorId}",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": "${homeworldConflict_rewardMargin}",
+              "multiSide": "${homeworldConflict_multiSide}",
+              "war": "${homeworldConflict_war}",
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "initiationAutomaticSupport": 20
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.resumeStack",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "homeworld-bonus"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${homeworldRatingBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${homeworldSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${homeworldSource}\"].rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${homeworldRatingBefore}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "homeworldPeer"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedRace",
+          "as": "homeworldFactionRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${homeworldFactionRace}"
+        },
+        {
+          "op": "inject",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "homeworldSource"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "homeworldSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${homeworldSponsor}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${homeworldSource}"
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "homeworldConflictCard"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].behaviorRefsByRuleset.published-original-v1",
+          "as": "homeworldConflictBehaviorId"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${homeworldConflictBehaviorId}"
+          ],
+          "as": "homeworldConflictBehavior"
+        },
+        {
+          "op": "bind",
+          "path": "$homeworldConflictBehavior.conflict.conflictType",
+          "as": "homeworldConflict_conflictType"
+        },
+        {
+          "op": "bind",
+          "path": "$homeworldConflictBehavior.conflict.multiSide",
+          "as": "homeworldConflict_multiSide"
+        },
+        {
+          "op": "bind",
+          "path": "$homeworldConflictBehavior.conflict.rewardMargin",
+          "as": "homeworldConflict_rewardMargin"
+        },
+        {
+          "op": "bind",
+          "path": "$homeworldConflictBehavior.conflict.war",
+          "as": "homeworldConflict_war"
+        },
+        {
+          "op": "serial",
+          "as": "homeworldConflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${homeworldConflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "${homeworldConflict_conflictType}",
+              "cardInstanceId": "${homeworldConflictCard}",
+              "revealedCardId": null,
+              "behaviorId": "${homeworldConflictBehaviorId}",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": "${homeworldConflict_rewardMargin}",
+              "multiSide": "${homeworldConflict_multiSide}",
+              "war": "${homeworldConflict_war}",
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-narn",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "initiationAutomaticSupport": 20
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.resumeStack",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "path": "state.operations[*kind=gainInfluence&conflictId=wave-conflict-${homeworldConflictSerial}&seatId=seat-human&amount>0].length",
+          "as": "homeworldPeerPositiveGainCount"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.resume.flow",
+          "as": "homeworldPeerPendingFlow"
+        },
+        {
+          "op": "bind",
+          "as": "homeworldPeerBonusOffered",
+          "value": {
+            "$in": [
+              "${homeworldPeerPendingFlow}",
+              [
+                "homeworld-bonus"
+              ]
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${homeworldSource}\"].rotated",
+          "as": "homeworldPeerRotated"
+        },
+        {
+          "op": "bind",
+          "as": "homeworldPeerOutcome",
+          "value": [
+            "${homeworldPeerBonusOffered}",
+            "${homeworldPeerPositiveGainCount}",
+            "${homeworldPeerRotated}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$homeworldPeerOutcome",
+          "equals": [
+            false,
+            0,
+            false
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "homeworldMain"
+        }
+      ]
+    },
+    {
+      "id": "3442b2abd3ff5f43-death-of-kosh",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "homeworldMain"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedRace",
+          "as": "homeworldFactionRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${homeworldFactionRace}"
+        },
+        {
+          "op": "inject",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "homeworldSource"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "homeworldSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${homeworldSponsor}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${homeworldSource}"
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${homeworldSource}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 10
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "homeworldRatingBefore"
+        },
+        {
+          "op": "inject",
+          "definition": "owner:384",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "homeworldConflictCard"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"owner:384\"].behaviorRefsByRuleset.published-original-v1",
+          "as": "homeworldConflictBehaviorId"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${homeworldConflictBehaviorId}"
+          ],
+          "as": "homeworldConflictBehavior"
+        },
+        {
+          "op": "bind",
+          "path": "$homeworldConflictBehavior.conflict.conflictType",
+          "as": "homeworldConflict_conflictType"
+        },
+        {
+          "op": "bind",
+          "path": "$homeworldConflictBehavior.conflict.multiSide",
+          "as": "homeworldConflict_multiSide"
+        },
+        {
+          "op": "bind",
+          "path": "$homeworldConflictBehavior.conflict.rewardMargin",
+          "as": "homeworldConflict_rewardMargin"
+        },
+        {
+          "op": "bind",
+          "path": "$homeworldConflictBehavior.conflict.war",
+          "as": "homeworldConflict_war"
+        },
+        {
+          "op": "serial",
+          "as": "homeworldConflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${homeworldConflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "${homeworldConflict_conflictType}",
+              "cardInstanceId": "${homeworldConflictCard}",
+              "revealedCardId": null,
+              "behaviorId": "${homeworldConflictBehaviorId}",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": "${homeworldConflict_rewardMargin}",
+              "multiSide": "${homeworldConflict_multiSide}",
+              "war": "${homeworldConflict_war}",
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "initiationAutomaticSupport": 20
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.resumeStack",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "homeworld-bonus"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${homeworldRatingBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${homeworldSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${homeworldSource}\"].rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${homeworldRatingBefore}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "homeworldPeer"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedRace",
+          "as": "homeworldFactionRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${homeworldFactionRace}"
+        },
+        {
+          "op": "inject",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "homeworldSource"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "homeworldSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${homeworldSponsor}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${homeworldSource}"
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "homeworldConflictCard"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].behaviorRefsByRuleset.published-original-v1",
+          "as": "homeworldConflictBehaviorId"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${homeworldConflictBehaviorId}"
+          ],
+          "as": "homeworldConflictBehavior"
+        },
+        {
+          "op": "bind",
+          "path": "$homeworldConflictBehavior.conflict.conflictType",
+          "as": "homeworldConflict_conflictType"
+        },
+        {
+          "op": "bind",
+          "path": "$homeworldConflictBehavior.conflict.multiSide",
+          "as": "homeworldConflict_multiSide"
+        },
+        {
+          "op": "bind",
+          "path": "$homeworldConflictBehavior.conflict.rewardMargin",
+          "as": "homeworldConflict_rewardMargin"
+        },
+        {
+          "op": "bind",
+          "path": "$homeworldConflictBehavior.conflict.war",
+          "as": "homeworldConflict_war"
+        },
+        {
+          "op": "serial",
+          "as": "homeworldConflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${homeworldConflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "${homeworldConflict_conflictType}",
+              "cardInstanceId": "${homeworldConflictCard}",
+              "revealedCardId": null,
+              "behaviorId": "${homeworldConflictBehaviorId}",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": "${homeworldConflict_rewardMargin}",
+              "multiSide": "${homeworldConflict_multiSide}",
+              "war": "${homeworldConflict_war}",
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "initiationAutomaticSupport": 20
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "definition": "owner:69",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "homeworldKoshVictim"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${homeworldKoshVictim}\"].entryGeneration",
+          "as": "homeworldKoshGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${homeworldConflictSerial}].targetCardId",
+          "value": "${homeworldKoshVictim}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${homeworldConflictSerial}].targetCardGeneration",
+          "value": "${homeworldKoshGeneration}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.resumeStack",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "path": "state.operations[*kind=gainInfluence&conflictId=wave-conflict-${homeworldConflictSerial}&seatId=seat-human&amount>0].length",
+          "as": "homeworldPeerPositiveGainCount"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.resume.flow",
+          "as": "homeworldPeerPendingFlow"
+        },
+        {
+          "op": "bind",
+          "as": "homeworldPeerBonusOffered",
+          "value": {
+            "$in": [
+              "${homeworldPeerPendingFlow}",
+              [
+                "homeworld-bonus"
+              ]
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[\"${homeworldSource}\"].rotated",
+          "as": "homeworldPeerRotated"
+        },
+        {
+          "op": "bind",
+          "as": "homeworldPeerOutcome",
+          "value": [
+            "${homeworldPeerBonusOffered}",
+            "${homeworldPeerPositiveGainCount}",
+            "${homeworldPeerRotated}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$homeworldPeerOutcome",
+          "equals": [
+            false,
+            0,
+            false
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "homeworldMain"
+        }
+      ]
+    },
+    {
+      "id": "e84c3d0eb93126e5",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [],
+          "as": "main"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedRace",
+          "as": "sourceRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${sourceRace}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "homeworld"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${homeworld}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${homeworld}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 10
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "ratingBefore"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:384",
+          "zone": "support",
+          "as": "conflictPrinting"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": "${conflictPrinting}",
+              "revealedCardId": null,
+              "behaviorId": "conflict.disruption",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": 5,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "initiationAutomaticSupport": 20
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.resumeStack",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "homeworld-bonus"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${ratingBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${homeworld}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${homeworld}\"].rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${ratingBefore}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [],
+          "as": "sample"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedRace",
+          "as": "sourceRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${sourceRace}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "homeworld"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${homeworld}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "conflictPrinting"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": "${conflictPrinting}",
+              "revealedCardId": null,
+              "behaviorId": "conflict.saber-rattling",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": "seat-narn",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "initiationAutomaticSupport": 20
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.resumeStack",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[*kind=gainInfluence&conflictId=wave-conflict-${conflictSerial}&seatId=seat-human&amount>0].length",
+          "greaterThan": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "ratingBeforeBonus"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${homeworld}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${ratingBeforeBonus}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "e84c3d0eb93126e5-attacking-pawns",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [],
+          "as": "main"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedRace",
+          "as": "sourceRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${sourceRace}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "homeworld"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${homeworld}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${homeworld}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 10
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "ratingBefore"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:384",
+          "zone": "support",
+          "as": "conflictPrinting"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": "${conflictPrinting}",
+              "revealedCardId": null,
+              "behaviorId": "conflict.disruption",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": 5,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "initiationAutomaticSupport": 20
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.resumeStack",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "homeworld-bonus"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${ratingBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${homeworld}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${homeworld}\"].rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${ratingBefore}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [],
+          "as": "sample"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedRace",
+          "as": "sourceRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${sourceRace}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "homeworld"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${homeworld}",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "conflictPrinting"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.ambassador",
+          "zone": "support",
+          "as": "targetedCharacter"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": "${conflictPrinting}",
+              "revealedCardId": null,
+              "behaviorId": "conflict.attacking-pawns",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": "${targetedCharacter}",
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "initiationAutomaticSupport": 20
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.resumeStack",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass",
+          "prefix": "wave-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[*kind=gainInfluence&conflictId=wave-conflict-${conflictSerial}&seatId=seat-human&amount>0].length",
+          "greaterThan": 0
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "ratingBeforeBonus"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${homeworld}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${ratingBeforeBonus}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "d5c26b5a749e7497",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn",
+          "as": "homeworldMain"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${subject}\"].printedRace",
+          "as": "homeworldFactionRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${homeworldFactionRace}"
+        },
+        {
+          "op": "inject",
+          "definition": "${subject}",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "homeworldSource"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "homeworldSponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances[\"${homeworldSponsor}\"].rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${homeworldSource}"
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${homeworldSource}\"].zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 10
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "homeworldRatingBefore"
+        },
+        {
+          "op": "inject",
+          "definition": "owner:384",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "homeworldConflictCard"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"owner:384\"].behaviorRefsByRuleset.published-original-v1",
+          "as": "homeworldConflictBehaviorId"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${homeworldConflictBehaviorId}"
+          ],
+          "as": "homeworldConflictBehavior"
+        },
+        {
+          "op": "bind",
+          "path": "$homeworldConflictBehavior.conflict.conflictType",
+          "as": "homeworldConflict_conflictType"
+        },
+        {
+          "op": "bind",
+          "path": "$homeworldConflictBehavior.conflict.multiSide",
+          "as": "homeworldConflict_multiSide"
+        },
+        {
+          "op": "bind",
+          "path": "$homeworldConflictBehavior.conflict.rewardMargin",
+          "as": "homeworldConflict_rewardMargin"
+        },
+        {
+          "op": "bind",
+          "path": "$homeworldConflictBehavior.conflict.war",
+          "as": "homeworldConflict_war"
+        },
+        {
+          "op": "serial",
+          "as": "homeworldConflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${homeworldConflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "${homeworldConflict_conflictType}",
+              "cardInstanceId": "${homeworldConflictCard}",
+              "revealedCardId": null,
+              "behaviorId": "${homeworldConflictBehaviorId}",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": "${homeworldConflict_rewardMargin}",
+              "multiSide": "${homeworldConflict_multiSide}",
+              "war": "${homeworldConflict_war}",
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "initiationAutomaticSupport": 20
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.resumeStack",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "homeworld-bonus"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${homeworldRatingBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${homeworldSource}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[\"${homeworldSource}\"].rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${homeworldRatingBefore}",
+              2
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "3442b2abd3ff5f43",
+      "name": "enabled card: 'Minbar' ('owner:906') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:906",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "3442b2abd3ff5f43",
+      "name": "enabled card: 'Earth' ('owner:427') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:427",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "3442b2abd3ff5f43",
+      "name": "enabled card: 'Centauri Prime' ('owner:219') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:219",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "3442b2abd3ff5f43",
+      "name": "enabled card: 'Zhabar' ('owner:1731') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:1731",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "3442b2abd3ff5f43",
+      "name": "enabled card: 'Narn Homeworld' ('owner:973') > layer type-interaction × conflict (sample≤5; 5/235) > vs Time Jump",
+      "args": {
+        "subject": "owner:973",
+        "peer": "owner:1537"
+      }
+    },
+    {
+      "template": "3442b2abd3ff5f43-no-surprises",
+      "name": "enabled card: 'Minbar' ('owner:906') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:906",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "3442b2abd3ff5f43-no-surprises",
+      "name": "enabled card: 'Earth' ('owner:427') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:427",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "3442b2abd3ff5f43-no-surprises",
+      "name": "enabled card: 'Centauri Prime' ('owner:219') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:219",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "3442b2abd3ff5f43-no-surprises",
+      "name": "enabled card: 'Zhabar' ('owner:1731') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:1731",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "3442b2abd3ff5f43-no-surprises",
+      "name": "enabled card: 'Narn Homeworld' ('owner:973') > layer type-interaction × conflict (sample≤5; 5/235) > vs No Surprises",
+      "args": {
+        "subject": "owner:973",
+        "peer": "owner:1006"
+      }
+    },
+    {
+      "template": "3442b2abd3ff5f43-death-of-kosh",
+      "name": "enabled card: 'Minbar' ('owner:906') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:906",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "3442b2abd3ff5f43-death-of-kosh",
+      "name": "enabled card: 'Earth' ('owner:427') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:427",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "3442b2abd3ff5f43-death-of-kosh",
+      "name": "enabled card: 'Centauri Prime' ('owner:219') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:219",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "3442b2abd3ff5f43-death-of-kosh",
+      "name": "enabled card: 'Zhabar' ('owner:1731') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:1731",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "3442b2abd3ff5f43-death-of-kosh",
+      "name": "enabled card: 'Narn Homeworld' ('owner:973') > layer type-interaction × conflict (sample≤5; 5/235) > vs Death of Kosh",
+      "args": {
+        "subject": "owner:973",
+        "peer": "owner:317"
+      }
+    },
+    {
+      "template": "e84c3d0eb93126e5",
+      "name": "enabled card: 'Minbar' ('owner:906') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:906",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "e84c3d0eb93126e5",
+      "name": "enabled card: 'Earth' ('owner:427') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:427",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "e84c3d0eb93126e5",
+      "name": "enabled card: 'Centauri Prime' ('owner:219') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:219",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "e84c3d0eb93126e5",
+      "name": "enabled card: 'Zhabar' ('owner:1731') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:1731",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "e84c3d0eb93126e5",
+      "name": "enabled card: 'Narn Homeworld' ('owner:973') > layer type-interaction × conflict (sample≤5; 5/235) > vs Saber Rattling",
+      "args": {
+        "subject": "owner:973",
+        "peer": "owner:1265"
+      }
+    },
+    {
+      "template": "e84c3d0eb93126e5-attacking-pawns",
+      "name": "enabled card: 'Minbar' ('owner:906') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:906",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "e84c3d0eb93126e5-attacking-pawns",
+      "name": "enabled card: 'Earth' ('owner:427') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:427",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "e84c3d0eb93126e5-attacking-pawns",
+      "name": "enabled card: 'Centauri Prime' ('owner:219') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:219",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "e84c3d0eb93126e5-attacking-pawns",
+      "name": "enabled card: 'Zhabar' ('owner:1731') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:1731",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "e84c3d0eb93126e5-attacking-pawns",
+      "name": "enabled card: 'Narn Homeworld' ('owner:973') > layer type-interaction × conflict (sample≤5; 5/235) > vs Attacking Pawns",
+      "args": {
+        "subject": "owner:973",
+        "peer": "owner:110"
+      }
+    },
+    {
+      "template": "d5c26b5a749e7497",
+      "name": "enabled card: 'Minbar' ('owner:906') > layer mechanism — behavior:location.racial-homeworld, flag:homeworldConflictInfluence",
+      "args": {
+        "subject": "owner:906"
+      }
+    },
+    {
+      "template": "d5c26b5a749e7497",
+      "name": "enabled card: 'Earth' ('owner:427') > layer mechanism — behavior:location.racial-homeworld, flag:homeworldConflictInfluence",
+      "args": {
+        "subject": "owner:427"
+      }
+    },
+    {
+      "template": "d5c26b5a749e7497",
+      "name": "enabled card: 'Centauri Prime' ('owner:219') > layer mechanism — behavior:location.racial-homeworld, flag:homeworldConflictInfluence",
+      "args": {
+        "subject": "owner:219"
+      }
+    },
+    {
+      "template": "d5c26b5a749e7497",
+      "name": "enabled card: 'Zhabar' ('owner:1731') > layer mechanism — behavior:location.racial-homeworld, flag:homeworldConflictInfluence",
+      "args": {
+        "subject": "owner:1731"
+      }
+    },
+    {
+      "template": "d5c26b5a749e7497",
+      "name": "enabled card: 'Narn Homeworld' ('owner:973') > layer mechanism — behavior:location.racial-homeworld, flag:homeworldConflictInfluence",
+      "args": {
+        "subject": "owner:973"
+      }
+    }
+  ]
+}

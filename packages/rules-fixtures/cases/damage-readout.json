@@ -1,0 +1,124 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/damage-readout.test.ts",
+  "tests": [
+    {
+      "name": "public damage readout > shows each ability lowered by normal damage, and the same lesson to the opponent",
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "find", "definition": "fixture.human.ambassador", "seat": "seat-human", "as": "card" },
+        { "op": "set", "path": "state.instances.${card}.normalDamage", "value": 2 },
+        { "op": "bind", "as": "own", "path": "view.seat-human.cards[viewRef=${card}]" },
+        { "op": "bind", "as": "theirs", "path": "view.seat-narn.cards[viewRef=${card}]" },
+        { "op": "expect", "path": "$own.damageReadout.kind", "equals": "ordinary" },
+        { "op": "expect", "path": "$own.damageReadout.normalDamage", "equals": 2 },
+        { "op": "expect", "path": "$own.damageReadout.abilities.length", "greaterThan": 0 },
+        { "op": "expect", "path": "$own.damageReadout.abilities.length", "equals": 3 },
+        { "op": "bind", "as": "line0", "path": "$own.damageReadout.abilities[0]" },
+        { "op": "bind", "as": "line1", "path": "$own.damageReadout.abilities[1]" },
+        { "op": "bind", "as": "line2", "path": "$own.damageReadout.abilities[2]" },
+        { "op": "bind", "as": "name0", "path": "$line0.ability" },
+        { "op": "bind", "as": "name1", "path": "$line1.ability" },
+        { "op": "bind", "as": "name2", "path": "$line2.ability" },
+        { "op": "expect", "path": "$own.abilities.${name0}", "equals": "${line0.current}" },
+        { "op": "expect", "path": "$line0.current", "equals": { "$max": [0, { "$add": ["${line0.beforeDamage}", -2] }] } },
+        { "op": "expect", "path": "$line0.beforeDamage", "greaterThan": "${line0.current}" },
+        { "op": "expect", "path": "$own.abilities.${name1}", "equals": "${line1.current}" },
+        { "op": "expect", "path": "$line1.current", "equals": { "$max": [0, { "$add": ["${line1.beforeDamage}", -2] }] } },
+        { "op": "expect", "path": "$line1.beforeDamage", "greaterThan": "${line1.current}" },
+        { "op": "expect", "path": "$own.abilities.${name2}", "equals": "${line2.current}" },
+        { "op": "expect", "path": "$line2.current", "equals": { "$max": [0, { "$add": ["${line2.beforeDamage}", -2] }] } },
+        { "op": "expect", "path": "$line2.beforeDamage", "greaterThan": "${line2.current}" },
+        { "op": "expect", "path": "$theirs.damageReadout", "equals": "${own.damageReadout}" }
+      ]
+    },
+    {
+      "name": "public damage readout > omits the lesson from an undamaged character",
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "find", "definition": "fixture.human.ambassador", "seat": "seat-human", "as": "card" },
+        { "op": "expect", "path": "view.seat-human.cards[viewRef=${card}].damageReadout", "absent": true }
+      ]
+    },
+    {
+      "name": "public damage readout > lowers a fleet's military the same way",
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "find", "definition": "fixture.human.cruiser", "seat": "seat-human", "as": "fleet" },
+        { "op": "set", "path": "state.instances.${fleet}.zone", "value": "support" },
+        { "op": "set", "path": "state.instances.${fleet}.faceDown", "value": false },
+        { "op": "set", "path": "state.instances.${fleet}.normalDamage", "value": 3 },
+        { "op": "bind", "as": "fleetView", "path": "view.seat-human.cards[viewRef=${fleet}]" },
+        { "op": "expect", "path": "$fleetView.damageReadout.kind", "equals": "ordinary" },
+        { "op": "bind", "as": "military", "path": "$fleetView.damageReadout.abilities[ability=military]" },
+        { "op": "expect", "path": "$military.current", "equals": { "$max": [0, { "$add": ["${military.beforeDamage}", -3] }] } },
+        { "op": "expect", "path": "$fleetView.abilities.military", "equals": "${military.current}" }
+      ]
+    },
+    {
+      "name": "public damage readout > keeps neutralization and severe damage distinct from ability loss",
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "find", "definition": "fixture.human.ambassador", "seat": "seat-human", "as": "card" },
+        { "op": "set", "path": "state.instances.${card}.neutralized", "value": true },
+        { "op": "set", "path": "state.instances.${card}.normalDamage", "value": 0 },
+        { "op": "set", "path": "state.instances.${card}.severeDamage", "value": 2 },
+        { "op": "bind", "as": "readout", "path": "view.seat-human.cards[viewRef=${card}].damageReadout" },
+        { "op": "expect", "path": "$readout.kind", "equals": "neutralized" },
+        { "op": "expect", "path": "$readout.severeDamage", "equals": 2 },
+        { "op": "expect", "path": "$readout.abilities", "every": { "current": 0 } },
+        { "op": "expect", "path": "$readout.abilities.$json", "matches": "\"beforeDamage\":[1-9]" }
+      ]
+    },
+    {
+      "name": "public damage readout > reports damage that does not reduce abilities",
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "find", "definition": "fixture.human.ambassador", "seat": "seat-human", "as": "card" },
+        { "op": "set", "path": "state.instances.${card}.normalDamage", "value": 2 },
+        { "op": "set", "path": "state.instances.${card}.ignoreNormalDamageUntilEot", "value": true },
+        { "op": "bind", "as": "readout", "path": "view.seat-human.cards[viewRef=${card}].damageReadout" },
+        { "op": "expect", "path": "$readout.kind", "equals": "ignored" },
+        { "op": "bind", "as": "before", "path": "$readout.abilities.$map:beforeDamage" },
+        { "op": "expect", "path": "$readout.abilities.$map:current", "equals": "${before}" }
+      ]
+    },
+    {
+      "name": "public damage readout > does not claim a simple loss when an attack effect also changes the ability",
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "bind", "as": "garibaldi", "path": "catalog[behaviorRefsByRuleset.published-original-v1=character.michael-garibaldi].id" },
+        { "op": "expect", "path": "$garibaldi", "defined": true },
+        { "op": "inject", "seat": "seat-human", "definition": "${garibaldi}", "zone": "support", "as": "card" },
+        { "op": "set", "path": "state.instances.${card}.faceDown", "value": false },
+        { "op": "set", "path": "state.instances.${card}.normalDamage", "value": 1 },
+        { "op": "find", "definition": "fixture.human.ambassador", "seat": "seat-human", "as": "attacker" },
+        {
+          "op": "set",
+          "path": "state.attackContext",
+          "value": { "attackerId": "${attacker}", "targetId": "${card}", "conflictId": "damage-readout" }
+        },
+        { "op": "bind", "as": "view", "path": "view.seat-human.cards[viewRef=${card}]" },
+        { "op": "bind", "as": "intrigue", "path": "$view.damageReadout.abilities[ability=intrigue]" },
+        { "op": "expect", "path": "$intrigue.beforeDamage", "greaterThan": 1 },
+        { "op": "expect", "path": "$intrigue.current", "equals": { "$mul": [{ "$max": [0, { "$add": ["${intrigue.beforeDamage}", -1] }] }, 2] } },
+        { "op": "expect", "path": "$view.damageReadout.kind", "equals": "altered" }
+      ]
+    },
+    {
+      "name": "public damage readout > hides the lesson on a concealed card and still shows it to the controller",
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "find", "definition": "fixture.human.ambassador", "seat": "seat-human", "as": "card" },
+        { "op": "set", "path": "state.instances.${card}.faceDown", "value": true },
+        { "op": "set", "path": "state.instances.${card}.normalDamage", "value": 2 },
+        { "op": "bind", "as": "secret", "path": "state.instances.${card}.secretKey" },
+        { "op": "bind", "as": "hidden", "path": "view.seat-narn.cards[viewRef=${secret}]" },
+        { "op": "expect", "path": "$hidden.hidden", "equals": true },
+        { "op": "expect", "path": "$hidden.damageReadout", "absent": true },
+        { "op": "expect", "path": "$hidden.normalDamage", "equals": 0 },
+        { "op": "expect", "path": "view.seat-human.cards[viewRef=${card}].damageReadout.kind", "equals": "ordinary" }
+      ]
+    }
+  ]
+}

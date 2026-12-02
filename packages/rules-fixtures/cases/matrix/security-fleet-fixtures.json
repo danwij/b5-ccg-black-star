@@ -1,0 +1,1343 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/security-fleet-fixtures.ts",
+  "templates": [
+    {
+      "id": "b8fbc564fea9f8ba",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "as": "securityRace",
+          "path": "catalog[\"${subject}\"].printedRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${securityRace}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "${securityRace}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "securityFleet"
+        },
+        {
+          "op": "find",
+          "seat": "seat-human",
+          "definition": "fixture.human.ambassador",
+          "as": "securitySponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${securitySponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "prefix": "wave-action",
+          "option": "sponsor:${securityFleet}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${securityFleet}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "securityCounterpart"
+        },
+        {
+          "op": "bind",
+          "as": "securityConflictTypes",
+          "value": {
+            "owner:1303": "intrigue",
+            "owner:1306": "diplomacy"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "securityConflictType",
+          "path": "$securityConflictTypes.${subject}"
+        },
+        {
+          "op": "serial",
+          "as": "securityConflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${securityConflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "${securityConflictType}",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${securityCounterpart}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "prefix": "wave-action",
+          "option": "support:${securityFleet}:wave-conflict-${securityConflictSerial}"
+        },
+        {
+          "op": "bind",
+          "as": "securityCommitment",
+          "path": "state.conflicts[id=wave-conflict-${securityConflictSerial}].commitments[instanceId=${securityFleet}]"
+        },
+        {
+          "op": "bind",
+          "as": "securityCommitmentAbilities",
+          "value": [
+            "${securityCommitment.sourceAbility}",
+            "${securityCommitment.asAbility}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$securityCommitmentAbilities",
+          "equals": [
+            "military",
+            "military"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${securityFleet}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "b8fbc564fea9f8ba-fleet",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "as": "securityRace",
+          "path": "catalog[\"${subject}\"].printedRace"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "${securityRace}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "${securityRace}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${subject}",
+          "zone": "hand",
+          "as": "securityFleet"
+        },
+        {
+          "op": "find",
+          "seat": "seat-human",
+          "definition": "fixture.human.ambassador",
+          "as": "securitySponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${securitySponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "prefix": "wave-action",
+          "option": "sponsor:${securityFleet}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${securityFleet}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${peer}",
+          "zone": "support",
+          "as": "securityCounterpart"
+        },
+        {
+          "op": "bind",
+          "as": "securityConflictTypes",
+          "value": {
+            "owner:1303": "intrigue",
+            "owner:1306": "diplomacy"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "securityConflictType",
+          "path": "$securityConflictTypes.${subject}"
+        },
+        {
+          "op": "serial",
+          "as": "securityConflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${securityConflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "${securityConflictType}",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${securityCounterpart}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "prefix": "wave-action",
+          "option": "support:${securityFleet}:wave-conflict-${securityConflictSerial}"
+        },
+        {
+          "op": "bind",
+          "as": "securityCommitment",
+          "path": "state.conflicts[id=wave-conflict-${securityConflictSerial}].commitments[instanceId=${securityFleet}]"
+        },
+        {
+          "op": "bind",
+          "as": "securityCommitmentAbilities",
+          "value": [
+            "${securityCommitment.sourceAbility}",
+            "${securityCommitment.asAbility}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$securityCommitmentAbilities",
+          "equals": [
+            "military",
+            "military"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${securityFleet}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "1c8e2c7be04b8ae0",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "${subject}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "securityPrinting"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${securityPrinting}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${securityPrinting}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fleetBase"
+        },
+        {
+          "op": "inject",
+          "definition": "owner:602",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "councilFleet"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"owner:602\"].name",
+          "as": "councilName"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${securityPrinting}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fleetBoosted"
+        },
+        {
+          "op": "expect",
+          "path": "$fleetBoosted",
+          "equals": {
+            "$add": [
+              "${fleetBase}",
+              {
+                "$mul": [
+                  2,
+                  {
+                    "$in": [
+                      "${councilName}",
+                      [
+                        "Grey Council Fleet"
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${councilFleet}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${securityPrinting}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fleetRestored"
+        },
+        {
+          "op": "expect",
+          "path": "$fleetRestored",
+          "equals": "${fleetBase}"
+        }
+      ]
+    },
+    {
+      "id": "1c8e2c7be04b8ae0-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "${subject}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "securityPrinting"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${securityPrinting}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${securityPrinting}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fleetBase"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "councilFleet"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].name",
+          "as": "councilName"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${securityPrinting}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fleetBoosted"
+        },
+        {
+          "op": "expect",
+          "path": "$fleetBoosted",
+          "equals": {
+            "$add": [
+              "${fleetBase}",
+              {
+                "$mul": [
+                  2,
+                  {
+                    "$in": [
+                      "${councilName}",
+                      [
+                        "Grey Council Fleet"
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${councilFleet}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${securityPrinting}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fleetRestored"
+        },
+        {
+          "op": "expect",
+          "path": "$fleetRestored",
+          "equals": "${fleetBase}"
+        }
+      ]
+    },
+    {
+      "id": "a8c733b2daadc897",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "${subject}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "warlock"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${warlock}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "vorlonCarrier",
+          "set": {
+            "marks": {
+              "vorlon": 3
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.marks.vorlon",
+          "value": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${warlock}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "warlockMilitary"
+        },
+        {
+          "op": "expect",
+          "path": "$warlockMilitary",
+          "equals": 10
+        }
+      ]
+    },
+    {
+      "id": "a8c733b2daadc897-peer",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "${subject}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "warlock"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${warlock}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-human",
+          "zone": "support",
+          "as": "vorlonCarrier",
+          "set": {
+            "marks": {
+              "vorlon": 3
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.marks.vorlon",
+          "value": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${warlock}"
+            },
+            {
+              "$card": "${subject}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "warlockMilitary"
+        },
+        {
+          "op": "expect",
+          "path": "$warlockMilitary",
+          "equals": 10
+        }
+      ]
+    },
+    {
+      "id": "f609a037733da630",
+      "params": [
+        "subject"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "${subject}"
+            },
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "securityHumanFleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${securityHumanFleet}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${securityHumanFleet}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "securityHumanTarget"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"fixture.human.diplomat\"].printedRace",
+          "as": "securityTargetPrintedRace"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${securityHumanFleet}"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options.$map:id",
+          "as": "securityEligibleTargets"
+        },
+        {
+          "op": "bind",
+          "as": "securitySampleOffered",
+          "value": {
+            "$in": [
+              "${securityHumanTarget}",
+              "${securityEligibleTargets}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$securitySampleOffered",
+          "equals": {
+            "$in": [
+              "${securityTargetPrintedRace}",
+              [
+                "Human"
+              ]
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${securityHumanTarget}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${securityHumanFleet}.rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${securityHumanTarget}.normalDamage",
+          "as": "securityTargetDamage"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${securityHumanTarget}.neutralized",
+          "as": "securityTargetNeutralized"
+        },
+        {
+          "op": "bind",
+          "as": "securityDamagedOrNeutralized",
+          "value": {
+            "$in": [
+              true,
+              [
+                {
+                  "$in": [
+                    "${securityTargetDamage}",
+                    [
+                      1
+                    ]
+                  ]
+                },
+                "${securityTargetNeutralized}"
+              ]
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$securityDamagedOrNeutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "f609a037733da630-human",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "${subject}"
+            },
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "securityHumanFleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${securityHumanFleet}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${securityHumanFleet}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "securityHumanTarget"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].printedRace",
+          "as": "securityTargetPrintedRace"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${securityHumanFleet}"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options.$map:id",
+          "as": "securityEligibleTargets"
+        },
+        {
+          "op": "bind",
+          "as": "securitySampleOffered",
+          "value": {
+            "$in": [
+              "${securityHumanTarget}",
+              "${securityEligibleTargets}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$securitySampleOffered",
+          "equals": {
+            "$in": [
+              "${securityTargetPrintedRace}",
+              [
+                "Human"
+              ]
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${securityHumanTarget}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${securityHumanFleet}.rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${securityHumanTarget}.normalDamage",
+          "as": "securityTargetDamage"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${securityHumanTarget}.neutralized",
+          "as": "securityTargetNeutralized"
+        },
+        {
+          "op": "bind",
+          "as": "securityDamagedOrNeutralized",
+          "value": {
+            "$in": [
+              true,
+              [
+                {
+                  "$in": [
+                    "${securityTargetDamage}",
+                    [
+                      1
+                    ]
+                  ]
+                },
+                "${securityTargetNeutralized}"
+              ]
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$securityDamagedOrNeutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "f609a037733da630-non-human",
+      "params": [
+        "subject",
+        "peer"
+      ],
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "${subject}"
+            },
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "$subject",
+          "as": "securityHumanFleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${securityHumanFleet}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${securityHumanFleet}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "definition": "${peer}",
+          "seat": "seat-narn",
+          "zone": "support",
+          "as": "securityHumanTarget"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"${peer}\"].printedRace",
+          "as": "securityTargetPrintedRace"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${securityHumanFleet}"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options.$map:id",
+          "as": "securityEligibleTargets"
+        },
+        {
+          "op": "bind",
+          "as": "securitySampleOffered",
+          "value": {
+            "$in": [
+              "${securityHumanTarget}",
+              "${securityEligibleTargets}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$securitySampleOffered",
+          "equals": {
+            "$in": [
+              "${securityTargetPrintedRace}",
+              [
+                "Human"
+              ]
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${securityHumanTarget}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${securityHumanFleet}.rotated",
+          "equals": false
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "template": "b8fbc564fea9f8ba",
+      "name": "enabled card: 'Security Fleet' ('owner:1303') > layer mechanism — behavior:fleet.security-centauri, flag:participationUsingMilitary, flag:sponsorMinSameRaceFactions",
+      "args": {
+        "subject": "owner:1303"
+      }
+    },
+    {
+      "template": "b8fbc564fea9f8ba",
+      "name": "enabled card: 'Security Fleet' ('owner:1306') > layer mechanism — behavior:fleet.security-narn, flag:participationUsingMilitary, flag:sponsorMinSameRaceFactions",
+      "args": {
+        "subject": "owner:1306"
+      }
+    },
+    {
+      "template": "b8fbc564fea9f8ba-fleet",
+      "name": "enabled card: 'Security Fleet' ('owner:1303') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:1303",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "b8fbc564fea9f8ba-fleet",
+      "name": "enabled card: 'Security Fleet' ('owner:1303') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:1303",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "b8fbc564fea9f8ba-fleet",
+      "name": "enabled card: 'Security Fleet' ('owner:1303') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:1303",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "b8fbc564fea9f8ba-fleet",
+      "name": "enabled card: 'Security Fleet' ('owner:1303') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:1303",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "b8fbc564fea9f8ba-fleet",
+      "name": "enabled card: 'Security Fleet' ('owner:1303') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:1303",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "b8fbc564fea9f8ba-fleet",
+      "name": "enabled card: 'Security Fleet' ('owner:1306') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:1306",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "b8fbc564fea9f8ba-fleet",
+      "name": "enabled card: 'Security Fleet' ('owner:1306') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:1306",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "b8fbc564fea9f8ba-fleet",
+      "name": "enabled card: 'Security Fleet' ('owner:1306') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:1306",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "b8fbc564fea9f8ba-fleet",
+      "name": "enabled card: 'Security Fleet' ('owner:1306') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:1306",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "b8fbc564fea9f8ba-fleet",
+      "name": "enabled card: 'Security Fleet' ('owner:1306') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:1306",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "1c8e2c7be04b8ae0",
+      "name": "enabled card: 'Security Fleet' ('owner:1305') > layer mechanism — behavior:fleet.security-minbari, flag:militaryIfNamedInPlay, flag:sponsorMinSameRaceFactions",
+      "args": {
+        "subject": "owner:1305"
+      }
+    },
+    {
+      "template": "1c8e2c7be04b8ae0-peer",
+      "name": "enabled card: 'Security Fleet' ('owner:1305') > layer type-interaction × fleet (sample≤5; 5/103) > vs Nova Dreadnoughts",
+      "args": {
+        "subject": "owner:1305",
+        "peer": "owner:1021"
+      }
+    },
+    {
+      "template": "1c8e2c7be04b8ae0-peer",
+      "name": "enabled card: 'Security Fleet' ('owner:1305') > layer type-interaction × fleet (sample≤5; 5/103) > vs Second Battle Fleet",
+      "args": {
+        "subject": "owner:1305",
+        "peer": "owner:1286"
+      }
+    },
+    {
+      "template": "1c8e2c7be04b8ae0-peer",
+      "name": "enabled card: 'Security Fleet' ('owner:1305') > layer type-interaction × fleet (sample≤5; 5/103) > vs Security Fleet",
+      "args": {
+        "subject": "owner:1305",
+        "peer": "owner:1307"
+      }
+    },
+    {
+      "template": "1c8e2c7be04b8ae0-peer",
+      "name": "enabled card: 'Security Fleet' ('owner:1305') > layer type-interaction × fleet (sample≤5; 5/103) > vs Vengeance Fleet",
+      "args": {
+        "subject": "owner:1305",
+        "peer": "owner:1618"
+      }
+    },
+    {
+      "template": "1c8e2c7be04b8ae0-peer",
+      "name": "enabled card: 'Security Fleet' ('owner:1305') > layer type-interaction × fleet (sample≤5; 5/103) > vs Deep Space Fleet",
+      "args": {
+        "subject": "owner:1305",
+        "peer": "owner:329"
+      }
+    },
+    {
+      "template": "a8c733b2daadc897",
+      "name": "enabled card: 'Warlock Destroyers' ('owner:1662') > layer mechanism — behavior:fleet.warlock-destroyers, flag:sponsorRequireIsaOrVorlonMarks",
+      "args": {
+        "subject": "owner:1662"
+      }
+    },
+    {
+      "template": "a8c733b2daadc897-peer",
+      "name": "enabled card: 'Warlock Destroyers' ('owner:1662') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1662",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "a8c733b2daadc897-peer",
+      "name": "enabled card: 'Warlock Destroyers' ('owner:1662') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1662",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "a8c733b2daadc897-peer",
+      "name": "enabled card: 'Warlock Destroyers' ('owner:1662') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1662",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "a8c733b2daadc897-peer",
+      "name": "enabled card: 'Warlock Destroyers' ('owner:1662') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1662",
+        "peer": "owner:1582"
+      }
+    },
+    {
+      "template": "a8c733b2daadc897-peer",
+      "name": "enabled card: 'Warlock Destroyers' ('owner:1662') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1662",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "f609a037733da630",
+      "name": "enabled card: 'Security Fleet' ('owner:1304') > layer mechanism — behavior:fleet.security-human, flag:fleetActivated, flag:sponsorMinSameRaceFactions",
+      "args": {
+        "subject": "owner:1304"
+      }
+    },
+    {
+      "template": "f609a037733da630-human",
+      "name": "enabled card: 'Security Fleet' ('owner:1304') > layer type-interaction × character (sample≤5; 5/352) > vs Administrator Drake",
+      "args": {
+        "subject": "owner:1304",
+        "peer": "owner:34"
+      }
+    },
+    {
+      "template": "f609a037733da630-non-human",
+      "name": "enabled card: 'Security Fleet' ('owner:1304') > layer type-interaction × character (sample≤5; 5/352) > vs Non-Aligned Fanatic",
+      "args": {
+        "subject": "owner:1304",
+        "peer": "owner:1012"
+      }
+    },
+    {
+      "template": "f609a037733da630-non-human",
+      "name": "enabled card: 'Security Fleet' ('owner:1304') > layer type-interaction × character (sample≤5; 5/352) > vs Number One",
+      "args": {
+        "subject": "owner:1304",
+        "peer": "owner:1028"
+      }
+    },
+    {
+      "template": "f609a037733da630-non-human",
+      "name": "enabled card: 'Security Fleet' ('owner:1304') > layer type-interaction × character (sample≤5; 5/352) > vs Ranger Initiate",
+      "args": {
+        "subject": "owner:1304",
+        "peer": "owner:1197"
+      }
+    },
+    {
+      "template": "f609a037733da630-non-human",
+      "name": "enabled card: 'Security Fleet' ('owner:1304') > layer type-interaction × character (sample≤5; 5/352) > vs Underground Leader",
+      "args": {
+        "subject": "owner:1304",
+        "peer": "owner:1582"
+      }
+    }
+  ]
+}

@@ -1,0 +1,601 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase3-politics.test.ts",
+  "tests": [
+    {
+      "name": "Phase 3 war and capture > POL03/POL04 uncontested war captures a location with history",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.event.war"
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.event.war",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "war"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${war}"
+        },
+        {
+          "op": "expect",
+          "path": "state.relations",
+          "some": {
+            "kind": "war"
+          }
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.outpost",
+          "seat": "seat-human",
+          "as": "outpost"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${outpost}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${outpost}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${outpost}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare-war"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=war-loc:${outpost}]",
+          "defined": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "war-loc:${outpost}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outpost}.controllerSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outpost}.capturedFromSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${outpost}.captureMethod",
+          "equals": "war"
+        }
+      ]
+    },
+    {
+      "name": "Phase 3 voting and League > VOT02 League breaks a council tie",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startLeagueAction",
+          "args": [
+            {
+              "humanThird": "fixture.event.vote"
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.event.vote",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "vote"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${vote}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "yes"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "no"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.prompt",
+          "matches": "league",
+          "flags": "i"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-league",
+          "option": "yes"
+        },
+        {
+          "op": "expect",
+          "path": "state.events",
+          "some": {
+            "summary": {
+              "$includes": "passes"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Phase 3 voting and League > VOT03/VOT04 ISA found and join keep membership",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.event.isa",
+              "narnThird": "fixture.event.join-isa"
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.event.isa",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "isa"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${isa}"
+        },
+        {
+          "op": "expect",
+          "path": "state.isa.exists",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.isa.members",
+          "contains": "seat-human"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.event.join-isa",
+          "seat": "seat-narn",
+          "zone": "hand",
+          "as": "join"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "play:${join}"
+        },
+        {
+          "op": "expect",
+          "path": "state.isa.members",
+          "contains": "seat-narn"
+        }
+      ]
+    },
+    {
+      "name": "Phase 3 alternate race and special factions > R1 p30 a same-race war effect starts civil war and replays from the prior snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.event.war"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Human"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].originalRace",
+          "value": "Human"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.event.war",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "restart",
+          "as": "replay"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${card}",
+          "commandId": "civil-war-replay"
+        },
+        {
+          "op": "use",
+          "engine": "replay"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${card}",
+          "commandId": "civil-war-replay"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "state.civilWarRaces",
+          "equals": [
+            "Human"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.civilWarRaces",
+          "equals": [
+            "Human"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions.$map:unrest",
+          "equals": [
+            2,
+            2
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.relations[*kind=war]",
+          "length": 1
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "mainSnap"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "mainNarn"
+        },
+        {
+          "op": "use",
+          "engine": "replay"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "replaySnap"
+        },
+        {
+          "op": "expect",
+          "path": "$replaySnap",
+          "equals": "${mainSnap}"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "replayNarn"
+        },
+        {
+          "op": "expect",
+          "path": "$replayNarn",
+          "equals": "${mainNarn}"
+        }
+      ]
+    },
+    {
+      "name": "Phase 3 alternate race and special factions > ALT01 non-aggression blocks Military only against the same-race peer",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.event.war"
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.event.war",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${card}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Human"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].originalRace",
+          "value": "Human"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.human-faction->narn-faction",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.narn-faction->human-faction",
+          "value": 2
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "declare-war"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.conflicts.length"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "declare-war",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "length": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "Phase 3 alternate race and special factions > PSI01 Psi Corps designation is tracked on the faction",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].psiCorps",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].designations",
+          "value": [
+            "psi-corps"
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "ambassador"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.marks.conspiracy",
+          "value": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].psiCorps",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ambassador}.marks.conspiracy",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Phase 3 alternate race and special factions > DRK01 Drakh designation is tracked and Chaos can be granted",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.event.gain-one"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].designations",
+          "value": [
+            "drakh"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].designations",
+          "contains": "drakh"
+        }
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "Phase 3 politics modules > composes Phase-3 module selection without conflicts",
+      "reason": "resolves the package manifest for PHASE3_SELECTION and checks package ids; builds no engine"
+    }
+  ]
+}

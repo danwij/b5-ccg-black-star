@@ -1,0 +1,71 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-conflict-order-foundation.test.ts",
+  "tests": [],
+  "outOfScope": [
+    {
+      "name": "R1 Resolution / R2 Directing Events ordering foundation > retains initiative and declaration order without a card override",
+      "reason": "builds no engine: calls the pure conflictResolutionOrder function from engine-kernel/src/conflict-order directly on plain conflict objects"
+    },
+    {
+      "name": "R1 Resolution / R2 Directing Events ordering foundation > applies the player's whole explicit permutation",
+      "reason": "builds no engine: calls the pure conflictResolutionOrder function from engine-kernel/src/conflict-order directly on plain conflict objects"
+    },
+    {
+      "name": "R1 Resolution / R2 Directing Events ordering foundation > keeps Taking Credit-style first conflicts ahead in initiative order",
+      "reason": "builds no engine: calls the pure conflictResolutionOrder function from engine-kernel/src/conflict-order directly on plain conflict objects"
+    },
+    {
+      "name": "R1 Resolution / R2 Directing Events ordering foundation > preserves mandatory last conflicts even for late declarations",
+      "reason": "builds no engine: calls the pure conflictResolutionOrder function from engine-kernel/src/conflict-order directly on plain conflict objects"
+    },
+    {
+      "name": "R1 Resolution / R2 Directing Events ordering foundation > excludes first and last conflicts from the player's movable choices",
+      "reason": "builds no engine: calls the pure reorderableConflicts function from engine-kernel/src/conflict-order directly on plain conflict objects"
+    },
+    {
+      "name": "R1 Resolution / R2 Directing Events ordering foundation > puts a later Secret Strike after all still-active designated conflicts",
+      "reason": "builds no engine: calls the pure conflictResolutionOrder function from engine-kernel/src/conflict-order directly on plain conflict objects"
+    },
+    {
+      "name": "R1 Resolution / R2 Directing Events ordering foundation > omits canceled and resolved conflicts without substituting another target",
+      "reason": "builds no engine: calls the pure conflictResolutionOrder function from engine-kernel/src/conflict-order directly on plain conflict objects"
+    },
+    {
+      "name": "R1 Resolution / R2 Directing Events ordering foundation > uses the latest ordering and exposes the old one when it is reversed",
+      "reason": "builds no engine: calls the pure conflictResolutionOrder function from engine-kernel/src/conflict-order directly on plain conflict objects"
+    },
+    {
+      "name": "R1 Resolution / R2 Directing Events ordering foundation > expires ordering by turn rather than retaining a previous turn's sequence",
+      "reason": "builds no engine: calls the pure conflictResolutionOrder function from engine-kernel/src/conflict-order directly on plain conflict objects"
+    },
+    {
+      "name": "R1 Resolution / R2 Directing Events ordering foundation > accepts a complete unique permutation including the empty case",
+      "reason": "builds no engine: calls the pure validateConflictOrder function from engine-kernel/src/conflict-order directly on plain conflict objects"
+    },
+    {
+      "name": "R1 Resolution / R2 Directing Events ordering foundation > rejects an incomplete, duplicated or foreign sequence [ 'c1' ]",
+      "reason": "builds no engine: calls the pure validateConflictOrder function from engine-kernel/src/conflict-order directly on plain conflict objects"
+    },
+    {
+      "name": "R1 Resolution / R2 Directing Events ordering foundation > rejects an incomplete, duplicated or foreign sequence [ 'c1', 'c1' ]",
+      "reason": "builds no engine: calls the pure validateConflictOrder function from engine-kernel/src/conflict-order directly on plain conflict objects"
+    },
+    {
+      "name": "R1 Resolution / R2 Directing Events ordering foundation > rejects an incomplete, duplicated or foreign sequence [ 'c1', 'unknown' ]",
+      "reason": "builds no engine: calls the pure validateConflictOrder function from engine-kernel/src/conflict-order directly on plain conflict objects"
+    },
+    {
+      "name": "R1 Resolution / R2 Directing Events ordering foundation > rejects an incomplete, duplicated or foreign sequence [ 'c1', 'c2', 'c3' ]",
+      "reason": "builds no engine: calls the pure validateConflictOrder function from engine-kernel/src/conflict-order directly on plain conflict objects"
+    },
+    {
+      "name": "R1 Resolution / R2 Directing Events ordering foundation > does not mutate input conflicts or recorded effect order",
+      "reason": "builds no engine: calls the pure conflictResolutionOrder function on plain arrays and compares their JSON text; no game state is involved"
+    },
+    {
+      "name": "R1 Resolution / R2 Directing Events ordering foundation > serializes the pending ordering data without engine closures",
+      "reason": "builds no engine: round-trips plain conflict and effect objects through JSON and calls the pure conflictResolutionOrder function; it tests a JavaScript serialization detail, not game behaviour"
+    }
+  ]
+}
